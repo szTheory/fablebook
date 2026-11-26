@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.8
-milestone_name: Fixed Logistify Scenario Bundle
 current_phase: 9
+current_phase_name: Generate the fixed Scenario bundle
 status: planning
-stopped_at: Phase 9 roadmap ready for discussion.
-state_head: 4b9b8bb3209aaac8bac6886dfd24d688b4722dc3
-last_activity_desc: Owner-approved v0.8 roadmap prepared for Phase 9 discussion
-last_updated: "2026-11-26T15:38:53Z"
+stopped_at: Phase 9 context gathered
+last_updated: "2026-11-26T19:00:20.479Z"
 last_activity: 2026-11-26
+last_activity_desc: Owner-approved v0.8 roadmap prepared for Phase 9 discussion
+state_head: 629ab7a617539aa4f7cfc6a0911dbb53156a0515
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 0
+milestone_name: Fixed Logistify Scenario Bundle
 ---
 
 # Project State
@@ -172,9 +172,9 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-11-26T15:38:53Z
-**Stopped at:** v0.8 Phase 9 roadmap approved and prepared for discussion. Phase 8 is delivered. The roadmap was prepared in the canonical primary checkout on `gsd/v08-fixed-logistify-scenario-bundle` for merge to `main`. Guard and security stops are recorded in the Active Handoff.
-**Resume file:** [Phase 9 roadmap](ROADMAP.md#phase-9-generate-the-fixed-scenario-bundle)
+**Last session:** 2026-11-26T19:00:20.456Z
+**Stopped at:** Phase 9 context gathered
+**Resume file:** .planning/phases/09-generate-the-fixed-scenario-bundle/09-CONTEXT.md
 
 Phase 04's three plans and goal verification are complete. The stable consumer repair preserves the old typed-gap bytes and validates both the archived stop generation and active ENV06 generation. Phase 5's four selected EX-177 rows now have the reviewed source/caller facts recorded by discovery and Phase 6; the other 9,712 rows remain unchanged. Package-wide caller closure remains unproven, R1–R8 statuses remain unchanged, R9 was not consumed, and no source body was reread for Phase 6. Candidate remains null, implementation unauthorized, aggregate gate open, legacy digest unresolved, and no automatic follow-on is authorized.
 
