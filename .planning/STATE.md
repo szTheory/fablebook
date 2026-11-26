@@ -4,10 +4,10 @@ milestone: v0.8
 current_phase: 9
 current_phase_name: Generate the fixed Scenario bundle
 status: Ready for planning
-stopped_at: "Phase 9 context gathered on ~/projects/fablebook main; v0.7 Phase 8 delivered via PR #106; v0.8 Phase 9 not yet planned; guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, local act stop preserved; next: -plan-phase 9; next actor: Owner."
-last_updated: "2026-11-26T19:06:30.958Z"
+stopped_at: "Phase 9 context gathered on ~/projects/fablebook main; v0.7 Phase 8 delivered via PR #106; v0.8 Phase 9 not yet planned; guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, local act stop preserved; next command: gsd-plan-phase 9; next actor: Owner."
+last_updated: "2026-11-26T19:08:37.745Z"
 last_activity: "2026-11-26: Phase 9 discussion context captured"
-state_head: 3fc1f20ddce4d4a724ea0ea460caf04e1fd0fe86
+state_head: 1489cf1d2789fbb94863a9836affb757cda35d83
 progress:
   total_phases: 1
   completed_phases: 0
@@ -48,11 +48,11 @@ Last activity: 2026-11-26: Phase 9 discussion context captured
 
 ## Active Handoff
 
-- Canonical planning is in `~/projects/fablebook`. Phase 9 activation is reviewed on `gsd/v08-fixed-logistify-scenario-bundle` for delivery to `main`. The prior dirty primary and review handoff remain on local recovery refs. See the [checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-11-26.md).
+- Canonical planning is in `~/projects/fablebook` on `main`; the approved Phase 9 activation is merged to `main` through PR #108. The prior dirty primary and review handoff remain preserved on local recovery refs. See the [checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-11-26.md).
 - Phase 8 delivered the compiled, source-cited operator Book through PR #106 with [green hosted CI](https://github.com/szTheory/fablebook/actions/runs/45756117110). v0.7 is archived. The [planning checker prerequisite](https://github.com/szTheory/fablebook/pull/108) enables the new typed Phase 9 entry without modifying legacy owners.
-- INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. BND-01–05 are pending in [REQUIREMENTS.md](REQUIREMENTS.md). The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant.
+- INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. BND-01–05 are pending in [REQUIREMENTS.md](REQUIREMENTS.md). Phase 9 discussion is captured in [09-CONTEXT.md](phases/09-generate-the-fixed-scenario-bundle/09-CONTEXT.md); planning has not started. The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant.
 - The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01 remains Pending with Controls. The v0.7 exception expired at closeout. Preserve the known local `act` stop. The approved bundle remains local development/test scope.
-- **Next action:** `$gsd-discuss-phase 9` defines the render seam and local artifact boundary before planning and building. **Next actor:** Owner to enter Phase 9 discussion.
+- **Next action:** `$gsd-plan-phase 9` turns the approved context into bounded implementation plans. **Next actor:** Owner to start Phase 9 planning.
 
 ## Performance Metrics
 
@@ -171,8 +171,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-11-26T19:06:30.937Z
-**Stopped at:** Phase 9 context gathered on ~/projects/fablebook main; v0.7 Phase 8 delivered via PR #106; v0.8 Phase 9 not yet planned; guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, local act stop preserved; next: -plan-phase 9; next actor: Owner.
+**Last session:** 2026-11-26T19:08:37.715Z
+**Stopped at:** Phase 9 context gathered on ~/projects/fablebook main; v0.7 Phase 8 delivered via PR #106; v0.8 Phase 9 not yet planned; guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, local act stop preserved; next command: gsd-plan-phase 9; next actor: Owner.
 **Resume file:** .planning/phases/09-generate-the-fixed-scenario-bundle/09-CONTEXT.md
 
 Phase 04's three plans and goal verification are complete. The stable consumer repair preserves the old typed-gap bytes and validates both the archived stop generation and active ENV06 generation. Phase 5's four selected EX-177 rows now have the reviewed source/caller facts recorded by discovery and Phase 6; the other 9,712 rows remain unchanged. Package-wide caller closure remains unproven, R1–R8 statuses remain unchanged, R9 was not consumed, and no source body was reread for Phase 6. Candidate remains null, implementation unauthorized, aggregate gate open, legacy digest unresolved, and no automatic follow-on is authorized.
