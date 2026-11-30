@@ -1,7 +1,7 @@
 # Phase 9: Generate the fixed Scenario bundle - Research
 
-**Researched:** 2026-11-30  
-**Domain:** Elixir/Phoenix rendering, local Mix command, deterministic serialization and filesystem containment  
+**Researched:** 2026-11-30
+**Domain:** Elixir/Phoenix rendering, local Mix command, deterministic serialization and filesystem containment
 **Confidence:** HIGH for codebase boundaries; MEDIUM for official Mix/File guidance; MEDIUM overall
 
 <user_constraints>
@@ -185,32 +185,32 @@ This is a planning sketch, not verified implementation; use `Mix.Task.run/1` arg
 ## Common Pitfalls
 
 ### Pitfall 1: Duplicate renderer implementation
-**What goes wrong:** Canvas and bundle show subtly different content.  
-**Why it happens:** Keeping current `scenario_content/1` and building a second bundle-only template.  
-**How to avoid:** Extract the current HEEx once and have both consumers call the same seam.  
+**What goes wrong:** Canvas and bundle show subtly different content.
+**Why it happens:** Keeping current `scenario_content/1` and building a second bundle-only template.
+**How to avoid:** Extract the current HEEx once and have both consumers call the same seam.
 **Warning signs:** Two independently maintained templates or differing golden/Canvas text. [CITED: `docs/adr/0022-static-export-v1x.md`; VERIFIED: `lib/fablebook/book_live.ex:457-499`]
 
 ### Pitfall 2: Unsupported selection reaches code dispatch
-**What goes wrong:** Malformed CLI input can select dynamic code or create atoms.  
-**Why it happens:** Turning supplied strings into function/module atoms.  
-**How to avoid:** Resolve against the compiled Catalog exact-string IDs and fail closed before invocation.  
+**What goes wrong:** Malformed CLI input can select dynamic code or create atoms.
+**Why it happens:** Turning supplied strings into function/module atoms.
+**How to avoid:** Resolve against the compiled Catalog exact-string IDs and fail closed before invocation.
 **Warning signs:** `String.to_atom`, `Module.concat` fed from args, `apply/3` using a value derived from input. [CITED: `docs/adr/0004-no-eval-no-new-atoms.md`; VERIFIED: `lib/fablebook/catalog.ex:43-64`]
 
 ### Pitfall 3: Path prefix/symlink escape or partial output
-**What goes wrong:** An apparently in-root path writes outside the approved ignored directory or leaves partial artifacts after an error.  
-**Why it happens:** Validating raw user text or resolving only the final path when it does not yet exist.  
+**What goes wrong:** An apparently in-root path writes outside the approved ignored directory or leaves partial artifacts after an error.
+**Why it happens:** Validating raw user text or resolving only the final path when it does not yet exist.
 **How to avoid:** Resolve relative `--out` against cwd, canonicalize existing ancestors and the destination, reject symlink/traversal escapes, check containment before side effects, and define safe replacement/staging behavior. [CITED: `https://elixir.hexdocs.pm/1.18.3/File.html`; 09-CONTEXT.md D-07]
 **Warning signs:** Validation after `mkdir_p`, `Path.expand` without symlink checks, or write-as-you-render.
 
 ### Pitfall 4: Bundle leaks incidental runtime context
-**What goes wrong:** Absolute host paths, environment secrets, CSRF/session tokens, or other volatile values end up in artifacts and break determinism.  
-**Why it happens:** Serializing whole assigns, Plug.Conn/session values, raw exception text or environment maps.  
+**What goes wrong:** Absolute host paths, environment secrets, CSRF/session tokens, or other volatile values end up in artifacts and break determinism.
+**Why it happens:** Serializing whole assigns, Plug.Conn/session values, raw exception text or environment maps.
 **How to avoid:** Construct bundle structs only from explicit approved fields; redact synthetic canaries; render with deterministic globals; keep error output generic. [CITED: `docs/adr/0010-llm-context-bundle.md`; context D-08]
 **Warning signs:** Artifacts contain cwd/home strings, `*_SECRET*` canaries, `csrf-token`, `data-phx-*`, timestamps or random CSP nonces.
 
 ### Pitfall 5: Incorrectly claiming source proof or component Contract
-**What goes wrong:** A citation table implies unverified Scenario data is source-grounded, or bundle invents a component Contract from HTML.  
-**Why it happens:** Treating rendered appearance as component declaration or source citation description as an independently verified excerpt.  
+**What goes wrong:** A citation table implies unverified Scenario data is source-grounded, or bundle invents a component Contract from HTML.
+**Why it happens:** Treating rendered appearance as component declaration or source citation description as an independently verified excerpt.
 **How to avoid:** Tie each claim to verified manifest citation identifiers and report missing evidence explicitly; investigate contract declarations before choosing representation. [VERIFIED: `hosts/operator/storybook/operator_book.ex:20-50`, `08-LOGISTIFY-SOURCE.json:1-34`; context Discretion]
 **Warning signs:** Contract fields synthesized from tags/classes or citation rows lacking the locked repo/revision/path/pointer.
 
@@ -340,5 +340,5 @@ Security enforcement is enabled at ASVS level 1 by `.planning/config.json`. [VER
 - Architecture: HIGH — ADR 0022 and current Canvas integration agree on one shared renderer boundary.
 - Pitfalls: HIGH — fixed identity, output root, redaction and production controls are explicit in context/ADRs and current code.
 
-**Research date:** 2026-11-30  
+**Research date:** 2026-11-30
 **Valid until:** 2026-12-30
