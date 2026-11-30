@@ -367,11 +367,12 @@ defmodule OperatorHost.BundleTest do
     [{start, _length}] = Regex.run(~r/<div class="operator-preview"[^>]*>/, body, return: :index)
     fragment = binary_part(body, start, byte_size(body) - start)
 
-    Regex.scan(~r/<\/?div\b[^>]*>/, fragment)
+    Regex.scan(~r/<\/?div\b[^>]*>/, fragment, return: :index)
     |> Enum.map(&hd/1)
-    |> Enum.reduce_while({0, 0}, fn [tag], {depth, position} ->
+    |> Enum.reduce_while({0, 0}, fn {tag_start, tag_length}, {depth, _position} ->
+      tag = binary_part(fragment, tag_start, tag_length)
       next_depth = if String.starts_with?(tag, "</"), do: depth - 1, else: depth + 1
-      next_position = position + byte_size(tag)
+      next_position = tag_start + tag_length
 
       if next_depth == 0 do
         {:halt, {0, next_position}}
