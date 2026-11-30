@@ -68,7 +68,7 @@ defmodule OperatorHost.Bundle do
         "supporting_citations" => ["/flows/1", "/cases/9"]
       }
 
-      contract = %{"status" => "missing", "declaration" => nil}
+      contract = %{"status" => "missing", "declaration" => :null}
       markdown = build_markdown(entry, situation, contract, safe_markup, citations, source)
 
       bundle = %{
