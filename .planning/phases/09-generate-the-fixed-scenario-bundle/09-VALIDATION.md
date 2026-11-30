@@ -21,7 +21,7 @@ created: "2026-11-30"
 | **Full suite command** | `(cd hosts/operator && MIX_ENV=test mix test --warnings-as-errors)` plus `bin/verify_operator_host_prod` |
 | **Estimated runtime** | Target under 2 minutes for focused checks; measure the first run before setting a firm budget |
 
-Run the pinned-source check before bundle rendering. Keep the tests that define public artifact or rendering contracts in a separate PR from the implementation they guard, per ADR 0021. Preserve the existing host integration suite and production reachable-mount negative control.
+Run the pinned-source check before bundle rendering. Apply ADR 0021's path-scoped separation rule: a changed `test/contract/**` guard must not share its PR with `lib/**` or `.github/**`, and a changed `test/planning/**` guard must not share its PR with `.planning/intent/**` or `.planning/REQUIREMENTS.md`. The proposed bundle tests live under `hosts/operator/test/`; preserve the existing host integration suite and production reachable-mount negative control.
 
 ## Sampling Rate
 
@@ -32,19 +32,19 @@ Run the pinned-source check before bundle rendering. Keep the tests that define 
 
 ## Requirement Validation Map
 
-| Requirement | Behavior to prove | Test type | Automated command | Planned evidence |
-|-------------|-------------------|-----------|-------------------|-----------------|
-| BND-01 | Fixed exact compiled identity succeeds; unsupported IDs fail before dynamic dispatch or atom creation | Unit/security | `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors)` | New focused tests; task IDs and threat references are bound after PLAN.md task decomposition |
-| BND-02 | Situation, declared Contract evidence, sanitized rendered markup, pinned citations and browser `not-run` are represented honestly | Golden/source | `bin/verify_logistify_source --check-pinned`; focused bundle test | New artifact golden and explicit source/Contract assertions; investigate the Contract source before choosing representation |
-| BND-03 | Canvas and bundle consume the same presentational renderer while Canvas wrapper/navigation remain intact | Host integration | `(cd hosts/operator && MIX_ENV=test mix test test/operator_host_test.exs --warnings-as-errors)` | Existing host tests plus renderer parity assertion |
-| BND-04 | Identical inputs produce identical bytes; a changed Scenario value changes the render digest | Determinism/golden | `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors)` | New repeated-run, changed-value and text-golden assertions |
-| BND-05 | Synthetic secrets/host paths/session data are excluded; path traversal and symlink escapes are refused; production cannot reach the Book or task | Security/production | `bin/verify_operator_host_prod`; `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors)` | New canary and containment cases plus existing clean production and reachable-mount controls |
+| Requirement | Tasks | Threats | Automated proof |
+|-------------|-------|---------|-----------------|
+| BND-01 | 09-01-01, 09-01-02, 09-03-02 | T-09-01, T-09-09 | 09-01-01's real CLI invocation and `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_boundary)` prove fixed selection, output and argument rejection. |
+| BND-02 | 09-01-01, 09-01-02, 09-02-01, 09-02-02 | T-09-03, T-09-04, T-09-06 | `bin/verify_logistify_source --check-pinned` plus the focused suite prove situation, sanitized markup, claim pointers and browser `not-run`. Run `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_contract)` after the Contract decision. |
+| BND-03 | 09-01-01, 09-01-02, 09-02-02, 09-03-02 | T-09-05, T-09-09 | `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs test/operator_host_test.exs --warnings-as-errors)` checks renderer parity and preserves Canvas wrapper, navigation and existing host assertions. |
+| BND-04 | 09-02-03, 09-03-02 | T-09-07, T-09-09 | `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_reproducibility)` proves identical bytes, digest sensitivity and exact Markdown golden. |
+| BND-05 | 09-01-01, 09-01-02, 09-03-01, 09-03-02 | T-09-02, T-09-03, T-09-08, T-09-09 | The focused bundle tests exercise synthetic canaries, traversal and symlink refusal. `bin/verify_operator_host_prod` and `FABLEBOOK_FLOOR=1 bin/verify_operator_host_prod` prove clean production exclusion and retain the reachable-mount rejection control. |
 
-The planner must replace the phase-level mapping above with the final plan/task IDs and unique `T-09-NN` threat references before plan review. Every runnable command in PLAN.md must also name its observable failure signal with a sibling `<fails_when>` element.
+Each runnable command in PLAN.md names its observable failure signal with a sibling `<fails_when>` element.
 
 ## Wave 0 Requirements
 
-- [ ] Add the fixed-identity, rejection, artifact-shape and renderer-parity contract tests and text golden in a test-only delivery boundary, before implementation changes that they guard.
+- [ ] Capture the failing CLI baseline in 09-01-01, add focused host coverage in 09-01-02, and build the Contract assertions and text golden in 09-02-02 and 09-02-03. These checks live in `hosts/operator/test/` under the path-scoped rule above.
 - [ ] Trace the declared component Contract's source of truth; do not derive it from rendered HTML. Keep any absent evidence explicit and preserve the owner decision boundary in the plan.
 - [ ] Reuse existing ExUnit, pinned-source verifier, production checker and dependency set; add no package or Node requirement.
 - [ ] Cover symlink/traversal, synthetic redaction canaries, deterministic repeat runs and changed-value digest behavior.
@@ -52,6 +52,12 @@ The planner must replace the phase-level mapping above with the final plan/task 
 ## Manual-Only Verifications
 
 Browser checks are intentionally `not-run` for this no-browser bundle. No browser capture, screenshots, ARIA scan, visual baseline or adopter dogfood is part of Phase 9.
+
+## Planning Review Record
+
+- On 2026-11-30, the independent plan review passed with no blockers or warnings. All five requirements and nine context decisions map to the three plans; command records are attached to the matching verifications.
+- This records plan readiness only. No implementation tests or application checks ran. BND-02 remains incomplete until the blocking owner decision in Plan 09-02 resolves the declared component Contract.
+- The canonical handoff and unchanged safety stops are recorded in [STATE.md](../../STATE.md). Next command: `$gsd-execute-phase 9`; next actor: Owner.
 
 ## Validation Sign-Off
 

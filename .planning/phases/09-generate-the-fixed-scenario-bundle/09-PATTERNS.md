@@ -1,8 +1,8 @@
 # Phase 9: Generate the fixed Scenario bundle - Pattern Map
 
 **Mapped:** 2026-11-30
-**Files analyzed:** 8 new or modified source/test artifacts
-**Analogs found:** 6 / 8
+**Files analyzed:** 10 new or modified source/test artifacts
+**Analogs found:** 7 / 10
 
 ## File Classification
 
@@ -10,14 +10,16 @@
 |-------------------|------|-----------|----------------|---------------|
 | lib/fablebook/render.ex | component / renderer | transform | lib/fablebook/book_live.ex:457-499 | exact presentation behavior |
 | lib/fablebook/book_live.ex | component / LiveView adapter | request-response | same file:194-205, 292-313 | exact |
-| lib/fablebook/bundle.ex | utility / serializer | transform, batch, file-I/O | none | no analog |
-| hosts/operator/lib/mix/tasks/fablebook.bundle.ex | utility / Mix command | request-response, file-I/O | hosts/operator/mix.exs:30-38; bin/verify_operator_host_prod:64-84 | partial boundary only; no task analog |
+| lib/fablebook/error.ex | model / domain error value | request-response | none | no analog |
+| hosts/operator/storybook/mix/tasks/fablebook.bundle.ex | utility / Mix command | request-response, file-I/O | hosts/operator/mix.exs:30-38; bin/verify_operator_host_prod:64-84 | partial boundary only; no task analog |
+| hosts/operator/mix.exs | config / build source paths | batch | hosts/operator/mix.exs:30-38 | exact |
 | hosts/operator/storybook/operator_book.ex | model / fixed Scenario declaration | transform | same file:24-49 | role-match; no Contract declaration |
+| hosts/operator/storybook/operator_bundle.ex | service / bundle orchestrator | transform, batch, file-I/O | none | no analog |
 | hosts/operator/test/bundle_test.exs | test | request-response, file-I/O | hosts/operator/test/operator_host_test.exs:136-155, 520-633 | role-match |
 | hosts/operator/test/fixtures/bundles/failed_shipment.md (proposed golden location) | test fixture | batch / expected artifact | test/contract/prod_guard_message_test.exs:14-24 | exact snapshot pattern |
 | bin/verify_operator_host_prod | test / production-boundary verifier | batch | same file:64-84 | exact |
 
-The task path above is the location suggested by RESEARCH.md. Its production placement needs resolution: the current host compiles all of lib/ in prod, while the locked phase boundary excludes the bundle entry point from prod. Put the task in a source path compiled only for dev/test, or otherwise prove that its Mix task module is absent in prod. Do not rely on a runtime MIX_ENV check alone to establish compile-time exclusion.
+The current 09-01 plan places the task in the host storybook tree, and 09-03 restricts that source path to dev/test while preserving production lib paths. Keep the task absent from prod as the plan's explicit module-load checks require; a runtime MIX_ENV check alone is not compile-time exclusion.
 
 The golden filename is not fixed upstream; use a stable tracked fixture path under the operator host test tree. The Bundle and task modules have no current implementation analogs in the tracked source.
 
@@ -138,15 +140,21 @@ end
 
 The Mix task should mirror the Catalog resolution boundary, but with the locked fixed IDs. The Catalog's module/function references come from the compiled Book; do not translate command arguments into atoms or modules. Its exact string API is implemented in lib/fablebook/catalog.ex:43-50.
 
-### lib/fablebook/bundle.ex (utility / serializer, transform and file-I/O)
+### lib/fablebook/error.ex (model / domain error value, request-response)
 
 **Analog:** none found.
 
-No tracked module currently constructs a context bundle, writes deterministic Markdown/JSON artifacts, or validates canonical output containment. Treat this as a new explicit projection: approved Scenario fields, source-manifest citations, declared Contract status, sanitized renderer output, and not-run browser checks. Do not serialize the whole Canvas assigns or host connection/session state. Use the accepted ADR 0010 schema and deterministic ordering; keep path validation before output side effects per D-07.
+The plan requires a small %Fablebook.Error{type, message, details} value for render failures, using the existing :invalid_scenario and :render_failed types. No tracked core module defines a domain error struct or exception to copy. OperatorHost.ErrorHTML is an HTTP template renderer, not an error value model. Keep the new type narrow and consistent with the closed error vocabulary in docs/domain/DOMAIN-MODEL.md:42-45.
+
+### Unselected research option: lib/fablebook/bundle.ex (not in the current plans)
+
+**Analog:** none found.
+
+This was a research-suggested core serializer module, but the current plans place bundle orchestration in hosts/operator/storybook/operator_bundle.ex. No tracked module currently constructs a context bundle, writes deterministic Markdown/JSON artifacts, or validates canonical output containment. This path is therefore not classified as planned work. If a future design selects it, project only approved Scenario fields, source-manifest citations, declared Contract status, sanitized renderer output, and not-run browser checks; do not serialize Canvas assigns or host connection/session state.
 
 Fablebook.Catalog is the trusted identity boundary, not a serialization precedent. There is no implementation of Fablebook.Bundle in the tracked core library despite the domain model naming that bounded context.
 
-### hosts/operator/lib/mix/tasks/fablebook.bundle.ex (utility / Mix command, request-response and file-I/O)
+### hosts/operator/storybook/mix/tasks/fablebook.bundle.ex (utility / Mix command, request-response and file-I/O)
 
 **Analog:** no local Mix task found. The closest boundary examples are hosts/operator/mix.exs and bin/verify_operator_host_prod.
 
@@ -176,7 +184,13 @@ production_output="$(cd -- "$host_dir" && FABLEBOOK_OPERATOR_SECRET_KEY_BASE="$(
   fail "the host production build retained Book code, routes, or adapter packages"
 ~~~
 
-The current prod source path always includes lib/, so the suggested lib/mix/tasks location would compile the new entrypoint into prod unless the implementation changes the placement or compile boundary. Extend the existing production probe to assert the bundle task cannot be loaded if it is meant to be absent, and retain the reachable-mount negative control at lines 72-84. Keep the --out argument required and resolve relative paths from the task's current working directory.
+The current plan places the Mix task under storybook and restricts that source path to dev/test in hosts/operator/mix.exs. Extend the existing production probe to assert the bundle task cannot be loaded, and retain the reachable-mount negative control at lines 72-84. Keep the --out argument required and resolve relative paths from the task's current working directory.
+
+### hosts/operator/mix.exs (config / build source paths, batch)
+
+**Analog:** the existing environment-specific path configuration in the same file
+
+The planned change keeps the existing production lib path while restricting storybook compilation to dev/test. The current elixirc_paths/1 clauses at hosts/operator/mix.exs:30-38 are the direct pattern: prod returns only lib (or the controlled lib-plus-unguarded path), and non-prod adds storybook. Preserve that separation while ensuring both the Book and bundle modules are absent from a clean production build.
 
 ### hosts/operator/storybook/operator_book.ex (model / fixed Scenario declaration, transform)
 
@@ -224,6 +238,12 @@ end
 ~~~
 
 The current Fablebook.Story macro accepts but ignores _opts (lib/fablebook/story.ex:10-15) and records only Scenario id, function, arity, and metadata (lines 18-27). The selected map has no declared component Contract. Pattern-match only the fixed data/citation declaration here; first locate an existing declared Contract elsewhere. If none exists, plan a minimal explicit declaration, and keep missing evidence visible. Never derive a Contract from rendered HTML.
+
+### hosts/operator/storybook/operator_bundle.ex (service / bundle orchestrator, transform, batch and file-I/O)
+
+**Analog:** none found.
+
+The current plans assign this host-local service to resolve the fixed compiled identity, invoke the selected Scenario, incorporate the approved source/Contract/render evidence, serialize both artifacts, and enforce contained publication. No tracked module currently owns that bundle pipeline. The closest adjacent file, hosts/operator/storybook/operator_book.ex:5-13 and 24-49, only declares the fixed Book and Scenario data/citations; it is an input to the new service, not an analog for its orchestration or file-I/O.
 
 ### hosts/operator/test/bundle_test.exs (test, request-response and file-I/O)
 
@@ -388,8 +408,9 @@ Resolve a fixture relative to __DIR__, read it as bytes, and compare the generat
 
 | File | Role | Data Flow | Reason |
 |------|------|-----------|--------|
-| lib/fablebook/bundle.ex | utility / serializer | transform, batch, file-I/O | No tracked bundle serializer or canonical output writer exists. |
-| hosts/operator/lib/mix/tasks/fablebook.bundle.ex | utility / Mix command | request-response, file-I/O | No tracked project Mix task implementation exists; only host compile-path and script verification controls are analogs. |
+| lib/fablebook/error.ex | model / domain error value | request-response | No tracked Fablebook domain error struct or exception exists; the host ErrorHTML module renders HTTP pages and has a different role. |
+| hosts/operator/storybook/mix/tasks/fablebook.bundle.ex | utility / Mix command | request-response, file-I/O | No tracked project Mix task implementation exists; only host compile-path and script verification controls are analogs. |
+| hosts/operator/storybook/operator_bundle.ex | service / bundle orchestrator | transform, batch, file-I/O | First host-local service to combine fixed selection, source/render projection, deterministic serialization, and contained publication. |
 
 There is also no current declared Contract in the inspected Story macro or selected Scenario. Keep the Contract source investigation bounded and explicit before deciding whether operator_book.ex needs a declaration change.
 
