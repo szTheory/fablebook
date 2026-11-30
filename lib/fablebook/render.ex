@@ -4,6 +4,7 @@ defmodule Fablebook.Render do
   use Phoenix.Component
 
   alias Fablebook.Error
+  alias Phoenix.HTML.Safe
 
   @type purpose :: :canvas | :bundle
 
@@ -19,7 +20,7 @@ defmodule Fablebook.Render do
       true ->
         try do
           markup = operator_content(%{scenario: scenario})
-          {:ok, Phoenix.HTML.Safe.to_iodata(markup)}
+          {:ok, Safe.to_iodata(markup)}
         rescue
           _ -> {:error, error(:render_failed, "Scenario rendering failed")}
         end
