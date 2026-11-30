@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.8",
+  "milestone": "v0.8 — Fixed Logistify Scenario Bundle",
   "phases": [
     {
       "number": "9",
@@ -11,8 +11,8 @@
   ],
   "next": {
     "command": "$gsd-progress --next",
-    "label": "Advance to the next step (plan phase 9)",
-    "reason": "Phase 1 of 1 — needs a plan"
+    "label": "Advance to the next step",
+    "reason": "Phase 1 of 1 · 0% · executing"
   },
-  "updated_at": "2026-11-26T19:08:51.674Z"
+  "updated_at": "2026-11-30T18:05:13.998Z"
 }

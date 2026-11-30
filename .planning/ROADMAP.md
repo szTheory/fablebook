@@ -1,4 +1,6 @@
-# Roadmap: v0.8 Fixed Logistify Scenario Bundle
+# Roadmap: Fablebook
+
+## v0.8 — Fixed Logistify Scenario Bundle
 
 **Milestone key:** fixed-book-bundle
 
@@ -31,7 +33,7 @@ A developer can generate one deterministic, cited no-browser context bundle for 
 
 **Plans:**
 **Wave 1**
-- [ ] 09-01-PLAN.md
+- [x] 09-01-PLAN.md
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 09-02-PLAN.md
@@ -45,7 +47,7 @@ A developer can generate one deterministic, cited no-browser context bundle for 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 9. Generate the fixed Scenario bundle | 0/3 | Ready to execute | — |
+| 9. Generate the fixed Scenario bundle | 1/3 | Ready to execute | — |
 
 ## Completed milestones
 
