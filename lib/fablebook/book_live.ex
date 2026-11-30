@@ -201,7 +201,13 @@ defmodule Fablebook.BookLive do
         <%= if match?(%Phoenix.LiveView.Rendered{}, @scenario_result) do %>
           {@scenario_result}
         <% else %>
-          <.scenario_content scenario={@scenario_result} />
+          <%= case render_scenario_content(@scenario_result) do %>
+            <% {:ok, markup} -> %>
+              {markup}
+
+            <% {:error, _error} -> %>
+              <.unavailable_state book_info={@book_info} />
+          <% end %>
         <% end %>
       </div>
       <main :if={@unavailable} class="unavailable-page">
@@ -454,47 +460,10 @@ defmodule Fablebook.BookLive do
     """
   end
 
-  defp scenario_content(assigns) do
-    ~H"""
-    <div class="operator-preview" data-screen={@scenario.id}>
-      <main>
-        <article class="operator-content">
-          <header class="preview-header">
-            <p class="preview-brand">Logistify — dispatcher console</p>
-            <h1>{@scenario.title}</h1>
-            <p class="status-word">{@scenario.status}</p>
-          </header>
-
-          <p :if={@scenario.summary} class="preview-summary">{@scenario.summary}</p>
-
-          <dl class="record-facts">
-            <div :for={fact <- @scenario.facts}>
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-            </div>
-          </dl>
-
-          <p :if={@scenario.facts == []} class="empty-scenario">
-            No source-backed details are available for this screen.
-          </p>
-
-          <section
-            :if={@scenario.action != []}
-            class="illustrative-actions"
-            aria-label="Illustrative actions"
-          >
-            <h2>Illustrative actions</h2>
-            <span :for={action <- @scenario.action} class="illustrative-action">
-              Illustrative: {action}
-            </span>
-          </section>
-        </article>
-      </main>
-
-      <footer class="illustrative-notice" role="contentinfo">
-        Illustrative records and actions · no live dispatch or external changes.
-      </footer>
-    </div>
-    """
+  defp render_scenario_content(scenario) do
+    case Fablebook.Render.render(scenario, %{}, :canvas) do
+      {:ok, markup} -> {:ok, Phoenix.HTML.raw(IO.iodata_to_binary(markup))}
+      {:error, %Fablebook.Error{} = error} -> {:error, error}
+    end
   end
 end
