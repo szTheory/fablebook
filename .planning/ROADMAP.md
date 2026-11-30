@@ -29,7 +29,15 @@ A developer can generate one deterministic, cited no-browser context bundle for 
 3. Two clean runs give byte-identical artifacts and a changed Scenario value changes the render digest. A text golden verifies the artifact shape. (BND-04)
 4. Synthetic sensitive inputs are excluded and attempted writes outside the approved local destination are rejected. Existing dev/test and clean production checks continue to demonstrate the operator Book’s environment boundary, including the production reachable-mount control. (BND-05)
 
-**Plans:** Defined after Phase 9 discussion.
+**Plans:**
+**Wave 1**
+- [ ] 09-01-PLAN.md
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 09-02-PLAN.md
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 09-03-PLAN.md
 
 **Verification:** Run source pin and focused checks first. Verify content parity, determinism, redaction, containment and production exclusion locally and on the required hosted lanes. Use source-cited demo data for local output and keep public artifacts within their approved content boundary. See [verification policy](VERIFICATION.md) and [scoped requirements](REQUIREMENTS.md).
 
@@ -37,7 +45,7 @@ A developer can generate one deterministic, cited no-browser context bundle for 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 9. Generate the fixed Scenario bundle | 0/0 | Ready for discussion | — |
+| 9. Generate the fixed Scenario bundle | 0/3 | Ready to execute | — |
 
 ## Completed milestones
 
