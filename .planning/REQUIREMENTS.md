@@ -50,4 +50,18 @@ Requirements for the bounded Story Model and Catalog milestone. Each retains its
 
 ## Traceability
 
-The roadmapper fills the phase mapping after the owner approves the proposed roadmap.
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| CORE-01 | Phase 10 | Pending |
+| CORE-02 | Phase 10 | Pending |
+| CORE-03 (partial) | Phase 10 | Pending |
+| CORE-04 | Phase 10 | Pending |
+| CORE-05 | Phase 10 | Pending |
+| CORE-06 | Phase 10 | Pending |
+| CORE-07 | Phase 10 | Pending |
+| TEL-01 | Phase 10 | Pending |
+| TEL-02 | Phase 10 | Pending |
+| TEL-03 | Phase 10 | Pending |
+| PERF-01 | Phase 10 | Pending |
+| COMPAT-01 | Phase 10 | Pending |
+| REG-01 | Phase 10 | Pending |
