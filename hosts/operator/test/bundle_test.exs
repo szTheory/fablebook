@@ -104,8 +104,15 @@ defmodule OperatorHost.BundleTest do
     assert bundle["contract"] == Fablebook.Render.operator_contract()
     assert bundle["render_digest"] == digest(bundle["markup"])
     assert bundle["files"] == %{"markdown" => "BUNDLE.md", "json" => "bundle.json"}
-    assert bundle["checks"]["browser"] == "not-run"
-    assert bundle["checks"]["reproducibility"] == "not-run"
+    assert bundle["checks"] == %{
+             "source_verification" => "pass",
+             "uncaptured_evidence" => "not-run",
+             "stale_evidence" => "not-run",
+             "browser" => "not-run",
+             "reproducibility" => "not-run"
+           }
+    assert bundle["est_tokens"] == div(byte_size(first_markdown) + 3, 4)
+    assert bundle["est_tokens"] <= 3_000
     assert String.ends_with?(first_markdown, "\n")
   end
 
