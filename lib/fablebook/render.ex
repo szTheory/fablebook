@@ -97,7 +97,8 @@ defmodule Fablebook.Render do
       </main>
 
       <footer class="illustrative-notice" role="contentinfo">
-        Illustrative records and actions · no live dispatch or external changes.
+        The Logistify name is a fictional demo name and is not cleared for real-world use.
+        Records and actions are illustrative; no live dispatch or external changes.
       </footer>
     </div>
     """
