@@ -223,3 +223,9 @@ Plan 09-01 is complete. Plans 09-02 and 09-03 remain unfinished. Preserve the ex
 
 - Summary file exists at the plan output path.
 - All task commits and wave-1 gate fixes are ancestors of the current checkout head `bf533b2`.
+
+## Post-review updates — 2026-12-01
+
+- The source-only UI review found that the Canvas needed the explicit fictional and uncleared Logistify notice required by D-02. The shared renderer now includes it, and the bundle parity plus operator host view tests assert the wording (`b296a81`, `28ada32`, `cb96d98`).
+- The follow-up UI review confirms the disclosure is present; remaining color, font, spacing, and copy-polish observations are advisory. Browser checks remain `not-run` by phase decision.
+- The later source review also found and fixed duplicate source-pointer overwrites in the bundle projection (`d19c8c3`); the regression test rejects duplicates before artifact construction.
