@@ -34,7 +34,7 @@
 
 `.github/workflows/ci.yml:43-52,74-87` runs operator-host bundle/navigation tests and production exclusion checks in both core and floor jobs; the floor job also compiles the core project with the floor lock. The broader product requirement mentions a `ComponentInfo` contract on floor/latest/canary, but no such adapter/test currently exists and current workflow does not expose a canary job in the inspected section. Do not infer canary support from the ADR alone.
 
-**Version-floor discrepancy:** ADR 0007 says the Phoenix dependency is open from 1.8.9 and names 1.8.9 as the floor, while current root `mix.exs` and both root lockfiles use a minimum/running version of 1.8.17. LiveView still starts at 1.2.9. For the selected implementation, preserve the current code/lock/CI compatibility envelope; update ADR wording only if the owner-selected policy changes.
+**Compatibility policy reconciliation:** The full product register and ADR 0007 retain historical Phoenix 1.8.9 wording, but the later owner authorization INT-20261121-03 explicitly raised the Phoenix minimum and both core/floor locks to 1.8.17 for security. Current `mix.exs`, `mix.lock`, `mix.floor.lock`, Phase 8 roadmap and that intent agree. Preserve Phoenix >=1.8.17 and the existing lock pins in this milestone; do not roll them back to 1.8.9. Separately, the COMPAT-01 requirement still calls for the `ComponentInfo` contract on floor, latest and LiveView canary, but the inspected CI currently has only core/floor host lanes and no canary contract. Keep that gap visible for Phase 10 planning.
 
 ## Dependency decision
 
@@ -70,4 +70,5 @@ Those are existing commands and lane patterns, not checks run for this research 
 - `hosts/operator/mix.exs:4-52`, `hosts/operator/mix.lock`.
 - `.github/workflows/ci.yml:43-87`.
 - `docs/adr/0007-version-floors.md`, `docs/adr/0018-dependency-budget.md`, `docs/adr/0008-catalog-discovery-and-ids.md`, `docs/adr/0015-performance-gates.md`, `docs/adr/0016-telemetry-and-errors.md`.
+- `.planning/intent/sources/2026-11-21-03-authorize-phoenix-security-pin-update.md` (supersedes the historical Phoenix 1.8.9 floor wording with Phoenix >=1.8.17).
 - Current implementation: `lib/fablebook/story.ex`, `lib/fablebook/catalog.ex`, `lib/fablebook/book_live.ex`, `lib/fablebook/router.ex`.

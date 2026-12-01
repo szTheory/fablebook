@@ -11,7 +11,7 @@ Fablebook is a Phoenix LiveView library with a local operator Book for inspectin
 
 The owner selected the bounded Story Model and Catalog increment, proposed as v0.9 and global Phase 10. Build on compiled Elixir metadata and a deterministic Catalog; add no package dependency, runtime evaluator, registry process, or new renderer. The increment should add typed subject/tier declarations, stable Story/Scenario identity, component inventory and honest Unstoried entries, actionable validation, and the accepted reload/reflection contracts while retaining the working Book, stable navigation, Canvas/bundle path, and production exclusion.
 
-The main risks are scope drift into the later render-seam/Controls work, regressions to the owner-approved navigation and fixed bundle security properties, and treating old evidence as a current check. Phase 8 browser observations were accepted for that phase, but Phase 9 browser checks were not run and the old browser evidence is stale for current source. Preserve the open guard and other safety stops. Reconcile the reported Phoenix-floor discrepancy during planning; do not silently change package versions or widen scope.
+The main risks are scope drift into the later render-seam/Controls work, regressions to the owner-approved navigation and fixed bundle security properties, and treating old evidence as a current check. Phase 8 browser observations were accepted for that phase, but Phase 9 browser checks were not run and the old browser evidence is stale for current source. Preserve the open guard and other safety stops. The Phoenix 1.8.17 minimum is explicitly authorized by INT-20261121-03 and supersedes the older 1.8.9 requirement wording; do not roll it back or change package versions in this milestone.
 
 ## Key Findings
 
@@ -26,7 +26,7 @@ Keep the current Elixir/Phoenix codebase and use existing compile-time module me
 - Phoenix HTML and ExUnit — use the existing HEEx path and contract-test support; no new test framework is indicated.
 - Existing Telemetry and Nimble Options — reuse only where the selected error/event contracts need them; keep Fablebook emit-only with no attached handlers. [STACK.md](STACK.md#L15-L29)
 
-**Compatibility fact and open discrepancy:** Current project constraints and locks use Phoenix 1.8.17 and LiveView floor 1.2.9; Elixir is declared as ~> 1.18. ADR 0007 reportedly names Phoenix 1.8.9 as the floor, while current mix constraints and checked locks use 1.8.17. Preserve the current code/lock/CI envelope until the owner-approved policy is reconciled. Do not silently change pins or claim the older floor is covered. Current CI does not establish a ComponentInfo canary contract. [STACK.md](STACK.md#L31-L37)
+**Compatibility fact:** Current project constraints and locks use Phoenix 1.8.17 and LiveView floor 1.2.9; Elixir is declared as ~> 1.18. The later owner authorization INT-20261121-03 raises Phoenix to >=1.8.17 in both core and floor lanes for security, superseding the historical Phoenix 1.8.9 wording in COMPAT-01. Preserve the current code/lock/CI envelope; do not restore 1.8.9. Current CI does not establish a ComponentInfo canary contract. [STACK.md](STACK.md#L31-L37) [INT-20261121-03](../../intent/sources/2026-11-21-03-authorize-phoenix-security-pin-update.md)
 
 ### Expected Features
 
@@ -132,7 +132,7 @@ Needs focused implementation research during Phase 10 planning:
 - Add/delete discovery and whether an already-open LiveView refreshes on host reload.
 - Exact deterministic Catalog performance measurement and which 5,000-Scenario gates are required for this bounded catalog.
 - Exact telemetry event/error catalogue and privacy-safe fields.
-- Phoenix 1.8.9 versus 1.8.17 floor wording reconciliation.
+- Preserve the owner-approved Phoenix >=1.8.17 security floor from INT-20261121-03; the historical COMPAT-01 text still says 1.8.9. The remaining compatibility gap is the absent `ComponentInfo` contract and LiveView canary CI lane.
 
 Standard patterns with existing coverage: compile-time modules and exact-string route resolution; focused ExUnit host/bundle suites; shared Canvas/bundle renderer assertions; production exclusion verifier; core/floor delivery lanes.
 
@@ -140,16 +140,16 @@ Standard patterns with existing coverage: compile-time modules and exact-string 
 
 | Area | Confidence | Notes |
 |---|---|---|
-| Stack | HIGH for current dependencies and lanes; MEDIUM for future ComponentInfo support | Confirmed by project constraints, locks and CI inspection; Phoenix floor wording conflicts with ADR 0007. |
+| Stack | HIGH for current dependency floor and lanes; MEDIUM for future ComponentInfo support | The later owner-approved Phoenix 1.8.17 security minimum supersedes the historical 1.8.9 text. Current locks and CI are confirmed; canary contract support is absent. |
 | Features | MEDIUM-HIGH | Current gaps and previous delivery receipts are concrete; the target model is not implemented and some legacy criterion scope must be made measurable. |
 | Architecture | HIGH for current source and shipped behavior; MEDIUM for the target | Existing pipeline is directly traced, while the generalized catalog/reflection design is still recommendation. |
 | Pitfalls | HIGH for named automated coverage and recorded safety stops; MEDIUM for current visual state | Phase 8 accepted browser evidence is stale for current source; Phase 9 browser check is not-run. |
 
-**Overall confidence:** MEDIUM. Current implementation and delivery state are well evidenced; the target catalog contract, canary reflection, live reload behavior, current browser state, and Phoenix floor policy need planning-time resolution.
+**Overall confidence:** MEDIUM. Current implementation and delivery state are well evidenced; the target catalog contract, canary reflection, live reload behavior, and current browser state need planning-time resolution. Phoenix 1.8.17 is the authorized floor.
 
 ### Gaps to Address
 
-- Reconcile the 1.8.9 ADR floor claim against current Phoenix 1.8.17 constraints and lockfiles before any version-policy edit.
+- Preserve the owner-approved Phoenix 1.8.17 minimum in INT-20261121-03; do not restore the obsolete 1.8.9 floor text as dependency policy.
 - Determine how to prove the ComponentInfo canary criterion; current CI has no such contract.
 - Verify the open-LiveView reload behavior rather than assuming that rebuilding on a later route is sufficient.
 - Select the exact performance and telemetry acceptance tests before calling legacy Phase 3 criterion 5 complete.
