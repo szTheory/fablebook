@@ -5,7 +5,9 @@ defmodule OperatorHost.BundleTest do
   @endpoint OperatorHost.Endpoint
   @selector "operator/dispatcher_recovery/failed_shipment"
   @canvas_path "/admin/dev/fablebook/canvas/operator/dispatcher_recovery/failed_shipment"
+  @repo_root Path.expand("../../..", __DIR__)
   @approved_root Path.expand("../../../_build/operator_host/bundles", __DIR__)
+  @bundle_golden Path.expand("fixtures/bundles/failed_shipment.md", __DIR__)
   @source_manifest Path.expand(
                      "../../../.planning/milestones/v0.7-phases/08-first-inspectable-book-and-local-host-path/08-LOGISTIFY-SOURCE.json",
                      __DIR__
@@ -67,6 +69,60 @@ defmodule OperatorHost.BundleTest do
     assert markdown =~ "Compiled operator Scenario data used by the shared presentational fragment."
     assert markdown =~ "Declared slots: none."
     refute markdown =~ "BND-02 remains pending"
+  end
+
+  @tag :bundle_reproducibility
+  test "two clean destinations reproduce the reviewed Markdown and JSON bytes" do
+    first_output = output_dir()
+    second_output = output_dir()
+    invoke_bundle(first_output)
+    invoke_bundle(second_output)
+
+    first_markdown = first_output |> Path.join("BUNDLE.md") |> File.read!()
+    second_markdown = second_output |> Path.join("BUNDLE.md") |> File.read!()
+    expected_markdown = File.read!(@bundle_golden)
+    first_json = first_output |> Path.join("bundle.json") |> File.read!()
+    second_json = second_output |> Path.join("bundle.json") |> File.read!()
+    bundle = :json.decode(first_json)
+
+    assert first_markdown == expected_markdown, """
+    The bundle Markdown differs from #{Path.relative_to(@bundle_golden, @repo_root)}.
+
+    Actual:
+    #{first_markdown}
+    Expected:
+    #{expected_markdown}
+    """
+
+    assert first_markdown == second_markdown
+    assert first_json == second_json
+    assert bundle["contract"] == Fablebook.Render.operator_contract()
+    assert bundle["render_digest"] == digest(bundle["markup"])
+    assert bundle["files"] == %{"markdown" => "BUNDLE.md", "json" => "bundle.json"}
+    assert bundle["checks"]["browser"] == "not-run"
+    assert bundle["checks"]["reproducibility"] == "not-run"
+    assert String.ends_with?(first_markdown, "\n")
+  end
+
+  @tag :bundle_reproducibility
+  test "a changed Scenario value changes sanitized markup and render digest" do
+    scenario = selected_scenario()
+    [first_fact | rest] = scenario.facts
+
+    changed_scenario = %{
+      scenario
+      | facts: [%{first_fact | value: first_fact.value <> " (changed)"} | rest]
+    }
+
+    original_result = render_evidence(scenario)
+    changed_result = render_evidence(changed_scenario)
+
+    assert {:ok, original} = original_result
+    assert {:ok, changed} = changed_result
+    assert original.markup != changed.markup
+    assert original.render_digest == digest(original.markup)
+    assert changed.render_digest == digest(changed.markup)
+    refute original.render_digest == changed.render_digest
   end
 
   @tag :bundle_boundary
@@ -395,6 +451,14 @@ defmodule OperatorHost.BundleTest do
     {:ok, catalog} = Fablebook.Catalog.build(OperatorHost.Book)
     {:ok, entry} = Fablebook.Catalog.resolve(catalog, "operator", "dispatcher_recovery", "failed_shipment")
     entry
+  end
+
+  defp render_evidence(scenario) do
+    if function_exported?(OperatorHost.Bundle, :render_evidence, 1) do
+      apply(OperatorHost.Bundle, :render_evidence, [scenario])
+    else
+      {:error, :render_evidence_unavailable}
+    end
   end
 
   defp source_manifest, do: @source_manifest |> File.read!() |> :json.decode()
