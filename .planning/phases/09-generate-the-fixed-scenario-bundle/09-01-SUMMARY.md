@@ -18,7 +18,7 @@ actuals:
   tasks: 2
   commits: 4
 plan_head_before: 1270a6f8c894c0c84135cb542c7baa07d9800c55
-plan_head_after: 5d1ec0c165a307bb9b7c4be32635ece556823230
+plan_head_after: bf533b2697ff8541a141bd518ed8ce0d86ec38ca
 
 tech-stack:
   added: []
@@ -115,11 +115,15 @@ status: complete
 - Focused boundary suite: 7 passed, 3 excluded.
 - Bundle plus existing operator host suite: 29 passed.
 - The JSON-null regression had verified RED evidence (`RED_EVIDENCE_OK`) before the `:null` fix; the final focused and full suites passed.
+- At `bf533b2`, `MIX_ENV=test mix ci` passed: 468 tests passed, 10 excluded, and the strict compile, Credo, xref, and docs checks were clean.
+- The exact CI source preparation passed, including source-fetcher and verifier self-tests plus pinned-source verification. The operator host suite passed 19 tests, and `bin/verify_operator_host_prod` passed.
+- `bin/planning_health --stage execute --phase 9` passed after the gate fixes. The UI safety gate correctly reported no frontend files or UI spec for this phase.
 
 ## Task Commits
 
 1. **Task 1: Generate an inspectable bundle through the real compiled Scenario and Canvas renderer** — `668d429` (`feat`).
 2. **Task 2: Exercise selection, evidence, Canvas parity and denied output paths** — `2f283af` (`test`, verified RED), `e516ee1` (`fix`, GREEN), and `5d1ec0c` (`test`, corrected Canvas fragment extraction).
+3. **Wave-1 gate fixes** — `500e46e` (explicit Phoenix HTML Safe alias for strict Credo) and `bf533b2` (serialize the live planning-state ownership check).
 
 ## Files Created/Modified
 
@@ -129,6 +133,7 @@ status: complete
 - `hosts/operator/storybook/operator_bundle.ex` — fixed source verification, safe projection, sanitizer, stable serialization, and staged publication.
 - `hosts/operator/storybook/mix/tasks/fablebook.bundle.ex` — fixed Mix task argument and environment boundary.
 - `hosts/operator/test/bundle_test.exs` — host behavior, output boundary, privacy, and Canvas parity coverage.
+- `test/planning/planning_state_test.exs` — serialize the test that reads the live planning directory tree.
 
 ## Decisions Made
 
@@ -172,17 +177,35 @@ status: complete
 - **Verification:** Focused parity check and full 29-test suite passed.
 - **Committed in:** `5d1ec0c`.
 
+**5. [Rule 1 - Build gate] Use an explicit Phoenix HTML Safe alias**
+- **Found during:** Full `mix ci` Credo check.
+- **Issue:** Credo rejected the nested-module alias used for `Phoenix.HTML.Safe`.
+- **Fix:** Add `alias Phoenix.HTML.Safe` and call `Safe.to_iodata/1`.
+- **Files modified:** `lib/fablebook/render.ex`.
+- **Verification:** Strict Credo and the full root CI suite passed.
+- **Committed in:** `500e46e`.
+
+**6. [Rule 1 - Test isolation] Serialize the live planning-state check**
+- **Found during:** Clean-checkout full-suite run.
+- **Issue:** The async ownership test could inspect `.planning/phases` while another suite temporarily installed read-only evidence symlinks there.
+- **Fix:** Run the planning-state test module synchronously so it checks the stable workspace after those aliases are removed.
+- **Files modified:** `test/planning/planning_state_test.exs`.
+- **Verification:** The planning tests passed, and the full 468-test root suite passed.
+- **Committed in:** `bf533b2`.
+
 ### Plan Sequencing Note
 
 Task 09-01-02 is marked TDD-applicable but follows the already committed tracer implementation in Task 09-01-01. That order prevented a feature-wide RED before implementation. The discovered JSON-null defect did follow a verified RED → GREEN cycle, and the remaining tests exercise the delivered behavior.
 
-**Total deviations:** 4 auto-fixed issues and 1 plan-sequencing note.
-**Impact on plan:** Fixes stayed within the declared Phase 09 files; no dependency, endpoint, Contract declaration, or unrelated scope was added.
+**Total deviations:** 6 auto-fixed issues and 1 plan-sequencing note.
+**Impact on plan:** The two additional gate fixes were narrowly scoped to strict Credo and a flaky planning-state test. No dependency, endpoint, Contract declaration, or product scope was added.
 
 ## Issues Encountered
 
 - The plan's pre-edit baseline command failed with the expected “task could not be found” result. After implementation the fixed invocation and both artifact assertions passed.
 - The initial full-suite run exposed a test-only Canvas fragment extraction error; it was corrected and the complete suite then passed.
+- The first workspace package test also picked up an ignored user-owned `lib/.DS_Store`; that file was preserved, and the exact commit was validated in a clean checkout.
+- The clean checkout needed the pinned brand-source preparation that CI runs before operator tests. After those source checks passed, the operator suite and production-boundary check passed.
 
 ## User Setup Required
 
@@ -199,4 +222,4 @@ Plan 09-01 is complete. Plans 09-02 and 09-03 remain unfinished. Preserve the ex
 ## Self-Check: PASSED
 
 - Summary file exists at the plan output path.
-- All four task commits are ancestors of the current checkout head.
+- All task commits and wave-1 gate fixes are ancestors of the current checkout head `bf533b2`.

@@ -175,8 +175,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-11-30T18:00:31.203Z
-**Stopped at:** Plan 09-01 implementation, tests, summary, and metadata commit are complete on `~/projects/fablebook` branch `gsd/phase-09-generate-the-fixed-scenario-bundle`; all Phase 09 requirements remain pending; guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, local `act` stop preserved. Next action: continue Plan 09-02 only through its Contract decision checkpoint. Next actor: parent/orchestrator until the checkpoint, then Owner.
+**Last session:** 2026-12-01T02:06:20Z
+**Stopped at:** Plan 09-01 and its wave-1 gates are complete at `bf533b2` on `~/projects/fablebook`, branch `gsd/phase-09-generate-the-fixed-scenario-bundle`. Root CI passed (468 tests; 10 excluded), the operator host suite passed (19 tests), and the production-boundary check passed. All Phase 09 requirements remain pending. Guard aggregate stays open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, and the local `act` stop is unchanged. Next action: execute Plan 09-02 only through its source trace and Contract decision checkpoint; do not implement the declaration before the Owner decides. Next actor: parent/orchestrator through the checkpoint, then Owner.
 **Resume file:** .planning/phases/09-generate-the-fixed-scenario-bundle/09-02-PLAN.md
 
 Phase 04's three plans and goal verification are complete. The stable consumer repair preserves the old typed-gap bytes and validates both the archived stop generation and active ENV06 generation. Phase 5's four selected EX-177 rows now have the reviewed source/caller facts recorded by discovery and Phase 6; the other 9,712 rows remain unchanged. Package-wide caller closure remains unproven, R1–R8 statuses remain unchanged, R9 was not consumed, and no source body was reread for Phase 6. Candidate remains null, implementation unauthorized, aggregate gate open, legacy digest unresolved, and no automatic follow-on is authorized.
@@ -211,4 +211,4 @@ Phase 04's three plans and goal verification are complete. The stable consumer r
 
 ## Operator Next Steps
 
-Plan 09-01 implementation, checks, summary, and metadata commit are complete on the local phase branch. Next, execute Plan 09-02 only through its source trace and blocking Contract decision checkpoint; do not implement the declaration until the Owner decides. No owner answer has been assumed and no Phase 09 requirement is complete. Preserve the guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, and the local `act` stop. Plan 09-03 remains unstarted.
+Plan 09-01 implementation, checks, summary, metadata, and local CI gates are complete at `bf533b2` on the local phase branch. Next, execute Plan 09-02 only through its source trace and blocking Contract decision checkpoint; do not implement the declaration until the Owner decides. No owner answer has been assumed and no Phase 09 requirement is complete. Preserve the guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, and the local `act` stop. Plan 09-03 remains unstarted.
