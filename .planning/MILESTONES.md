@@ -1,5 +1,32 @@
 # Milestone history
 
+## v0.8 Fixed Logistify Scenario Bundle (Shipped: 2026-12-01)
+
+**Phases completed:** Phase 9 (1 phase, 3 plans, 7 tasks)
+
+**Closeout:** `override_closeout`; the scoped audit is `tech_debt` with 5/5 requirements, 1/1 phase, 1/1 integration, and 3/3 end-to-end flows satisfied; no scoped blockers.
+
+Known verification overrides: 1 newly acknowledged, 8 carried forward from a prior close (see STATE.md Deferred Items). The new acknowledgement records medium advisories on the existing floor dependency pins `phoenix_live_view` 1.2.9 and `plug` 1.20.3; the pins remain unchanged.
+
+**Delivery:** Phase 9 was delivered through PR #110, reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2`, after green exact-head hosted CI [46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353), and squash-merged as `941e670c60bfcffbd084e2ecc228b37e159365b1`. Post-merge main CI [46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. Closeout archive delivery is tracked separately from the Phase 9 implementation.
+
+**Key accomplishments:**
+- A fixed, source-pinned operator Scenario bundle now shares the Canvas renderer and publishes a sanitized Markdown/JSON pair under the local operator build directory.
+- The approved required `:scenario` map declaration now drives the bundle Contract, and the sanitized render digest and clean-run bytes are protected by focused tests and a reviewed Markdown golden.
+- The local operator command is documented, both host lanes include bundle tests, and clean production builds prove the Book and bundle entry point stay out of production.
+
+**Known non-blocking debt:** Plan-summary `requirements-completed` metadata remains empty despite the manual cross-check against phase verification and task coverage; the source-only UI review records three advisory presentation follow-ups; the locked floor pins have medium advisories. The audit preserves all three items and records no scoped gaps.
+
+**Stats:** 35 files changed in the delivery diff from v0.8 activation to Phase 9 merge; Elixir files changed by +1,630/-48 lines, including tests. One phase, 3 plans, 7 tasks. Five days from activation (2026-11-26) to merged delivery (2026-12-01).
+
+**Git range:** `7d4ff2a` → `941e670`
+
+See [v0.8 closeout](milestones/v0.8-CLOSEOUT.md), [archive roadmap](milestones/v0.8-ROADMAP.md), [requirements](milestones/v0.8-REQUIREMENTS.md), [audit](milestones/v0.8-MILESTONE-AUDIT.md), and [phase evidence](milestones/v0.8-phases/).
+
+**What's next:** No next milestone is selected. Future scope remains directional until its typed prerequisites pass and the owner chooses a bounded milestone.
+
+---
+
 ## v0.7 First Inspectable Book (Shipped: 2026-11-26)
 
 **Phases completed:** Phase 8 (1 phase, 6 plans, 15 tasks)

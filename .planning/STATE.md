@@ -2,26 +2,31 @@
 gsd_state_version: "1.0"
 milestone: v0.8
 milestone_name: Fixed Logistify Scenario Bundle
-current_phase: 9
-status: completed
-stopped_at: Phase 9 goal verification passed; exact-reviewed-head hosted CI and delivery are next
-last_updated: "2026-12-01T15:25:53Z"
+status: complete
+stopped_at: v0.8 milestone archived; closeout delivery in progress
+last_updated: "2026-12-01T17:03:16.574Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 9 verifier passed 8/8 must-haves; BND-01–05 are complete and exact-head hosted CI remains pending
-state_head: a2772c75008d369a814c405c951075dee121aa65
+last_activity_desc: v0.8 archive completed; closeout delivery in progress
+state_head: 941e670c60bfcffbd084e2ecc228b37e159365b1
 progress:
   total_phases: 1
   completed_phases: 1
   total_plans: 3
   completed_plans: 3
   percent: 100
+current_phase: null
 ---
 
 # Project State
 
 ## Project Reference
 
-See [PROJECT.md](PROJECT.md) (updated 2026-11-26), [ROADMAP.md](ROADMAP.md), the
+See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
+[v0.8 closeout](milestones/v0.8-CLOSEOUT.md),
+[v0.8 archive roadmap](milestones/v0.8-ROADMAP.md),
+[v0.8 requirements](milestones/v0.8-REQUIREMENTS.md),
+[v0.8 audit](milestones/v0.8-MILESTONE-AUDIT.md),
+[v0.8 phase evidence](milestones/v0.8-phases/),
 [v0.7 closeout](milestones/v0.7-CLOSEOUT.md),
 [v0.7 archive roadmap](milestones/v0.7-ROADMAP.md),
 [v0.7 audit](milestones/v0.7-MILESTONE-AUDIT.md),
@@ -37,24 +42,21 @@ See [PROJECT.md](PROJECT.md) (updated 2026-11-26), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 09 — Generate the fixed Scenario bundle
+**Current focus:** Deliver the completed v0.8 closeout; no next milestone is selected
 
 ## Current Position
 
-Milestone: v0.8 — Fixed Logistify Scenario Bundle
-Phase: 9
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-01 — Phase 9 complete
+Milestone: v0.8 — complete
+Status: Archive complete; closeout delivery in progress
+Last activity: 2026-12-01 — v0.8 milestone archived
 
 ## Active Handoff
 
-- Canonical planning is in `~/projects/fablebook` on `main`; the approved Phase 9 activation is merged to `main` through PR #108. The prior dirty primary and review handoff remain preserved on local recovery refs. See the [checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-11-26.md).
-- Current execution checkout: `~/projects/fablebook` on `gsd/phase-09-generate-the-fixed-scenario-bundle`; Phase 09 implementation, reviews and goal-backward verification are complete locally, but the delivery branch has not been pushed. Plan 09-03's task commits are `717e7b9` and `44739c0`; its local evidence and exact-head delivery handoff are in [the Plan 09-03 summary](phases/09-generate-the-fixed-scenario-bundle/09-03-SUMMARY.md). The pre-existing Roadmap heading edit is preserved.
-- Phase 8 delivered the compiled, source-cited operator Book through PR #106 with [green hosted CI](https://github.com/szTheory/fablebook/actions/runs/45756117110). v0.7 is archived. The [planning checker prerequisite](https://github.com/szTheory/fablebook/pull/108) enables the new typed Phase 9 entry without modifying legacy owners.
-- INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. Plan 09-01 delivered the fixed local bundle and shared Canvas render seam. The Owner approved a documented required `:scenario` attr of type `:map` on `Fablebook.Render.operator_content/1`, with no declared slots; Plan 09-02 implemented the declaration, Contract projection, clean-run proof and Markdown golden. Plan 09-03 restricted the operator Storybook compile path to dev/test, verified production bundle exclusion, documented the fixed command, and added bundle coverage to both existing host CI lanes. The phase verifier passed 8/8 must-haves, and BND-01–05 are checked complete in REQUIREMENTS.md. See [the verification report](phases/09-generate-the-fixed-scenario-bundle/09-VERIFICATION.md), [the decision checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md) and [Plan 09-02 summary](phases/09-generate-the-fixed-scenario-bundle/09-02-SUMMARY.md). The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant.
-- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01 remains Pending with Controls. The v0.7 exception expired at closeout. Preserve the known local `act` stop. The approved bundle remains local development/test scope.
-- **Next action:** The root phase orchestrator reconciles this branch with current `main`, commits the verified delivery artifacts, pushes the candidate, and opens or updates its PR under standing authorization. Obtain green hosted CI for the exact reviewed head; only then squash-merge, append the delivery receipt, and record CI timing in [CI-PERFORMANCE.md](CI-PERFORMANCE.md). Preserve the guard aggregate, Walking Skeleton, R9, SEC-01 and local `act` stops. **Next actor:** root phase orchestrator.
+- The canonical work began from `main` at Phase 9 merge `941e670c60bfcffbd084e2ecc228b37e159365b1`; the closeout branch is `gsd/v08-phase9-milestone-closeout`. PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2`; exact-head [CI](https://github.com/szTheory/fablebook/actions/runs/46686867353) and post-merge [main CI](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. The formerly divergent local planning commits are preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
+- Phase 9 implementation, review, refreshed 8/8 goal verification, delivery receipt, hosted timing review and integration audit are complete. All five v0.8 requirements passed. The audit retains non-blocking summary metadata, source-only UI and floor dependency advisories; the three older unassigned quick tasks remain in their original location by owner choice.
+- The v0.8 archive contains the roadmap, requirements, audit and Phase 9 evidence. Phase 8 remains archived with its PR #106 and green hosted CI. The owner-approved required `:scenario` map attr has no declared slots and remains part of the delivered Contract projection.
+- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01/SEC-04 remain Pending. Preserve the known local `act` stop. The bundle remains local development/test scope; no release, deployment or remote artifact publishing occurred.
+- **Next action:** Finish the archive safety commit, remove the active REQUIREMENTS.md after that checkpoint, update the retrospective and closeout record, then deliver the closeout branch through required hosted checks. Do not start another milestone or deployment. **Next actor:** root phase orchestrator.
 
 ## Performance Metrics
 
@@ -97,7 +99,7 @@ Last activity: 2026-12-01 — Phase 9 complete
 
 ### Pending Todos
 
-Plans 09-01 through 09-03 are complete locally. Phase 09 still needs phase-level verification and exact-reviewed-head hosted CI; the delivery orchestrator must append the exact run URL and timing review to [CI-PERFORMANCE.md](CI-PERFORMANCE.md). All BND-01–05 requirement checkboxes remain pending until phase criteria resolve. The floor dependency setup reported existing medium advisories for Phoenix LiveView 1.2.9 and Plug 1.20.3; see [Phase 09 deferred items](phases/09-generate-the-fixed-scenario-bundle/deferred-items.md). No pins were changed. Future product work is tracked separately in the [rolling roadmap](references/PRODUCT-ROADMAP.md). Its milestones need their own scope review and delivery prerequisites. Preserve the guard aggregate, Walking Skeleton, R9, SEC-01 and local `act` stops.
+Phase 9 is delivered and BND-01–05 are complete. The [milestone audit](milestones/v0.8-MILESTONE-AUDIT.md) records non-blocking traceability, UI, and floor dependency follow-ups. Future product work remains in the [rolling roadmap](references/PRODUCT-ROADMAP.md) and requires its own scope review and delivery prerequisites. Preserve the guard aggregate, Walking Skeleton, denied/unconsumed R9, Pending SEC-01/SEC-04, and the local `act` stop.
 
 ### Blockers and concerns
 
@@ -173,6 +175,7 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 | deferred_items | archived v0.1 / 01.1 / deferred-items.md: 01.1-01 transient security registry fetch failure | unresolved; re-acknowledged at closeout | 2026-11-20 | v0.6 |
 | seeds | SEED-261112-sln | dormant; acknowledged at close | 2026-11-13 | v0.3 |
 | deferred_items | Phase 02 / deferred-items.md: local act concurrency.queue limitation | deferred; acknowledged at close | 2026-11-13 | v0.3 |
+| deferred_items | Phase 09 / deferred-items.md: existing floor lock advisories (`phoenix_live_view` 1.2.9; `plug` 1.20.3) | open; acknowledged at close | 2026-12-01 | v0.8 |
 
 ## Session Continuity
 
@@ -212,8 +215,10 @@ Phase 04's three plans and goal verification are complete. The stable consumer r
 ### Blockers
 
 - The metadata index records membership, not source proof. Keyed target-source/gap provenance, coverage-flag caller derivation and the nested SIZING digest recipe remain unresolved. Candidate remains null; implementation unauthorized; aggregate gate open; SEC-01 Pending; Walking Skeleton blocked.
-- Plan 09-02's decision and implementation are complete; its Contract and reproducibility coverage passed. Plan 09-03's local implementation and production controls pass, but exact-head hosted CI and the phase-level criteria remain unfinished, so BND-01–05 stay pending.
+- Phase 9's phase verification passed 8/8, all five BND requirements are complete, exact-head and main CI passed, and T-09-09 is closed against those receipts. Remaining v0.8 debt and carried safety boundaries are recorded in the [milestone audit](milestones/v0.8-MILESTONE-AUDIT.md).
 
 ## Operator Next Steps
 
-At `~/projects/fablebook`, branch `gsd/phase-09-generate-the-fixed-scenario-bundle`, Plan 09-01 through Plan 09-03 implementation commits are local and unpushed. The Owner approved the required documented `:scenario` attr of type `:map`, with no declared slots; the source trace and decision are recorded in [the checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md), and verified output evidence is in the [Plan 09-02 summary](phases/09-generate-the-fixed-scenario-bundle/09-02-SUMMARY.md) and [Plan 09-03 summary](phases/09-generate-the-fixed-scenario-bundle/09-03-SUMMARY.md). All BND requirements remain pending until phase-level criteria resolve. Preserve the guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, and the local `act` stop. Exact-head hosted CI and Phase 9 timing documentation remain with the delivery orchestrator. **Next action:** run `bin/planning_health --stage verify --phase 9`, then continue the phase-level verification and normal delivery gates. **Next actor:** root phase orchestrator.
+The current checkout is `~/projects/fablebook` on `gsd/v08-phase9-milestone-closeout`, based on the Phase 9 merge in main. Phase 9 is delivered and verified; the v0.8 roadmap, requirements, audit, and phase evidence are archived. The closeout record and project review are drafted. The three older unassigned quick tasks remain outside the v0.8 archive by owner choice.
+
+**Next action:** Create the archive safety commit, then remove the active `REQUIREMENTS.md`, finish the retrospective and delivery PR, and wait for required hosted checks before merge. Preserve the existing guard, security, browser, and local `act` stops. **Next actor:** root phase orchestrator.
