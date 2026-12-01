@@ -9,9 +9,9 @@
 
 Fablebook is a Phoenix LiveView library with a local operator Book for inspecting compiled component Scenarios. The latest delivered code already has a fixed Book with two addressable Scenarios, exact-string Catalog routing, Book/Journey/Scenario navigation, a same-origin Canvas, and a local bundle for one fixed Scenario. Phase 8 and Phase 9 are both merged and have delivery receipts. That is a useful integration fixture, but it does not mean legacy Phase 3’s generalized Story model and catalog have shipped.
 
-The owner selected the bounded Story Model and Catalog increment, proposed as v0.9 and global Phase 10. Build on compiled Elixir metadata and a deterministic Catalog; add no package dependency, runtime evaluator, registry process, or new renderer. The increment should add typed subject/tier declarations, stable Story/Scenario identity, component inventory and honest Unstoried entries, actionable validation, and the accepted reload/reflection contracts while retaining the working Book, stable navigation, Canvas/bundle path, and production exclusion.
+The owner selected the bounded Story Model and Catalog increment, proposed as v0.9 and global Phase 10 ([selection record](../../intent/sources/2026-12-01-02-select-story-model-catalog-and-continuity.md)). Build on compiled Elixir metadata and a deterministic Catalog; add no package dependency, runtime evaluator, registry process, or new renderer. The increment should add typed subject/tier declarations, stable Story/Scenario identity, component inventory and honest Unstoried entries, actionable validation, and the accepted reload/reflection contracts while retaining the working Book, stable navigation, Canvas/bundle path, and production exclusion.
 
-The main risks are scope drift into the later render-seam/Controls work, regressions to the owner-approved navigation and fixed bundle security properties, and treating old evidence as a current check. Phase 8 browser observations were accepted for that phase, but Phase 9 browser checks were not run and the old browser evidence is stale for current source. Preserve the open guard and other safety stops. The Phoenix 1.8.17 minimum is explicitly authorized by INT-20261121-03 and supersedes the older 1.8.9 requirement wording; do not roll it back or change package versions in this milestone.
+The main risks are scope drift into the later render-seam/Controls work, regressions to the owner-approved navigation and fixed bundle security properties, and treating old evidence as a current check. Phase 8 browser observations were accepted for that phase, but Phase 9 browser checks were not run and the old browser evidence is stale for current source. Preserve the open guard and other safety stops. The Phoenix 1.8.17 minimum is explicitly authorized by the [security pin record](../../intent/sources/2026-11-21-03-authorize-phoenix-security-pin-update.md) and supersedes the older 1.8.9 requirement wording; do not roll it back or change package versions in this milestone.
 
 ## Key Findings
 
@@ -26,7 +26,7 @@ Keep the current Elixir/Phoenix codebase and use existing compile-time module me
 - Phoenix HTML and ExUnit — use the existing HEEx path and contract-test support; no new test framework is indicated.
 - Existing Telemetry and Nimble Options — reuse only where the selected error/event contracts need them; keep Fablebook emit-only with no attached handlers. [STACK.md](STACK.md#L15-L29)
 
-**Compatibility fact:** Current project constraints and locks use Phoenix 1.8.17 and LiveView floor 1.2.9; Elixir is declared as ~> 1.18. The later owner authorization INT-20261121-03 raises Phoenix to >=1.8.17 in both core and floor lanes for security, superseding the historical Phoenix 1.8.9 wording in COMPAT-01. Preserve the current code/lock/CI envelope; do not restore 1.8.9. Current CI does not establish a ComponentInfo canary contract. [STACK.md](STACK.md#L31-L37) [INT-20261121-03](../../intent/sources/2026-11-21-03-authorize-phoenix-security-pin-update.md)
+**Compatibility fact:** Current project constraints and locks use Phoenix 1.8.17 and LiveView floor 1.2.9; Elixir is declared as ~> 1.18. The later owner authorization in the [security pin record](../../intent/sources/2026-11-21-03-authorize-phoenix-security-pin-update.md) raises Phoenix to >=1.8.17 in both core and floor lanes for security, superseding the historical Phoenix 1.8.9 wording in COMPAT-01. Preserve the current code/lock/CI envelope; do not restore 1.8.9. Current CI does not establish a ComponentInfo canary contract. [STACK.md](STACK.md#L31-L37)
 
 ### Expected Features
 
@@ -84,7 +84,7 @@ Treat a Book as the trusted root of a finite compiled graph: host-authored Book 
 
 ## Implications for Roadmap
 
-The owner selected Story Model and Catalog as the next bounded scope. The typed map currently lists it as milestone-local slot 1 with prerequisite first-inspectable-book:8; story-model:2 is slot 2 and depends on slot 1. Receipts show delivered v0.7 Phase 8 and v0.8 Phase 9 are merged. Under the project-wide integer policy and current handoff, activate this selected slot as global Phase 10; do not treat the local slot number in the map as the global phase number. [INT-20261201-02](../../intent/sources/2026-12-01-02-select-story-model-catalog-and-continuity.md#L17-L24) [PHASE-MAP.json](../../migrations/2026-11-11-milestone-reset/PHASE-MAP.json#L17-L48) [PHASE-DELIVERIES.json](../../references/PHASE-DELIVERIES.json#L74-L93) [STATE.md](../../STATE.md#L53-L59) [PRODUCT-ROADMAP.md](../../references/PRODUCT-ROADMAP.md#L1-L3)
+The owner selected Story Model and Catalog as the next bounded scope. The typed map currently lists it as milestone-local slot 1 with prerequisite first-inspectable-book:8; story-model:2 is slot 2 and depends on slot 1. Receipts show delivered v0.7 Phase 8 and v0.8 Phase 9 are merged. Under the project-wide integer policy and current handoff, activate this selected slot as global Phase 10; do not treat the local slot number in the map as the global phase number. [Owner selection record](../../intent/sources/2026-12-01-02-select-story-model-catalog-and-continuity.md#L17-L24) [PHASE-MAP.json](../../migrations/2026-11-11-milestone-reset/PHASE-MAP.json#L17-L48) [PHASE-DELIVERIES.json](../../references/PHASE-DELIVERIES.json#L74-L93) [STATE.md](../../STATE.md#L53-L59) [PRODUCT-ROADMAP.md](../../references/PRODUCT-ROADMAP.md#L1-L3)
 
 ### Proposed Phase 10: Story Model and Catalog
 
@@ -122,7 +122,7 @@ When implementation is approved, follow this order and stop on the first failure
 
 ### Inherited Safety Stops
 
-Preserve the open guard aggregate and blocked Walking Skeleton; guard implementation remains unauthorized, R9 remains denied/unconsumed, SEC-01 and SEC-04 remain Pending, and the known local act architecture/toolchain stop remains in force. Do not inspect or copy mailglass source bodies. The old v0.7 gate exception was limited to one fixed dev/test Book and expired at closeout. Owner selection of story-model:1 explicitly does not change these stops or authorize release/deployment. [STATE.md](../../STATE.md#L55-L59) [STATE.md](../../STATE.md#L100-L102) [PLANNING-GATES.json](../../references/PLANNING-GATES.json#L15-L37) [INT-20261201-02](../../intent/sources/2026-12-01-02-select-story-model-catalog-and-continuity.md#L17-L24)
+Preserve the open guard aggregate and blocked Walking Skeleton; guard implementation remains unauthorized, R9 remains denied/unconsumed, SEC-01 and SEC-04 remain Pending, and the known local act architecture/toolchain stop remains in force. Do not inspect or copy mailglass source bodies. The old v0.7 gate exception was limited to one fixed dev/test Book and expired at closeout. Owner selection of story-model:1 explicitly does not change these stops or authorize release/deployment. [STATE.md](../../STATE.md#L55-L59) [STATE.md](../../STATE.md#L100-L102) [PLANNING-GATES.json](../../references/PLANNING-GATES.json#L15-L37) [Owner selection record](../../intent/sources/2026-12-01-02-select-story-model-catalog-and-continuity.md#L17-L24)
 
 ### Research Flags
 
@@ -132,7 +132,7 @@ Needs focused implementation research during Phase 10 planning:
 - Add/delete discovery and whether an already-open LiveView refreshes on host reload.
 - Exact deterministic Catalog performance measurement and which 5,000-Scenario gates are required for this bounded catalog.
 - Exact telemetry event/error catalogue and privacy-safe fields.
-- Preserve the owner-approved Phoenix >=1.8.17 security floor from INT-20261121-03; the historical COMPAT-01 text still says 1.8.9. The remaining compatibility gap is the absent `ComponentInfo` contract and LiveView canary CI lane.
+- Preserve the owner-approved Phoenix >=1.8.17 security floor from the [security pin record](../../intent/sources/2026-11-21-03-authorize-phoenix-security-pin-update.md); the historical COMPAT-01 text still says 1.8.9. The remaining compatibility gap is the absent `ComponentInfo` contract and LiveView canary CI lane.
 
 Standard patterns with existing coverage: compile-time modules and exact-string route resolution; focused ExUnit host/bundle suites; shared Canvas/bundle renderer assertions; production exclusion verifier; core/floor delivery lanes.
 
@@ -149,7 +149,7 @@ Standard patterns with existing coverage: compile-time modules and exact-string 
 
 ### Gaps to Address
 
-- Preserve the owner-approved Phoenix 1.8.17 minimum in INT-20261121-03; do not restore the obsolete 1.8.9 floor text as dependency policy.
+- Preserve the owner-approved Phoenix 1.8.17 minimum from the [security pin record](../../intent/sources/2026-11-21-03-authorize-phoenix-security-pin-update.md); do not restore the obsolete 1.8.9 floor text as dependency policy.
 - Determine how to prove the ComponentInfo canary criterion; current CI has no such contract.
 - Verify the open-LiveView reload behavior rather than assuming that rebuilding on a later route is sufficient.
 - Select the exact performance and telemetry acceptance tests before calling legacy Phase 3 criterion 5 complete.
