@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 milestone: v0.8
 milestone_name: Fixed Logistify Scenario Bundle
 status: complete
-stopped_at: v0.8 archived; closeout PR #112 awaiting final hosted checks
-last_updated: "2026-12-01T17:03:16.574Z"
+stopped_at: v0.8 archived; closeout PR #112 merged and main CI passed; no next milestone selected
+last_updated: "2026-12-01T17:54:23Z"
 last_activity: 2026-12-01
-last_activity_desc: v0.8 archive complete; PR #112 awaits final hosted checks
-state_head: 941e670c60bfcffbd084e2ecc228b37e159365b1
+last_activity_desc: v0.8 closeout PR #112 merged with green hosted CI; local tag created and not pushed
+state_head: 1d2916f64089636d0ad190796443d0ee4382a1d6
 progress:
   total_phases: 1
   completed_phases: 1
@@ -42,21 +42,21 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Pass required checks and merge v0.8 closeout PR #112; no next milestone is selected
+**Current focus:** v0.8 is complete on main; no next milestone is selected
 
 ## Current Position
 
 Milestone: v0.8 — complete
-Status: Archive complete; closeout PR #112 awaiting required checks
-Last activity: 2026-12-01 — v0.8 closeout PR opened
+Status: Archive and closeout merged; exact-head and post-merge CI passed; local v0.8 tag created, not pushed
+Last activity: 2026-12-01 — PR #112 merged; post-merge CI passed; local v0.8 tag created
 
 ## Active Handoff
 
-- The canonical work began from `main` at Phase 9 merge `941e670c60bfcffbd084e2ecc228b37e159365b1`; the closeout branch is `gsd/v08-phase9-milestone-closeout`. PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2`; exact-head [CI](https://github.com/szTheory/fablebook/actions/runs/46686867353) and post-merge [main CI](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. The formerly divergent local planning commits are preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
+- The canonical checkout is `~/projects/fablebook` on `main`. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2`; exact-head [CI](https://github.com/szTheory/fablebook/actions/runs/46686867353) and post-merge [main CI](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. Closeout PR [#112](https://github.com/szTheory/fablebook/pull/112), final head `f5c586597a87bdfb81a156d89008808fa59b1c7a`, passed exact-head [CI](https://github.com/szTheory/fablebook/actions/runs/46702713146), merged as `1d2916f64089636d0ad190796443d0ee4382a1d6`, and passed post-merge [main CI](https://github.com/szTheory/fablebook/actions/runs/46705515722). The annotated `v0.8` tag points to that merge locally and remains unpushed. The formerly divergent local planning commits are preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
 - Phase 9 implementation, review, refreshed 8/8 goal verification, delivery receipt, hosted timing review and integration audit are complete. All five v0.8 requirements passed. The audit retains non-blocking summary metadata, source-only UI and floor dependency advisories; the three older unassigned quick tasks remain in their original location by owner choice.
 - The v0.8 archive contains the roadmap, requirements, audit and Phase 9 evidence. Phase 8 remains archived with its PR #106 and green hosted CI. The owner-approved required `:scenario` map attr has no declared slots and remains part of the delivered Contract projection.
 - The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01/SEC-04 remain Pending. Preserve the known local `act` stop. The bundle remains local development/test scope; no release, deployment or remote artifact publishing occurred.
-- **Next action:** Wait for required hosted CI on PR #112's final reviewed head; squash-merge only after all required checks are green, then return the canonical checkout to `main`. Stop before selecting a new milestone or deployment. Preserve the guard aggregate, Walking Skeleton, R9, SEC-01/SEC-04, and local `act` stops. **Next actor:** root phase orchestrator.
+- **Next action:** v0.8 is complete and no milestone is active. Preserve the guard aggregate, Walking Skeleton, R9, SEC-01/SEC-04, and local `act` stops; when the owner selects a bounded scope after its typed prerequisites pass, start `$gsd-new-milestone`. **Next actor:** owner.
 
 ## Performance Metrics
 
@@ -219,6 +219,6 @@ Phase 04's three plans and goal verification are complete. The stable consumer r
 
 ## Operator Next Steps
 
-The current checkout is `~/projects/fablebook` on `gsd/v08-phase9-milestone-closeout`, based on the Phase 9 merge in main; its closeout is [PR #112](https://github.com/szTheory/fablebook/pull/112). Phase 9 is delivered and verified; the v0.8 roadmap, requirements, audit, and phase evidence are archived. The closeout record and project review are included in the PR. The three older unassigned quick tasks remain outside the v0.8 archive by owner choice.
+The canonical checkout is `~/projects/fablebook` on `main`; v0.8 is fully archived and closeout PR [#112](https://github.com/szTheory/fablebook/pull/112) is merged. Its final reviewed head passed exact-head hosted CI and the merge commit passed main CI; the [closeout receipt](milestones/v0.8-CLOSEOUT.md) records both runs and the local annotated `v0.8` tag, which was not pushed. The three older unassigned quick tasks remain outside the v0.8 archive by owner choice.
 
-**Next action:** Confirm required CI is green on PR #112's final reviewed head, squash-merge it, then return this checkout to `main`. Preserve the existing guard, security, browser, and local `act` stops; do not start a new milestone. **Next actor:** root phase orchestrator.
+**Next action:** No next milestone is selected. Preserve the existing guard, security, browser, and local `act` stops; when the owner chooses a bounded scope after its typed prerequisites pass, start `$gsd-new-milestone`. **Next actor:** owner.
