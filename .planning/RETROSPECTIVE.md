@@ -169,6 +169,49 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 - Exact-head CI 44589600030 took about 11 minutes 25 seconds at its longest required lane; one run is insufficient evidence for a CI optimization.
 - The phase added no dependency, product code, runtime invocation, or recurring CI lane.
 
+## Milestone: v0.8 — Fixed Logistify Scenario Bundle
+
+**Shipped:** 2026-12-01 (bounded development milestone)
+
+**Phases:** 1 | **Plans:** 3 | **Implementation tasks:** 7
+
+### What Was Built
+
+- A fixed, source-pinned Logistify Scenario now produces deterministic sanitized Markdown and JSON context artifacts through the compiled catalog.
+- The Canvas and bundle share the presentational renderer; the approved required `:scenario` map attr supplies the Contract declaration without slots.
+- The operator Book and bundle task are confined to development/test, and both existing core and floor host lanes cover the bundle.
+
+### What Worked
+
+- Reusing the shipped Book, source pins and Canvas renderer kept the phase scoped to one fixed Scenario and avoided parallel render behavior.
+- Plan-level acceptance and focused host checks supplied local evidence; final exact-head and post-merge CI receipts established delivery without a second release run.
+- The integration audit reused the phase verification, delivery registry, security report and CI measurements instead of repeating the expensive suites during closeout.
+
+### What Was Inefficient
+
+- The initial PR #110 CI run exposed a planning-contract constraint: its ownership test change had to be delivered separately from the requirements edit. PR #111 carried the test-only serialization repair, then PR #110 rebased and passed without weakening the guard.
+- The floor dependency set was not materialized in the checkout, and Hex first tried writing its cache outside the workspace. A task-owned temporary cache resolved the environment issue without changing dependency pins.
+- Core and floor test lanes remain the longest part of CI. The exact-head and main timings did not support removing checks, changing coverage, or restructuring jobs.
+
+### Patterns Established
+
+- Render the same fixed Scenario through Canvas and bundle consumers so both products observe the identical presentational component.
+- Project the bundle Contract from Phoenix's documented attrs, and represent an absent declaration as JSON null rather than a string value.
+- Keep generated bundle files inside the local build boundary and mark browser checks `not-run` when no browser run occurred.
+
+### Key Lessons
+
+1. Confirm component attrs before implementation when they define the bundle Contract; the Owner-approved required `:scenario` map attr became the reviewed source of truth.
+2. Preserve planning-contract separation even when it requires a small test-only prerequisite PR; resolve the exact CI failure before retrying the phase candidate.
+3. Treat dependency advisories and source-only UI observations as explicit follow-up debt, not as reasons to widen this local development milestone or imply a browser pass.
+4. Completing one bounded milestone does not close the guard aggregate, resolve SEC-01/SEC-04, unblock Walking Skeleton, or select the next milestone.
+
+### Cost Observations
+
+- The three plan intervals total about 79 minutes across seven tasks. Cost and billed-token usage were not recorded.
+- Exact-head CI reached the gate in 10m22s; post-merge main CI reached it in 10m15s. The test lanes dominated, and both runs support keeping the current gate structure.
+- Local isolated root CI passed 468 tests with 10 configured exclusions. No tests were rerun during this documentation-only closeout.
+
 ## Cross-Milestone Trends
 
 | Cycle | Outcome | Process change |
@@ -178,5 +221,6 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 | v0.3 | Selected increment delivered and archived; scoped audit records nonblocking debt | Per-lane source evidence and integration partitions; explicit between-milestone state validation |
 | v0.4 | Aggregate rejoin and three bounded evidence phases delivered; wider gate remains open | Measure the true bottleneck, run exact consistency checks before long suites, preserve stale reports, and transition explicitly to between-milestone state |
 | v0.5 | Four-key EX-177 supplement delivered and archived; caller closure and wider guard gate remain open | Keep observed provenance machine-readable, separate test compatibility from phase evidence, and close the bounded milestone without advancing scope |
+| v0.8 | Fixed Scenario bundle delivered with 5/5 requirements and green exact-head/main CI; wider guard and product gates remain open | Reuse one renderer across Canvas and bundle; use the documented Phoenix attr Contract; keep the output and production boundary local and explicit |
 
-The shared lesson is to keep scope, delivery evidence and unresolved gates explicit. Four bounded milestones have completed under this format; that sample does not support a statistically meaningful performance trend.
+The shared lesson is to keep scope, delivery evidence and unresolved gates explicit. The available CI timings are useful for per-run bottleneck decisions but do not establish a statistically meaningful performance trend.
