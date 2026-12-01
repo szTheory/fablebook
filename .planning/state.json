@@ -6,13 +6,13 @@
     {
       "number": "9",
       "name": "Generate the fixed Scenario bundle",
-      "status": "in_progress"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "$gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "$gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-12-01T14:59:39.175Z"
+  "updated_at": "2026-12-01T15:26:14.837Z"
 }

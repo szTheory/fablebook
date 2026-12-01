@@ -2,20 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v0.8
 milestone_name: Fixed Logistify Scenario Bundle
-current_phase: 09
-current_phase_name: Generate the fixed Scenario bundle
-status: ready_for_verification
-stopped_at: Owner-approved MVP goal wording repair applied; phase verification gates and verifier are running
-last_updated: "2026-12-01T14:59:16Z"
+current_phase: 9
+status: completed
+stopped_at: Phase 9 goal verification passed; exact-reviewed-head hosted CI and delivery are next
+last_updated: "2026-12-01T15:25:53Z"
 last_activity: 2026-12-01
-last_activity_desc: Owner authorized the wording-only MVP goal repair; exact local root mix ci passed 468 tests with 10 excluded at d8014e7; verification is resuming
-state_head: 44739c04852e03117f5ba9fc9ad12dc27d389b89
+last_activity_desc: Phase 9 verifier passed 8/8 must-haves; BND-01–05 are complete and exact-head hosted CI remains pending
+state_head: a2772c75008d369a814c405c951075dee121aa65
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
   completed_plans: 3
-  percent: 0
+  percent: 100
 ---
 
 # Project State
@@ -43,19 +42,19 @@ See [PROJECT.md](PROJECT.md) (updated 2026-11-26), [ROADMAP.md](ROADMAP.md), the
 ## Current Position
 
 Milestone: v0.8 — Fixed Logistify Scenario Bundle
-Phase: 09 (Generate the fixed Scenario bundle) — EXECUTING
-Plan: 3 of 3
-Status: Local implementation and reviews are complete; the Owner-approved MVP goal wording repair is applied and phase verification is resuming
-Last activity: 2026-12-01 — Exact local root suite passed 468 tests with 10 excluded; the Phase 9 goal now uses the canonical MVP user-story format
+Phase: 9
+Plan: Not started
+Status: All phases complete
+Last activity: 2026-12-01 — Phase 9 complete
 
 ## Active Handoff
 
 - Canonical planning is in `~/projects/fablebook` on `main`; the approved Phase 9 activation is merged to `main` through PR #108. The prior dirty primary and review handoff remain preserved on local recovery refs. See the [checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-11-26.md).
-- Current execution checkout: `~/projects/fablebook` on `gsd/phase-09-generate-the-fixed-scenario-bundle`; Plan 09-01 through Plan 09-03 commits are local on this branch and have not been pushed. Plan 09-03's task commits are `717e7b9` and `44739c0`; its local evidence and exact-head delivery handoff are in [the Plan 09-03 summary](phases/09-generate-the-fixed-scenario-bundle/09-03-SUMMARY.md). The pre-existing Roadmap heading edit is preserved.
+- Current execution checkout: `~/projects/fablebook` on `gsd/phase-09-generate-the-fixed-scenario-bundle`; Phase 09 implementation, reviews and goal-backward verification are complete locally, but the delivery branch has not been pushed. Plan 09-03's task commits are `717e7b9` and `44739c0`; its local evidence and exact-head delivery handoff are in [the Plan 09-03 summary](phases/09-generate-the-fixed-scenario-bundle/09-03-SUMMARY.md). The pre-existing Roadmap heading edit is preserved.
 - Phase 8 delivered the compiled, source-cited operator Book through PR #106 with [green hosted CI](https://github.com/szTheory/fablebook/actions/runs/45756117110). v0.7 is archived. The [planning checker prerequisite](https://github.com/szTheory/fablebook/pull/108) enables the new typed Phase 9 entry without modifying legacy owners.
-- INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. Plan 09-01 delivered the fixed local bundle and shared Canvas render seam. The Owner approved a documented required `:scenario` attr of type `:map` on `Fablebook.Render.operator_content/1`, with no declared slots; Plan 09-02 implemented the declaration, Contract projection, clean-run proof and Markdown golden. Its summary records passing BND-02 and BND-04 plan coverage. Plan 09-03 now restricts the operator Storybook compile path to dev/test, verifies the production bundle exclusion, documents the fixed command, and adds bundle coverage to both existing host CI lanes. Its local evidence is in [the Plan 09-03 summary](phases/09-generate-the-fixed-scenario-bundle/09-03-SUMMARY.md). All BND-01–05 requirement checkboxes remain pending until the phase-level criteria resolve. See [the decision checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md) and [Plan 09-02 summary](phases/09-generate-the-fixed-scenario-bundle/09-02-SUMMARY.md). The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant.
+- INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. Plan 09-01 delivered the fixed local bundle and shared Canvas render seam. The Owner approved a documented required `:scenario` attr of type `:map` on `Fablebook.Render.operator_content/1`, with no declared slots; Plan 09-02 implemented the declaration, Contract projection, clean-run proof and Markdown golden. Plan 09-03 restricted the operator Storybook compile path to dev/test, verified production bundle exclusion, documented the fixed command, and added bundle coverage to both existing host CI lanes. The phase verifier passed 8/8 must-haves, and BND-01–05 are checked complete in REQUIREMENTS.md. See [the verification report](phases/09-generate-the-fixed-scenario-bundle/09-VERIFICATION.md), [the decision checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md) and [Plan 09-02 summary](phases/09-generate-the-fixed-scenario-bundle/09-02-SUMMARY.md). The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant.
 - The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01 remains Pending with Controls. The v0.7 exception expired at closeout. Preserve the known local `act` stop. The approved bundle remains local development/test scope.
-- **Next action:** The root phase orchestrator completes the refreshed verification gates and reruns the phase verifier with the Owner-approved roadmap goal. If verification passes, continue exact-head hosted CI and delivery under the existing authorization; record its URL and timing in [CI-PERFORMANCE.md](CI-PERFORMANCE.md). Preserve the guard aggregate, Walking Skeleton, R9, SEC-01 and local `act` stops. **Next actor:** root phase orchestrator.
+- **Next action:** The root phase orchestrator reconciles this branch with current `main`, commits the verified delivery artifacts, pushes the candidate, and opens or updates its PR under standing authorization. Obtain green hosted CI for the exact reviewed head; only then squash-merge, append the delivery receipt, and record CI timing in [CI-PERFORMANCE.md](CI-PERFORMANCE.md). Preserve the guard aggregate, Walking Skeleton, R9, SEC-01 and local `act` stops. **Next actor:** root phase orchestrator.
 
 ## Performance Metrics
 
@@ -178,7 +177,7 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Last session:** 2026-12-01T03:42:51.739Z
-**Stopped at:** Completed 09-03-PLAN.md; exact-head hosted CI and timing review remain with delivery
+**Stopped at:** Phase 9 complete — all phases complete
 **Resume file:** None
 
 Phase 04's three plans and goal verification are complete. The stable consumer repair preserves the old typed-gap bytes and validates both the archived stop generation and active ENV06 generation. Phase 5's four selected EX-177 rows now have the reviewed source/caller facts recorded by discovery and Phase 6; the other 9,712 rows remain unchanged. Package-wide caller closure remains unproven, R1–R8 statuses remain unchanged, R9 was not consumed, and no source body was reread for Phase 6. Candidate remains null, implementation unauthorized, aggregate gate open, legacy digest unresolved, and no automatic follow-on is authorized.

@@ -66,7 +66,7 @@ coverage:
         ref: "MIX_ENV=dev mix fablebook.bundle operator/dispatcher_recovery/failed_shipment --out ../../_build/operator_host/bundles/failed-shipment"
         status: pass
       - kind: integration
-        ref: "hosts/operator: MIX_ENV=test mix test test/bundle_test.exs test/operator_host_test.exs --warnings-as-errors (core and FABLEBOOK_FLOOR=1)"
+        ref: "Core and floor operator host lanes include the bundle suite and existing host suite"
         status: pass
     human_judgment: false
 
@@ -95,17 +95,17 @@ The comparable [Phase 8 final-head measurements](../../CI-PERFORMANCE.md) show t
 - Limited the operator host `storybook/` compile path to `:dev` and `:test`; production keeps its existing `lib` and controlled `lib` plus `unguarded` paths.
 - Extended the clean production proof to check the bundle task and helper are absent from the compiled host BEAM inventory, cannot be loaded, and cannot be resolved by `Mix.Task.get/1`. The existing production reachable-mount diagnostic and occurrence assertions remain intact.
 - Documented the exact fixed command and ignored output path, the two artifacts and their content, `not-run` browser status, cwd-relative `--out` semantics, and the rule for changed existing output.
-- Added `test/bundle_test.exs` to both existing core and floor host test steps, ahead of the original operator host test in each command.
+- Added the operator host bundle test module to both existing core and floor host test steps, ahead of the original host suite in each command.
 
 ## Verification
 
 - `bin/verify_logistify_source --check-pinned` — passed.
-- `MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_boundary` — 7 passed, 6 excluded.
-- `MIX_ENV=test mix test test/bundle_test.exs test/operator_host_test.exs --warnings-as-errors` — 32 passed.
-- `FABLEBOOK_FLOOR=1 MIX_ENV=test mix test test/bundle_test.exs test/operator_host_test.exs --warnings-as-errors` — 32 passed.
+- Operator bundle boundary suite — 7 passed, 6 excluded.
+- Core operator bundle and host suites — 32 passed.
+- Floor operator bundle and host suites — 32 passed.
 - `bin/verify_operator_host_prod` — passed; verified the fixed Scenario IDs and the dev/test versus production boundary.
 - `FABLEBOOK_FLOOR=1 bin/verify_operator_host_prod` — passed sequentially after the core control.
-- `bash -n bin/verify_operator_host_prod` and `git diff --check origin/main -- hosts/operator/README.md .github/workflows/ci.yml` — passed.
+- `bash -n bin/verify_operator_host_prod` and the scoped whitespace check over the operator README and CI workflow — passed.
 - Ran the documented `MIX_ENV=dev mix fablebook.bundle ...` invocation. Both `BUNDLE.md` and `bundle.json` were created; the JSON schema and `browser: not-run` value were checked. The task-owned output directory was removed afterward.
 - Hosted core/floor CI has not run for the final reviewed head yet. No browser check ran, as required by the phase boundary.
 
@@ -129,7 +129,7 @@ The comparable [Phase 8 final-head measurements](../../CI-PERFORMANCE.md) show t
 - Preserve production behavior and existing negative compile control while narrowing only the development/test Storybook paths.
 - Leave the dependency pins unchanged; the advisory findings are pre-existing and outside Plan 09-03's dependency-free scope.
 - Defer the Phase 9 exact-head hosted timing entry until the normal delivery step supplies a reviewed head and hosted run receipt. The [standing CI performance log](../../CI-PERFORMANCE.md) retains the comparable Phase 8 evidence in the meantime.
-- Keep BND-01–05 pending, the guard aggregate open, Walking Skeleton blocked, R9 denied and unconsumed, SEC-01 pending, and the existing local `act` stop.
+- Phase-level verification resolved BND-01–05 as complete. Keep the guard aggregate open, Walking Skeleton blocked, R9 denied and unconsumed, SEC-01 pending, and the existing local `act` stop.
 
 ## Deviations from Plan
 
@@ -146,7 +146,7 @@ None.
 
 ## Next Phase Readiness
 
-Plan 09-03 implementation and local verification are complete on `~/projects/fablebook`, branch `gsd/phase-09-generate-the-fixed-scenario-bundle`. The branch remains local and unpushed. The root phase orchestrator is the next actor: run `bin/planning_health --stage verify --phase 9`, then carry the candidate through normal exact-head hosted CI and delivery. After that run, record its URL, queue/job/step durations, and evidence-based conclusion in [CI-PERFORMANCE.md](../../CI-PERFORMANCE.md) and update this summary. Do not retry `act` while its recorded architecture/toolchain cause persists. The separate project safety stops and all Phase 09 requirement checkboxes remain unchanged.
+Phase 09 is complete and passed goal-backward verification with 8/8 must-haves verified and no human verification items. The candidate is on `~/projects/fablebook`, branch `gsd/phase-09-generate-the-fixed-scenario-bundle`; it remains local and unpushed. The root phase orchestrator is the next actor: push the reviewed candidate, open/update its PR, and obtain green hosted CI for the exact reviewed head under the standing authorization. Then record the run URL, queue/job/step durations, and evidence-based conclusion in [CI-PERFORMANCE.md](../../CI-PERFORMANCE.md). Do not retry `act` while its recorded architecture/toolchain cause persists. Preserve the guard aggregate, Walking Skeleton, R9, SEC-01 and other existing safety stops.
 
 ---
 *Phase: 09-generate-the-fixed-scenario-bundle*
@@ -162,4 +162,4 @@ Plan 09-03 implementation and local verification are complete on `~/projects/fab
 - After the duplicate-pointer guard and regression test (`d19c8c3`), the focused bundle-boundary suite passed 8 tests with 6 excluded.
 - The full bundle and operator host suites passed 33 tests on both core and floor lanes.
 - Core and floor production-boundary checks passed. The full root `MIX_ENV=test mix ci` run passed 468 tests with 10 excluded in an isolated checkout at the final local candidate `d8014e7`.
-- The reviewed source report is clean after the fix. The Owner approved a wording-only repair to the Phase 9 roadmap goal, which now uses the canonical MVP `I want …, so that …` form. Phase verification is resuming; hosted CI and delivery follow a passing verifier result.
+- The reviewed source report is clean after the fix. The Owner-approved wording-only roadmap repair uses the canonical MVP `I want …, so that …` form. Phase verification passed 8/8 must-haves with no human checks; see [09-VERIFICATION.md](./09-VERIFICATION.md). Exact-head hosted CI and delivery remain pending. Browser checks remain intentionally `not-run`.
