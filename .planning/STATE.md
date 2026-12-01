@@ -51,7 +51,7 @@ Last activity: 2026-11-30 — Plan 09-02-01 found no declared Contract; owner de
 ## Active Handoff
 
 - Canonical planning is in `~/projects/fablebook` on `main`; the approved Phase 9 activation is merged to `main` through PR #108. The prior dirty primary and review handoff remain preserved on local recovery refs. See the [checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-11-26.md).
-- Current execution checkout: `/Users/jon/projects/fablebook` on `gsd/phase-09-generate-the-fixed-scenario-bundle` at `a1a4b21`; Plan 09-01 commits are local and have not been pushed. The pre-existing Roadmap heading edit is preserved.
+- Current execution checkout: `/Users/jon/projects/fablebook` on `gsd/phase-09-generate-the-fixed-scenario-bundle` at `ee2427e`; Plan 09-01 commits are local and have not been pushed. The pre-existing Roadmap heading edit is preserved.
 - Phase 8 delivered the compiled, source-cited operator Book through PR #106 with [green hosted CI](https://github.com/szTheory/fablebook/actions/runs/45756117110). v0.7 is archived. The [planning checker prerequisite](https://github.com/szTheory/fablebook/pull/108) enables the new typed Phase 9 entry without modifying legacy owners.
 - INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. Plan 09-01 delivered the fixed local bundle and shared Canvas render seam. Plan 09-02 is paused at task 09-02-01 after tracing no existing compatible component Contract; Plan 09-03 remains unstarted. See [the decision checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md). BND-01–05 remain pending in [REQUIREMENTS.md](REQUIREMENTS.md), including BND-02. The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant.
 - The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01 remains Pending with Controls. The v0.7 exception expired at closeout. Preserve the known local `act` stop. The approved bundle remains local development/test scope.
@@ -175,7 +175,7 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-12-01T02:13:16.265Z
+**Last session:** 2026-12-01T02:15:56Z
 **Stopped at:** Paused at Plan 09-02-01 awaiting Owner Contract decision
 **Resume file:** .planning/phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md
 
