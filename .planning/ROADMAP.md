@@ -4,7 +4,7 @@
 
 ## Milestones
 
-- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (`story-model:1`); discussion is underway. Typed prerequisite `first-inspectable-book:8` is delivered.
+- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (`story-model:1`); five plans and 14 tasks passed independent review, ready for execution. Typed prerequisite `first-inspectable-book:8` is delivered.
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01 as a bounded development milestone. No package release, deployment, or remote publishing. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
 - ✅ **v0.7 First Inspectable Book** — Phase 8, completed 2026-11-26. [Closeout](milestones/v0.7-CLOSEOUT.md) · [archive](milestones/v0.7-ROADMAP.md)
 - ✅ **v0.6 Guard Scope Reconciliation** — Phase 7, completed 2026-11-20. [Closeout](milestones/v0.6-CLOSEOUT.md) · [archive](milestones/v0.6-ROADMAP.md)
@@ -30,7 +30,13 @@
   3. A developer browsing a Book sees listed components without Stories as Unstoried; required attrs use declared values in `default`, `examples`, then `values` order, or show “Needs a story,” and Fablebook never invents a value. (CORE-05)
   4. Catalog/declaration failures use the closed typed error set with actionable declaration details; emitted events exactly match the published event list and carry only IDs, counts, and enums with no Fablebook-attached handlers; the metrics recipe is available; the 5,000-Scenario build meets its time/scaling limits without `Code` calls; and `ComponentInfo` passes supported floor, latest, and LiveView canary contracts while reflection failure falls back to manual controls. Phoenix remains >=1.8.17 and current dependency pins remain unchanged. (TEL-01, TEL-02, TEL-03, PERF-01, COMPAT-01)
   5. A developer can still navigate the delivered Book/Journey/Scenario hierarchy, use stable direct Scenario URLs, breadcrumbs, sibling links, selection/bookmark cues and Canvas failure guidance, and obtain Canvas/fixed-bundle renderer parity, deterministic output, redaction, containment, selector bounds and production exclusion with the existing core/floor coverage; retain owner-reviewed UI improvements and run a fresh local browser review if navigation or presentation changes. (REG-01)
-**Plans**: TBD (maximum 5; no proof-only phase)
+**Plans**: 5 reviewed plans / 14 tasks (maximum 5; no proof-only phase). Implementation has not started; the connected reload tracer in Plan 10-01 is the first hard gate.
+- [ ] 10-01-PLAN.md
+- [ ] 10-02-PLAN.md
+- [ ] 10-03-PLAN.md
+- [ ] 10-04-PLAN.md
+- [ ] 10-05-PLAN.md
+
 **UI hint**: yes
 
 **Scope boundary:** This phase is limited to the selected legacy Phase 3 / `story-model:1` slot. It does not include full citation existence or canon enforcement, the render seam/rules engine/generated tests, Controls, generalized bundle selection, broad bundle generalization, multi-Book rollout, adopter dogfood, new dependencies, guard work, release, or deployment. Preserve the open guard aggregate, blocked Walking Skeleton, unauthorized guard implementation, denied/unconsumed R9, Pending SEC-01 and SEC-04, and the known local `act` stop.
@@ -39,7 +45,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 10. Story Model and Catalog | 0/TBD (maximum 5) | Discussion underway | - |
+| 10. Story Model and Catalog | 0/5 | Ready to execute; first gate is connected reload proof | - |
 
 <details>
 <summary>✅ v0.8 Fixed Logistify Scenario Bundle (Phase 9) — COMPLETE 2026-12-01</summary>
@@ -73,4 +79,4 @@
 
 ## Current Selection
 
-**v0.9 Story Model and Catalog** is selected for global Phase 10 (`story-model:1`), with approved requirements and roadmap. Its delivered typed prerequisite, `first-inspectable-book:8`, is satisfied. Phase discussion is underway; planning and implementation have not started. Later slots remain directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
+**v0.9 Story Model and Catalog** is selected for global Phase 10 (`story-model:1`), with approved requirements and roadmap. Its delivered typed prerequisite, `first-inspectable-book:8`, is satisfied. Five plans covering 14 tasks passed independent review; implementation has not started. Plan 10-01's connected reload proof is the first hard gate. Later slots remain directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).

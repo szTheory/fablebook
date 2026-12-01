@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v0.9
 milestone_name: Story Model and Catalog
-current_phase_name: approved Phase 10 discussion underway
+current_phase: 10
+current_phase_name: Story Model and Catalog
 status: planning
-stopped_at: Phase 10 UI-SPEC approved
-last_updated: "2026-12-01T22:38:59.934Z"
+stopped_at: Phase 10 plans independently reviewed; execution preflight pending
+last_updated: "2026-12-01T23:54:03.000Z"
 last_activity: 2026-12-01
-last_activity_desc: owner approved the Phase 10 roadmap; discussion started
-state_head: 34a51be271d3d4b1a84aec89a09cf697aeba8af8
+last_activity_desc: Phase 10 scope and five plans reviewed; implementation not started
+state_head: 917aabebc87c9f78c4bb4eba5390bf099a251091
 progress:
   total_phases: 1
   completed_phases: 0
-  total_plans: 0
+  total_plans: 5
   completed_plans: 0
-current_phase: null
 ---
 
 # Project State
@@ -42,23 +42,23 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.9 Story Model and Catalog; Phase 10 roadmap approved and implementation discussion underway
+**Current focus:** v0.9 Story Model and Catalog; Phase 10 has five reviewed plans (14 tasks), ready for its first reload proof
 
 ## Current Position
 
-Phase: Not started (approved Phase 10 discussion underway)
-Plan: —
-Status: No plan or implementation yet; discussion is clarifying decisions
-Last activity: 2026-12-01 — owner approved the Phase 10 roadmap; discussion started
+Phase: 10 (Story Model and Catalog) — ready to execute
+Plan: 5/5 plans written and independently reviewed; 0/5 implementation plans delivered
+Status: Planning complete; implementation has not started
+Last activity: 2026-12-01 — the 14-task plan passed independent review
 
 
 ## Active Handoff
 
-- The canonical checkout is `~/projects/fablebook` on `main`; the source baseline was reconciled at `672b59f` after fetching `origin/main` at `4c42226`. The approved roadmap and current discussion handoff change planning documents only; no product source has changed. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` and closeout PR #112 merged with green exact-head and post-merge hosted CI; the annotated `v0.8` tag remains local and unpushed. The formerly divergent local planning commits remain preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
-- v0.8 Phase 9 and v0.7 Phase 8 are delivered and archived. v0.9 Story Model and Catalog (`story-model:1`) is selected for global Phase 10; its typed prerequisite `first-inspectable-book:8` is satisfied. The owner-approved v0.9 requirements map all 13 scoped checkboxes, including partial CORE-03 and REG-01, once to Phase 10. The owner approved the one-phase roadmap on 2026-12-01; Phase 10 discussion is underway, with no plan or product implementation started.
+- The canonical checkout is `~/projects/fablebook` on `main`, HEAD `917aabe`, ahead of the fetched `origin/main` tip `4c42226` by planning-only commits. The independent review confirmed current product source matches `origin/main`; no product source was changed in this planning work. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` and closeout PR #112 merged with green exact-head and post-merge hosted CI; the annotated `v0.8` tag remains local and unpushed. The formerly divergent local planning commits remain preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
+- v0.8 Phase 9 and v0.7 Phase 8 are delivered and archived with their receipts untouched. v0.9 Story Model and Catalog (`story-model:1`) is selected for global Phase 10; typed prerequisite `first-inspectable-book:8` is satisfied. The owner-approved scope is decomposed into five reviewed plans and 14 tasks. No app/test/browser check or product implementation has run in planning.
 - Preserve delivered Book/Journey/Scenario navigation and stable direct URLs, Canvas/fixed-bundle renderer parity, deterministic output and fixed bundle security boundaries, production exclusion, and the owner-reviewed UI improvements. Phase 9 browser evidence remains `not-run`; Phase 8 browser observations are historical only. If Phase 10 changes navigation or presentation, require a fresh local browser review. Existing floor advisories remain recorded; Phoenix >=1.8.17 and current dependency pins are retained.
-- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01/SEC-04 remain Pending, and the known local `act` stop remains in force. No release, deployment or remote artifact publishing is authorized.
-- **Next action:** owner selects which of the identified Phase 10 implementation decisions to clarify. After discussion, create the context artifact, then continue to research and planning under the existing five-plan cap and project gates. **Next actor:** owner.
+- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01/SEC-04 remain Pending, and the known local `act` no-retry stop remains in force. Phoenix >=1.8.17 and dependency pins remain unchanged; no release, deployment, or guard work is authorized.
+- **Next action:** run `bin/planning_health --stage execute --phase 10`, confirm the route and latest `main`, then execute Plan 10-01-01's connected reload tracer. This is a hard gate: if the live host cannot prove a changed successful compile reaches the already-open Book under the approved constraints, record the failed experiment and stop before dependent Story/UI implementation. **Next actor:** Codex; no owner action is needed.
 
 ## Performance Metrics
 
