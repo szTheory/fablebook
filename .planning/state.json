@@ -6,7 +6,7 @@
     {
       "number": "9",
       "name": "Generate the fixed Scenario bundle",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
@@ -14,5 +14,5 @@
     "label": "Show progress",
     "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-01T03:48:50.497Z"
+  "updated_at": "2026-12-01T03:49:52.631Z"
 }
