@@ -104,7 +104,14 @@ defmodule OperatorHost.Bundle do
   def build_artifacts(_scenario, _entry, _source_manifest, _source_lock, _render_evidence),
     do: error(:render_failed, "Rendered markup is invalid")
 
-  defp do_build_artifacts(scenario, entry, source_manifest, source_lock, safe_markup, render_digest) do
+  defp do_build_artifacts(
+         scenario,
+         entry,
+         source_manifest,
+         source_lock,
+         safe_markup,
+         render_digest
+       ) do
     with :ok <- validate_fixed_scenario(scenario, entry),
          {:ok, source} <- verified_source(source_manifest, source_lock),
          {:ok, citations, values} <- citation_projection(scenario, source),
@@ -528,7 +535,8 @@ defmodule OperatorHost.Bundle do
 
     slots =
       case declaration["slots"] do
-        [] -> "Declared slots: none.\n\n"
+        [] ->
+          "Declared slots: none.\n\n"
         declared_slots ->
           [
             "Declared slots:\n\n",

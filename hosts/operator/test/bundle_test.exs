@@ -56,17 +56,22 @@ defmodule OperatorHost.BundleTest do
     assert bundle["contract"] == expected_contract
     assert apply(Fablebook.Render, :operator_contract, []) == expected_contract
 
-    component_metadata = apply(Fablebook.Render, :__components__, []) |> Map.fetch!(:operator_content)
+    component_metadata =
+      apply(Fablebook.Render, :__components__, []) |> Map.fetch!(:operator_content)
+
     [component] = Map.fetch!(component_metadata, :attrs)
+
     assert {component.name, component.type, component.required, component.doc} ==
              {:scenario, :map, true,
               "Compiled operator Scenario data used by the shared presentational fragment."}
+
     assert Map.fetch!(component_metadata, :slots) == []
 
     assert markdown =~ "**Status: present.**"
     assert markdown =~ "`Fablebook.Render.operator_content/1`"
     assert markdown =~ "`:scenario` (`:map`, required)"
-    assert markdown =~ "Compiled operator Scenario data used by the shared presentational fragment."
+    assert markdown =~
+             "Compiled operator Scenario data used by the shared presentational fragment."
     assert markdown =~ "Declared slots: none."
     refute markdown =~ "BND-02 remains pending"
   end
@@ -139,11 +144,13 @@ defmodule OperatorHost.BundleTest do
     json_stat = File.stat!(json_path)
 
     assert bundle["schema"] == "fablebook.bundle/1"
+
     assert bundle["ids"] == %{
              "book" => "operator",
              "story" => "dispatcher_recovery",
              "scenario" => "failed_shipment"
            }
+
     assert bundle["contract"] == Fablebook.Render.operator_contract()
     assert bundle["contract"]["status"] == "present"
     assert bundle["checks"]["source_verification"] == "pass"
@@ -154,7 +161,12 @@ defmodule OperatorHost.BundleTest do
     assert bundle["markup"] =~ "LGX-0417-DE"
     assert bundle["render_digest"] == digest(bundle["markup"])
     assert Enum.map(bundle["citations"], & &1["pointer"]) == @pointers
-    assert Enum.all?(bundle["citations"], &(&1["path"] == "records/logistify/logistify-records.json"))
+
+    assert Enum.all?(
+             bundle["citations"],
+             &(&1["path"] == "records/logistify/logistify-records.json")
+           )
+
     assert markdown =~ "**Status: present.**"
     refute markdown =~ "BND-02 remains pending"
     assert markdown =~ "not cleared for real-world use"
