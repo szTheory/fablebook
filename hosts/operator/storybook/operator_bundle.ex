@@ -315,11 +315,15 @@ defmodule OperatorHost.Bundle do
       Enum.reduce_while(excerpts, {:ok, %{}}, fn excerpt, {:ok, acc} ->
         case {excerpt["citation"], Base.decode64(excerpt["base64"] || "")} do
           {"pointer: " <> pointer, {:ok, bytes}} ->
-            try do
-              value = :json.decode(bytes)
-              {:cont, {:ok, Map.put(acc, pointer, %{claim: excerpt["claim"], value: value})}}
-            rescue
-              _ -> {:halt, :error}
+            if Map.has_key?(acc, pointer) do
+              {:halt, :error}
+            else
+              try do
+                value = :json.decode(bytes)
+                {:cont, {:ok, Map.put(acc, pointer, %{claim: excerpt["claim"], value: value})}}
+              rescue
+                _ -> {:halt, :error}
+              end
             end
 
           _ ->
@@ -328,8 +332,7 @@ defmodule OperatorHost.Bundle do
       end)
 
     with {:ok, values} <- decoded,
-         true <- Enum.all?(pointers, &Map.has_key?(values, &1)),
-         true <- map_size(values) == length(Enum.uniq(Map.keys(values))) do
+         true <- Enum.all?(pointers, &Map.has_key?(values, &1)) do
       {:ok, values}
     else
       _ -> :error

@@ -352,6 +352,41 @@ defmodule OperatorHost.BundleTest do
     assert File.read!(@record_file) == before
   end
 
+  @tag :bundle_boundary
+  test "duplicate source pointers fail before artifact construction and leave the cache unchanged" do
+    before = File.read!(@record_file)
+    manifest = source_manifest()
+    lock = source_lock()
+    scenario = selected_scenario()
+    entry = selected_entry()
+    {:ok, markup} = Fablebook.Render.render(scenario, %{}, :bundle)
+
+    duplicate_manifest =
+      update_in(manifest["sources"], fn sources ->
+        Enum.map(sources, fn source ->
+          if source["path"] == "records/logistify/logistify-records.json" do
+            Map.update!(source, "excerpts", fn excerpts ->
+              duplicate = Enum.find(excerpts, &(&1["citation"] == "pointer: /cases/9"))
+              excerpts ++ [duplicate]
+            end)
+          else
+            source
+          end
+        end)
+      end)
+
+    assert {:error, %Fablebook.Error{type: :broken_citation}} =
+             OperatorHost.Bundle.build_artifacts(
+               scenario,
+               entry,
+               duplicate_manifest,
+               lock,
+               IO.iodata_to_binary(markup)
+             )
+
+    assert File.read!(@record_file) == before
+  end
+
   test "ignored host context is omitted and runtime attributes are stripped from the artifact" do
     scenario =
       selected_scenario()
