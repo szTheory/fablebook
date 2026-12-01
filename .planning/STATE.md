@@ -42,7 +42,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.8 is complete on main; no next milestone is selected
+**Current focus:** v0.8 is complete on main; the next-scope recommendation is pending owner selection
 
 ## Current Position
 
@@ -55,8 +55,8 @@ Last activity: 2026-12-01 — PR #112 merged; post-merge CI passed; local v0.8 t
 - The canonical checkout is `~/projects/fablebook` on `main`. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2`; exact-head [CI](https://github.com/szTheory/fablebook/actions/runs/46686867353) and post-merge [main CI](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. Closeout PR [#112](https://github.com/szTheory/fablebook/pull/112), final head `f5c586597a87bdfb81a156d89008808fa59b1c7a`, passed exact-head [CI](https://github.com/szTheory/fablebook/actions/runs/46702713146), merged as `1d2916f64089636d0ad190796443d0ee4382a1d6`, and passed post-merge [main CI](https://github.com/szTheory/fablebook/actions/runs/46705515722). The annotated `v0.8` tag points to that merge locally and remains unpushed. The formerly divergent local planning commits are preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
 - Phase 9 implementation, review, refreshed 8/8 goal verification, delivery receipt, hosted timing review and integration audit are complete. All five v0.8 requirements passed. The audit retains non-blocking summary metadata, source-only UI and floor dependency advisories; the three older unassigned quick tasks remain in their original location by owner choice.
 - The v0.8 archive contains the roadmap, requirements, audit and Phase 9 evidence. Phase 8 remains archived with its PR #106 and green hosted CI. The owner-approved required `:scenario` map attr has no declared slots and remains part of the delivered Contract projection.
-- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01/SEC-04 remain Pending. Preserve the known local `act` stop. The bundle remains local development/test scope; no release, deployment or remote artifact publishing occurred.
-- **Next action:** v0.8 is complete and no milestone is active. Preserve the guard aggregate, Walking Skeleton, R9, SEC-01/SEC-04, and local `act` stops; when the owner selects a bounded scope after its typed prerequisites pass, start `$gsd-new-milestone`. **Next actor:** owner.
+- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01/SEC-04 remain Pending. Preserve the known local `act` stop; browser and visual acceptance remain unrun for v0.8. The bundle remains local development/test scope; no release, deployment or remote artifact publishing occurred.
+- **Next action:** v0.8 is complete and no milestone is active. The upstream recommendation is `story-model:1` (Story model and catalog), whose sole typed prerequisite, delivered `first-inspectable-book:8`, passes. The later mailglass real-component proof still depends on Story Model, Controls and Canvas-fidelity work plus catalog and host compatibility review. Select this bounded scope or provide another; only then create executable milestone requirements and roadmap. If selected, the next global phase is Phase 10. **Next actor:** owner.
 
 ## Performance Metrics
 
