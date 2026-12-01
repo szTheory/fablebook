@@ -3,18 +3,18 @@ gsd_state_version: "1.0"
 milestone: v0.8
 milestone_name: Fixed Logistify Scenario Bundle
 current_phase: 9
-status: planning
-stopped_at: Phase 9 roadmap ready for discussion.
-state_head: 4b9b8bb3209aaac8bac6886dfd24d688b4722dc3
-last_activity_desc: Owner-approved v0.8 roadmap prepared for Phase 9 discussion
-last_updated: "2026-11-26T15:38:53Z"
-last_activity: 2026-11-26
+status: completed
+stopped_at: Phase 9 goal verification passed; exact-reviewed-head hosted CI and delivery are next
+last_updated: "2026-12-01T15:25:53Z"
+last_activity: 2026-12-01
+last_activity_desc: Phase 9 verifier passed 8/8 must-haves; BND-01–05 are complete and exact-head hosted CI remains pending
+state_head: a2772c75008d369a814c405c951075dee121aa65
 progress:
   total_phases: 1
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 3
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State
@@ -37,23 +37,24 @@ See [PROJECT.md](PROJECT.md) (updated 2026-11-26), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Build one deterministic, cited bundle for “A failed shipment.”
+**Current focus:** Phase 09 — Generate the fixed Scenario bundle
 
 ## Current Position
 
 Milestone: v0.8 — Fixed Logistify Scenario Bundle
-Phase: 9 — Generate the fixed Scenario bundle
-Plan: —
-Status: Ready for discussion
-Last activity: 2026-11-26 — owner-approved milestone roadmap
+Phase: 9
+Plan: Not started
+Status: All phases complete
+Last activity: 2026-12-01 — Phase 9 complete
 
 ## Active Handoff
 
-- Canonical planning is in `~/projects/fablebook`. Phase 9 activation is reviewed on `gsd/v08-fixed-logistify-scenario-bundle` for delivery to `main`. The prior dirty primary and review handoff remain on local recovery refs. See the [checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-11-26.md).
+- Canonical planning is in `~/projects/fablebook` on `main`; the approved Phase 9 activation is merged to `main` through PR #108. The prior dirty primary and review handoff remain preserved on local recovery refs. See the [checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-11-26.md).
+- Current execution checkout: `~/projects/fablebook` on `gsd/phase-09-generate-the-fixed-scenario-bundle`; Phase 09 implementation, reviews and goal-backward verification are complete locally, but the delivery branch has not been pushed. Plan 09-03's task commits are `717e7b9` and `44739c0`; its local evidence and exact-head delivery handoff are in [the Plan 09-03 summary](phases/09-generate-the-fixed-scenario-bundle/09-03-SUMMARY.md). The pre-existing Roadmap heading edit is preserved.
 - Phase 8 delivered the compiled, source-cited operator Book through PR #106 with [green hosted CI](https://github.com/szTheory/fablebook/actions/runs/45756117110). v0.7 is archived. The [planning checker prerequisite](https://github.com/szTheory/fablebook/pull/108) enables the new typed Phase 9 entry without modifying legacy owners.
-- INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. BND-01–05 are pending in [REQUIREMENTS.md](REQUIREMENTS.md). The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant.
+- INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. Plan 09-01 delivered the fixed local bundle and shared Canvas render seam. The Owner approved a documented required `:scenario` attr of type `:map` on `Fablebook.Render.operator_content/1`, with no declared slots; Plan 09-02 implemented the declaration, Contract projection, clean-run proof and Markdown golden. Plan 09-03 restricted the operator Storybook compile path to dev/test, verified production bundle exclusion, documented the fixed command, and added bundle coverage to both existing host CI lanes. The phase verifier passed 8/8 must-haves, and BND-01–05 are checked complete in REQUIREMENTS.md. See [the verification report](phases/09-generate-the-fixed-scenario-bundle/09-VERIFICATION.md), [the decision checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md) and [Plan 09-02 summary](phases/09-generate-the-fixed-scenario-bundle/09-02-SUMMARY.md). The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant.
 - The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01 remains Pending with Controls. The v0.7 exception expired at closeout. Preserve the known local `act` stop. The approved bundle remains local development/test scope.
-- **Next action:** `$gsd-discuss-phase 9` defines the render seam and local artifact boundary before planning and building. **Next actor:** Owner to enter Phase 9 discussion.
+- **Next action:** The root phase orchestrator reconciles this branch with current `main`, commits the verified delivery artifacts, pushes the candidate, and opens or updates its PR under standing authorization. Obtain green hosted CI for the exact reviewed head; only then squash-merge, append the delivery receipt, and record CI timing in [CI-PERFORMANCE.md](CI-PERFORMANCE.md). Preserve the guard aggregate, Walking Skeleton, R9, SEC-01 and local `act` stops. **Next actor:** root phase orchestrator.
 
 ## Performance Metrics
 
@@ -75,6 +76,9 @@ Last activity: 2026-11-26 — owner-approved milestone roadmap
 | Phase 06 P01 | 17 min | 1 tasks | 2 files |
 | Phase 8 P01 | 12 | 1 tasks | 1 files |
 | Phase 8 P06 | 17 min | 2 tasks | 3 files |
+| Phase 09 P01 | 43min | 2 tasks | 6 files |
+| Phase 09 P02 | 24min | 3 tasks | 4 files |
+| Phase 09 P03 | 12min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -93,7 +97,7 @@ Last activity: 2026-11-26 — owner-approved milestone roadmap
 
 ### Pending Todos
 
-Phase 9 is ready for discussion. Future product work is tracked separately in the [rolling roadmap](references/PRODUCT-ROADMAP.md). Its milestones need their own scope review and delivery prerequisites. The local `act` stop remains in effect.
+Plans 09-01 through 09-03 are complete locally. Phase 09 still needs phase-level verification and exact-reviewed-head hosted CI; the delivery orchestrator must append the exact run URL and timing review to [CI-PERFORMANCE.md](CI-PERFORMANCE.md). All BND-01–05 requirement checkboxes remain pending until phase criteria resolve. The floor dependency setup reported existing medium advisories for Phoenix LiveView 1.2.9 and Plug 1.20.3; see [Phase 09 deferred items](phases/09-generate-the-fixed-scenario-bundle/deferred-items.md). No pins were changed. Future product work is tracked separately in the [rolling roadmap](references/PRODUCT-ROADMAP.md). Its milestones need their own scope review and delivery prerequisites. Preserve the guard aggregate, Walking Skeleton, R9, SEC-01 and local `act` stops.
 
 ### Blockers and concerns
 
@@ -172,9 +176,9 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-11-26T15:38:53Z
-**Stopped at:** v0.8 Phase 9 roadmap approved and prepared for discussion. Phase 8 is delivered. The roadmap was prepared in the canonical primary checkout on `gsd/v08-fixed-logistify-scenario-bundle` for merge to `main`. Guard and security stops are recorded in the Active Handoff.
-**Resume file:** [Phase 9 roadmap](ROADMAP.md#phase-9-generate-the-fixed-scenario-bundle)
+**Last session:** 2026-12-01T03:42:51.739Z
+**Stopped at:** Phase 9 complete — all phases complete
+**Resume file:** None
 
 Phase 04's three plans and goal verification are complete. The stable consumer repair preserves the old typed-gap bytes and validates both the archived stop generation and active ENV06 generation. Phase 5's four selected EX-177 rows now have the reviewed source/caller facts recorded by discovery and Phase 6; the other 9,712 rows remain unchanged. Package-wide caller closure remains unproven, R1–R8 statuses remain unchanged, R9 was not consumed, and no source body was reread for Phase 6. Candidate remains null, implementation unauthorized, aggregate gate open, legacy digest unresolved, and no automatic follow-on is authorized.
 
@@ -198,11 +202,18 @@ Phase 04's three plans and goal verification are complete. The stable consumer r
 - [Phase 06]: Phoenix source paths remain recorded values and are excluded from the checker read allowlist. — The checker must not inspect the recorded Phoenix source targets; it reads only the approved saved evidence files.
 - [Phase 06]: One observed direct run/1 call per lane is not exhaustive caller closure. — The reviewed discovery establishes only one observed direct call per lane; dynamic, delegated, callback, and external callers remain open.
 - [Phase 8]: The Canvas source styling and source-check boundary remain unchanged; meet the narrow layout through catalog-shell spacing while keeping compact Scenario targets at 44px. — This closes the approved UI-SPEC gaps without changing authored Canvas content, source custody, or the fixed navigation contract.
+- [Phase 09]: Plan 09-01 uses one fixed compiled Scenario and the shared disconnected Canvas renderer.
+- [Phase 09]: The Owner approved a documented required `:scenario` attr of type `:map` on `Fablebook.Render.operator_content/1`, with no declared slots. Plan 09-02 implemented and verified the exact Phoenix declaration and bundle projection; phase requirements remain pending until the phase-level criteria resolve.
+- [Phase 09]: Use the Owner-approved documented required :scenario attr of type :map on Fablebook.Render.operator_content/1; declare no slots.
+- [Phase 09]: Keep BND-01 through BND-05 pending until Phase 09 criteria resolve; Plan 09-02 verifies BND-02 and BND-04 coverage.
+- [Phase 09]: Restrict the operator host Storybook compile path to dev/test and prove the bundle task and helper are absent from production.
+- [Phase 09]: Keep BND-01 through BND-05 pending until Phase 09 criteria resolve; Plan 09-03 contributes local command, host-suite and production-boundary evidence.
 
 ### Blockers
 
 - The metadata index records membership, not source proof. Keyed target-source/gap provenance, coverage-flag caller derivation and the nested SIZING digest recipe remain unresolved. Candidate remains null; implementation unauthorized; aggregate gate open; SEC-01 Pending; Walking Skeleton blocked.
+- Plan 09-02's decision and implementation are complete; its Contract and reproducibility coverage passed. Plan 09-03's local implementation and production controls pass, but exact-head hosted CI and the phase-level criteria remain unfinished, so BND-01–05 stay pending.
 
 ## Operator Next Steps
 
-Use `$gsd-discuss-phase 9` to define the fixed Scenario’s shared render and bundle boundaries. Activation and its prerequisite do not deliver BND-01–05.
+At `~/projects/fablebook`, branch `gsd/phase-09-generate-the-fixed-scenario-bundle`, Plan 09-01 through Plan 09-03 implementation commits are local and unpushed. The Owner approved the required documented `:scenario` attr of type `:map`, with no declared slots; the source trace and decision are recorded in [the checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md), and verified output evidence is in the [Plan 09-02 summary](phases/09-generate-the-fixed-scenario-bundle/09-02-SUMMARY.md) and [Plan 09-03 summary](phases/09-generate-the-fixed-scenario-bundle/09-03-SUMMARY.md). All BND requirements remain pending until phase-level criteria resolve. Preserve the guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, and the local `act` stop. Exact-head hosted CI and Phase 9 timing documentation remain with the delivery orchestrator. **Next action:** run `bin/planning_health --stage verify --phase 9`, then continue the phase-level verification and normal delivery gates. **Next actor:** root phase orchestrator.

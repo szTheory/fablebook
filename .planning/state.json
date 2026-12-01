@@ -1,18 +1,18 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.8",
+  "milestone": "v0.8 — Fixed Logistify Scenario Bundle",
   "phases": [
     {
       "number": "9",
       "name": "Generate the fixed Scenario bundle",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "$gsd-progress --next",
-    "label": "Advance to the next step (plan phase 9)",
-    "reason": "Phase 1 of 1 — needs a plan"
+    "command": "$gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-11-26T15:38:53.953Z"
+  "updated_at": "2026-12-01T15:26:14.837Z"
 }

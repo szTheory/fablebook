@@ -142,7 +142,11 @@ defmodule OperatorHost.OperatorBookTest do
     assert body =~ "LGX-0417-DE"
     assert body =~ "Hamburg to Lyon"
     assert body =~ "Nobody was at the dock."
-    assert body =~ "Illustrative records and actions · no live dispatch or external changes."
+
+    assert body =~
+             "The Logistify name is a fictional demo name and is not cleared for real-world use."
+
+    assert body =~ "Records and actions are illustrative; no live dispatch or external changes."
     refute body =~ "records/logistify/logistify-records.json"
     refute body =~ "JSON Pointer"
     refute body =~ "https://github.com/szTheory/logistify-brand/blob/#{@commit}/"
@@ -825,8 +829,15 @@ defmodule OperatorHost.OperatorBookTest do
     assert length(Regex.scan(footer_pattern, body)) == 1
     assert [_, footer_content] = Regex.run(footer_pattern, body)
 
-    assert String.trim(Regex.replace(~r/<[^>]+>/, footer_content, "")) ==
-             "Illustrative records and actions · no live dispatch or external changes."
+    footer_text =
+      footer_content
+      |> String.replace(~r/<[^>]+>/, "")
+      |> String.replace(~r/\s+/, " ")
+      |> String.trim()
+
+    assert footer_text ==
+             "The Logistify name is a fictional demo name and is not cleared for real-world use. " <>
+               "Records and actions are illustrative; no live dispatch or external changes."
 
     {main_end, _} = :binary.match(body, "</main>")
     {footer_start, _} = :binary.match(body, "<footer")
