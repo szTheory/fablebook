@@ -5,10 +5,10 @@ milestone_name: Fixed Logistify Scenario Bundle
 current_phase: 09
 current_phase_name: Generate the fixed Scenario bundle
 status: ready_for_verification
-stopped_at: Completed 09-03-PLAN.md; exact-head hosted CI and timing review remain with delivery
-last_updated: "2026-12-01T03:42:51.757Z"
+stopped_at: Local implementation and review complete; phase verification is waiting on the Owner's decision about the required MVP user-story wording repair
+last_updated: "2026-12-01T05:39:39Z"
 last_activity: 2026-12-01
-last_activity_desc: Plan 09-03 local suites and production boundaries passed; exact-head hosted CI remains with delivery
+last_activity_desc: Exact local root mix ci passed 468 tests with 10 excluded at d8014e7; phase verification is waiting on the MVP goal wording decision
 state_head: 44739c04852e03117f5ba9fc9ad12dc27d389b89
 progress:
   total_phases: 1
@@ -45,8 +45,8 @@ See [PROJECT.md](PROJECT.md) (updated 2026-11-26), [ROADMAP.md](ROADMAP.md), the
 Milestone: v0.8 — Fixed Logistify Scenario Bundle
 Phase: 09 (Generate the fixed Scenario bundle) — EXECUTING
 Plan: 3 of 3
-Status: Plan 09-03 local implementation complete; Phase 09 criteria and exact-head hosted CI remain open
-Last activity: 2026-12-01 — Plan 09-03 host suites and production boundaries passed locally
+Status: Local implementation, plan checks, security review and source review are complete; phase verification is waiting on the Owner's decision about a wording-only MVP goal repair
+Last activity: 2026-12-01 — Exact local root suite passed 468 tests with 10 excluded; verifier found the roadmap goal does not match the canonical MVP user-story format
 
 ## Active Handoff
 
@@ -55,7 +55,7 @@ Last activity: 2026-12-01 — Plan 09-03 host suites and production boundaries p
 - Phase 8 delivered the compiled, source-cited operator Book through PR #106 with [green hosted CI](https://github.com/szTheory/fablebook/actions/runs/45756117110). v0.7 is archived. The [planning checker prerequisite](https://github.com/szTheory/fablebook/pull/108) enables the new typed Phase 9 entry without modifying legacy owners.
 - INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. Plan 09-01 delivered the fixed local bundle and shared Canvas render seam. The Owner approved a documented required `:scenario` attr of type `:map` on `Fablebook.Render.operator_content/1`, with no declared slots; Plan 09-02 implemented the declaration, Contract projection, clean-run proof and Markdown golden. Its summary records passing BND-02 and BND-04 plan coverage. Plan 09-03 now restricts the operator Storybook compile path to dev/test, verifies the production bundle exclusion, documents the fixed command, and adds bundle coverage to both existing host CI lanes. Its local evidence is in [the Plan 09-03 summary](phases/09-generate-the-fixed-scenario-bundle/09-03-SUMMARY.md). All BND-01–05 requirement checkboxes remain pending until the phase-level criteria resolve. See [the decision checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md) and [Plan 09-02 summary](phases/09-generate-the-fixed-scenario-bundle/09-02-SUMMARY.md). The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant.
 - The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01 remains Pending with Controls. The v0.7 exception expired at closeout. Preserve the known local `act` stop. The approved bundle remains local development/test scope.
-- **Next action:** The root phase orchestrator runs `bin/planning_health --stage verify --phase 9`, then carries the local candidate through normal exact-head hosted CI and delivery. After hosted CI, append Phase 9 timings and the evidence-based conclusion to [CI-PERFORMANCE.md](CI-PERFORMANCE.md) and update the plan summary. Preserve the local `act` stop; this executor did not push or open a PR. **Next actor:** root phase orchestrator.
+- **Next action:** The Owner decides whether to replace the Phase 9 roadmap goal with the narrow canonical MVP user story already presented in chat. If approved, the root phase orchestrator will run the plan-stage preflight, make only that wording edit, refresh the generated state projection, and rerun phase verification without replanning. If declined, leave Phase 09 pending. After verification passes, continue exact-head hosted CI and delivery under the existing authorization; record its URL and timing in [CI-PERFORMANCE.md](CI-PERFORMANCE.md). Preserve the guard aggregate, Walking Skeleton, R9, SEC-01 and local `act` stops. **Next actor:** Owner for the wording decision; root phase orchestrator continues after the answer.
 
 ## Performance Metrics
 
