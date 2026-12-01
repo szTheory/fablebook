@@ -1,5 +1,8 @@
 defmodule Fablebook.Planning.PlanningStateTest do
-  use ExUnit.Case, async: true
+  # This module reads the live planning tree. Keep it out of the async pool so
+  # temporary legacy evidence aliases from other test modules cannot appear
+  # during the ownership check.
+  use ExUnit.Case, async: false
 
   alias Fablebook.Test.PlanningState
 
