@@ -114,6 +114,8 @@ The comparable [Phase 8 final-head measurements](../../CI-PERFORMANCE.md) show t
 1. **Task 09-03-01: Prove the bundle and operator Book are excluded from production builds** — `717e7b9` (`fix`).
 2. **Task 09-03-02: Document the fixed command and run its checks in existing CI** — `44739c0` (`chore`).
 
+**Plan metadata:** `5969508` (summary, deferred item, and canonical planning handoff); `d3a6951` (refreshed generated state projection).
+
 ## Files Created/Modified
 
 - `hosts/operator/mix.exs` — Storybook modules compile only in dev/test.
