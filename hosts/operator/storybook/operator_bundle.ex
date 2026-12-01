@@ -68,7 +68,7 @@ defmodule OperatorHost.Bundle do
         "supporting_citations" => ["/flows/1", "/cases/9"]
       }
 
-      contract = %{"status" => "missing", "declaration" => :null}
+      contract = Render.operator_contract()
       markdown = build_markdown(entry, situation, contract, safe_markup, citations, source)
 
       bundle = %{
@@ -428,7 +428,6 @@ defmodule OperatorHost.Bundle do
 
   defp build_markdown(entry, situation, contract, markup, citations, source) do
     fence = String.duplicate("`", max(3, longest_backtick_run(markup) + 1))
-    contract_status = contract["status"]
 
     rows =
       Enum.map(citations, fn citation ->
@@ -444,7 +443,7 @@ defmodule OperatorHost.Bundle do
       "#{situation["text"]}\n\n",
       "Authored framing; supporting evidence: `#{Enum.join(situation["supporting_citations"], "`, `")}`.\n\n",
       "## Contract\n\n",
-      "**Status: #{contract_status}.** No component Contract is declared in the current compiled Book or Scenario metadata. The bundle records that absence and does not infer a Contract from rendered HTML. **BND-02 remains pending** the owner decision in Plan 09-02.\n\n",
+      contract_markdown(contract),
       "## Rendered markup\n\n",
       fence,
       "html\n",
@@ -466,6 +465,48 @@ defmodule OperatorHost.Bundle do
     ]
     |> IO.iodata_to_binary()
   end
+
+  defp contract_markdown(%{"status" => "present", "declaration" => declaration}) do
+    attr_rows =
+      Enum.map(declaration["attrs"], fn attr ->
+        [
+          "- `:#{attr["name"]}` (`:#{attr["type"]}`",
+          if(attr["required"], do: ", required)", else: ")"),
+          " — ",
+          contract_doc_text(attr["doc"]),
+          "\n"
+        ]
+      end)
+
+    slots =
+      case declaration["slots"] do
+        [] -> "Declared slots: none.\n\n"
+        declared_slots ->
+          [
+            "Declared slots:\n\n",
+            Enum.map(declared_slots, fn slot ->
+              "- `:#{slot["name"]}`#{if(slot["required"], do: " (required)", else: "")} — #{contract_doc_text(slot["doc"])}\n"
+            end),
+            "\n"
+          ]
+      end
+
+    [
+      "**Status: present.** Declared by `#{declaration["component"]}`.\n\n",
+      contract_doc_text(declaration["doc"]),
+      "\n\nAttributes:\n\n",
+      attr_rows,
+      "\n",
+      slots
+    ]
+  end
+
+  defp contract_markdown(%{"status" => "missing"}) do
+    "**Status: missing.** The presenter declares no attrs or slots. No Contract fields are inferred from Scenario data or rendered HTML. **BND-02 remains pending.**\n\n"
+  end
+
+  defp contract_doc_text(doc) when is_binary(doc), do: doc
+  defp contract_doc_text(:null), do: "No documentation provided."
 
   defp table_cell(value) when is_binary(value) do
     value

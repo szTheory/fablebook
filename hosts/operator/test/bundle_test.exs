@@ -88,7 +88,8 @@ defmodule OperatorHost.BundleTest do
              "story" => "dispatcher_recovery",
              "scenario" => "failed_shipment"
            }
-    assert bundle["contract"] == %{"declaration" => :null, "status" => "missing"}
+    assert bundle["contract"] == Fablebook.Render.operator_contract()
+    assert bundle["contract"]["status"] == "present"
     assert bundle["checks"]["source_verification"] == "pass"
     assert bundle["checks"]["browser"] == "not-run"
     assert bundle["checks"]["uncaptured_evidence"] == "not-run"
@@ -98,8 +99,8 @@ defmodule OperatorHost.BundleTest do
     assert bundle["render_digest"] == digest(bundle["markup"])
     assert Enum.map(bundle["citations"], & &1["pointer"]) == @pointers
     assert Enum.all?(bundle["citations"], &(&1["path"] == "records/logistify/logistify-records.json"))
-    assert markdown =~ "**Status: missing.**"
-    assert markdown =~ "BND-02 remains pending"
+    assert markdown =~ "**Status: present.**"
+    refute markdown =~ "BND-02 remains pending"
     assert markdown =~ "not cleared for real-world use"
     assert markdown =~ "illustrative"
     assert section_positions(markdown) == Enum.sort(section_positions(markdown))
