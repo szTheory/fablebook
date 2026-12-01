@@ -8,7 +8,7 @@
 
 Known verification overrides: 1 newly acknowledged, 8 carried forward from a prior close (see STATE.md Deferred Items). The new acknowledgement records medium advisories on the existing floor dependency pins `phoenix_live_view` 1.2.9 and `plug` 1.20.3; the pins remain unchanged.
 
-**Delivery:** Phase 9 was delivered through PR #110, reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2`, after green exact-head hosted CI [46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353), and squash-merged as `941e670c60bfcffbd084e2ecc228b37e159365b1`. Post-merge main CI [46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. Closeout archive delivery is tracked separately from the Phase 9 implementation.
+**Delivery:** Phase 9 was delivered through PR #110, reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2`, after green exact-head hosted CI [46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353), and squash-merged as `941e670c60bfcffbd084e2ecc228b37e159365b1`. Post-merge main CI [46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. The archive closeout is being delivered through [PR #112](https://github.com/szTheory/fablebook/pull/112); its required checks and merge status are recorded there.
 
 **Key accomplishments:**
 - A fixed, source-pinned operator Scenario bundle now shares the Canvas renderer and publishes a sanitized Markdown/JSON pair under the local operator build directory.

@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v0.8
 milestone_name: Fixed Logistify Scenario Bundle
 status: complete
-stopped_at: v0.8 milestone archived; closeout delivery in progress
+stopped_at: v0.8 archived; closeout PR #112 awaiting final hosted checks
 last_updated: "2026-12-01T17:03:16.574Z"
 last_activity: 2026-12-01
-last_activity_desc: v0.8 archive completed; closeout delivery in progress
+last_activity_desc: v0.8 archive complete; PR #112 awaits final hosted checks
 state_head: 941e670c60bfcffbd084e2ecc228b37e159365b1
 progress:
   total_phases: 1
@@ -42,13 +42,13 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Deliver the completed v0.8 closeout; no next milestone is selected
+**Current focus:** Pass required checks and merge v0.8 closeout PR #112; no next milestone is selected
 
 ## Current Position
 
 Milestone: v0.8 — complete
-Status: Archive complete; closeout delivery in progress
-Last activity: 2026-12-01 — v0.8 milestone archived
+Status: Archive complete; closeout PR #112 awaiting required checks
+Last activity: 2026-12-01 — v0.8 closeout PR opened
 
 ## Active Handoff
 
@@ -56,7 +56,7 @@ Last activity: 2026-12-01 — v0.8 milestone archived
 - Phase 9 implementation, review, refreshed 8/8 goal verification, delivery receipt, hosted timing review and integration audit are complete. All five v0.8 requirements passed. The audit retains non-blocking summary metadata, source-only UI and floor dependency advisories; the three older unassigned quick tasks remain in their original location by owner choice.
 - The v0.8 archive contains the roadmap, requirements, audit and Phase 9 evidence. Phase 8 remains archived with its PR #106 and green hosted CI. The owner-approved required `:scenario` map attr has no declared slots and remains part of the delivered Contract projection.
 - The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01/SEC-04 remain Pending. Preserve the known local `act` stop. The bundle remains local development/test scope; no release, deployment or remote artifact publishing occurred.
-- **Next action:** Finish the archive safety commit, remove the active REQUIREMENTS.md after that checkpoint, update the retrospective and closeout record, then deliver the closeout branch through required hosted checks. Do not start another milestone or deployment. **Next actor:** root phase orchestrator.
+- **Next action:** Wait for required hosted CI on PR #112's final reviewed head; squash-merge only after all required checks are green, then return the canonical checkout to `main`. Stop before selecting a new milestone or deployment. Preserve the guard aggregate, Walking Skeleton, R9, SEC-01/SEC-04, and local `act` stops. **Next actor:** root phase orchestrator.
 
 ## Performance Metrics
 
@@ -219,6 +219,6 @@ Phase 04's three plans and goal verification are complete. The stable consumer r
 
 ## Operator Next Steps
 
-The current checkout is `~/projects/fablebook` on `gsd/v08-phase9-milestone-closeout`, based on the Phase 9 merge in main. Phase 9 is delivered and verified; the v0.8 roadmap, requirements, audit, and phase evidence are archived. The closeout record and project review are drafted. The three older unassigned quick tasks remain outside the v0.8 archive by owner choice.
+The current checkout is `~/projects/fablebook` on `gsd/v08-phase9-milestone-closeout`, based on the Phase 9 merge in main; its closeout is [PR #112](https://github.com/szTheory/fablebook/pull/112). Phase 9 is delivered and verified; the v0.8 roadmap, requirements, audit, and phase evidence are archived. The closeout record and project review are included in the PR. The three older unassigned quick tasks remain outside the v0.8 archive by owner choice.
 
-**Next action:** Create the archive safety commit, then remove the active `REQUIREMENTS.md`, finish the retrospective and delivery PR, and wait for required hosted checks before merge. Preserve the existing guard, security, browser, and local `act` stops. **Next actor:** root phase orchestrator.
+**Next action:** Confirm required CI is green on PR #112's final reviewed head, squash-merge it, then return this checkout to `main`. Preserve the existing guard, security, browser, and local `act` stops; do not start a new milestone. **Next actor:** root phase orchestrator.
