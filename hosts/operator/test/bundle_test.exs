@@ -426,6 +426,7 @@ defmodule OperatorHost.BundleTest do
 
     assert {:ok, normalized_canvas} = OperatorHost.Bundle.sanitize_markup(canvas_markup)
     assert normalized_canvas == bundle["markup"]
+    assert canvas_markup =~ "The Logistify name is a fictional demo name and is not cleared for real-world use."
     refute body =~ "JSON Pointer"
     refute body =~ "source_sha"
   end
