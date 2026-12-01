@@ -45,4 +45,4 @@
 
 ## Current Selection
 
-No milestone is active or selected. Future work remains directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md) until its prerequisites pass and the owner chooses the next bounded scope.
+**v0.9 Story Model and Catalog** is selected and in requirements/roadmap definition for global Phase 10 (`story-model:1`). Its delivered typed prerequisite, `first-inspectable-book:8`, is satisfied. Execution waits for approved requirements and roadmap; later slots remain directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).

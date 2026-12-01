@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.8
-milestone_name: Fixed Logistify Scenario Bundle
-status: complete
-stopped_at: v0.8 archived; closeout PR #112 merged and main CI passed; no next milestone selected
-last_updated: "2026-12-01T17:54:23Z"
+milestone: v0.9
+milestone_name: Story Model and Catalog
+status: planning
+last_updated: "2026-12-01T20:16:07.073Z"
 last_activity: 2026-12-01
-last_activity_desc: v0.8 closeout PR #112 merged with green hosted CI; local tag created and not pushed
-state_head: 1d2916f64089636d0ad190796443d0ee4382a1d6
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
-current_phase: null
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -42,21 +38,23 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.8 is complete on main; the next-scope recommendation is pending owner selection
+**Current focus:** v0.9 Story Model and Catalog; defining scoped requirements and roadmap for Phase 10
 
 ## Current Position
 
-Milestone: v0.8 — complete
-Status: Archive and closeout merged; exact-head and post-merge CI passed; local v0.8 tag created, not pushed
-Last activity: 2026-12-01 — PR #112 merged; post-merge CI passed; local v0.8 tag created
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-01 — Milestone v0.9 started
+
 
 ## Active Handoff
 
-- The canonical checkout is `~/projects/fablebook` on `main`. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2`; exact-head [CI](https://github.com/szTheory/fablebook/actions/runs/46686867353) and post-merge [main CI](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. Closeout PR [#112](https://github.com/szTheory/fablebook/pull/112), final head `f5c586597a87bdfb81a156d89008808fa59b1c7a`, passed exact-head [CI](https://github.com/szTheory/fablebook/actions/runs/46702713146), merged as `1d2916f64089636d0ad190796443d0ee4382a1d6`, and passed post-merge [main CI](https://github.com/szTheory/fablebook/actions/runs/46705515722). The annotated `v0.8` tag points to that merge locally and remains unpushed. The formerly divergent local planning commits are preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
-- Phase 9 implementation, review, refreshed 8/8 goal verification, delivery receipt, hosted timing review and integration audit are complete. All five v0.8 requirements passed. The audit retains non-blocking summary metadata, source-only UI and floor dependency advisories; the three older unassigned quick tasks remain in their original location by owner choice.
-- The v0.8 archive contains the roadmap, requirements, audit and Phase 9 evidence. Phase 8 remains archived with its PR #106 and green hosted CI. The owner-approved required `:scenario` map attr has no declared slots and remains part of the delivered Contract projection.
-- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01/SEC-04 remain Pending. Preserve the known local `act` stop; browser and visual acceptance remain unrun for v0.8. The bundle remains local development/test scope; no release, deployment or remote artifact publishing occurred.
-- **Next action:** v0.8 is complete and no milestone is active. The upstream recommendation is `story-model:1` (Story model and catalog), whose sole typed prerequisite, delivered `first-inspectable-book:8`, passes. The later mailglass real-component proof still depends on Story Model, Controls and Canvas-fidelity work plus catalog and host compatibility review. Select this bounded scope or provide another; only then create executable milestone requirements and roadmap. If selected, the next global phase is Phase 10. **Next actor:** owner.
+- The canonical checkout is `~/projects/fablebook` on `main`; the current source baseline was reconciled at `672b59f` against fetched `origin/main` `4c42226`. All local commits ahead at that baseline were planning-only; this milestone-start update also changes planning documents only. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` and closeout PR #112 merged with green exact-head and post-merge hosted CI; the annotated `v0.8` tag remains local and unpushed. The formerly divergent local planning commits remain preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
+- v0.8 Phase 9 and v0.7 Phase 8 are delivered and archived. v0.9 Story Model and Catalog (`story-model:1`) is selected for global Phase 10; its typed prerequisite `first-inspectable-book:8` is satisfied. Upstream read-only research and the owner selection record are committed. Requirements and roadmap have not yet been approved, so no Phase 10 execution plan or product implementation has started.
+- Preserve the delivered Book/Journey/Scenario navigation, Canvas and fixed bundle renderer parity, fixed bundle boundaries, and clean production exclusion. Phase 9's browser acceptance remains `not-run`; Phase 8 browser observations remain historical evidence only. Existing floor advisories remain recorded; Phoenix >=1.8.17 is the current owner-authorized security floor.
+- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01/SEC-04 remain Pending, and the known local `act` stop remains in force. No release, deployment or remote artifact publishing is authorized.
+- **Next action:** owner reviews the proposed v0.9 acceptance list. After approval, create `.planning/REQUIREMENTS.md`, map the accepted requirements to a Phase 10 roadmap, and present that roadmap for approval before phase discussion or implementation. **Next actor:** owner.
 
 ## Performance Metrics
 
