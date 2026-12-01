@@ -83,6 +83,28 @@ The pinned Logistify source is cached at
 tag, commit, and source file. Missing shipment IDs, board membership, and the
 replacement driver's name remain labeled as unavailable in that source.
 
+## Generate the fixed bundle
+
+After checking the pinned source from the repository root, generate the fixed
+Scenario from `hosts/operator`:
+
+```sh
+cd hosts/operator
+MIX_ENV=dev mix fablebook.bundle operator/dispatcher_recovery/failed_shipment --out ../../_build/operator_host/bundles/failed-shipment
+```
+
+The command writes `BUNDLE.md` and `bundle.json` under the ignored
+`_build/operator_host/bundles/` directory. The Markdown file is for a person or
+coding agent to read; the JSON file contains the same task, Scenario, Contract,
+rendered markup, citations, and check states for tools. Browser checks are
+`not-run` because this command does not launch a browser. A relative `--out`
+path is resolved from the current working directory.
+
+An existing destination is accepted only when it contains the same two files
+with identical bytes. If the Scenario or its source-backed content changes,
+choose another approved destination or review and remove the old artifact
+yourself before running the command again.
+
 ## Fablebook UI assets
 
 The unchanged Fablebook wordmark and licensed Schibsted Grotesk font come from
