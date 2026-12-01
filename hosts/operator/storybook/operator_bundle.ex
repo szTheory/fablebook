@@ -38,14 +38,14 @@ defmodule OperatorHost.Bundle do
          {:ok, source_manifest} <- read_json(@source_manifest),
          {:ok, source_lock} <- read_json(@source_lock),
          {:ok, entry, scenario} <- fixed_scenario(),
-         {:ok, markup} <- Render.render(scenario, %{}, :bundle),
+         {:ok, render_evidence} <- render_evidence(scenario),
          {:ok, artifacts} <-
            build_artifacts(
              scenario,
              entry,
              source_manifest,
              source_lock,
-             markup |> IO.iodata_to_binary()
+             render_evidence
            ),
          :ok <- publish(destination, artifacts) do
       {:ok, :written}
@@ -55,13 +55,61 @@ defmodule OperatorHost.Bundle do
   end
 
   @doc false
-  def build_artifacts(scenario, entry, source_manifest, source_lock, markup) do
+  def render_evidence(scenario) do
+    with {:ok, markup} <- Render.render(scenario, %{}, :bundle),
+         {:ok, safe_markup} <- sanitize_markup(IO.iodata_to_binary(markup)) do
+      {:ok, %{markup: safe_markup, render_digest: digest(safe_markup)}}
+    end
+  end
+
+  @doc false
+  def build_artifacts(scenario, entry, source_manifest, source_lock, markup)
+      when is_binary(markup) do
+    with {:ok, safe_markup} <- sanitize_markup(markup) do
+      do_build_artifacts(
+        scenario,
+        entry,
+        source_manifest,
+        source_lock,
+        safe_markup,
+        digest(safe_markup)
+      )
+    end
+  end
+
+  @doc false
+  def build_artifacts(
+        scenario,
+        entry,
+        source_manifest,
+        source_lock,
+        %{markup: markup, render_digest: render_digest}
+      )
+      when is_binary(markup) and is_binary(render_digest) do
+    with {:ok, safe_markup} <- sanitize_markup(markup),
+         true <- render_digest == digest(safe_markup) do
+      do_build_artifacts(
+        scenario,
+        entry,
+        source_manifest,
+        source_lock,
+        safe_markup,
+        render_digest
+      )
+    else
+      _ -> error(:render_failed, "Rendered markup digest is invalid")
+    end
+  end
+
+  def build_artifacts(_scenario, _entry, _source_manifest, _source_lock, _render_evidence),
+    do: error(:render_failed, "Rendered markup is invalid")
+
+  defp do_build_artifacts(scenario, entry, source_manifest, source_lock, safe_markup, render_digest) do
     with :ok <- validate_fixed_scenario(scenario, entry),
          {:ok, source} <- verified_source(source_manifest, source_lock),
          {:ok, citations, values} <- citation_projection(scenario, source),
          :ok <- validate_claims(scenario, entry, values),
-         :ok <- validate_public_content(scenario, entry, citations, source),
-         {:ok, safe_markup} <- sanitize_markup(markup) do
+         :ok <- validate_public_content(scenario, entry, citations, source) do
       situation = %{
         "text" => entry.description,
         "authored" => true,
@@ -83,7 +131,7 @@ defmodule OperatorHost.Bundle do
         "situation" => situation,
         "contract" => contract,
         "markup" => safe_markup,
-        "render_digest" => digest(safe_markup),
+        "render_digest" => render_digest,
         "citations" => citations,
         "files" => %{"markdown" => "BUNDLE.md", "json" => "bundle.json"},
         "checks" => %{
@@ -431,7 +479,7 @@ defmodule OperatorHost.Bundle do
 
     rows =
       Enum.map(citations, fn citation ->
-        "| #{table_cell(citation["claim"])} | `#{citation["path"]}` | `#{citation["pointer"]}` |"
+        "| #{table_cell(citation["claim"])} | `#{citation["path"]}` | `#{citation["pointer"]}` |\n"
       end)
 
     [
@@ -455,7 +503,7 @@ defmodule OperatorHost.Bundle do
       "Public source: `#{source.repository}` at tag `#{source.tag}` (revision `#{source.commit}`).\n\n",
       "| Claim | Repository path | JSON Pointer |\n| --- | --- | --- |\n",
       rows,
-      "\n\n",
+      "\n",
       "The Logistify name is a fictional demo name and is not cleared for real-world use. Records and actions are illustrative.\n\n",
       "## Checks\n\n",
       "- Pinned source verification: pass\n",

@@ -454,10 +454,16 @@ defmodule OperatorHost.BundleTest do
   end
 
   defp render_evidence(scenario) do
-    if function_exported?(OperatorHost.Bundle, :render_evidence, 1) do
-      apply(OperatorHost.Bundle, :render_evidence, [scenario])
-    else
-      {:error, :render_evidence_unavailable}
+    case Code.ensure_loaded(OperatorHost.Bundle) do
+      {:module, OperatorHost.Bundle} ->
+        if function_exported?(OperatorHost.Bundle, :render_evidence, 1) do
+          apply(OperatorHost.Bundle, :render_evidence, [scenario])
+        else
+          {:error, :render_evidence_unavailable}
+        end
+
+      _ ->
+        {:error, :render_evidence_unavailable}
     end
   end
 
