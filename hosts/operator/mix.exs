@@ -35,7 +35,8 @@ defmodule OperatorHost.MixProject do
     end
   end
 
-  defp elixirc_paths(_env), do: ["lib", "storybook"]
+  defp elixirc_paths(env) when env in [:dev, :test], do: ["lib", "storybook"]
+  defp elixirc_paths(_env), do: ["lib"]
 
   defp deps do
     shared = [
