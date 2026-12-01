@@ -97,7 +97,7 @@ status: complete
 - Added the Owner-approved required Phoenix `:scenario` attr to `Fablebook.Render.operator_content/1`; the type, required flag, and documentation feed the component and Contract projection from one declaration. The declared slot list is empty.
 - Updated both BUNDLE.md and bundle.json to describe the compiled component declaration, including explicit missing-evidence behavior when a component has no declared attrs or slots. No Contract fields are inferred from Scenario data or HTML.
 - Added a pure render-evidence seam used by the production command. It returns sanitized markup and a SHA-256 digest of those exact bytes; the artifact builder validates that digest before serialization.
-- Verified two clean output destinations produce identical Markdown and JSON, and checked in the exact Markdown golden at [failed_shipment.md](../../../hosts/operator/test/fixtures/bundles/failed_shipment.md). The entry-point estimate is derived from the emitted Markdown byte length and remains below ADR 0010's approximate 3,000-token target.
+- Verified two clean output destinations produce identical Markdown and JSON, and checked in the exact Markdown golden at [failed_shipment.md](../../../../hosts/operator/test/fixtures/bundles/failed_shipment.md). The entry-point estimate is derived from the emitted Markdown byte length and remains below ADR 0010's approximate 3,000-token target.
 
 ## Verification
 

@@ -32,7 +32,7 @@ created: "2026-11-30"
 | T-09-06 | S | Component Contract | high | mitigate | The owner-approved required `:scenario` attr is projected from the Phoenix declaration and checked by the Contract test. | closed |
 | T-09-07 | R | Render digest and text golden | medium | mitigate | Reproducibility tests compare clean destinations, verify the digest against sanitized output, and cover changed rendered values and the reviewed golden. | closed |
 | T-09-08 | E | Production host artifact | high | mitigate | Core and floor production checks verify Book/task exclusion, dev/test loadability, and the reachable-mount rejection control. | closed |
-| T-09-09 | R | Hosted candidate evidence | medium | mitigate | Core/floor bundle and host checks are in CI and passed locally. The exact reviewed-head hosted receipt and timing review remain with delivery. | open — below high threshold |
+| T-09-09 | R | Hosted candidate evidence | medium | mitigate | Core/floor bundle and host checks passed locally, on the exact reviewed PR #110 head in [run 46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353), and on merge `941e670c60bfcffbd084e2ecc228b37e159365b1` in [main run 46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116). Timing review is recorded in [CI-PERFORMANCE.md](../../../CI-PERFORMANCE.md). | closed |
 | T-09-SC | T | Package installation | low | accept | The phase adds no package or Node requirement and retains the existing locked dependencies. | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*

@@ -438,3 +438,11 @@ PR #108 delivered the typed checker prerequisite for v0.8. [Hosted CI](https://g
 - ci-gate took 4s.
 The required lanes overlapped. The test suites set the critical path, and the run does not identify a safe coverage-preserving reduction.
 Compared with the v0.7 closeout runs, the slow lane varied while setup stayed short. The same checks and both supported lanes remain required.
+
+## Hosted Phase 9 exact-head CI and post-merge main — 2026-12-01
+
+Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` passed all required checks in [run 46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353). The gate completed 10m22s after run creation. Core took 9m52s (`mix ci` 8m47s); floor took 10m13s (prod-guard test 8m59s); Dialyzer took 34s, security 35s, and `ci-gate` 4s. Core and floor overlapped, with core setting the critical path.
+
+After merge `941e670c60bfcffbd084e2ecc228b37e159365b1`, main CI [run 46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed in 10m15s. Core took 9m28s (`mix ci` 8m10s); floor took 10m05s (prod-guard test 9m05s); security took 37s, Dialyzer 24s, and `ci-gate` 4s. Core and floor overlapped, with floor setting the critical path.
+
+The initial Phase 9 candidate run failed in core/floor because the planning contract test requires its assertion-only test change to land separately from the requirements-file change. PR #111 delivered that test serialization fix independently without changing the guard; after it merged, PR #110 incorporated main and the final reviewed head passed. The failure did not justify weakening the contract. The final run shows test execution dominates, while the lanes already overlap and setup remains short. This sample supports no safe coverage-preserving pipeline change; keep the current checks and lanes.

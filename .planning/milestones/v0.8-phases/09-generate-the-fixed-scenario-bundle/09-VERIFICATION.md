@@ -1,6 +1,6 @@
 ---
 phase: 09-generate-the-fixed-scenario-bundle
-verified: 2026-12-01T15:23:22Z
+verified: 2026-12-01T16:32:53Z
 status: passed
 score: 8/8 must-haves verified
 covered_files:
@@ -23,7 +23,7 @@ covered_files:
   - lib/fablebook/error.ex
   - lib/fablebook/render.ex
   - test/planning/planning_state_test.exs
-covered_digest: "v4:sha256:a099bf1af73f1b52c0eec67ac7098a773b8ca3f07de2d78b2f67a2e264568dbb"
+covered_digest: "v4:sha256:cfccb01a2e2ec2ced7c8c9f5162adbe271cabcd5067db275064f73c89e9fb2d7"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -35,7 +35,7 @@ decision_coverage:
 # Phase 9: Generate the fixed Scenario bundle Verification Report
 
 **Phase Goal:** As a developer, I want to generate and hand off the fixed Scenario bundle with its situation, rendered content, and source citations, so that an owner or coding agent can review the actual content and trace its facts.
-**Verified:** 2026-12-01T15:23:22Z
+**Verified:** 2026-12-01T16:32:53Z
 **Status:** passed
 **Re-verification:** No — prior passed report refreshed after the covered 09-03 summary was corrected; implementation and acceptance scope are unchanged.
 
@@ -63,7 +63,7 @@ User story: «As a developer, I want to generate and hand off the fixed Scenario
 | 5 | Sensitive host context, credentials, environment values, runtime/session/CSRF attributes, and unsafe output destinations do not leak into published artifacts. | ✓ VERIFIED | Sanitizer, private-text patterns, and destination-chain validation are in `operator_bundle.ex`; named canary-redaction, unsafe selector, and path tests passed. |
 | 6 | Operator Book and bundle entry point remain available in dev/test only; production excludes them and continues to reject a reachable mount. | ✓ VERIFIED | `hosts/operator/mix.exs:30-39` restricts Storybook paths; `bin/verify_operator_host_prod` passed, including the production exclusion and reachable-mount rejection control. |
 | 7 | The required component Contract decision is resolved before declaration, and the emitted Contract reflects the declared component metadata rather than inferred Scenario or HTML fields. | ✓ VERIFIED | `09-02-01-DECISION-CHECKPOINT.md` records owner approval of the required `:scenario` map; Phoenix declaration and metadata projection are in `lib/fablebook/render.ex`; named Contract test passed in recorded phase evidence. |
-| 8 | Developer instructions and existing core/floor CI lanes expose the fixed command and include the bundle and host checks. | ✓ VERIFIED | `hosts/operator/README.md` documents the exact invocation and output policy; `.github/workflows/ci.yml` includes bundle and original host suites plus the production check in both lanes. The exact-head hosted receipt remains a delivery step, not a code gap. |
+| 8 | Developer instructions and existing core/floor CI lanes expose the fixed command and include the bundle and host checks. | ✓ VERIFIED | `hosts/operator/README.md` documents the exact invocation and output policy; `.github/workflows/ci.yml` includes bundle and original host suites plus the production check in both lanes. Exact-head CI and post-merge main CI passed. |
 
 **Score:** 8/8 truths verified (0 present, behavior-unverified)
 
@@ -116,10 +116,10 @@ The automated key-link query reported 7 of 8 links as “Target not referenced i
 | Unsupported IDs, sibling Scenario, malformed args, and unsafe paths | `cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs:204 test/bundle_test.exs:218 test/bundle_test.exs:240 --warnings-as-errors` | 3 passed, 11 excluded | ✓ PASS |
 | Existing Canvas and navigation routes | `cd hosts/operator && MIX_ENV=test mix test test/operator_host_test.exs:91 test/operator_host_test.exs:136 test/operator_host_test.exs:418 test/operator_host_test.exs:449 --warnings-as-errors` | 4 passed, 15 excluded | ✓ PASS |
 | Production exclusion and reachable-mount negative control | `bin/verify_operator_host_prod` | production boundary passed; compiled fixed IDs match expected pair | ✓ PASS |
-| Hosted exact-head CI receipt | Deferred to delivery; phase candidate has not yet been submitted to hosted CI | Not run in this verification session | ℹ️ NOT RUN |
+| Hosted exact-head and post-merge CI | PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2`; exact-head run [46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353) and merged-main run [46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116) | Required checks passed on both runs | ✓ PASS |
 | Browser checks | Intentionally outside this phase; generated metadata says `not-run` | Not run, as required | ℹ️ NOT RUN |
 
-These results are reused from the prior passing verification and the phase's recorded post-review local checks. The guarded implementation, tests, golden, and CI workflow have no working-tree changes; only planning completion bookkeeping and the corrected 09-03 summary differ.
+These results reuse the prior passing verification and the phase's recorded post-review local checks. The guarded implementation, phase tests, golden, and CI workflow are unchanged since that evidence was collected. This refresh adds the final hosted PR and post-merge receipts to the covered delivery summary; no tests were rerun.
 
 ### Probe Execution
 
@@ -176,13 +176,14 @@ The fixture's latest commit predates the final phase implementation, and tests c
 
 ### Human Verification Required
 
-None. The remaining browser checks are explicitly out of scope and correctly marked `not-run`; automated checks cover the phase outcome. Hosted exact-head CI remains a delivery receipt, with no product decision or human judgment required.
+None. The remaining browser checks are explicitly out of scope and correctly marked `not-run`; local evidence and both hosted CI runs cover the phase outcome without a product decision or human judgment.
 
 ### Gaps Summary
 
-No implementation gaps found. Bundle generation, citation traceability, renderer parity, reproducibility, redaction, output confinement, and production exclusion are present and exercised. Hosted exact-head CI has not yet run and remains part of phase delivery; the owner-directed browser boundary is preserved.
+No implementation gaps found. Bundle generation, citation traceability, renderer parity, reproducibility, redaction, output confinement, and production exclusion are present and exercised. Exact-head PR CI and post-merge main CI passed; the owner-directed browser boundary is preserved.
 
 ---
 
-_Verified: 2026-12-01T15:23:22Z_  
+_Verified: 2026-12-01T16:32:53Z_
+
 _Verifier: the agent (gsd-verifier)_

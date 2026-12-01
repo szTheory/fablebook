@@ -88,7 +88,9 @@ status: complete
 - **Tasks:** 2
 - **Files modified:** 4 planned files plus this summary, the deferred-items note, and canonical planning handoff files
 
-The comparable [Phase 8 final-head measurements](../../CI-PERFORMANCE.md) show the core and floor lanes overlapped and the long test lanes set the critical path. Those observations do not establish a repeatable safe pipeline reduction, so this plan preserves the existing lane structure and coverage. The Phase 9 exact-reviewed-head timing entry remains a delivery handoff: no branch push or hosted run was authorized at this plan stage. The delivery orchestrator should append the Phase 9 entry to the linked log after required hosted CI completes, then update this summary through ordinary delivery bookkeeping.
+The comparable [Phase 8 final-head measurements](../../../CI-PERFORMANCE.md) show the core and floor lanes overlapped and the long test lanes set the critical path. Those observations do not establish a repeatable safe pipeline reduction, so this plan preserves the existing lane structure and coverage. The exact-reviewed-head run and post-merge main run are recorded in [CI-PERFORMANCE.md](../../../CI-PERFORMANCE.md); both passed without a coverage or workflow change.
+
+**Hosted delivery:** PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` passed [run 46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353): core 9m52s (`mix ci` 8m47s), floor 10m13s (prod-guard test 8m59s), Dialyzer 34s, security 35s, and `ci-gate` 4s; the gate took 10m22s. After merge as `941e670c60bfcffbd084e2ecc228b37e159365b1`, [main run 46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed: core 9m28s (`mix ci` 8m10s), floor 10m05s (prod-guard test 9m05s), Dialyzer 24s, security 37s, and `ci-gate` 4s; the gate took 10m15s. Both test lanes overlapped. Test execution dominates, and these runs provide no evidence for reducing checks or restructuring the workflow.
 
 ## Accomplishments
 
@@ -107,7 +109,7 @@ The comparable [Phase 8 final-head measurements](../../CI-PERFORMANCE.md) show t
 - `FABLEBOOK_FLOOR=1 bin/verify_operator_host_prod` — passed sequentially after the core control.
 - `bash -n bin/verify_operator_host_prod` and the scoped whitespace check over the operator README and CI workflow — passed.
 - Ran the documented `MIX_ENV=dev mix fablebook.bundle ...` invocation. Both `BUNDLE.md` and `bundle.json` were created; the JSON schema and `browser: not-run` value were checked. The task-owned output directory was removed afterward.
-- Hosted core/floor CI has not run for the final reviewed head yet. No browser check ran, as required by the phase boundary.
+- Hosted core/floor CI passed for the final reviewed head in [run 46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353); post-merge main CI passed in [run 46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116). No browser check ran, as required by the phase boundary.
 
 ## Task Commits
 
@@ -128,16 +130,16 @@ The comparable [Phase 8 final-head measurements](../../CI-PERFORMANCE.md) show t
 
 - Preserve production behavior and existing negative compile control while narrowing only the development/test Storybook paths.
 - Leave the dependency pins unchanged; the advisory findings are pre-existing and outside Plan 09-03's dependency-free scope.
-- Defer the Phase 9 exact-head hosted timing entry until the normal delivery step supplies a reviewed head and hosted run receipt. The [standing CI performance log](../../CI-PERFORMANCE.md) retains the comparable Phase 8 evidence in the meantime.
+- Record the Phase 9 exact-head and post-merge hosted timings in the [standing CI performance log](../../../CI-PERFORMANCE.md); keep both test lanes and all existing checks unchanged.
 - Phase-level verification resolved BND-01–05 as complete. Keep the guard aggregate open, Walking Skeleton blocked, R9 denied and unconsumed, SEC-01 pending, and the existing local `act` stop.
 
 ## Deviations from Plan
 
-None. The exact-head hosted CI and timing review are handed to the delivery orchestrator as the plan output directs; no `act`, push, or PR action occurred here.
+None. Exact-head hosted CI, post-merge CI, and timing review completed through the normal delivery handoff. The existing `act` stop was preserved.
 
 ## Issues Encountered
 
-- The first floor test command found the separate floor dependency set was not materialized in this checkout. `mix deps.get --check-locked` initially hit a sandbox permission error while Hex tried to write its default cache under the user home. Re-running with a task-owned temporary `HEX_HOME` succeeded without changing dependency declarations or lockfiles; the temporary cache was removed.
+- The initial hosted PR #110 run failed because the planning contract test requires its test-only change to be delivered separately from `.planning/REQUIREMENTS.md`. PR #111 delivered that test serialization fix without weakening the contract; after it merged, PR #110 incorporated main and the final reviewed head passed. The first floor test command also found the separate floor dependency set was not materialized in this checkout. `mix deps.get --check-locked` initially hit a sandbox permission error while Hex tried to write its default cache under the user home. Re-running with a task-owned temporary `HEX_HOME` succeeded without changing dependency declarations or lockfiles; the temporary cache was removed.
 - Hex reported medium advisories for the existing floor pins `phoenix_live_view` 1.2.9 and `plug` 1.20.3. These are recorded for a separately scoped follow-up in [deferred-items.md](./deferred-items.md); no pins were changed.
 
 ## User Setup Required
@@ -146,7 +148,7 @@ None.
 
 ## Next Phase Readiness
 
-Phase 09 is complete and passed goal-backward verification with 8/8 must-haves verified and no human verification items. The candidate is on `~/projects/fablebook`, branch `gsd/phase-09-generate-the-fixed-scenario-bundle`; it remains local and unpushed. The root phase orchestrator is the next actor: push the reviewed candidate, open/update its PR, and obtain green hosted CI for the exact reviewed head under the standing authorization. Then record the run URL, queue/job/step durations, and evidence-based conclusion in [CI-PERFORMANCE.md](../../CI-PERFORMANCE.md). Do not retry `act` while its recorded architecture/toolchain cause persists. Preserve the guard aggregate, Walking Skeleton, R9, SEC-01 and other existing safety stops.
+Phase 09 passed goal-backward verification with 8/8 must-haves and no human verification items. PR #110 delivered reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` as merge `941e670c60bfcffbd084e2ecc228b37e159365b1`; exact-head CI and post-merge main CI passed. The append-only [delivery registry](../../../references/PHASE-DELIVERIES.json) records the immutable receipt. Do not retry `act` while its recorded architecture/toolchain cause persists. Preserve the guard aggregate, Walking Skeleton, R9, SEC-01 and other existing safety stops.
 
 ---
 *Phase: 09-generate-the-fixed-scenario-bundle*
@@ -162,4 +164,4 @@ Phase 09 is complete and passed goal-backward verification with 8/8 must-haves v
 - After the duplicate-pointer guard and regression test (`d19c8c3`), the focused bundle-boundary suite passed 8 tests with 6 excluded.
 - The full bundle and operator host suites passed 33 tests on both core and floor lanes.
 - Core and floor production-boundary checks passed. The full root `MIX_ENV=test mix ci` run passed 468 tests with 10 excluded in an isolated checkout at the final local candidate `d8014e7`.
-- The reviewed source report is clean after the fix. The Owner-approved wording-only roadmap repair uses the canonical MVP `I want …, so that …` form. Phase verification passed 8/8 must-haves with no human checks; see [09-VERIFICATION.md](./09-VERIFICATION.md). Exact-head hosted CI and delivery remain pending. Browser checks remain intentionally `not-run`.
+- The reviewed source report is clean after the fix. The Owner-approved wording-only roadmap repair uses the canonical MVP `I want …, so that …` form. Phase verification passed 8/8 must-haves with no human checks; see [09-VERIFICATION.md](./09-VERIFICATION.md). PR #110 and its post-merge main CI passed; see [the delivery receipt](../../../references/PHASE-DELIVERIES.json) and [CI timing review](../../../CI-PERFORMANCE.md). Browser checks remain intentionally `not-run`.

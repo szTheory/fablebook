@@ -1,60 +1,48 @@
 # Roadmap: Fablebook
 
-## v0.8 — Fixed Logistify Scenario Bundle
+## Milestones
 
-**Milestone key:** fixed-book-bundle
-
-## Milestone goal
-
-A developer can generate one deterministic, cited no-browser context bundle for “A failed shipment” in the shipped Logistify operator Book. This milestone exercises the minimum shared render seam and uses the delivered Phase 8 catalog, Canvas and source custody.
+- ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01 as a bounded development milestone. No package release, deployment, or remote publishing. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
+- ✅ **v0.7 First Inspectable Book** — Phase 8, completed 2026-11-26. [Closeout](milestones/v0.7-CLOSEOUT.md) · [archive](milestones/v0.7-ROADMAP.md)
+- ✅ **v0.6 Guard Scope Reconciliation** — Phase 7, completed 2026-11-20. [Closeout](milestones/v0.6-CLOSEOUT.md) · [archive](milestones/v0.6-ROADMAP.md)
+- ✅ **v0.5 Bounded EX-177 Provenance Follow-through** — Phase 6, completed 2026-11-19. [Closeout](milestones/v0.5-CLOSEOUT.md) · [archive](milestones/v0.5-ROADMAP.md)
+- ✅ **v0.4 Guard Aggregate Reconciliation** — Phases 3–5, completed 2026-11-19. [Closeout](milestones/v0.4-CLOSEOUT.md) · [archive](milestones/v0.4-ROADMAP.md)
+- ✅ **v0.3 Bounded ASN.1 RTT Guard Evidence** — Phase 2, completed 2026-11-13. [Closeout](milestones/v0.3-CLOSEOUT.md) · [archive](milestones/v0.3-ROADMAP.md)
+- ✅ **v0.2 Guard coverage recovery** — Phase 1, completed 2026-11-11. [Closeout](milestones/v0.2-CLOSEOUT.md) · [archive](milestones/v0.2-ROADMAP.md)
+- ⚠️ **v0.1 Legacy planning cycle** — superseded and incomplete; not a whole-product ship claim. [Historical archive](milestones/v0.1-ROADMAP.md)
 
 ## Phases
 
-- [x] **Phase 9: Generate the fixed Scenario bundle** — Share the Canvas renderer and produce reproducible local artifacts with pinned citations. (completed 2026-12-01)
+<details>
+<summary>✅ v0.8 Fixed Logistify Scenario Bundle (Phase 9) — COMPLETE 2026-12-01</summary>
 
-## Phase Details
+- [x] Phase 9: Generate the fixed Scenario bundle (3/3 plans, 7 tasks) — complete 2026-12-01.
+- Verification: 8/8 must-haves passed; Nyquist compliant; 5/5 requirements, 1/1 integration, and 3/3 end-to-end flows satisfied.
+- Delivery: PR #110 exact-head CI and post-merge main CI passed. The audit records non-blocking traceability, UI, and existing floor dependency debt.
+- Scope stayed local to development/test. Browser verification, remote publishing, release, deployment, and follow-on scope were not included.
 
-### Phase 9: Generate the fixed Scenario bundle
+</details>
 
-**Goal:** As a developer, I want to generate and hand off the fixed Scenario bundle with its situation, rendered content, and source citations, so that an owner or coding agent can review the actual content and trace its facts.
+<details>
+<summary>✅ v0.7 First Inspectable Book (Phase 8) — COMPLETE 2026-11-26</summary>
 
-**Mode:** mvp
+- [x] Phase 8: Deliver the fixed cited operator Book through the local catalog and host Canvas — 6/6 plans, 15 tasks.
+- See the [v0.7 archive](milestones/v0.7-ROADMAP.md), [requirements](milestones/v0.7-REQUIREMENTS.md), and [audit](milestones/v0.7-MILESTONE-AUDIT.md).
 
-**Depends on:** Delivered `first-inspectable-book:8` and the owner-reviewed planning checker prerequisite [PR #108](https://github.com/szTheory/fablebook/pull/108).
+</details>
 
-**Requirements:** BND-01, BND-02, BND-03, BND-04, BND-05
+<details>
+<summary>✅ v0.6–v0.2 (Phases 1–7) — COMPLETE 2026-11-20</summary>
 
-**Success Criteria** (what must be true):
+- [x] Phase 7: Guard scope reconciliation — v0.6.
+- [x] Phase 6: EX-177 provenance follow-through — v0.5.
+- [x] Phases 3–5: Guard aggregate reconciliation — v0.4.
+- [x] Phase 2: Bounded ASN.1 RTT guard evidence — v0.3.
+- [x] Phase 1: Guard coverage recovery — v0.2.
+- See the [milestone history](MILESTONES.md) and archived phase evidence under milestones.
 
-1. The local development/test command selects the fixed compiled Scenario through its existing identity and writes `BUNDLE.md` and `bundle.json`. Unsupported selections fail closed. (BND-01)
-2. Both consumers use the same presentational renderer and agree on the Scenario content. The bundle includes its situation, Contract, sanitized markup and citations verified against the pinned source. Browser checks are `not-run`. (BND-02, BND-03)
-3. Two clean runs give byte-identical artifacts and a changed Scenario value changes the render digest. A text golden verifies the artifact shape. (BND-04)
-4. Synthetic sensitive inputs are excluded and attempted writes outside the approved local destination are rejected. Existing dev/test and clean production checks continue to demonstrate the operator Book’s environment boundary, including the production reachable-mount control. (BND-05)
+</details>
 
-**Plans:**
-**Wave 1**
-- [x] 09-01-PLAN.md
+## Current Selection
 
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 09-02-PLAN.md
-
-**Wave 3**
-- [x] 09-03-PLAN.md
-
-**Verification:** Run source pin and focused checks first. Verify content parity, determinism, redaction, containment and production exclusion locally and on the required hosted lanes. Use source-cited demo data for local output and keep public artifacts within their approved content boundary. See [verification policy](VERIFICATION.md) and [scoped requirements](REQUIREMENTS.md).
-
-## Progress
-
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 9. Generate the fixed Scenario bundle | 3/3 | Complete    | 2026-12-01 |
-
-## Completed milestones
-
-- **v0.7 First Inspectable Book** — Phase 8 delivered through PR #106 with green exact-head hosted CI. [Closeout](milestones/v0.7-CLOSEOUT.md) · [archive](milestones/v0.7-ROADMAP.md) · [requirements](milestones/v0.7-REQUIREMENTS.md) · [audit](milestones/v0.7-MILESTONE-AUDIT.md)
-- **v0.6 Guard Scope Reconciliation** — closed 2026-11-20 as a bounded evidence milestone; Phase 7 delivered through PR #96 with green exact-head and post-merge CI; archive closeout tracked in [PR #97](https://github.com/szTheory/fablebook/pull/97). [Closeout](milestones/v0.6-CLOSEOUT.md) · [archive](milestones/v0.6-ROADMAP.md)
-- **v0.5 Bounded EX-177 Provenance Follow-through** — closed 2026-11-19; wider guard and product gates remain open. [Closeout](milestones/v0.5-CLOSEOUT.md) · [archive](milestones/v0.5-ROADMAP.md)
-- **v0.4 Guard Aggregate Reconciliation** — archived 2026-11-19; wider guard aggregate remains open. [Closeout](milestones/v0.4-CLOSEOUT.md) · [archive](milestones/v0.4-ROADMAP.md)
-- **v0.3 Bounded ASN.1 RTT Guard Evidence** — archived 2026-11-13. [Closeout](milestones/v0.3-CLOSEOUT.md) · [archive](milestones/v0.3-ROADMAP.md)
-- **v0.2 Guard coverage recovery** — archived 2026-11-11. [Closeout](milestones/v0.2-CLOSEOUT.md) · [archive](milestones/v0.2-ROADMAP.md)
-- **v0.1 Legacy planning cycle** — superseded and incomplete; not a whole-product ship claim. [Historical archive](milestones/v0.1-ROADMAP.md)
+No milestone is active or selected. Future work remains directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md) until its prerequisites pass and the owner chooses the next bounded scope.

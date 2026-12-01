@@ -12,3 +12,4 @@ Plan 09-03 changes no dependency declarations or locks, and the owner-approved
 phase scope does not authorize pin changes. The floor bundle and host tests
 still pass. Resolve these advisories in a separately scoped dependency/security
 follow-up; no package updates were made here.
+  status: acknowledged

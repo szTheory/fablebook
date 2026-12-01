@@ -55,7 +55,7 @@ None. Browser capture is intentionally `not-run` and is outside this no-browser 
 
 - On 2026-11-30, the independent plan review passed with no blockers or warnings. All five requirements and nine context decisions map to the three plans; command records are attached to the matching verifications.
 - This records plan readiness only. No implementation tests or application checks had run at that point. The approved Plan 09-02 decision and all plan tests are now recorded in the execution summaries above.
-- The canonical handoff and unchanged safety stops are recorded in [STATE.md](../../STATE.md). Exact-head hosted CI is still required before delivery closeout.
+- The canonical handoff and unchanged safety stops are recorded in [STATE.md](../../../STATE.md). Exact-head hosted CI is still required before delivery closeout.
 
 ## Validation Sign-Off
 
