@@ -1,10 +1,11 @@
 ---
 phase: "9"
 slug: "generate-the-fixed-scenario-bundle"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-11-30"
+updated: "2026-11-30"
 ---
 
 # Phase 9 — Validation Strategy
@@ -16,55 +17,60 @@ created: "2026-11-30"
 | Property | Value |
 |----------|-------|
 | **Framework** | ExUnit in the existing operator host Mix project |
-| **Config file** | `hosts/operator/mix.exs` and the existing host test helper |
+| **Config file** | `mix.exs`, `hosts/operator/mix.exs`, and the existing host test helpers |
 | **Quick run command** | `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors)` |
-| **Full suite command** | `(cd hosts/operator && MIX_ENV=test mix test --warnings-as-errors)` plus `bin/verify_operator_host_prod` |
-| **Estimated runtime** | Target under 2 minutes for focused checks; measure the first run before setting a firm budget |
+| **Full suite command** | `MIX_ENV=test mix ci`, both core/floor operator host suites, and both core/floor production-boundary controls |
+| **Estimated runtime** | About 12 minutes for the complete local Plan 09-03 checks; the Wave 2 root `mix ci` took 472.9 seconds |
 
-Run the pinned-source check before bundle rendering. Apply ADR 0021's path-scoped separation rule: a changed `test/contract/**` guard must not share its PR with `lib/**` or `.github/**`, and a changed `test/planning/**` guard must not share its PR with `.planning/intent/**` or `.planning/REQUIREMENTS.md`. The proposed bundle tests live under `hosts/operator/test/`; preserve the existing host integration suite and production reachable-mount negative control.
+Run the pinned-source check before bundle rendering. Apply ADR 0021's path-scoped separation rule: a changed `test/contract/**` guard must not share its PR with `lib/**` or `.github/**`, and a changed `test/planning/**` guard must not share its PR with `.planning/intent/**` or `.planning/REQUIREMENTS.md`. The bundle tests live under `hosts/operator/test/`; preserve the existing host integration suite and production reachable-mount negative control.
 
 ## Sampling Rate
 
-- **After every task commit:** Run the changed requirement's focused ExUnit test and `bin/verify_logistify_source --check-pinned` when source citations are involved.
-- **After each plan wave:** Run the operator host suite and the production-boundary controls affected by that wave.
-- **Before `$gsd-verify-work`:** Run the exact required local lane supported by the environment, the pinned-source verifier, the clean production/reachable-mount controls, and the required hosted CI on the final reviewed head.
-- **Max feedback latency:** Target under 2 minutes for focused checks; record actual first-run duration before relying on it.
+- **After every implementation task:** Run its focused verification command and `bin/verify_logistify_source --check-pinned` when source citations are involved.
+- **After each plan wave:** Run the affected operator bundle/host suites and clean production-boundary controls; run the root `mix ci` lane for the completed candidate.
+- **Before phase closeout:** Require the pinned-source verifier, core and floor host suites, core and floor production controls, and hosted CI on the reviewed final head.
+- **Max feedback latency:** Focused checks target under 2 minutes; the complete Plan 09-03 local check set took about 12 minutes. Timing is reported as a feedback objective, not a quality gate.
 
-## Requirement Validation Map
+## Per-Task Verification Map
 
-| Requirement | Tasks | Threats | Automated proof |
-|-------------|-------|---------|-----------------|
-| BND-01 | 09-01-01, 09-01-02, 09-03-02 | T-09-01, T-09-09 | 09-01-01's real CLI invocation and `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_boundary)` prove fixed selection, output and argument rejection. |
-| BND-02 | 09-01-01, 09-01-02, 09-02-01, 09-02-02 | T-09-03, T-09-04, T-09-06 | `bin/verify_logistify_source --check-pinned` plus the focused suite prove situation, sanitized markup, claim pointers and browser `not-run`. Run `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_contract)` after the Contract decision. |
-| BND-03 | 09-01-01, 09-01-02, 09-02-02, 09-03-02 | T-09-05, T-09-09 | `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs test/operator_host_test.exs --warnings-as-errors)` checks renderer parity and preserves Canvas wrapper, navigation and existing host assertions. |
-| BND-04 | 09-02-03, 09-03-02 | T-09-07, T-09-09 | `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_reproducibility)` proves identical bytes, digest sensitivity and exact Markdown golden. |
-| BND-05 | 09-01-01, 09-01-02, 09-03-01, 09-03-02 | T-09-02, T-09-03, T-09-08, T-09-09 | The focused bundle tests exercise synthetic canaries, traversal and symlink refusal. `bin/verify_operator_host_prod` and `FABLEBOOK_FLOOR=1 bin/verify_operator_host_prod` prove clean production exclusion and retain the reachable-mount rejection control. |
-
-Each runnable command in PLAN.md names its observable failure signal with a sibling `<fails_when>` element.
+| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
+|---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
+| 09-01-01 | 01 | 1 | BND-01, BND-02, BND-03, BND-05 | T-09-01–05 | Verify the source pin before rendering; use the fixed compiled Scenario and bounded artifact projection. | integration | `bin/verify_logistify_source --check-pinned`; compile and run `mix fablebook.bundle` in a task-owned output directory; check both output artifacts and JSON identity/content. | ✅ script, Mix task, and bundle tests | ✅ green |
+| 09-01-02 | 01 | 1 | BND-01, BND-02, BND-03, BND-05 | T-09-01–05 | Reject unsupported selectors and unsafe destinations; keep sensitive host data out and preserve Canvas behavior. | integration | `MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_boundary`; run the bundle and operator host suites. | ✅ `hosts/operator/test/bundle_test.exs`, `operator_host_test.exs` | ✅ green |
+| 09-02-01 | 02 | 2 | BND-02 | T-09-06 | Gate a new component Contract on the Owner's source-backed decision. | checkpoint/evidence | `test -s .planning/phases/09-generate-the-fixed-scenario-bundle/09-01-SUMMARY.md`; the approved decision is recorded in `09-02-01-DECISION-CHECKPOINT.md`. | ✅ checkpoint and preceding summary | ✅ green |
+| 09-02-02 | 02 | 2 | BND-02 | T-09-06 | Project only the actual Phoenix declaration; do not infer a Contract from rendered HTML. | integration | `bin/verify_logistify_source --check-pinned`; `MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_contract`. | ✅ `hosts/operator/test/bundle_test.exs` | ✅ green |
+| 09-02-03 | 02 | 2 | BND-04 | T-09-07 | Bind the digest to sanitized rendered bytes and prove deterministic output from clean destinations. | integration | `bin/verify_logistify_source --check-pinned`; `MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_reproducibility`. | ✅ bundle tests and reviewed Markdown golden | ✅ green |
+| 09-03-01 | 03 | 3 | BND-05 | T-09-08 | Keep the Book and bundle task out of production while preserving the reachable-mount rejection. | boundary/integration | `bash -n bin/verify_operator_host_prod`; `bin/verify_operator_host_prod`; `(cd hosts/operator && MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors --only bundle_boundary)`. | ✅ boundary script and bundle tests | ✅ green |
+| 09-03-02 | 03 | 3 | BND-01, BND-03, BND-05 | T-09-09 | Exercise the bundle and original host checks in core and floor CI lanes; keep output local and repeatable. | integration | Core and floor `mix test test/bundle_test.exs test/operator_host_test.exs --warnings-as-errors`; core and floor production controls; pinned-source verifier and documented CLI output checks. | ✅ CI workflow, README, host test files | ✅ green |
 
 ## Wave 0 Requirements
 
-- [ ] Capture the failing CLI baseline in 09-01-01, add focused host coverage in 09-01-02, and build the Contract assertions and text golden in 09-02-02 and 09-02-03. These checks live in `hosts/operator/test/` under the path-scoped rule above.
-- [ ] Trace the declared component Contract's source of truth; do not derive it from rendered HTML. Keep any absent evidence explicit and preserve the owner decision boundary in the plan.
-- [ ] Reuse existing ExUnit, pinned-source verifier, production checker and dependency set; add no package or Node requirement.
-- [ ] Cover symlink/traversal, synthetic redaction canaries, deterministic repeat runs and changed-value digest behavior.
+No separate Wave 0 setup was needed. Existing ExUnit, the pinned-source verifier, the production-boundary checker, and locked dependencies cover the phase requirements; the focused tests and safety controls were added and exercised by the plans.
 
 ## Manual-Only Verifications
 
-Browser checks are intentionally `not-run` for this no-browser bundle. No browser capture, screenshots, ARIA scan, visual baseline or adopter dogfood is part of Phase 9.
+None. Browser capture is intentionally `not-run` and is outside this no-browser bundle phase; every Phase 9 acceptance behavior has an automated local or hosted check.
 
 ## Planning Review Record
 
 - On 2026-11-30, the independent plan review passed with no blockers or warnings. All five requirements and nine context decisions map to the three plans; command records are attached to the matching verifications.
-- This records plan readiness only. No implementation tests or application checks ran. BND-02 remains incomplete until the blocking owner decision in Plan 09-02 resolves the declared component Contract.
-- The canonical handoff and unchanged safety stops are recorded in [STATE.md](../../STATE.md). Next command: `$gsd-execute-phase 9`; next actor: Owner.
+- This records plan readiness only. No implementation tests or application checks had run at that point. The approved Plan 09-02 decision and all plan tests are now recorded in the execution summaries above.
+- The canonical handoff and unchanged safety stops are recorded in [STATE.md](../../STATE.md). Exact-head hosted CI is still required before delivery closeout.
 
 ## Validation Sign-Off
 
-- [ ] Every plan task has an automated `<verify>` with a concrete `<fails_when>` signal or a justified Wave 0 dependency.
-- [ ] Sampling continuity: no three consecutive tasks without automated verification.
-- [ ] The final task/threat mapping covers BND-01 through BND-05 and the locked prohibitions.
-- [ ] No watch-mode commands.
-- [ ] `nyquist_compliant: true` set during validation closeout only after objective evidence passes.
+- [x] Every plan task has an automated `<verify>` with a concrete `<fails_when>` signal or a justified checkpoint/evidence check.
+- [x] Sampling continuity: no three consecutive tasks without automated verification.
+- [x] The final task/threat mapping covers BND-01 through BND-05 and the locked prohibitions.
+- [x] No watch-mode commands.
+- [x] `nyquist_compliant: true` set after objective checks passed.
 
-**Approval:** pending execution and verification.
+**Approval:** approved 2026-11-30
+
+## Validation Audit 2026-12-01
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
