@@ -38,7 +38,7 @@ A developer can generate one deterministic, cited no-browser context bundle for 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 09-02-PLAN.md
 
-**Wave 3** *(awaiting the Wave 2 gate)*
+**Wave 3**
 - [x] 09-03-PLAN.md
 
 **Verification:** Run source pin and focused checks first. Verify content parity, determinism, redaction, containment and production exclusion locally and on the required hosted lanes. Use source-cited demo data for local output and keep public artifacts within their approved content boundary. See [verification policy](VERIFICATION.md) and [scoped requirements](REQUIREMENTS.md).
