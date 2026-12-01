@@ -20,18 +20,15 @@ The requested `read_first` sources and the Contract definition were inspected. N
 
 The source search for `attr :scenario` / declared slots in the relevant library and operator Storybook sources returned no declaration. The only candidate seam is the existing `Fablebook.Render.operator_content/1` function component.
 
-## Blocking owner decision
+## Owner decision
 
-No owner decision has been recorded. Application source remains unchanged, and task 09-02-02 is held.
+**Approved (2026-11-30):** “Approve required :scenario attr”
 
-1. **Approve one declared attr (recommended):** add a documented required `:scenario` attr of type `:map` to the existing shared `operator_content/1` presenter, keep its declared slot list empty, and have the bundle consume that same declaration. This establishes real authored Contract evidence for BND-02 while preserving the existing shared render seam.
-2. **Pause and choose a different declaration:** identify an existing compatible source or specify another representation and scope. BND-02 and Phase 9 completion remain blocked until that direction is settled and verified.
-
-Owner: choose option 1 or provide the concrete direction for option 2. No implementation consequence is assumed before that decision.
+The Owner approved a documented required `:scenario` attr of type `:map` on the existing shared `Fablebook.Render.operator_content/1` presenter. Its declared slot list remains empty. The bundle must project the actual Phoenix declaration and its documentation; it must not infer Contract fields from Scenario data or rendered HTML. This authorizes Plan 09-02 tasks 09-02-02 and 09-02-03. BND-02 remains pending implementation and verification.
 
 ## Handoff state
 
-- v0.8 Phase 09: Plan 09-01 complete; Plan 09-02 paused at task 09-02-01; Plan 09-03 unstarted.
+- v0.8 Phase 09: Plan 09-01 complete; the Plan 09-02-01 decision is resolved and implementation may proceed; Plan 09-03 remains unstarted.
 - BND-01–05 remain pending. In particular BND-02 is not satisfied by the existing missing-evidence output.
 - Guard aggregate remains open; Walking Skeleton remains blocked; R9 remains denied and unconsumed; SEC-01 remains Pending with Controls; the local `act` stop remains in force.
-- **Next action:** Owner records the Contract decision above. **Next actor:** Owner. After an explicit choice, resume Plan 09-02 at task 09-02-02 or return different representation guidance to planning before changing dependent work.
+- **Next action:** Implement the approved declaration and complete the deterministic-render evidence tasks in Plan 09-02. **Next actor:** Plan executor. BND-02 remains pending until those checks pass.

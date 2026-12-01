@@ -5,10 +5,10 @@ milestone_name: Fixed Logistify Scenario Bundle
 current_phase: 09
 current_phase_name: Generate the fixed Scenario bundle
 status: executing
-stopped_at: Paused at Plan 09-02-01 awaiting Owner Contract decision
-last_updated: "2026-12-01T02:13:16.284Z"
+stopped_at: Plan 09-02-01 approved; continuing Plan 09-02 implementation
+last_updated: "2026-12-01T02:32:55Z"
 last_activity: 2026-11-30
-last_activity_desc: Plan 09-02-01 found no declared Contract; owner decision pending
+last_activity_desc: Owner approved the documented required :scenario attr for the shared presenter
 state_head: a1a4b219617af5167a719246ce80471e1096068d
 progress:
   total_phases: 1
@@ -45,17 +45,17 @@ See [PROJECT.md](PROJECT.md) (updated 2026-11-26), [ROADMAP.md](ROADMAP.md), the
 Milestone: v0.8 — Fixed Logistify Scenario Bundle
 Phase: 09 (Generate the fixed Scenario bundle) — EXECUTING
 Plan: 2 of 3
-Status: Awaiting owner decision at Plan 09-02-01
-Last activity: 2026-11-30 — Plan 09-02-01 found no declared Contract; owner decision pending
+Status: Plan 09-02 implementation authorized; BND-02 awaits implementation and verification
+Last activity: 2026-11-30 — Owner approved the documented required :scenario attr
 
 ## Active Handoff
 
 - Canonical planning is in `~/projects/fablebook` on `main`; the approved Phase 9 activation is merged to `main` through PR #108. The prior dirty primary and review handoff remain preserved on local recovery refs. See the [checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-11-26.md).
 - Current execution checkout: `/Users/jon/projects/fablebook` on `gsd/phase-09-generate-the-fixed-scenario-bundle`; Plan 09-01 implementation commits and the Plan 09-02 checkpoint are local on this branch and have not been pushed. The pre-existing Roadmap heading edit is preserved.
 - Phase 8 delivered the compiled, source-cited operator Book through PR #106 with [green hosted CI](https://github.com/szTheory/fablebook/actions/runs/45756117110). v0.7 is archived. The [planning checker prerequisite](https://github.com/szTheory/fablebook/pull/108) enables the new typed Phase 9 entry without modifying legacy owners.
-- INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. Plan 09-01 delivered the fixed local bundle and shared Canvas render seam. Plan 09-02 is paused at task 09-02-01 after tracing no existing compatible component Contract; Plan 09-03 remains unstarted. See [the decision checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md). BND-01–05 remain pending in [REQUIREMENTS.md](REQUIREMENTS.md), including BND-02. The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant.
+- INT-20261126-02 selects the fixed Scenario bundle and INT-20261126-03 approves its roadmap. Plan 09-01 delivered the fixed local bundle and shared Canvas render seam. The Owner approved a documented required `:scenario` attr of type `:map` on `Fablebook.Render.operator_content/1`, with no declared slots; Plan 09-02 implementation is authorized. See [the decision checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md). BND-01–05 remain pending in [REQUIREMENTS.md](REQUIREMENTS.md) until their implementation evidence passes. The general bundle retains its Story model and Controls dependencies, and the agent CLI/API seed stays dormant. Plan 09-03 remains unstarted.
 - The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01 remains Pending with Controls. The v0.7 exception expired at closeout. Preserve the known local `act` stop. The approved bundle remains local development/test scope.
-- **Next action:** Owner chooses whether to approve the documented required `:scenario` attr on the shared presenter or provide different representation guidance. Resume Plan 09-02 task 09-02-02 only after explicit approval; route a different representation back through planning. **Next actor:** Owner. Plan 09-03 remains unstarted.
+- **Next action:** Implement the approved required `:scenario` attr, project that exact declaration in both bundle formats, and complete Plan 09-02's deterministic render checks. Then execute Plan 09-03's local command and production boundary work. **Next actor:** Plan executor. Preserve the local `act` stop.
 
 ## Performance Metrics
 
@@ -175,8 +175,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-12-01T02:17:05Z
-**Stopped at:** Paused at Plan 09-02-01 awaiting Owner Contract decision
+**Last session:** 2026-12-01T02:32:55Z
+**Stopped at:** Owner approved Plan 09-02-01; continuing tasks 09-02-02 and 09-02-03
 **Resume file:** .planning/phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md
 
 Phase 04's three plans and goal verification are complete. The stable consumer repair preserves the old typed-gap bytes and validates both the archived stop generation and active ENV06 generation. Phase 5's four selected EX-177 rows now have the reviewed source/caller facts recorded by discovery and Phase 6; the other 9,712 rows remain unchanged. Package-wide caller closure remains unproven, R1–R8 statuses remain unchanged, R9 was not consumed, and no source body was reread for Phase 6. Candidate remains null, implementation unauthorized, aggregate gate open, legacy digest unresolved, and no automatic follow-on is authorized.
@@ -202,13 +202,13 @@ Phase 04's three plans and goal verification are complete. The stable consumer r
 - [Phase 06]: One observed direct run/1 call per lane is not exhaustive caller closure. — The reviewed discovery establishes only one observed direct call per lane; dynamic, delegated, callback, and external callers remain open.
 - [Phase 8]: The Canvas source styling and source-check boundary remain unchanged; meet the narrow layout through catalog-shell spacing while keeping compact Scenario targets at 44px. — This closes the approved UI-SPEC gaps without changing authored Canvas content, source custody, or the fixed navigation contract.
 - [Phase 09]: Plan 09-01 uses one fixed compiled Scenario and the shared disconnected Canvas renderer.
-- [Phase 09]: The current Contract remains missing in artifacts pending the owner decision in Plan 09-02.
+- [Phase 09]: The Owner approved a documented required `:scenario` attr of type `:map` on `Fablebook.Render.operator_content/1`, with no declared slots. Bundle metadata must derive from that exact Phoenix declaration; BND-02 remains pending implementation and verification.
 
 ### Blockers
 
 - The metadata index records membership, not source proof. Keyed target-source/gap provenance, coverage-flag caller derivation and the nested SIZING digest recipe remain unresolved. Candidate remains null; implementation unauthorized; aggregate gate open; SEC-01 Pending; Walking Skeleton blocked.
-- Plan 09-02 is paused at task 09-02-01. The source trace found no component Contract declaration for the fixed Scenario presenter; BND-02 remains pending until the Owner approves a required `:scenario` attr or chooses another representation.
+- Plan 09-02's decision is resolved. BND-02 remains pending until the approved `:scenario` declaration is implemented in the shared presenter, projected faithfully in both bundle formats, and verified with deterministic-render tests.
 
 ## Operator Next Steps
 
-At `/Users/jon/projects/fablebook`, branch `gsd/phase-09-generate-the-fixed-scenario-bundle`, Plan 09-01 implementation, checks, summary, metadata, and local CI gates are complete. Plan 09-02 is paused at task 09-02-01; the traced source files and no-declaration finding are recorded in [the decision checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md). Plan 09-02-02 and 09-02-03 remain unfinished, and Plan 09-03 is unstarted. No owner answer has been assumed and no Phase 09 requirement is complete. Preserve the guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, and the local `act` stop. **Next action:** Owner chooses whether to approve the documented required `:scenario` attr or supplies different representation guidance. **Next actor:** Owner.
+At `/Users/jon/projects/fablebook`, branch `gsd/phase-09-generate-the-fixed-scenario-bundle`, Plan 09-01 implementation, checks, summary, metadata, and local CI gates are complete. The Owner approved the required documented `:scenario` attr of type `:map`, with no declared slots; the source trace and decision are recorded in [the checkpoint](phases/09-generate-the-fixed-scenario-bundle/09-02-01-DECISION-CHECKPOINT.md). Execute Plan 09-02-02 and 09-02-03, then Plan 09-03. All BND requirements remain pending until their evidence passes. Preserve the guard aggregate open, Walking Skeleton blocked, R9 denied/unconsumed, SEC-01 Pending, and the local `act` stop. **Next action:** continue Plan 09-02 implementation. **Next actor:** Plan executor.
