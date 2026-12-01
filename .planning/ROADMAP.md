@@ -16,7 +16,7 @@ A developer can generate one deterministic, cited no-browser context bundle for 
 
 ### Phase 9: Generate the fixed Scenario bundle
 
-**Goal:** As a developer, I can hand an owner or coding agent the Scenario’s situation, the content actually rendered and the source behind its facts.
+**Goal:** As a developer, I want to generate and hand off the fixed Scenario bundle with its situation, rendered content, and source citations, so that an owner or coding agent can review the actual content and trace its facts.
 
 **Mode:** mvp
 

@@ -162,4 +162,4 @@ Plan 09-03 implementation and local verification are complete on `~/projects/fab
 - After the duplicate-pointer guard and regression test (`d19c8c3`), the focused bundle-boundary suite passed 8 tests with 6 excluded.
 - The full bundle and operator host suites passed 33 tests on both core and floor lanes.
 - Core and floor production-boundary checks passed. The full root `MIX_ENV=test mix ci` run passed 468 tests with 10 excluded in an isolated checkout at the final local candidate `d8014e7`.
-- The reviewed source report is clean after the fix. Phase verification has not issued a verdict because the Phase 9 roadmap goal lacks the canonical MVP `I want …, so that …` form. The Owner's wording-only decision is pending; hosted CI and delivery follow verification.
+- The reviewed source report is clean after the fix. The Owner approved a wording-only repair to the Phase 9 roadmap goal, which now uses the canonical MVP `I want …, so that …` form. Phase verification is resuming; hosted CI and delivery follow a passing verifier result.
