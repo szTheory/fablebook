@@ -26,6 +26,49 @@ defmodule OperatorHost.BundleTest do
     "/copy/console-failed-retry"
   ]
 
+  @tag :bundle_contract
+  test "the bundle Contract matches the required Phoenix component declaration" do
+    output = output_dir()
+    invoke_bundle(output)
+
+    markdown = output |> Path.join("BUNDLE.md") |> File.read!()
+    bundle = output |> Path.join("bundle.json") |> File.read!() |> :json.decode()
+
+    expected_contract = %{
+      "status" => "present",
+      "declaration" => %{
+        "component" => "Fablebook.Render.operator_content/1",
+        "doc" => "Renders the shared operator Scenario presentation fragment.",
+        "attrs" => [
+          %{
+            "name" => "scenario",
+            "type" => "map",
+            "required" => true,
+            "doc" => "Compiled operator Scenario data used by the shared presentational fragment."
+          }
+        ],
+        "slots" => []
+      }
+    }
+
+    assert bundle["contract"] == expected_contract
+    assert apply(Fablebook.Render, :operator_contract, []) == expected_contract
+
+    component_metadata = apply(Fablebook.Render, :__components__, []) |> Map.fetch!(:operator_content)
+    [component] = Map.fetch!(component_metadata, :attrs)
+    assert {component.name, component.type, component.required, component.doc} ==
+             {:scenario, :map, true,
+              "Compiled operator Scenario data used by the shared presentational fragment."}
+    assert Map.fetch!(component_metadata, :slots) == []
+
+    assert markdown =~ "**Status: present.**"
+    assert markdown =~ "`Fablebook.Render.operator_content/1`"
+    assert markdown =~ "`:scenario` (`:map`, required)"
+    assert markdown =~ "Compiled operator Scenario data used by the shared presentational fragment."
+    assert markdown =~ "Declared slots: none."
+    refute markdown =~ "BND-02 remains pending"
+  end
+
   @tag :bundle_boundary
   test "the fixed command writes the inspected bundle and accepts an identical repeat" do
     output = output_dir()
