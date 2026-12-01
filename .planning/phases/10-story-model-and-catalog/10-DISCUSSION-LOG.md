@@ -64,6 +64,12 @@
 - Evidence-based implementation choices for `ComponentInfo`, supported-lane canary coverage, reload behavior, performance measurement, and telemetry/error tests. Raise any conflict with an ADR or approved requirement instead of weakening it.
 - Fresh browser review is required if presentation or navigation changes; historical Phase 8 evidence and Phase 9 `not-run` status are not current evidence.
 
+## Planning clarification: ComponentInfo failure fallback
+
+The Phase 10 research pass found an apparent conflict between D-03's read-only Unstoried entries and COMPAT-01's manual-controls fallback. Preserve both approved contracts by applying D-03 to the normal catalog surface and limiting the ADR 0008 fallback (with banner) to the explicit `ComponentInfo` reflection-failure state. The recommended source is a Book-owned explicit fallback declaration for the affected component; labels, types, and candidate values must be adopter-declared. Input changes only the transient preview assign, never persistence, URL state, or telemetry. If no fallback declaration exists, show that state without crashing. This adds no general editor or Inspector. If implementation cannot keep the fallback isolated, pause for owner input rather than broadening the UI.
+
+**Basis:** `.planning/phases/10-story-model-and-catalog/10-CONTEXT.md` D-03; `.planning/REQUIREMENTS.md` COMPAT-01; `docs/adr/0008-catalog-discovery-and-ids.md` decision on `__components__/0`.
+
 ## Deferred Ideas
 
 None. Full citation existence/canon enforcement, the render seam/rules engine, Controls, generalized bundle selection, multi-Book rollout, and adopter dogfood remain in their separate later scopes.

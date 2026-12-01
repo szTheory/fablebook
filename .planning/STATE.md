@@ -4,11 +4,11 @@ milestone: v0.9
 milestone_name: Story Model and Catalog
 current_phase_name: approved Phase 10 discussion underway
 status: planning
-stopped_at: Phase 10 context gathered
-last_updated: "2026-12-01T21:50:06.438Z"
+stopped_at: Phase 10 UI-SPEC approved
+last_updated: "2026-12-01T22:38:59.934Z"
 last_activity: 2026-12-01
 last_activity_desc: owner approved the Phase 10 roadmap; discussion started
-state_head: 74aa80572eb333ab32cde9d569f8cc4b7d50b33b
+state_head: 34a51be271d3d4b1a84aec89a09cf697aeba8af8
 progress:
   total_phases: 1
   completed_phases: 0
@@ -181,9 +181,9 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-12-01T21:50:06.340Z
-**Stopped at:** Phase 10 context gathered
-**Resume file:** .planning/phases/10-story-model-and-catalog/10-CONTEXT.md
+**Last session:** 2026-12-01T22:38:59.908Z
+**Stopped at:** Phase 10 UI-SPEC approved
+**Resume file:** .planning/phases/10-story-model-and-catalog/10-UI-SPEC.md
 
 Phase 04's three plans and goal verification are complete. The stable consumer repair preserves the old typed-gap bytes and validates both the archived stop generation and active ENV06 generation. Phase 5's four selected EX-177 rows now have the reviewed source/caller facts recorded by discovery and Phase 6; the other 9,712 rows remain unchanged. Package-wide caller closure remains unproven, R1–R8 statuses remain unchanged, R9 was not consumed, and no source body was reread for Phase 6. Candidate remains null, implementation unauthorized, aggregate gate open, legacy digest unresolved, and no automatic follow-on is authorized.
 
