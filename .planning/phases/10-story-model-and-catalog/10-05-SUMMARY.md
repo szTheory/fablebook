@@ -32,7 +32,7 @@ Catalog loads now publish the documented start/stop lifecycle through the public
 - Full floor suite: 515 passed, 0 failures, 6 excluded. The floor compile and forced no-optional-dependencies compile both passed.
 - Core and floor operator UI/reload suites: 15 passed in each lane. Core and floor bundle/operator-host suites: 33 passed in each lane. The production-boundary verifier passed in both lanes.
 - Full core CI passed in a task-owned clean candidate copy: 505 passed, 10 excluded. The primary checkout's run encountered only its ignored local macOS .DS_Store in the tarball expected-file enumeration; the release contract correctly excludes that untracked file. The user file was preserved unchanged.
-- The current toolchain check confirmed core Elixir 1.20.4 / OTP 29.1.2. The isolated upstream LiveView run and hosted workflow_dispatch have not yet been run for the final committed candidate.
+- The current toolchain check confirmed core Elixir 1.20.4 / OTP 29.1.2. The bounded local upstream canary passed 8 tests on implementation commit 2461f745ada71e40e1fc55a7800916810c4d21d2 against LiveView main efd5bd368d4b15d99c07784b7aeaf72604d95c0f and phx_new 1.8.17. The final documentation-bearing candidate still needs the hosted workflow_dispatch canary and exact-head PR CI.
 - Root dependency locks still match main. The test-only LazyHTML dependency remains confined to the operator host and its host-specific locks, as approved in Plan 10-01.
 - The existing code review is clean across 32 files. The Plan 10-04 browser review remains current for this plan because no navigation or presentation behavior changed; its screenshot capture limitation is preserved in that receipt.
 
