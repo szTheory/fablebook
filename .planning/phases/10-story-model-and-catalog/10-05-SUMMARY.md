@@ -39,7 +39,9 @@ Catalog loads now publish the documented start/stop lifecycle through the public
 
 ## Remaining Delivery Gates
 
-Push the locally verified candidate and planning update, then obtain green exact-head PR CI and an exact-head upstream canary receipt. Preserve the local `act` no-retry stop. After merge, complete goal-backward phase verification, record immutable delivery receipts, and close the selected milestone without changing the guard, security, release, or deployment boundaries.
+The final UI/accessibility correction is committed as `a636b7f6044d3ae5166a5b04037dec76f5736a98`, based on live main `4c4222648c8eb3e74ce35111cefcd205d00445d5`. A focused five-file source review is clean; the earlier clean 32-file review is preserved in `10-REVIEW-BASELINE.md`. The UI audit scores 21/24: heading order and typography are fixed, and the Ink select boundary is retained for its tested 3:1 contrast; current screenshots remain unavailable.
+
+Fresh final-source verification passed: core `mix ci` ran 506 tests with 10 excluded; floor ran 516 tests with 7 excluded; all 48 operator bundle/UI/reload/host tests passed in both lanes; and `bin/verify_operator_host_prod` passed in core and floor. The earlier exact upstream canary and hosted dispatch are historical receipts, not receipts for this final head. Push the candidate and planning update, then obtain green exact-head PR CI and an exact-head upstream canary receipt. Preserve the local `act` no-retry stop. After merge, complete goal-backward phase verification, record immutable delivery receipts, and close the selected milestone without changing the guard, security, release, or deployment boundaries.
 
 ## Scope and Safety
 

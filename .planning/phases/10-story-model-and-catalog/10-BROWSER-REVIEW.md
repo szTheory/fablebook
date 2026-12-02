@@ -56,3 +56,7 @@ The browser snapshot showed the real successful Canvas iframe and the stale-sele
 ## Cleanup
 
 Closed the isolated Chrome session and the local operator host, confirmed neither the browser task profile nor the host listener remained active, and removed `/private/tmp/fablebook-phase10-browser.MOwItL`.
+
+## Final UI Follow-up — 2026-12-02
+
+The final source review changed the selected Scenario outline to H1 → H2 → H3 and corrected Components and Section heading typography. The live host was started only on task-owned port 43991 and stopped after a bounded capture attempt; port 8080 was not accessed. The Playwright connector did not return from startup, and task-profile Chrome exited before exposing a debugging port. No screenshots or current keyboard captures were produced. The markup/CSS contract tests and code/UI reviews cover the corrections, while this browser-specific visual and keyboard recapture remains unavailable in the restricted workspace.
