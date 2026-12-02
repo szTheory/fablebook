@@ -390,6 +390,24 @@ defmodule OperatorHost.CatalogReloadTest do
                diagnostic.file =~ "phase10_reload_probe.ex" and diagnostic.position == 2
              end)
 
+      assert Enum.sort(
+               Enum.map(owner_diagnostics, fn diagnostic ->
+                 {diagnostic.file, diagnostic.position, diagnostic.message}
+               end)
+             ) ==
+               [
+                 {
+                   "storybook/operator_book.ex",
+                   28,
+                   "Story OperatorHost.Book.DispatcherRecovery claims component subject {:component, Fablebook.Render, :operator_content, 1} more than once in Book OperatorHost.Book. Give this subject to one Story. Other declaration(s): OperatorHost.Book.Journeys.Phase10ReloadProbe at storybook/phase10_reload_probe.ex:2."
+                 },
+                 {
+                   "storybook/phase10_reload_probe.ex",
+                   2,
+                   "Story OperatorHost.Book.Journeys.Phase10ReloadProbe claims component subject {:component, Fablebook.Render, :operator_content, 1} more than once in Book OperatorHost.Book. Give this subject to one Story. Other declaration(s): OperatorHost.Book.DispatcherRecovery at storybook/operator_book.ex:28."
+                 }
+               ]
+
       assert initial_html =~ "Logistify operator console"
     after
       File.rm(@fixture)
@@ -404,49 +422,67 @@ defmodule OperatorHost.CatalogReloadTest do
         "OperatorHost.SubjectMatrix.Subjects.AreaLiveComponent",
         :screen,
         ", controls: %{label: %{type: :text}}",
-        "LiveComponent subjects are allowed only through Area"
+        "LiveComponent subjects are allowed only through Area",
+        nil
       },
       {
         "LiveComponents require controls",
         "OperatorHost.SubjectMatrix.Subjects.AreaLiveComponent",
         :area,
         "",
-        "missing declared controls"
+        "missing declared controls",
+        nil
       },
       {
         "unknown live subject kinds are rejected",
         "OperatorHost.SubjectMatrix.Subjects.RenamedLiveKind",
         :area,
         ", controls: %{label: %{type: :text}}",
-        "has no presentational component function"
+        "has no presentational component function",
+        nil
       },
       {
         "unmarked function modules are rejected",
         "&OperatorHost.SubjectMatrix.Subjects.Unmarked.render/1",
         :primitive,
         "",
-        "not declared with Phoenix.Component"
+        nil,
+        {
+          "storybook/phase10_subject_probe.ex",
+          2,
+          "Story subject OperatorHost.SubjectMatrix.Subjects.Unmarked.render/1 is not declared with Phoenix.Component; use a presentational function component."
+        }
       },
       {
         "LiveViews require a reasoned waiver",
         "OperatorHost.SubjectMatrix.Subjects.ScreenLiveView",
         :screen,
         "",
-        "require a Story-scoped Waiver"
+        "require a Story-scoped Waiver",
+        nil
       }
     ]
 
     try do
-      Enum.each(invalid_declarations, fn {label, subject, tier, options, correction} ->
-        File.write!(@kind_fixture, kind_story_source(subject, tier, options))
+      Enum.each(invalid_declarations, fn
+        {label, subject, tier, options, correction, expected_diagnostic} ->
+          File.write!(@kind_fixture, kind_story_source(subject, tier, options))
 
-        assert {:error, diagnostics} = compile_host_result!(false), label
+          assert {:error, diagnostics} = compile_host_result!(false), label
 
-        diagnostic = Enum.find(diagnostics, &(&1.compiler_name == :fablebook))
-        assert diagnostic
-        assert diagnostic.file =~ "phase10_subject_probe.ex"
-        assert diagnostic.position == 2
-        assert diagnostic.message =~ correction
+          diagnostic = Enum.find(diagnostics, &(&1.compiler_name == :fablebook))
+          assert diagnostic
+          assert diagnostic.file =~ "phase10_subject_probe.ex"
+          assert diagnostic.position == 2
+
+          case expected_diagnostic do
+            {expected_file, expected_position, expected_message} ->
+              assert {diagnostic.file, diagnostic.position, diagnostic.message} ==
+                       {expected_file, expected_position, expected_message}
+
+            nil ->
+              assert diagnostic.message =~ correction
+          end
       end)
 
       File.write!(

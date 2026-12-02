@@ -411,9 +411,30 @@ defmodule Fablebook.StoryTest do
 
     assert error.file == path
     assert error.line == 4
-    assert error.description =~ "42"
-    assert error.description =~ "job"
-    assert error.description =~ "string"
+
+    assert error.description ==
+             "invalid Fablebook Story declaration value 42; each job citation must be a nonempty string ID"
+  end
+
+  test "a missing Scenario description reports the exact compile diagnostic", %{dir: dir} do
+    source = """
+    defmodule Fablebook.StoryTest.MissingDescription#{System.unique_integer([:positive])} do
+      use Fablebook.Story, subject: &Fablebook.StoryTest.Subject.render/1, tier: :primitive
+      @scenario title: "Missing description"
+      def show, do: %{attrs: %{}}
+    end
+    """
+
+    path = Path.join(dir, "missing_description.ex")
+    File.write!(path, source)
+
+    error = assert_raise CompileError, fn -> Code.compile_file(path) end
+
+    assert error.file == path
+    assert error.line == 4
+
+    assert error.description ==
+             "invalid Fablebook Story declaration value nil; add a nonempty desc describing the Scenario's situation"
   end
 
   test "missing and duplicate Story options report their declaration line", %{dir: dir} do
