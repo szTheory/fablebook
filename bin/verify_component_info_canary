@@ -68,7 +68,7 @@ clean_env() {
     MIX_HOME="$mix_home" \
     HEX_HOME="$hex_home" \
     MIX_DEPS_PATH="$deps_path" \
-    MIX_BUILD_PATH="$build_path" \
+    MIX_BUILD_ROOT="$build_path" \
     GIT_CONFIG_NOSYSTEM=1 \
     GIT_CONFIG_GLOBAL=/dev/null \
     GIT_TERMINAL_PROMPT=0 \
