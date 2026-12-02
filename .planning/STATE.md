@@ -4,17 +4,17 @@ milestone: v0.9
 milestone_name: Story Model and Catalog
 current_phase: 10
 current_phase_name: Story Model and Catalog
-status: planning
-stopped_at: Phase 10 plans independently reviewed; execution preflight pending
-last_updated: "2026-12-01T23:54:03.000Z"
+status: executing
+stopped_at: Phase 10 Plan 10-01-01 transport gate; owner decision pending
+last_updated: "2026-12-02T00:13:48.728Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 10 scope and five plans reviewed; implementation not started
-state_head: 917aabebc87c9f78c4bb4eba5390bf099a251091
+last_activity_desc: Phase 10 execution started
+state_head: 4a1ce1d0ea5785bc9695c9fa01af42cf44fe5073
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
-  completed_plans: 0
+  completed_plans: 1
 ---
 
 # Project State
@@ -42,23 +42,23 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.9 Story Model and Catalog; Phase 10 has five reviewed plans (14 tasks), ready for its first reload proof
+**Current focus:** Phase 10 — Story Model and Catalog
 
 ## Current Position
 
-Phase: 10 (Story Model and Catalog) — ready to execute
-Plan: 5/5 plans written and independently reviewed; 0/5 implementation plans delivered
-Status: Planning complete; implementation has not started
-Last activity: 2026-12-01 — the 14-task plan passed independent review
+Phase: 10 (Story Model and Catalog) — BLOCKED at Plan 10-01-01
+Plan: 1 of 5
+Status: Waiting on the owner decision recorded in the Plan 10-01 failure receipt
+Last activity: 2026-12-01 — connected reload probe halted at the signed channel transport gate
 
 
 ## Active Handoff
 
-- The canonical checkout is `~/projects/fablebook` on `main`, HEAD `917aabe`, ahead of the fetched `origin/main` tip `4c42226` by planning-only commits. The independent review confirmed current product source matches `origin/main`; no product source was changed in this planning work. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` and closeout PR #112 merged with green exact-head and post-merge hosted CI; the annotated `v0.8` tag remains local and unpushed. The formerly divergent local planning commits remain preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
-- v0.8 Phase 9 and v0.7 Phase 8 are delivered and archived with their receipts untouched. v0.9 Story Model and Catalog (`story-model:1`) is selected for global Phase 10; typed prerequisite `first-inspectable-book:8` is satisfied. The owner-approved scope is decomposed into five reviewed plans and 14 tasks. No app/test/browser check or product implementation has run in planning.
+- The execution checkout is `/Users/jon/projects/fablebook` on `phase/10-story-model-and-catalog`, HEAD `4a1ce1d` (`docs(10-01): record blocked signed channel reload probe`). It began at reviewed HEAD `b7f21a8d3ee30e85b45dfcb7b71eb777c8ed744a`. GitHub `main` remains `4c4222648c8eb3e74ce35111cefcd205d00445d5`; local HEAD descends from it, and product source plus dependency locks match the reviewed baseline. The independent review confirmed Phase 8/9 source and receipts remain untouched. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` and closeout PR #112 merged with green exact-head and post-merge hosted CI; the annotated `v0.8` tag remains local and unpushed. The formerly divergent local planning commits remain preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
+- v0.8 Phase 9 and v0.7 Phase 8 are delivered and archived with their receipts untouched. v0.9 Story Model and Catalog (`story-model:1`) is selected for global Phase 10; typed prerequisite `first-inspectable-book:8` is satisfied. The owner-approved scope is five independently reviewed plans and 14 tasks. Plan 10-01-01 stopped before recompilation: the documented ChannelTest helper terminates the signed LiveView channel while retrieving its socket in both pinned lanes. The receipt contains the floor and core observations, the successful 33-test core host/bundle regression, and cleanup evidence. No product source or lockfile changed. Plans 10-02 through 10-05 remain blocked behind Plan 10-01; see [10-01-SUMMARY.md](phases/10-story-model-and-catalog/10-01-SUMMARY.md).
 - Preserve delivered Book/Journey/Scenario navigation and stable direct URLs, Canvas/fixed-bundle renderer parity, deterministic output and fixed bundle security boundaries, production exclusion, and the owner-reviewed UI improvements. Phase 9 browser evidence remains `not-run`; Phase 8 browser observations are historical only. If Phase 10 changes navigation or presentation, require a fresh local browser review. Existing floor advisories remain recorded; Phoenix >=1.8.17 and current dependency pins are retained.
 - The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01/SEC-04 remain Pending, and the known local `act` no-retry stop remains in force. Phoenix >=1.8.17 and dependency pins remain unchanged; no release, deployment, or guard work is authorized.
-- **Next action:** run `bin/planning_health --stage execute --phase 10`, confirm the route and latest `main`, then execute Plan 10-01-01's connected reload tracer. This is a hard gate: if the live host cannot prove a changed successful compile reaches the already-open Book under the approved constraints, record the failed experiment and stop before dependent Story/UI implementation. **Next actor:** Codex; no owner action is needed.
+- **Next action:** decide whether to authorize one revised, bounded, listener-free transport probe using a documented public API. It may change only the test transport, must retain the same signed LiveView client on both pinned lanes, and must stop if no supported path works; it cannot use private Phoenix APIs, alter dependencies/locks, or begin Catalog/Story/UI implementation. Otherwise keep Phase 10 blocked for rescoping. **Next actor:** Owner; Codex is waiting.
 
 ## Performance Metrics
 
@@ -181,9 +181,9 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-12-01T22:38:59.908Z
-**Stopped at:** Phase 10 UI-SPEC approved
-**Resume file:** .planning/phases/10-story-model-and-catalog/10-UI-SPEC.md
+**Last session:** 2026-12-02T00:13:48.709Z
+**Stopped at:** Phase 10 Plan 10-01-01 transport gate; owner decision pending
+**Resume file:** .planning/phases/10-story-model-and-catalog/10-01-SUMMARY.md
 
 Phase 04's three plans and goal verification are complete. The stable consumer repair preserves the old typed-gap bytes and validates both the archived stop generation and active ENV06 generation. Phase 5's four selected EX-177 rows now have the reviewed source/caller facts recorded by discovery and Phase 6; the other 9,712 rows remain unchanged. Package-wide caller closure remains unproven, R1–R8 statuses remain unchanged, R9 was not consumed, and no source body was reread for Phase 6. Candidate remains null, implementation unauthorized, aggregate gate open, legacy digest unresolved, and no automatic follow-on is authorized.
 

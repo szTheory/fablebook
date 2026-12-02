@@ -4,7 +4,7 @@
 
 ## Milestones
 
-- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (`story-model:1`); five plans and 14 tasks passed independent review, ready for execution. Typed prerequisite `first-inspectable-book:8` is delivered.
+- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (`story-model:1`); five plans and 14 tasks passed independent review. Execution is blocked at Plan 10-01-01's signed-channel transport gate, pending an owner decision on a revised bounded probe. Typed prerequisite `first-inspectable-book:8` is delivered.
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01 as a bounded development milestone. No package release, deployment, or remote publishing. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
 - ✅ **v0.7 First Inspectable Book** — Phase 8, completed 2026-11-26. [Closeout](milestones/v0.7-CLOSEOUT.md) · [archive](milestones/v0.7-ROADMAP.md)
 - ✅ **v0.6 Guard Scope Reconciliation** — Phase 7, completed 2026-11-20. [Closeout](milestones/v0.6-CLOSEOUT.md) · [archive](milestones/v0.6-ROADMAP.md)
@@ -45,7 +45,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 10. Story Model and Catalog | 0/5 | Ready to execute; first gate is connected reload proof | - |
+| 10. Story Model and Catalog | 0/5 | Blocked at connected reload transport gate; owner decision pending | - |
 
 <details>
 <summary>✅ v0.8 Fixed Logistify Scenario Bundle (Phase 9) — COMPLETE 2026-12-01</summary>
@@ -79,4 +79,4 @@
 
 ## Current Selection
 
-**v0.9 Story Model and Catalog** is selected for global Phase 10 (`story-model:1`), with approved requirements and roadmap. Its delivered typed prerequisite, `first-inspectable-book:8`, is satisfied. Five plans covering 14 tasks passed independent review; implementation has not started. Plan 10-01's connected reload proof is the first hard gate. Later slots remain directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
+**v0.9 Story Model and Catalog** is selected for global Phase 10 (`story-model:1`), with approved requirements and roadmap. Its delivered typed prerequisite, `first-inspectable-book:8`, is satisfied. Five plans covering 14 tasks passed independent review. Plan 10-01 stopped before product implementation because the documented ChannelTest join helper terminates the signed LiveView channel in both pinned lanes. The reproducible failure, successful unchanged host/bundle regression, cleanup, and preserved safety stops are in [10-01-SUMMARY.md](phases/10-story-model-and-catalog/10-01-SUMMARY.md). Plans 10-02 through 10-05 remain blocked. The owner must decide whether to authorize one bounded listener-free transport probe using a documented public API or keep Phase 10 blocked for rescoping. Later slots remain directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
