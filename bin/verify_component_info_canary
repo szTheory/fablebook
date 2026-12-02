@@ -149,7 +149,8 @@ cp -R "$repo_root/lib" "$candidate_path/lib"
 cp "$repo_root/mix.exs" "$candidate_path/mix.exs"
 chmod -R a-w "$candidate_path"
 
-run_mix_at dev "$work" phx.new "$(basename "$host_path")" --no-ecto --no-mailer --no-assets --no-install
+run_mix_at dev "$work" phx.new "$(basename "$host_path")" \
+  --no-ecto --no-mailer --no-assets --no-dashboard --no-install
 
 clean_env python3 - "$host_path/mix.exs" "$candidate_path" "$upstream_sha" <<'PY'
 from pathlib import Path
