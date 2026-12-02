@@ -178,8 +178,9 @@ defmodule Fablebook.ComponentInfoTest do
       deps = Mix.Project.deps_paths()
       live_view_path = Path.expand(Map.fetch!(deps, :phoenix_live_view))
       loaded_component = :code.which(Phoenix.Component) |> to_string() |> Path.expand()
+      live_view_app_path = Application.app_dir(:phoenix_live_view) |> Path.expand()
 
-      assert String.starts_with?(loaded_component, live_view_path)
+      assert Path.dirname(loaded_component) == Path.join(live_view_app_path, "ebin")
 
       {actual_sha, 0} =
         System.cmd("git", ["-C", live_view_path, "rev-parse", "HEAD"], stderr_to_stdout: true)
