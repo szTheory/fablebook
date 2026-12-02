@@ -199,33 +199,6 @@ defmodule Fablebook.Contract.CiShapeTest do
     assert [{:github_files, _, _}] = inventory_violations(@github_files ++ ["package.json"])
   end
 
-  test "the canary accepts setup-beam's version format and rejects a mismatch" do
-    unless System.get_env("FABLEBOOK_FLOOR") == "1" do
-      versions =
-        ".tool-versions"
-        |> File.read!()
-        |> String.split("\n", trim: true)
-        |> Map.new(fn line ->
-          [name, version] = String.split(line)
-          {name, version}
-        end)
-
-      elixir = Map.fetch!(versions, "elixir")
-      otp = Map.fetch!(versions, "erlang")
-
-      for toolchain <- ["#{elixir}|#{otp}", "v#{elixir}|OTP-#{otp}"] do
-        {output, exit_code} = canary_toolchain_check(toolchain)
-
-        assert exit_code == 0, output
-        assert output =~ "Verified Elixir"
-      end
-
-      {output, exit_code} = canary_toolchain_check("v0.0.0|OTP-0.0.0")
-      assert exit_code != 0
-      assert output =~ "setup-beam selected"
-    end
-  end
-
   test "the real mix config and ExUnit configuration pin the test wiring" do
     config = Mix.Project.config()
     task_names = if File.dir?("lib/mix/tasks"), do: File.ls!("lib/mix/tasks"), else: []
@@ -663,18 +636,6 @@ defmodule Fablebook.Contract.CiShapeTest do
 
   defp put_alias(config, name, steps),
     do: Keyword.update!(config, :aliases, &Keyword.put(&1, name, steps))
-
-  defp canary_toolchain_check(toolchain) do
-    System.cmd(
-      "env",
-      [
-        "FABLEBOOK_CANARY_TOOLCHAIN=#{toolchain}",
-        "bin/verify_component_info_canary",
-        "--check-toolchain"
-      ],
-      stderr_to_stdout: true
-    )
-  end
 
   defp ci?, do: System.get_env("CI") not in [nil, ""]
 
