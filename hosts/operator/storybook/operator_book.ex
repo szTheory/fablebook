@@ -9,13 +9,17 @@ defmodule OperatorHost.Book do
       description:
         "A short dispatcher recovery flow from a fictional demo brand. The name is not cleared for real-world use.",
       path: "/admin/dev/fablebook",
-      story_modules: [OperatorHost.Book.DispatcherRecovery]
+      otp_app: :operator_host,
+      namespace: OperatorHost.Book,
+      story_modules: :discover
     }
   end
 end
 
 defmodule OperatorHost.Book.DispatcherRecovery do
-  use Fablebook.Story
+  use Fablebook.Story,
+    subject: &Fablebook.Render.operator_content/1,
+    tier: :screen
 
   @source_commit "6189eb2f013496644ece948f287d69a6695c1156"
   @source_file "records/logistify/logistify-records.json"
@@ -23,7 +27,9 @@ defmodule OperatorHost.Book.DispatcherRecovery do
 
   @scenario title: "A failed shipment",
             desc: "A failed driver stop reaches the dispatcher, who sees the shipment as Failed.",
-            state: :failed
+            persona: "ops-lead",
+            job: "JOB-01",
+            state: :error
   def failed_shipment do
     %{
       id: "failed_shipment",
@@ -52,7 +58,9 @@ defmodule OperatorHost.Book.DispatcherRecovery do
 
   @scenario title: "Twelve shipments reassigned",
             desc: "The dispatcher sees the bulk reassignment result and the source gaps.",
-            state: :complete
+            persona: "ops-lead",
+            job: "JOB-02",
+            state: :happy
   def bulk_reassignment do
     %{
       id: "bulk_reassignment",

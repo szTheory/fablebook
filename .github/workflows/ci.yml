@@ -173,6 +173,7 @@ jobs:
         with:
           mix-env: dev
       - run: bin/smoke_consumer --path .
+      - run: bin/verify_component_info_canary
       - if: failure() && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}

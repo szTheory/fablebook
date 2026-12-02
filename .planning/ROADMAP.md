@@ -4,7 +4,7 @@
 
 ## Milestones
 
-- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (`story-model:1`); five plans and 14 tasks passed independent review. Execution is blocked at Plan 10-01-01's connected-mount gate: both documented test paths need test support absent from the locked host dependencies. Owner decision pending on a test-only LazyHTML dependency and operator lock updates. Typed prerequisite `first-inspectable-book:8` is delivered.
+- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (`story-model:1`); five plans and 14 tasks passed independent review. Plans 10-01 and 10-02 are complete: the approved test-only LazyHTML dependency is isolated to the operator host, connected reload behavior and typed Story compile/render contracts pass in core and floor, and production exclusion remains verified. Plan 10-03 is next; Plans 10-04 and 10-05 remain unexecuted. Typed prerequisite `first-inspectable-book:8` is delivered.
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01 as a bounded development milestone. No package release, deployment, or remote publishing. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
 - ✅ **v0.7 First Inspectable Book** — Phase 8, completed 2026-11-26. [Closeout](milestones/v0.7-CLOSEOUT.md) · [archive](milestones/v0.7-ROADMAP.md)
 - ✅ **v0.6 Guard Scope Reconciliation** — Phase 7, completed 2026-11-20. [Closeout](milestones/v0.6-CLOSEOUT.md) · [archive](milestones/v0.6-ROADMAP.md)
@@ -28,24 +28,24 @@
   1. A developer can declare a compiled Story with one permitted subject and tier, author its arity-0 data and arity-1 HEEx Scenarios with escaped text and captured rich slots, and receive compile-time citation-shape and subject-kind/ownership errors that identify the invalid value and correction. (CORE-01, CORE-02, CORE-03 partial, CORE-07)
   2. A developer sees the same pure Catalog in development and test, with deterministic tier/Section/Foundations organization, stable module-and-function Scenario identities and direct URLs (including grouped Scenarios), and host reload discovers added and deleted Story modules without restart. (CORE-04, CORE-06)
   3. A developer browsing a Book sees listed components without Stories as Unstoried; required attrs use declared values in `default`, `examples`, then `values` order, or show “Needs a story,” and Fablebook never invents a value. (CORE-05)
-  4. Catalog/declaration failures use the closed typed error set with actionable declaration details; emitted events exactly match the published event list and carry only IDs, counts, and enums with no Fablebook-attached handlers; the metrics recipe is available; the 5,000-Scenario build meets its time/scaling limits without `Code` calls; and `ComponentInfo` passes supported floor, latest, and LiveView canary contracts while reflection failure falls back to manual controls. Phoenix remains >=1.8.17 and current dependency pins remain unchanged. (TEL-01, TEL-02, TEL-03, PERF-01, COMPAT-01)
+  4. Catalog/declaration failures use the closed typed error set with actionable declaration details; emitted events exactly match the published event list and carry only IDs, counts, and enums with no Fablebook-attached handlers; the metrics recipe is available; the 5,000-Scenario build meets its time/scaling limits without `Code` calls; and `ComponentInfo` passes supported floor, latest, and LiveView canary contracts while reflection failure falls back to manual controls. Phoenix remains >=1.8.17 and root library dependency pins remain unchanged; the only added package is the owner-approved LazyHTML test dependency in the isolated operator host. (TEL-01, TEL-02, TEL-03, PERF-01, COMPAT-01)
   5. A developer can still navigate the delivered Book/Journey/Scenario hierarchy, use stable direct Scenario URLs, breadcrumbs, sibling links, selection/bookmark cues and Canvas failure guidance, and obtain Canvas/fixed-bundle renderer parity, deterministic output, redaction, containment, selector bounds and production exclusion with the existing core/floor coverage; retain owner-reviewed UI improvements and run a fresh local browser review if navigation or presentation changes. (REG-01)
-**Plans**: 5 reviewed plans / 14 tasks (maximum 5; no proof-only phase). Implementation has not started; the connected reload tracer in Plan 10-01 is the first hard gate.
-- [ ] 10-01-PLAN.md
-- [ ] 10-02-PLAN.md
+- **Plans**: 5 reviewed plans / 14 tasks (maximum 5; no proof-only phase). Implementation is underway; Plan 10-01's reload and performance gate passed.
+- [x] 10-01-PLAN.md
+- [x] 10-02-PLAN.md
 - [ ] 10-03-PLAN.md
 - [ ] 10-04-PLAN.md
 - [ ] 10-05-PLAN.md
 
 **UI hint**: yes
 
-**Scope boundary:** This phase is limited to the selected legacy Phase 3 / `story-model:1` slot. It does not include full citation existence or canon enforcement, the render seam/rules engine/generated tests, Controls, generalized bundle selection, broad bundle generalization, multi-Book rollout, adopter dogfood, new dependencies, guard work, release, or deployment. Preserve the open guard aggregate, blocked Walking Skeleton, unauthorized guard implementation, denied/unconsumed R9, Pending SEC-01 and SEC-04, and the known local `act` stop.
+**Scope boundary:** This phase is limited to the selected legacy Phase 3 / `story-model:1` slot. It does not include full citation existence or canon enforcement, the render seam/rules engine/generated tests, Controls, generalized bundle selection, broad bundle generalization, multi-Book rollout, adopter dogfood, new Fablebook runtime dependencies, guard work, release, or deployment. The only dependency exception is the owner-approved `lazy_html` `:test` dependency in the operator host with host-scoped core/floor locks; both root locks and their evidence identities remain unchanged (ADR 0028). Preserve the open guard aggregate, blocked Walking Skeleton, unauthorized guard implementation, denied/unconsumed R9, Pending SEC-01 and SEC-04, and the known local `act` stop.
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 10. Story Model and Catalog | 0/5 | Blocked at connected-mount dependency gate; owner decision pending | - |
+| 10. Story Model and Catalog | 2/5 | Plans 10-01 and 10-02 complete; proceed with ComponentInfo reflection contract in Plan 10-03 | 2026-12-02 |
 
 <details>
 <summary>✅ v0.8 Fixed Logistify Scenario Bundle (Phase 9) — COMPLETE 2026-12-01</summary>
@@ -79,4 +79,4 @@
 
 ## Current Selection
 
-**v0.9 Story Model and Catalog** is selected for global Phase 10 (`story-model:1`), with approved requirements and roadmap. Its delivered typed prerequisite, `first-inspectable-book:8`, is satisfied. Five plans covering 14 tasks passed independent review. Plan 10-01 stopped before product implementation: Phoenix's documented ChannelTest helper terminates the LiveView channel during socket lookup, while the documented `Phoenix.LiveViewTest.live/1` path requires the absent optional LazyHTML dependency in both locked lanes. The [original failure receipt](phases/10-story-model-and-catalog/10-01-SUMMARY.md) and [owner-authorized public API probe](phases/10-story-model-and-catalog/10-01-PUBLIC-LIVE-PROBE.md) record the exact results, unchanged 33-test host/bundle regression, cleanup, and preserved safety stops. Plans 10-02 through 10-05 remain blocked. The owner must decide whether to add LazyHTML as a test-only dependency and update the operator core/floor locks before revising the narrow plan. Later slots remain directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
+**v0.9 Story Model and Catalog** is selected for global Phase 10 (`story-model:1`), with approved requirements and roadmap. Its delivered typed prerequisite, `first-inspectable-book:8`, is satisfied. Five plans covering 14 tasks passed independent review. Plans 10-01 and 10-02 completed connected Book reload, Catalog identity/performance, typed Story compilation, ownership diagnostics and safe Canvas rendering in core and floor. The test-only LazyHTML dependency remains isolated to the operator host; root locks and Phase 8/9 receipts remain unchanged. Historical ChannelTest and initial public-client attempts remain preserved in the [initial stop receipt](phases/10-story-model-and-catalog/10-01-INITIAL-STOP-SUMMARY.md) and [public API probe receipt](phases/10-story-model-and-catalog/10-01-PUBLIC-LIVE-PROBE.md); the follow-up request-triggered evidence is in the [reload boundary receipt](phases/10-story-model-and-catalog/10-01-RELOAD-BOUNDARY-PROBE.md). Plan 10-03 is next; Plans 10-04 and 10-05 remain unexecuted. Later slots remain directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).

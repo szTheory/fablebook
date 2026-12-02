@@ -4,6 +4,7 @@ defmodule Fablebook.Render do
   use Phoenix.Component
 
   alias Fablebook.Error
+  alias Fablebook.ComponentInfo
   alias Phoenix.HTML.Safe
 
   @type purpose :: :canvas | :bundle
@@ -37,8 +38,8 @@ defmodule Fablebook.Render do
 
   @spec operator_contract() :: map()
   def operator_contract do
-    case __components__() do
-      %{operator_content: %{attrs: attrs, slots: slots}} when attrs != [] or slots != [] ->
+    case ComponentInfo.fetch(__MODULE__, :operator_content) do
+      {:ok, %{status: :present, attrs: attrs, slots: slots}} when attrs != [] or slots != [] ->
         %{
           "status" => "present",
           "declaration" => %{

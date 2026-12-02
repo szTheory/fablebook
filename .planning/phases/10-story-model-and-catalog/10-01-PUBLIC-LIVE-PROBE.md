@@ -1,6 +1,6 @@
 # Public connected-mount probe — December 1, 2026
 
-**Halted before connected mount.** The documented `Phoenix.LiveViewTest.live(conn)` raised the same missing test dependency error on both pinned lanes. The signed initial GET worked. Neither call returned a view handle, so a route patch, Story edit, recompile and connected refresh could not be observed. Plan 10-01 and its dependents remain blocked. [Original channel probe](10-01-SUMMARY.md)
+**Halted before connected mount.** The documented `Phoenix.LiveViewTest.live(conn)` raised the same missing test dependency error on both pinned lanes. The signed initial GET worked. Neither call returned a view handle, so a route patch, Story edit, recompile and connected refresh could not be observed. Plan 10-01 and its dependents remain blocked at the time of this receipt. [Original channel probe](10-01-INITIAL-STOP-SUMMARY.md)
 
 ## Evidence
 

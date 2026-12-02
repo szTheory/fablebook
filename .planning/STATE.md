@@ -5,11 +5,11 @@ milestone_name: Story Model and Catalog
 current_phase: 10
 current_phase_name: Story Model and Catalog
 status: executing
-stopped_at: Phase 10 Plan 10-01-01 public mount blocked on LazyHTML scope; owner decision pending
-last_updated: "2026-12-02T01:28:54.503Z"
-last_activity: 2026-12-01
-last_activity_desc: Phase 10 execution started
-state_head: 7720b927448520d23b6612bdbacaf053d8599ae9
+stopped_at: Plan 10-03-01 and 10-03-02 passed on core/floor; 10-03-03 upstream canary is pending
+last_updated: "2026-12-02T06:14:34Z"
+last_activity: 2026-12-02
+last_activity_desc: ComponentInfo declaration, candidate and fallback contracts passed in core/floor; isolated LiveView-main canary remains pending
+state_head: 1d85d0100b4ce95d90bbc5a9de7c052889e91a01
 progress:
   total_phases: 1
   completed_phases: 0
@@ -46,19 +46,19 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: 10 (Story Model and Catalog) — BLOCKED at Plan 10-01-01
-Plan: 1 of 5
-Status: Waiting on the dependency scope decision after the owner-authorized public API probe
-Last activity: 2026-12-01 — public LiveView test mount stopped before opening a view
+Phase: 10 (Story Model and Catalog) — EXECUTING Plan 10-03
+Plan: 3 of 5 (Plans 10-01 and 10-02 complete)
+Status: Plans 10-01 and 10-02 are complete. Plan 10-03 tasks 01 and 02 are complete: the ComponentInfo adapter preserves source declaration order and fixed bundle output, candidate precedence is tested, and reflection fallback data is validated and component-scoped. The 8-test ComponentInfo contract and 39-test host/reload/bundle suites pass in both lanes; the CI-shape contract passes 71 checks. Task 10-03-03's isolated LiveView-main canary is not yet run.
+Last activity: 2026-12-02 — ComponentInfo adapter, fallback, host/bundle and CI-shape checks passed; upstream canary remains pending
 
 
 ## Active Handoff
 
-- The execution checkout is `/Users/jon/projects/fablebook` on `phase/10-story-model-and-catalog`, HEAD `7720b92` (`docs(10-01): record public connected-mount probe on both locks`). It began at reviewed HEAD `b7f21a8d3ee30e85b45dfcb7b71eb777c8ed744a`. GitHub `main` remains `4c4222648c8eb3e74ce35111cefcd205d00445d5`; local HEAD descends from it, and product source plus dependency locks match the reviewed baseline. The independent review confirmed Phase 8/9 source and receipts remain untouched. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` and closeout PR #112 merged with green exact-head and post-merge hosted CI; the annotated `v0.8` tag remains local and unpushed. The formerly divergent local planning commits remain preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
-- v0.8 Phase 9 and v0.7 Phase 8 are delivered and archived with their receipts untouched. v0.9 Story Model and Catalog (`story-model:1`) is selected for global Phase 10; typed prerequisite `first-inspectable-book:8` is satisfied. The owner-approved scope is five independently reviewed plans and 14 tasks. After the owner authorized one bounded public API probe on 2026-12-01, both pinned lanes returned a signed Book page but `Phoenix.LiveViewTest.live(conn)` stopped at its missing optional LazyHTML test dependency before returning a connected view. The earlier signed ChannelTest probe also failed during socket retrieval. No recompilation, product edit, or dependency/lock change occurred; the core host/bundle regression remains green at 33 tests. Plans 10-02 through 10-05 remain blocked behind Plan 10-01. See [10-01-SUMMARY.md](phases/10-story-model-and-catalog/10-01-SUMMARY.md) and [10-01-PUBLIC-LIVE-PROBE.md](phases/10-story-model-and-catalog/10-01-PUBLIC-LIVE-PROBE.md).
+- The execution checkout is `~/projects/fablebook` on `phase/10-story-model-and-catalog`, at `1d85d0100b4ce95d90bbc5a9de7c052889e91a01`, with uncommitted Phase 10 work. It descends from the latest confirmed GitHub `main` (`4c4222648c8eb3e74ce35111cefcd205d00445d5`). Phase 8/9 source and delivery receipts remain untouched. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` and closeout PR #112 merged with green exact-head and post-merge hosted CI; the annotated `v0.8` tag remains local and unpushed. The formerly divergent local planning commits remain preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
+- v0.8 Phase 9 and v0.7 Phase 8 are delivered and archived with their receipts untouched. v0.9 Story Model and Catalog (`story-model:1`) is selected for global Phase 10; typed prerequisite `first-inspectable-book:8` is satisfied. The owner-approved scope is five independently reviewed plans and 14 tasks. Plans 10-01 and 10-02 are complete: the approved LazyHTML dependency remains test-only in the operator host; connected reload, Catalog, performance, Story compilation/ownership, safe rendering and production-exclusion checks passed on core and floor. Plan 10-03's adapter, candidate and fallback tasks have passed in both lanes; the isolated LiveView-main canary remains pending. The historical stop/public-client probes remain in the [initial stop receipt](phases/10-story-model-and-catalog/10-01-INITIAL-STOP-SUMMARY.md) and [public client probe receipt](phases/10-story-model-and-catalog/10-01-PUBLIC-LIVE-PROBE.md); the [reload boundary receipt](phases/10-story-model-and-catalog/10-01-RELOAD-BOUNDARY-PROBE.md) records both the original evidence and request-triggered follow-up. The [Plan 10-02 summary](phases/10-story-model-and-catalog/10-02-SUMMARY.md) records its results. Plans 10-03 through 10-05 remain unfinished.
 - Preserve delivered Book/Journey/Scenario navigation and stable direct URLs, Canvas/fixed-bundle renderer parity, deterministic output and fixed bundle security boundaries, production exclusion, and the owner-reviewed UI improvements. Phase 9 browser evidence remains `not-run`; Phase 8 browser observations are historical only. If Phase 10 changes navigation or presentation, require a fresh local browser review. Existing floor advisories remain recorded; Phoenix >=1.8.17 and current dependency pins are retained.
-- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01/SEC-04 remain Pending, and the known local `act` no-retry stop remains in force. Phoenix >=1.8.17 and dependency pins remain unchanged; no release, deployment, or guard work is authorized.
-- **Next action:** decide whether to extend Phase 10 with the test-only `lazy_html` dependency and corresponding operator core/floor lock updates required by Phoenix's supported LiveView test client. If authorized, first revise and review the narrow test plan, then rerun the connected reload gate; no dependent Catalog/Story/UI work starts until that gate passes. Otherwise keep Phase 10 blocked for rescoping. The owner approved exactly one bounded transport probe; that allowance is consumed. **Next actor:** Owner; Codex is waiting.
+- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01/SEC-04 remain Pending, and the known local `act` no-retry stop remains in force. Phoenix >=1.8.17, root library locks and the runtime dependency closure remain unchanged; no release, deployment, or guard work is authorized.
+- **Next action:** commit the reviewed Phase 10 candidate files so the canary's candidate SHA identifies the exact copied source, then run `bin/verify_component_info_canary` once with its sanitized, disposable environment. Record its resolved upstream SHA, latest generator, loaded toolchain, and lockfile result. Preserve the guard aggregate, blocked Walking Skeleton, unauthorized guard implementation, denied/unconsumed R9, pending SEC-01/SEC-04, existing floor advisories, and local `act` no-retry stop. No release or deployment is included. **Next actor:** Codex; no user action is needed.
 
 ## Performance Metrics
 
@@ -181,9 +181,9 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-12-02T01:28:54.372Z
-**Stopped at:** Phase 10 Plan 10-01-01 public mount blocked on LazyHTML scope; owner decision pending
-**Resume file:** .planning/phases/10-story-model-and-catalog/10-01-PUBLIC-LIVE-PROBE.md
+**Last session:** 2026-12-02T06:14:34Z
+**Stopped at:** Plan 10-03-01/02 passed in core and floor; the isolated canary is pending
+**Resume file:** .planning/phases/10-story-model-and-catalog/10-03-PLAN.md
 
 Phase 04's three plans and goal verification are complete. The stable consumer repair preserves the old typed-gap bytes and validates both the archived stop generation and active ENV06 generation. Phase 5's four selected EX-177 rows now have the reviewed source/caller facts recorded by discovery and Phase 6; the other 9,712 rows remain unchanged. Package-wide caller closure remains unproven, R1–R8 statuses remain unchanged, R9 was not consumed, and no source body was reread for Phase 6. Candidate remains null, implementation unauthorized, aggregate gate open, legacy digest unresolved, and no automatic follow-on is authorized.
 

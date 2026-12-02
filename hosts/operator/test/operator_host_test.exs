@@ -925,15 +925,33 @@ defmodule OperatorHost.Book.MultiJourneyFixture do
 end
 
 defmodule OperatorHost.Book.MultiJourneyFixture.FirstJourney do
-  use Fablebook.Story
+  use Fablebook.Story,
+    subject: &OperatorHost.Book.MultiJourneyFixture.FirstSubject.render/1,
+    tier: :primitive
 
   @scenario title: "First default", desc: "The default Scenario in the first Journey."
   def default, do: %{id: "first_default", title: "First default"}
 end
 
 defmodule OperatorHost.Book.MultiJourneyFixture.SecondJourney do
-  use Fablebook.Story
+  use Fablebook.Story,
+    subject: &OperatorHost.Book.MultiJourneyFixture.SecondSubject.render/1,
+    tier: :primitive
 
   @scenario title: "Second default", desc: "The default Scenario in the second Journey."
   def default, do: %{id: "second_default", title: "Second default"}
+end
+
+defmodule OperatorHost.Book.MultiJourneyFixture.FirstSubject do
+  use Phoenix.Component
+
+  attr(:label, :string, default: "First")
+  def render(assigns), do: ~H"<span>{@label}</span>"
+end
+
+defmodule OperatorHost.Book.MultiJourneyFixture.SecondSubject do
+  use Phoenix.Component
+
+  attr(:label, :string, default: "Second")
+  def render(assigns), do: ~H"<span>{@label}</span>"
 end

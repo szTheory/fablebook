@@ -4,15 +4,31 @@ defmodule Fablebook.BookLive do
 
   @unavailable "This screen is unavailable in this Book. Choose an available Scenario from the sidebar."
 
+  alias Fablebook.{Error, Render}
+  alias Fablebook.Render.Slots
+  alias Phoenix.LiveView.Rendered
+
   @impl Phoenix.LiveView
-  def mount(_params, %{"book" => book}, socket) when is_atom(book) do
-    {:ok, assign_defaults(socket, book)}
+  def mount(params, %{"book" => book}, socket) when is_atom(book) do
+    socket = assign_defaults(socket, book)
+
+    if connected?(socket) do
+      subscribe_to_catalog(socket, book)
+    end
+
+    socket = load_initial_catalog(socket)
+
+    {:ok, assign(socket, current_params: params, current_uri: nil)}
   end
 
-  def mount(_params, _session, socket), do: {:ok, assign_defaults(socket, nil)}
+  def mount(params, _session, socket) do
+    {:ok, assign(assign_defaults(socket, nil), current_params: params, current_uri: nil)}
+  end
 
   @impl Phoenix.LiveView
   def handle_params(params, uri, socket) do
+    socket = assign(socket, current_params: params, current_uri: uri)
+
     case socket.assigns.live_action do
       :catalog ->
         {:noreply, assign_catalog(params, uri, socket)}
@@ -32,7 +48,37 @@ defmodule Fablebook.BookLive do
   end
 
   @impl Phoenix.LiveView
+  def handle_info({:fablebook_catalog_reloaded, book_module, membership}, socket)
+      when book_module == socket.assigns.book_module do
+    if membership == socket.assigns.catalog_membership do
+      {:noreply, socket}
+    else
+      case Fablebook.Catalog.build(book_module) do
+        {:ok, catalog} ->
+          socket =
+            assign(socket,
+              catalog: catalog,
+              catalog_membership: membership,
+              book_info: catalog.book,
+              stories: catalog.stories,
+              scenarios: scenario_entries(catalog)
+            )
+
+          {:noreply,
+           assign_current_route(socket, socket.assigns.current_params, socket.assigns.current_uri)}
+
+        {:error, _reason} ->
+          {:noreply, unavailable_socket(socket)}
+      end
+    end
+  end
+
+  def handle_info(_message, socket), do: {:noreply, socket}
+
+  @impl Phoenix.LiveView
   def render(assigns) do
+    assigns = Map.put_new(assigns, :selected_entry, nil)
+
     ~H"""
     <main
       :if={@live_action in [:catalog, :book, :journey]}
@@ -193,15 +239,16 @@ defmodule Fablebook.BookLive do
 
     <div :if={@live_action == :canvas} class="canvas-document" data-canvas-document>
       <div
-        :if={@scenario_result}
+        :if={!is_nil(@scenario_result)}
         id="canvas-screen"
         phx-hook="FablebookCanvas"
         data-screen={@scenario_id}
       >
-        <%= if match?(%Phoenix.LiveView.Rendered{}, @scenario_result) do %>
+        <%= if @selected_entry && @selected_entry.arity == 1 &&
+              match?(%Rendered{}, @scenario_result) do %>
           {@scenario_result}
         <% else %>
-          <%= case render_scenario_content(@scenario_result) do %>
+          <%= case render_scenario_content(@selected_entry, @scenario_result) do %>
             <% {:ok, markup} -> %>
               {markup}
 
@@ -226,6 +273,7 @@ defmodule Fablebook.BookLive do
       book_module: book_module,
       book_info: nil,
       catalog: nil,
+      catalog_membership: nil,
       stories: [],
       scenarios: [],
       selected_entry: nil,
@@ -234,14 +282,48 @@ defmodule Fablebook.BookLive do
       scenario_result: nil,
       scenario_id: nil,
       unavailable: false,
+      current_params: %{},
+      current_uri: nil,
       page_title: "Fablebook UI catalog"
     )
   end
 
+  defp load_initial_catalog(%{assigns: %{book_module: book_module}} = socket)
+       when is_atom(book_module) do
+    with {:ok, membership} <- Fablebook.Catalog.membership(book_module),
+         {:ok, catalog} <- Fablebook.Catalog.build(book_module) do
+      assign(socket,
+        catalog: catalog,
+        catalog_membership: membership,
+        book_info: catalog.book,
+        stories: catalog.stories,
+        scenarios: scenario_entries(catalog)
+      )
+    else
+      _ -> socket
+    end
+  end
+
+  defp load_initial_catalog(socket), do: socket
+
+  defp subscribe_to_catalog(socket, book_module) do
+    pubsub_server = socket.endpoint.config(:pubsub_server)
+    Phoenix.PubSub.subscribe(pubsub_server, Fablebook.Catalog.topic(book_module))
+  end
+
+  defp assign_current_route(socket, params, uri) do
+    case socket.assigns.live_action do
+      :catalog -> assign_catalog(params, uri, socket)
+      :book -> assign_book(params, uri, socket)
+      :journey -> assign_journey(params, uri, socket)
+      :canvas -> assign_canvas(params, uri, socket)
+      _ -> unavailable_socket(socket)
+    end
+  end
+
   defp assign_catalog(params, uri, socket) do
-    case Fablebook.Catalog.build(socket.assigns.book_module) do
-      {:ok, catalog} ->
-        info = catalog.book
+    case socket.assigns.catalog do
+      %{book: info} = catalog ->
         scenarios = scenario_entries(catalog)
         selected_entry = select_entry(scenarios, Map.get(params, "scenario"))
 
@@ -251,13 +333,13 @@ defmodule Fablebook.BookLive do
           unavailable_socket(socket)
         end
 
-      {:error, _reason} ->
+      _ ->
         assign(socket, catalog: nil, book_info: nil, page_title: "Books")
     end
   end
 
   defp assign_book(%{"book_id" => book_id} = params, uri, socket) do
-    with {:ok, catalog} <- Fablebook.Catalog.build(socket.assigns.book_module),
+    with %{book: _book} = catalog when not is_nil(catalog) <- socket.assigns.catalog,
          {:ok, info} <- Fablebook.Catalog.resolve_book(catalog, book_id),
          scenarios = scenario_entries(catalog),
          selected_entry = select_entry(scenarios, Map.get(params, "scenario")),
@@ -272,7 +354,7 @@ defmodule Fablebook.BookLive do
   defp assign_book(_params, _uri, socket), do: unavailable_socket(socket)
 
   defp assign_journey(%{"book_id" => book_id, "story_id" => story_id} = params, uri, socket) do
-    with {:ok, catalog} <- Fablebook.Catalog.build(socket.assigns.book_module),
+    with %{book: _book} = catalog when not is_nil(catalog) <- socket.assigns.catalog,
          {:ok, info} <- Fablebook.Catalog.resolve_book(catalog, book_id),
          story when not is_nil(story) <- Enum.find(catalog.stories, &(&1.id === story_id)),
          scenario_id = Map.get(params, "scenario"),
@@ -300,7 +382,7 @@ defmodule Fablebook.BookLive do
          uri,
          socket
        ) do
-    with {:ok, catalog} <- Fablebook.Catalog.build(socket.assigns.book_module),
+    with %{book: _book} = catalog when not is_nil(catalog) <- socket.assigns.catalog,
          {:ok, info} <- Fablebook.Catalog.resolve_book(catalog, book_id),
          {:ok, entry} <- Fablebook.Catalog.resolve(catalog, book_id, story_id, scenario_id),
          true <- canonical_canvas_uri?(uri, info, entry) do
@@ -309,6 +391,7 @@ defmodule Fablebook.BookLive do
         book_info: info,
         stories: catalog.stories,
         scenarios: scenario_entries(catalog),
+        selected_entry: entry,
         scenario_result: invoke_scenario(entry),
         scenario_id: entry.id,
         unavailable: false,
@@ -322,11 +405,10 @@ defmodule Fablebook.BookLive do
   defp assign_canvas(_params, _uri, socket), do: unavailable_socket(socket)
 
   defp unavailable_socket(socket) do
-    case Fablebook.Catalog.build(socket.assigns.book_module) do
-      {:ok, catalog} ->
+    case socket.assigns.catalog do
+      %{book: book} = catalog ->
         assign(socket,
-          book_info: catalog.book,
-          catalog: catalog,
+          book_info: book,
           stories: catalog.stories,
           scenarios: scenario_entries(catalog),
           selected_entry: nil,
@@ -338,7 +420,7 @@ defmodule Fablebook.BookLive do
           page_title: "Screen unavailable — Fablebook"
         )
 
-      {:error, _reason} ->
+      _ ->
         assign(socket,
           book_info: nil,
           catalog: nil,
@@ -400,10 +482,20 @@ defmodule Fablebook.BookLive do
 
   defp invoke_scenario(%{module: module, function: function, arity: 0}) do
     apply(module, function, [])
+    |> reject_nil_scenario()
+  rescue
+    _ -> Error.new(:render_failed, "Scenario execution failed")
+  catch
+    _kind, _reason -> Error.new(:render_failed, "Scenario execution failed")
   end
 
   defp invoke_scenario(%{module: module, function: function, arity: 1}) do
     apply(module, function, [%{}])
+    |> reject_nil_scenario()
+  rescue
+    _ -> Error.new(:render_failed, "Scenario execution failed")
+  catch
+    _kind, _reason -> Error.new(:render_failed, "Scenario execution failed")
   end
 
   defp book_path(info), do: "#{info.path}/book/#{info.id}"
@@ -417,7 +509,7 @@ defmodule Fablebook.BookLive do
   end
 
   defp canvas_path(info, entry) do
-    "#{info.path}/canvas/#{info.id}/#{entry.story_id}/#{entry.id}"
+    "#{info.path}/canvas/#{info.id}/#{URI.encode_www_form(entry.story_id)}/#{URI.encode_www_form(entry.id)}"
   end
 
   defp canonical_book_uri?(uri, info, entry, scenario_query?) do
@@ -460,10 +552,53 @@ defmodule Fablebook.BookLive do
     """
   end
 
-  defp render_scenario_content(scenario) do
-    case Fablebook.Render.render(scenario, %{}, :canvas) do
+  defp render_scenario_content(_entry, %Error{} = error), do: {:error, error}
+
+  defp render_scenario_content(nil, scenario) do
+    case Render.render(scenario, %{}, :canvas) do
       {:ok, markup} -> {:ok, Phoenix.HTML.raw(IO.iodata_to_binary(markup))}
-      {:error, %Fablebook.Error{} = error} -> {:error, error}
+      {:error, %Error{} = error} -> {:error, error}
     end
   end
+
+  defp render_scenario_content(%{arity: 1}, _result),
+    do: invalid_scenario()
+
+  defp render_scenario_content(
+         %{arity: 0, subject: %{module: Render, function: :operator_content, arity: 1}},
+         scenario
+       ) do
+    case Render.render(scenario, %{}, :canvas) do
+      {:ok, markup} -> {:ok, Phoenix.HTML.raw(IO.iodata_to_binary(markup))}
+      {:error, %Error{} = error} -> {:error, error}
+    end
+  end
+
+  defp render_scenario_content(
+         %{arity: 0, subject: %{kind: :component, module: module, function: function, arity: 1}},
+         data
+       ) do
+    with {:ok, assigns} <- Slots.build(data),
+         %Rendered{} = template <- apply(module, function, [assigns]) do
+      {:ok, template}
+    else
+      {:error, %Error{} = error} -> {:error, error}
+      _ -> invalid_scenario()
+    end
+  rescue
+    _ -> {:error, Error.new(:render_failed, "Scenario component rendering failed")}
+  catch
+    _kind, _reason -> {:error, Error.new(:render_failed, "Scenario component rendering failed")}
+  end
+
+  defp render_scenario_content(_entry, _scenario),
+    do:
+      {:error,
+       Error.new(:unsupported_subject, "This subject is not supported by the Canvas renderer")}
+
+  defp reject_nil_scenario(nil), do: Error.new(:invalid_scenario, "Scenario data is invalid")
+  defp reject_nil_scenario(result), do: result
+
+  defp invalid_scenario,
+    do: {:error, Error.new(:invalid_scenario, "Scenario template is invalid")}
 end

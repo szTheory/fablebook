@@ -185,6 +185,10 @@ An installed no-listener connected-channel seam is available in source: `Phoenix
 
 Use the core/dev Bandit host for real-browser review; that review does not belong in the floor lane. Existing host tests import ConnTest only and do not exercise a connected LiveView. [VERIFIED: `hosts/operator/config/config.exs:6-23`; `hosts/operator/test/operator_host_test.exs:1-6`; `.github/workflows/ci.yml:53-87`]
 
+### Owner decision update — 2026-12-01
+
+The owner later authorized a test-only LazyHTML dependency for the operator host so Plan 10-01 can use the documented `Phoenix.LiveViewTest` client. This supersedes only the prohibition in the preceding floor-client paragraph; it does not change the root dependency constraints or locks. The operator core and floor locks are host-scoped, with a new `hosts/operator/mix.floor.lock` selected only under `FABLEBOOK_FLOOR=1`. Keep the root floor evidence lock unchanged. See [ADR 0028](../../../docs/adr/0028-operator-liveview-test-client.md) and the [Plan 10-01 dependency decision](10-01-DEPENDENCY-DECISION.md). Both host lanes must compile the package and pass the connected reload tracer before downstream work proceeds. The exact commands in the preceding table describe the baseline before this decision: operator host commands now use the host-specific core/floor locks, while root project commands continue to use the root locks.
+
 ### Existing Validation Commands (not run during research)
 
 | Boundary | Exact existing command | Coverage/use |
