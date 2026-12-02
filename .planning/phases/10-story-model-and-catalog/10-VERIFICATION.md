@@ -1,6 +1,6 @@
 ---
 phase: 10-story-model-and-catalog
-verified: 2026-12-02T20:34:22Z
+verified: 2026-12-02T21:04:07Z
 status: human_needed
 score: 55/61 must-haves verified
 covered_files:
@@ -57,25 +57,25 @@ covered_files:
   - "test/fablebook/story_test.exs"
   - "test/fablebook/telemetry_test.exs"
   - "test/support/fablebook/catalog_fixtures.ex"
-covered_digest: "v4:sha256:859e54a6aa94b03b9dd13640286fbd525fcabaeeb2a5e2d15de1d6e3b3d96e14"
+covered_digest: "v4:sha256:636a56d68424ccd1d20e1bd3303c578dc03ca7ac84ed2e3ce7a5e5fe350e78f4"
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
   - test: "Review the final Catalog layout at the required widths and 200% text size"
     expected: "At 320, 375, 768, and 1280 pixels, all catalog entries remain reachable by vertical scrolling; headings and long labels wrap; the page has no horizontal overflow or clipped content."
-    why_human: "The final H1/H2/H3 and Components/Section typography edits postdate the browser receipt. DOM and CSS tests cannot establish the rendered layout or text reflow."
+    why_human: "The final H1/H2/H3 and Components/Section typography edits postdate the browser receipt. After the computer restart, the browser bridge remained unavailable; DOM and CSS tests cannot establish the rendered layout or text reflow."
   - test: "Check keyboard focus, navigation, and scrolling on the final UI"
     expected: "Tab and Shift+Tab reach the brand, Book, Journey, Scenario, and fallback controls in a usable order; focus stays visible; native activation selects the expected route and marker."
-    why_human: "The existing keyboard observations predate the final heading and typography edits, and no current browser session produced new keyboard evidence."
+    why_human: "The existing keyboard observations predate the final heading and typography edits, and the browser bridge recheck after restart produced no current keyboard evidence."
   - test: "Check the empty-state copy at narrow widths and 200% text size"
     expected: "Empty Book, empty Journey, no-components, and no-declared-values guidance stays complete, readable, and free of clipping or horizontal overflow."
-    why_human: "The manual plan requires visual reflow evidence. The shipped development route does not expose the test-only empty/reflection fixtures, and the browser tools could not launch."
+    why_human: "The manual plan requires visual reflow evidence. The shipped development route does not expose the test-only empty/reflection fixtures, and the browser bridge remained unavailable after restart."
 ---
 
 # Phase 10: Story Model and Catalog Verification
 
 **Phase Goal:** Developers can declare typed Stories and inspect a deterministic, compatible component Catalog without disrupting the delivered operator Book or fixed bundle.
-**Verified:** 2026-12-02T20:34:22Z
+**Verified:** 2026-12-02T21:04:07Z
 **Status:** human_needed
 **Re-verification:** No — initial verification
 
@@ -88,7 +88,7 @@ human_verification:
 | 1 | Authors can declare a compiled typed Story with permitted subject/tier, arity-0 data and arity-1 HEEx Scenarios, escaped text/captured rich slots, and actionable compile-time declaration errors. | VERIFIED | lib/fablebook/story.ex, lib/mix/tasks/compile.fablebook.ex, lib/fablebook/render/slots.ex, and test/fablebook/story_test.exs cover typed metadata, Page-only Books, escaped/rich slots, malformed declarations, exact diagnostic snapshots, and the injected-line budget. Current focused rendering test passed (1 test). |
 | 2 | Development/test Catalogs are deterministic, preserve stable module/function identities and URLs, and discover added/deleted Stories after host reload. | VERIFIED | lib/fablebook/catalog.ex, lib/fablebook/book_live.ex, and hosts/operator/lib/operator_host.ex are wired. Catalog and connected reload tests cover identity, ordering, routes, changed/no-op/failure boundaries. Current connected add/select/remove reload test passed (1 test). |
 | 3 | Book components without Stories are Unstoried; only declared candidate values are shown in required order, otherwise “Needs a story,” with no invented value. | VERIFIED | lib/fablebook/component_info.ex and lib/fablebook/catalog_components.ex feed tested inventory and fallback states. The current connected reflection-failure UI test passed (1 test). |
-| 4 | Typed failures, exact telemetry catalogue/privacy, metrics guidance, performance limits, and floor/latest/upstream ComponentInfo compatibility hold without widening runtime dependencies or changing root pins. | VERIFIED | Error, telemetry, domain-model, compatibility and performance code/tests are present. Recorded core/floor suites and upstream canary passed on the unchanged implementation source. Root locks/pins remain unchanged; LazyHTML is test-only in the operator host. Exact-current-head hosted reruns remain a delivery gate below. |
+| 4 | Typed failures, exact telemetry catalogue/privacy, metrics guidance, performance limits, and floor/latest/upstream ComponentInfo compatibility hold without widening runtime dependencies or changing root pins. | VERIFIED | Error, telemetry, domain-model, compatibility and performance code/tests are present. Core/floor and upstream canary receipts now pass on source/test head d7651e5. Root locks/pins remain unchanged; LazyHTML is test-only in the operator host. The later documentation-only handoff head 093f65b still needs exact-head hosted receipts. |
 | 5 | The delivered Book/Journey/Scenario flow, Canvas and fixed bundle behavior, navigation cues, and responsive/keyboard presentation remain intact. | UNCERTAIN | Host, UI, bundle, and production tests cover route, stale selection, grouping, selection, Canvas, renderer parity, containment, and production exclusion. The earlier browser receipt is from source commit 77adf4a; final heading/typography edits came afterward. Recapture attempts produced no screenshot or keyboard observation. |
 
 ### Plan Must-Haves
@@ -103,7 +103,7 @@ Truth identifiers are their one-based order under must_haves.truths in each plan
 | 10-04 T01–T03, T05–T09, T11–T13, T15–T24, T26 (22 truths) | 22 VERIFIED | LiveView and component tests cover Components beside existing navigation, stable grouped links, declared-only inventory/fallback state, exact empty copy, synchronous first response, stale route/Canvas recovery, accessible labels, and renderer parity. The source and tests are substantive and wired. |
 | 10-04 T04, T10, T14, T25 (4 truths) | UNCERTAIN | These require current browser evidence for final layout/navigation, widths and 200% text size, keyboard focus/scroll, and empty-copy reflow. The prior browser capture predates final typography changes; later browser startup attempts failed. See Human Verification Required. |
 | 10-05 T01–T09 (9 truths) | 9 VERIFIED | Telemetry/error tests cover exact emitted-name parity, empty Catalog counts, ordered per-ID start/stop, failure containment, diagnostic stability/concurrency, metadata allowlist, no owned handlers, metrics recipe, and connected reload counts. Current focused telemetry error-boundary test passed (1 test). Core/floor integrated results and prior canary receipts are recorded. |
-| 10-05 T10 (1 truth) | UNCERTAIN | Full core/floor and production checks were green on final implementation source; new TEL-03 snapshot tests pass locally. Hosted PR CI and dispatch receipts cover 7a07172, before test commit cd24447 and current planning artifacts. Fresh exact-head hosted runs remain required. The browser portion is also open. |
+| 10-05 T10 (1 truth) | UNCERTAIN | Full core/floor and production checks were green on final implementation source; new TEL-03 snapshot tests pass locally. Exact-head PR CI (run 46965910099) and upstream dispatch (run 46965952568, 8 canary tests) now pass on source/test head d7651e5. The current documentation handoff head 093f65b was committed after those runs and still needs its own exact-head hosted rerun. The browser portion is also open. |
 
 No truth is marked FAILED. The score is 55/61: the six uncertain truths are one roadmap UI outcome, four browser-dependent Plan 10-04 truths, and Plan 10-05's final exact-head delivery truth.
 
@@ -200,29 +200,29 @@ The security audit closed 13 of 14 threats. T-10-13 remains open at medium sever
 
 **Test:** Review the final Catalog on the Fablebook-owned local route at 320, 375, 768, and 1280 pixel widths and at 200% text size/zoom. Check page overflow, long labels, vertical reach, and the final heading/typography changes.
 **Expected:** Navigation and content remain readable and vertically reachable, headings/labels wrap, and no content is clipped or causes page-level horizontal overflow.
-**Why human:** Final source changes postdate the browser receipt; current browser tools failed before producing a visual capture.
+**Why human:** Final source changes postdate the browser receipt; after the computer restart, the browser bridge still reported unavailable and produced no visual capture.
 
 ### 2. Keyboard focus and route interaction
 
 **Test:** Tab and Shift+Tab through Book/Journey/Scenario links and any fallback controls; use native activation and select behavior; check focus visibility and scrolling on final source.
 **Expected:** Focus order is understandable, focus remains visible, every control is reachable, and activation updates the expected direct URL and selection marker.
-**Why human:** Existing keyboard observations came from the earlier source state. Markup assertions do not establish current browser focus or scroll behavior.
+**Why human:** Existing keyboard observations came from the earlier source state. The post-restart browser bridge recheck found no browser tabs, and markup assertions do not establish current focus or scroll behavior.
 
 ### 3. Empty-state copy reflow
 
 **Test:** Where the existing local review setup can display them without adding a product route, inspect empty Book/Journey, no-components, and no-declared-values copy at 320/375 pixels and 200% text size.
 **Expected:** Complete guidance wraps without clipping or horizontal overflow; no placeholder link or invented content appears.
-**Why human:** These test-only fixture states are not routable through the shipped operator Book, and browser tools could not launch.
+**Why human:** These test-only fixture states are not routable through the shipped operator Book, and browser access remained unavailable after restart.
 
 Run the operator host only on a task-owned port; port 8080 remains user-owned and must not be touched.
 
 ## Delivery Check Still Open
 
-PR CI and upstream workflow-dispatch both passed on candidate 7a0717207382788ae9b274c21967c3d640f4ba1b; the dispatch passed 8 canary tests against LiveView efd5bd368d4b15d99c07784b7aeaf72604d95c0f. The exact current head is cd24447cf3ec4ac7f72dbe127543bbe5c151013e, which adds the focused TEL-03 diagnostic assertions; those tests pass locally. Exact-head hosted PR CI and canary dispatch still need to run after planning updates are committed and pushed. Keep the local act no-retry stop.
+Exact-head PR CI run 46965910099 and upstream workflow-dispatch run 46965952568 passed on source/test head d7651e5c9db5455e79baa0f3d8b154a5e7a26b5b; the dispatch passed 8 canary tests against LiveView efd5bd368d4b15d99c07784b7aeaf72604d95c0f. Current checkout HEAD is 093f65b82ce77765dbcea6e1f68686fc5edf1c4e, a documentation handoff commit after those runs. Its exact-head hosted PR CI and canary dispatch have not started and remain required before merge. Keep the local act no-retry stop.
 
 No gaps are declared because implemented behaviors are present and covered; remaining uncertainty is the required human browser observation and final exact-head hosted receipts. Do not mark the phase complete, merge it, or close the milestone until open gates are resolved.
 
 ---
 
-_Verified: 2026-12-02T20:34:22Z_
+_Verified: 2026-12-02T21:04:07Z_
 _Verifier: the agent (gsd-verifier)_
