@@ -4,7 +4,7 @@
 
 ## Milestones
 
-- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (story-model:1); five plans and 14 tasks passed independent review. Plans 10-01 through 10-04 are complete. Plan 10-05 implementation, core/floor verification, and the bounded local upstream canary pass. The first hosted dispatch stopped at setup-beam version-prefix validation before upstream tests; the helper fix and core/floor regression test pass, and the replacement exact-head hosted canary and PR CI remain pending. The approved test-only LazyHTML dependency remains isolated to the operator host. Plan 10-04 browser measurements and its capture limitation remain in its receipt. Typed prerequisite first-inspectable-book:8 is delivered.
+- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (story-model:1); five plans and 14 tasks passed independent review. Plans 10-01 through 10-04 are complete. Plan 10-05 implementation and full local core/floor verification pass. The setup-beam prefix fix passed all 8 upstream tests on hosted dispatch run [46890742493](https://github.com/szTheory/fablebook/actions/runs/46890742493). PR CI on `db3f129` then exposed the ADR 0021 guard because its regression had been added under `test/contract/` alongside workflow changes. The final tree restores that contract path, relocates the regression to a core-only regular test, and passes the focused guard suite; updated exact-head hosted PR CI and canary remain pending. The approved test-only LazyHTML dependency remains isolated to the operator host. Plan 10-04 browser measurements and its capture limitation remain in its receipt. Typed prerequisite first-inspectable-book:8 is delivered.
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01 as a bounded development milestone. No package release, deployment, or remote publishing. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
 - ✅ **v0.7 First Inspectable Book** — Phase 8, completed 2026-11-26. [Closeout](milestones/v0.7-CLOSEOUT.md) · [archive](milestones/v0.7-ROADMAP.md)
 - ✅ **v0.6 Guard Scope Reconciliation** — Phase 7, completed 2026-11-20. [Closeout](milestones/v0.6-CLOSEOUT.md) · [archive](milestones/v0.6-ROADMAP.md)
@@ -45,7 +45,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 10. Story Model and Catalog | 4/5 | Local plan gates pass; resolve and rerun the exact-head hosted canary version check, then complete PR CI | 2026-12-02 |
+| 10. Story Model and Catalog | 4/5 | Full local core/floor suites pass after the guard correction; push candidate and pass exact-head PR CI plus upstream canary | 2026-12-02 |
 
 <details>
 <summary>✅ v0.8 Fixed Logistify Scenario Bundle (Phase 9) — COMPLETE 2026-12-01</summary>
