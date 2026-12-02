@@ -270,6 +270,15 @@ defmodule OperatorHost.CatalogUITest do
     assert body =~ "Dispatcher"
     assert body =~ "Screen"
     assert body =~ "Exceptions"
+
+    assert index(body, "<h1") <
+             index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>))
+
+    assert index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>)) <
+             index(body, ~s(<h3 class="scenario-option-group">Exceptions</h3>))
+
+    assert body =~ ~s(<h4 class="scenario-group-heading">Exceptions</h4>)
+    assert body =~ ~s(<h3 class="scenario-option-group">Exceptions</h3>)
     assert body =~ "Bulk operations"
     assert body =~ "href=\"#{@book_path}/journey/dispatcher_recovery?scenario=failed_shipment\""
     assert body =~ "src=\"#{@root}/canvas/operator/dispatcher_recovery/failed_shipment\""
@@ -299,6 +308,10 @@ defmodule OperatorHost.CatalogUITest do
 
     assert html =~ "No components are listed for this Book."
     assert html =~ "Add components to the Book's components list to browse them here."
+
+    assert html =~
+             ~s(<h4 class="components-empty-heading">No components are listed for this Book.</h4>)
+
     refute html =~ "<h4>Primitive</h4>"
     refute html =~ "<h4>Pattern</h4>"
     refute html =~ "<h4>Area</h4>"

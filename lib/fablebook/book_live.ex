@@ -158,7 +158,7 @@ defmodule Fablebook.BookLive do
                   </.link>
                   <span class="tree-kind">Scenarios</span>
                   <div :for={{group, entries} <- story.scenario_groups} class="scenario-group">
-                    <span :if={group} class="scenario-group-heading">{group}</span>
+                    <h4 :if={group} class="scenario-group-heading">{group}</h4>
                     <ul class="scenario-list">
                       <li :for={entry <- entries}>
                         <.link
@@ -245,14 +245,17 @@ defmodule Fablebook.BookLive do
               </ol>
             </nav>
 
+            <h1>{@selected_entry.title}</h1>
+            <p class="screen-description">{@selected_entry.description}</p>
+
             <nav
               class="scenario-navigation"
               aria-label={"Scenarios in #{@selected_story.title}"}
             >
-              <span class="scenario-navigation-label">Scenarios</span>
+              <h2 class="scenario-navigation-label">Scenarios</h2>
               <ul>
                 <li :for={{group, entries} <- @selected_story.scenario_groups}>
-                  <span :if={group} class="scenario-option-group">{group}</span>
+                  <h3 :if={group} class="scenario-option-group">{group}</h3>
                   <ul>
                     <li :for={entry <- entries}>
                       <.link
@@ -267,9 +270,6 @@ defmodule Fablebook.BookLive do
                 </li>
               </ul>
             </nav>
-
-            <h1>{@selected_entry.title}</h1>
-            <p class="screen-description">{@selected_entry.description}</p>
           </header>
 
           <section class="canvas-shell" aria-label="Scenario screen">

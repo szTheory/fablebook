@@ -19,10 +19,10 @@ defmodule Fablebook.CatalogComponents do
     ~H"""
     <section class="components-tree" aria-labelledby="components-heading">
       <h3 id="components-heading" class="tree-kind components-heading">Components</h3>
-      <p :if={@catalog.components == []} class="components-empty">
-        <strong>No components are listed for this Book.</strong>
-        <span>Add components to the Book's components list to browse them here.</span>
-      </p>
+      <div :if={@catalog.components == []} class="components-empty">
+        <h4 class="components-empty-heading">No components are listed for this Book.</h4>
+        <p>Add components to the Book's components list to browse them here.</p>
+      </div>
       <div :for={{tier, label, sections} <- @tier_groups} class="component-tier" data-tier={tier}>
         <h4>{label}</h4>
         <section :for={{section, entries} <- sections} class="component-section">

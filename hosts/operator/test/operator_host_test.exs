@@ -175,22 +175,18 @@ defmodule OperatorHost.OperatorBookTest do
     css = File.read!(@app_css)
     declared_colors = ["#f6f4ef", "#ffffff", "#17181c", "#d9d6ce", "#b42318"]
 
-    boundaries = [
-      {".catalog-sidebar", "border-right", ".catalog-main", "background"},
-      {".catalog-sidebar", "border-bottom", ".catalog-main", "background"},
+    contrast_boundaries = [
       {".journey-link[aria-current=\"page\"]", "border-color",
        ".journey-link[aria-current=\"page\"]", "background"},
       {".scenario-link[aria-current=\"page\"]", "border-color",
        ".scenario-link[aria-current=\"page\"]", "background"},
-      {".journey-scenario-card", "border", ".catalog-main", "background"},
       {".scenario-option[aria-current=\"page\"]", "border-color",
        ".scenario-option[aria-current=\"page\"]", "background"},
-      {".empty-state", "border", ".catalog-main", "background"},
-      {".unavailable-state", "border", ".catalog-main", "background"},
-      {".canvas-shell", "border", ".canvas-shell", "background"}
+      {".component-fallback select", "border", ".component-fallback select", "background"}
     ]
 
-    for {selector, border_property, background_selector, background_property} <- boundaries do
+    for {selector, border_property, background_selector, background_property} <-
+          contrast_boundaries do
       border_color = css_declaration(css, selector, border_property) |> css_hex_color()
 
       background_color =
@@ -198,6 +194,22 @@ defmodule OperatorHost.OperatorBookTest do
 
       assert border_color in declared_colors
       assert contrast_ratio(border_color, background_color) >= 3
+    end
+
+    quiet_boundaries = [
+      {".catalog-sidebar", "border-right"},
+      {".catalog-sidebar", "border-bottom"},
+      {".journey-scenario-card", "border"},
+      {".empty-journey", "border"},
+      {".empty-state", "border"},
+      {".unavailable-state", "border"},
+      {".canvas-shell", "border"}
+    ]
+
+    for {selector, border_property} <- quiet_boundaries do
+      border_color = css_declaration(css, selector, border_property) |> css_hex_color()
+
+      assert border_color == "#d9d6ce"
     end
 
     focus_color = css_declaration(css, "a:focus-visible", "outline") |> css_hex_color()
@@ -212,6 +224,13 @@ defmodule OperatorHost.OperatorBookTest do
 
     assert css_declaration(css, ".catalog-brand", "min-height") == "44px"
     assert css_declaration(css, ".scenario-option", "min-height") == "44px"
+    assert css_declaration(css, ".journey-scenario-title", "text-decoration") == "underline"
+    assert css_declaration(css, ".components-heading", "font-size") == "16px"
+    assert css_declaration(css, ".components-heading", "line-height") == "1.4"
+    assert css_declaration(css, ".component-section h5", "font-size") == "16px"
+    assert css_declaration(css, ".component-section h5", "line-height") == "1.4"
+    assert css_declaration(css, ".scenario-navigation-label", "font-size") == "16px"
+    assert css_declaration(css, ".scenario-navigation-label", "line-height") == "1.4"
 
     catalog_css =
       css
