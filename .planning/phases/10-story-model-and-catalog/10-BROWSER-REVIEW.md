@@ -60,3 +60,12 @@ Closed the isolated Chrome session and the local operator host, confirmed neithe
 ## Final UI Follow-up — 2026-12-02
 
 The final source review changed the selected Scenario outline to H1 → H2 → H3 and corrected Components and Section heading typography. The live host was started only on task-owned port 43991 and stopped after a bounded capture attempt; port 8080 was not accessed. The Playwright connector did not return from startup, and task-profile Chrome exited before exposing a debugging port. No screenshots or current keyboard captures were produced. The markup/CSS contract tests and code/UI reviews cover the corrections, while this browser-specific visual and keyboard recapture remains unavailable in the restricted workspace.
+
+## Browser Recapture After Session Recovery — 2026-12-02
+
+- Checkout: `phase/10-story-model-and-catalog`, candidate `7a0717207382788ae9b274c21967c3d640f4ba1b`; live `main` remained `4c4222648c8eb3e74ce35111cefcd205d00445d5`.
+- The operator host served `/admin/dev/fablebook/book/operator` with HTTP 200 on `127.0.0.1:43991`. The isolated Playwright browser-context call stalled and was stopped after 31 seconds.
+- The task-scoped `agent-browser` CLI reached Chrome startup, but Chrome exited before publishing `DevToolsActivePort`; retrying with `--no-sandbox` produced the same result. The computer-use browser bridge reported its browser host unavailable.
+- No screenshot or current keyboard observation was captured. The task-owned host was stopped and port 43991 was confirmed closed. Port 8080 was not accessed.
+
+The code-level heading, typography, interaction, and accessibility assertions remain green, and the independent source/UI reviews remain clean. They do not replace the current browser observations required by this phase's manual review.

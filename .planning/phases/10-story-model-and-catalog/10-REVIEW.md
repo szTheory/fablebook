@@ -1,14 +1,11 @@
 ---
 phase: 10-story-model-and-catalog
-reviewed: 2026-12-02T18:42:33Z
+reviewed: 2026-12-02T20:19:16Z
 depth: standard
-files_reviewed: 5
+files_reviewed: 2
 files_reviewed_list:
-  - hosts/operator/priv/static/assets/app.css
-  - hosts/operator/test/catalog_ui_test.exs
-  - hosts/operator/test/operator_host_test.exs
-  - lib/fablebook/book_live.ex
-  - lib/fablebook/catalog_components.ex
+  - test/fablebook/story_test.exs
+  - hosts/operator/test/catalog_reload_test.exs
 findings:
   critical: 0
   warning: 0
@@ -20,23 +17,21 @@ status: clean
 
 # Phase 10: Code Review Report
 
-**Reviewed:** 2026-12-02T18:42:33Z
+**Reviewed:** 2026-12-02T20:19:16Z
 **Depth:** standard
-**Files Reviewed:** 5
+**Files Reviewed:** 2
 **Status:** clean
 
 ## Summary
 
-Reviewed the current uncommitted Phase 10 UI changes with `HEAD` at `a100aebfcc3d07679db3fe4ba888acaa965923a5`, against the Phase 10 UI contract. The previous heading-order warning is resolved: the selected Scenario H1, Scenarios H2, and group H3 are in order, and the UI test asserts this sequence. The previous palette warning is resolved: Journey cards use Hairline and the host contract test asserts quiet-boundary colors. Explicit typography rules and assertions cover Components, Section, and Scenarios headings; Journey card titles retain a visible underline affordance. No remaining correctness, security, or quality findings were identified. No tests were run, as requested.
-
-The earlier clean review of 32 files is preserved verbatim in [10-REVIEW-BASELINE.md](10-REVIEW-BASELINE.md); this report records only the final five-file UI follow-up.
+Re-reviewed the two test files changed by the TEL-03 diagnostic assertion audit, including the fix for the prior warning. Exact subject diagnostics are now selected by the optional `expected_diagnostic` tuple, independent of the descriptive label; changing a label no longer silently downgrades that case to a substring check. Diagnostic text and source locations match their current producers, and fixture cleanup and serial execution remain sound. The prior 32-file and five-file UI reviews remain preserved in `10-REVIEW-BASELINE.md` and `10-REVIEW-UI-SOURCE-BASELINE.md`; neither was edited.
 
 ## Narrative Findings (AI reviewer)
 
-No findings remain.
+No remaining issues found. The prior WR-01 is resolved by the explicit `expected_diagnostic` case field and `case` branch in `hosts/operator/test/catalog_reload_test.exs:445-485`. The focused reload suite was freshly rerun after the fix and passed 7 tests; `mix format` passed. The exact Story declaration messages and duplicate-owner diagnostics remain consistent with their compiler producers.
 
 ---
 
-_Reviewed: 2026-12-02T18:42:33Z_
+_Reviewed: 2026-12-02T20:19:16Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
