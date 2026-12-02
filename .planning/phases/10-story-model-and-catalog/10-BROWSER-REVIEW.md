@@ -69,3 +69,11 @@ The final source review changed the selected Scenario outline to H1 → H2 → H
 - No screenshot or current keyboard observation was captured. The task-owned host was stopped and port 43991 was confirmed closed. Port 8080 was not accessed.
 
 The code-level heading, typography, interaction, and accessibility assertions remain green, and the independent source/UI reviews remain clean. They do not replace the current browser observations required by this phase's manual review.
+
+## Browser Bridge Recheck After Computer Restart — 2026-12-02
+
+- Checkout candidate: `d7651e5c9db5455e79baa0f3d8b154a5e7a26b5b`; `main` remained `4c4222648c8eb3e74ce35111cefcd205d00445d5`.
+- After the computer restarted, the computer-use inventory again reported `Browsers: Error: The browser access host is unavailable` and returned no browser tabs. No local host or task profile was started for this check.
+- No screenshot or keyboard observation was produced. No local port was touched; port 8080 remains outside the review.
+
+The owner must complete the live browser review after browser access is available. Keep Phase 10 open until the current-width, text-reflow, empty-state, and keyboard evidence is recorded.
