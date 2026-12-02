@@ -18,20 +18,24 @@ defmodule Mix.Tasks.Compile.Fablebook do
       if "--force" not in args and previous_fingerprint() == fingerprint do
         {:noop, []}
       else
-        diagnostics = validate_books(modules)
-
-        if diagnostics == [] do
-          File.mkdir_p!(Path.dirname(manifest_path()))
-          File.write!(manifest_path(), fingerprint)
-          {:ok, []}
-        else
-          {:error, diagnostics}
-        end
+        compile_changed_books(modules, fingerprint)
       end
     else
       {:error, reason} ->
         {:error,
          [diagnostic("", 1, "could not enumerate the compiled host modules: #{inspect(reason)}")]}
+    end
+  end
+
+  defp compile_changed_books(modules, fingerprint) do
+    case validate_books(modules) do
+      [] ->
+        File.mkdir_p!(Path.dirname(manifest_path()))
+        File.write!(manifest_path(), fingerprint)
+        {:ok, []}
+
+      diagnostics ->
+        {:error, diagnostics}
     end
   end
 
@@ -77,52 +81,71 @@ defmodule Mix.Tasks.Compile.Fablebook do
     namespace = Map.get(declaration, :namespace, book_module)
     declared_modules = Map.get(declaration, :story_modules, [])
 
+    with :ok <- validate_book_fields(book_module, declaration),
+         :ok <- validate_book_namespace(book_module, namespace),
+         {:ok, discovery?, modules} <-
+           resolve_book_stories(book_module, namespace, declared_modules, application_modules) do
+      {:ok, %{namespace: namespace, discovery?: discovery?}, modules}
+    else
+      {:error, message} -> {:error, message}
+    end
+  end
+
+  defp validate_book_fields(book_module, declaration) do
+    if valid_book_fields?(declaration) do
+      :ok
+    else
+      {:error,
+       "Book #{inspect(book_module)} must declare nonempty id, title, description, and path strings."}
+    end
+  end
+
+  defp validate_book_namespace(book_module, namespace) do
+    if is_atom(namespace) and namespace_within_book?(namespace, book_module) do
+      :ok
+    else
+      {:error,
+       "Book #{inspect(book_module)} has a namespace outside its own module; set namespace to the Book module or one of its child namespaces."}
+    end
+  end
+
+  defp resolve_book_stories(_book_module, namespace, :discover, application_modules) do
+    prefix = Atom.to_string(namespace) <> "."
+
+    modules =
+      Enum.filter(application_modules, fn module ->
+        is_atom(module) and String.starts_with?(Atom.to_string(module), prefix) and
+          loaded_export?(module, :__fablebook_story__, 0)
+      end)
+
+    {:ok, true, Enum.sort_by(modules, &Atom.to_string/1)}
+  end
+
+  defp resolve_book_stories(book_module, _namespace, declared_modules, _application_modules)
+       when is_list(declared_modules) do
+    invalid_module =
+      Enum.find(declared_modules, fn module ->
+        not declared_story_module?(module, book_module)
+      end)
+
+    duplicate? = length(Enum.uniq(declared_modules)) != length(declared_modules)
+
     cond do
-      not valid_book_fields?(declaration) ->
+      duplicate? ->
+        {:error, "Book #{inspect(book_module)} must declare each Story module once."}
+
+      not is_nil(invalid_module) ->
         {:error,
-         "Book #{inspect(book_module)} must declare nonempty id, title, description, and path strings."}
-
-      not is_atom(namespace) or not namespace_within_book?(namespace, book_module) ->
-        {:error,
-         "Book #{inspect(book_module)} has a namespace outside its own module; set namespace to the Book module or one of its child namespaces."}
-
-      declared_modules == :discover ->
-        prefix = Atom.to_string(namespace) <> "."
-
-        candidate_modules =
-          Enum.filter(application_modules, fn module ->
-            String.starts_with?(Atom.to_string(module), prefix) and
-              loaded_export?(module, :__fablebook_story__, 0)
-          end)
-
-        {:ok, %{namespace: namespace, discovery?: true},
-         Enum.sort_by(candidate_modules, &Atom.to_string/1)}
-
-      is_list(declared_modules) ->
-        invalid_module =
-          Enum.find(declared_modules, fn module ->
-            not declared_story_module?(module, book_module)
-          end)
-
-        duplicate? = length(Enum.uniq(declared_modules)) != length(declared_modules)
-
-        cond do
-          duplicate? ->
-            {:error, "Book #{inspect(book_module)} must declare each Story module once."}
-
-          not is_nil(invalid_module) ->
-            {:error,
-             "Book #{inspect(book_module)} references #{inspect(invalid_module)}, which is not a compiled Story under the Book namespace."}
-
-          true ->
-            {:ok, %{namespace: namespace, discovery?: false},
-             Enum.sort_by(declared_modules, &Atom.to_string/1)}
-        end
+         "Book #{inspect(book_module)} references #{inspect(invalid_module)}, which is not a compiled Story under the Book namespace."}
 
       true ->
-        {:error,
-         "Book #{inspect(book_module)} must use story_modules: :discover or a list of compiled Story modules."}
+        {:ok, false, Enum.sort_by(declared_modules, &Atom.to_string/1)}
     end
+  end
+
+  defp resolve_book_stories(book_module, _namespace, _declared_modules, _application_modules) do
+    {:error,
+     "Book #{inspect(book_module)} must use story_modules: :discover or a list of compiled Story modules."}
   end
 
   defp valid_book_fields?(%{id: id, title: title, description: description, path: path}) do
@@ -323,23 +346,23 @@ defmodule Mix.Tasks.Compile.Fablebook do
     |> Enum.group_by(key_fun)
     |> Enum.filter(fn {key, owners} -> not is_nil(key) and length(owners) > 1 end)
     |> Enum.sort_by(fn {key, _owners} -> inspect(key) end)
-    |> Enum.flat_map(fn {_key, owners} ->
-      owners = Enum.sort_by(owners, &Atom.to_string(&1.module))
+    |> Enum.flat_map(fn {_key, owners} -> duplicate_group_diagnostics(owners, message_fun) end)
+  end
 
-      Enum.map(owners, fn owner ->
-        others = Enum.reject(owners, &(&1.module == owner.module))
+  defp duplicate_group_diagnostics(owners, message_fun) do
+    owners = Enum.sort_by(owners, &Atom.to_string(&1.module))
+    Enum.map(owners, &duplicate_owner_diagnostic(&1, owners, message_fun))
+  end
 
-        detail =
-          Enum.map_join(others, "; ", fn other ->
-            "#{inspect(other.module)} at #{other.source.file}:#{other.source.line}"
-          end)
+  defp duplicate_owner_diagnostic(owner, owners, message_fun) do
+    others = Enum.reject(owners, &(&1.module == owner.module))
 
-        record_diagnostic(
-          owner,
-          message_fun.(owner) <> " Other declaration(s): " <> detail <> "."
-        )
+    detail =
+      Enum.map_join(others, "; ", fn other ->
+        "#{inspect(other.module)} at #{other.source.file}:#{other.source.line}"
       end)
-    end)
+
+    record_diagnostic(owner, message_fun.(owner) <> " Other declaration(s): " <> detail <> ".")
   end
 
   defp duplicate_scenario_diagnostics(record, book_module) do
@@ -433,13 +456,11 @@ defmodule Mix.Tasks.Compile.Fablebook do
   defp safe_story_metadata(module), do: safe_apply(module, :__fablebook_story__, [])
 
   defp safe_apply(module, function, args) do
-    try do
-      {:ok, apply(module, function, args)}
-    rescue
-      _exception -> :error
-    catch
-      _kind, _reason -> :error
-    end
+    {:ok, apply(module, function, args)}
+  rescue
+    _exception -> :error
+  catch
+    _kind, _reason -> :error
   end
 
   defp compiled_fingerprint do

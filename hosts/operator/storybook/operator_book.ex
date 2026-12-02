@@ -9,6 +9,14 @@ defmodule OperatorHost.Book do
       description:
         "A short dispatcher recovery flow from a fictional demo brand. The name is not cleared for real-world use.",
       path: "/admin/dev/fablebook",
+      components: [
+        %{
+          id: "dispatcher_screen",
+          subject: %{module: Fablebook.Render, function: :operator_content, arity: 1},
+          tier: :screen,
+          section: "Dispatcher"
+        }
+      ],
       otp_app: :operator_host,
       namespace: OperatorHost.Book,
       story_modules: :discover
@@ -29,6 +37,7 @@ defmodule OperatorHost.Book.DispatcherRecovery do
             desc: "A failed driver stop reaches the dispatcher, who sees the shipment as Failed.",
             persona: "ops-lead",
             job: "JOB-01",
+            group: "Exceptions",
             state: :error
   def failed_shipment do
     %{
@@ -60,6 +69,7 @@ defmodule OperatorHost.Book.DispatcherRecovery do
             desc: "The dispatcher sees the bulk reassignment result and the source gaps.",
             persona: "ops-lead",
             job: "JOB-02",
+            group: "Bulk operations",
             state: :happy
   def bulk_reassignment do
     %{

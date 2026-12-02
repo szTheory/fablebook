@@ -4,7 +4,7 @@ defmodule Fablebook.BookLive do
 
   @unavailable "This screen is unavailable in this Book. Choose an available Scenario from the sidebar."
 
-  alias Fablebook.{Error, Render}
+  alias Fablebook.{CatalogComponents, Error, Render}
   alias Fablebook.Render.Slots
   alias Phoenix.LiveView.Rendered
 
@@ -53,7 +53,7 @@ defmodule Fablebook.BookLive do
     if membership == socket.assigns.catalog_membership do
       {:noreply, socket}
     else
-      case Fablebook.Catalog.build(book_module) do
+      case Fablebook.Catalog.load(book_module, "reload") do
         {:ok, catalog} ->
           socket =
             assign(socket,
@@ -61,7 +61,8 @@ defmodule Fablebook.BookLive do
               catalog_membership: membership,
               book_info: catalog.book,
               stories: catalog.stories,
-              scenarios: scenario_entries(catalog)
+              scenarios: scenario_entries(catalog),
+              component_previews: %{}
             )
 
           {:noreply,
@@ -74,6 +75,40 @@ defmodule Fablebook.BookLive do
   end
 
   def handle_info(_message, socket), do: {:noreply, socket}
+
+  @impl Phoenix.LiveView
+  def handle_event(
+        "catalog_component_preview",
+        %{"component" => id, "control" => control_name, "option" => option},
+        socket
+      )
+      when is_binary(id) and is_binary(control_name) and is_binary(option) do
+    with %{components: components} <- socket.assigns.catalog,
+         component when not is_nil(component) <- Enum.find(components, &(&1.id === id)),
+         %{status: :reflection_failed_with_fallback, fallback: %{controls: controls}} <- component,
+         control when not is_nil(control) <-
+           Enum.find(controls, &(Atom.to_string(&1.name) === control_name)),
+         {index, ""} when index >= 0 <- Integer.parse(option),
+         true <- Integer.to_string(index) === option,
+         true <- index < length(control.values),
+         value when not is_nil(value) <- Enum.at(control.values, index) do
+      previews =
+        Map.update(
+          socket.assigns.component_previews,
+          component.id,
+          %{control.name => value},
+          fn current ->
+            Map.put(current, control.name, value)
+          end
+        )
+
+      {:noreply, assign(socket, :component_previews, previews)}
+    else
+      _ -> {:noreply, socket}
+    end
+  end
+
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   @impl Phoenix.LiveView
   def render(assigns) do
@@ -103,6 +138,11 @@ defmodule Fablebook.BookLive do
               <.link patch={book_path(@book_info)} class="book-link">
                 {@book_info.title}
               </.link>
+              <CatalogComponents.components
+                :if={@catalog}
+                catalog={@catalog}
+                previews={@component_previews}
+              />
               <ul class="journey-list">
                 <li :for={story <- @stories}>
                   <span class="tree-kind">Journey</span>
@@ -117,21 +157,24 @@ defmodule Fablebook.BookLive do
                     {story.title}
                   </.link>
                   <span class="tree-kind">Scenarios</span>
-                  <ul class="scenario-list">
-                    <li :for={entry <- story.scenarios}>
-                      <.link
-                        patch={book_path(@book_info, entry)}
-                        class="scenario-link"
-                        aria-current={
-                          if @selected_entry && @selected_entry.story_id === story.id &&
-                               @selected_entry.id === entry.id,
-                            do: "page"
-                        }
-                      >
-                        {entry.title}
-                      </.link>
-                    </li>
-                  </ul>
+                  <div :for={{group, entries} <- story.scenario_groups} class="scenario-group">
+                    <span :if={group} class="scenario-group-heading">{group}</span>
+                    <ul class="scenario-list">
+                      <li :for={entry <- entries}>
+                        <.link
+                          patch={book_path(@book_info, entry)}
+                          class="scenario-link"
+                          aria-current={
+                            if @selected_entry && @selected_entry.story_id === story.id &&
+                                 @selected_entry.id === entry.id,
+                              do: "page"
+                          }
+                        >
+                          {entry.title}
+                        </.link>
+                      </li>
+                    </ul>
+                  </div>
                 </li>
               </ul>
             </li>
@@ -159,15 +202,29 @@ defmodule Fablebook.BookLive do
 
           <section class="journey-scenarios" aria-labelledby="journey-scenarios-heading">
             <h2 id="journey-scenarios-heading">Scenarios</h2>
-            <ul class="journey-scenario-list">
-              <li :for={entry <- @selected_story.scenarios}>
-                <.link patch={book_path(@book_info, entry)} class="journey-scenario-card">
-                  <span class="journey-scenario-title">{entry.title}</span>
-                  <p class="journey-scenario-description">{entry.description}</p>
-                </.link>
+            <div :if={@selected_story.scenarios == []} class="empty-journey">
+              <h3>No Scenarios are declared for this Journey.</h3>
+              <p>Add a Scenario function to the compiled Story to list it here.</p>
+            </div>
+            <ul :if={@selected_story.scenarios != []} class="journey-scenario-list">
+              <li :for={{group, entries} <- @selected_story.scenario_groups}>
+                <h3 :if={group} class="journey-scenario-group">{group}</h3>
+                <ul class="journey-scenario-group-list">
+                  <li :for={entry <- entries}>
+                    <.link patch={book_path(@book_info, entry)} class="journey-scenario-card">
+                      <span class="journey-scenario-title">{entry.title}</span>
+                      <p class="journey-scenario-description">{entry.description}</p>
+                    </.link>
+                  </li>
+                </ul>
               </li>
             </ul>
           </section>
+        </section>
+
+        <section :if={@empty_book} class="empty-state">
+          <h1>No Scenarios in this Book yet.</h1>
+          <p>Browse its Components in the sidebar, or add a Scenario to a Story.</p>
         </section>
 
         <section :if={@selected_entry && @selected_story} class="screen-view">
@@ -194,14 +251,19 @@ defmodule Fablebook.BookLive do
             >
               <span class="scenario-navigation-label">Scenarios</span>
               <ul>
-                <li :for={entry <- @selected_story.scenarios}>
-                  <.link
-                    patch={book_path(@book_info, entry)}
-                    class="scenario-option"
-                    aria-current={if entry.id === @selected_entry.id, do: "page"}
-                  >
-                    {entry.title}
-                  </.link>
+                <li :for={{group, entries} <- @selected_story.scenario_groups}>
+                  <span :if={group} class="scenario-option-group">{group}</span>
+                  <ul>
+                    <li :for={entry <- entries}>
+                      <.link
+                        patch={book_path(@book_info, entry)}
+                        class="scenario-option"
+                        aria-current={if entry.id === @selected_entry.id, do: "page"}
+                      >
+                        {entry.title}
+                      </.link>
+                    </li>
+                  </ul>
                 </li>
               </ul>
             </nav>
@@ -282,6 +344,8 @@ defmodule Fablebook.BookLive do
       scenario_result: nil,
       scenario_id: nil,
       unavailable: false,
+      empty_book: false,
+      component_previews: %{},
       current_params: %{},
       current_uri: nil,
       page_title: "Fablebook UI catalog"
@@ -291,7 +355,7 @@ defmodule Fablebook.BookLive do
   defp load_initial_catalog(%{assigns: %{book_module: book_module}} = socket)
        when is_atom(book_module) do
     with {:ok, membership} <- Fablebook.Catalog.membership(book_module),
-         {:ok, catalog} <- Fablebook.Catalog.build(book_module) do
+         {:ok, catalog} <- Fablebook.Catalog.load(book_module, "compile") do
       assign(socket,
         catalog: catalog,
         catalog_membership: membership,
@@ -327,10 +391,15 @@ defmodule Fablebook.BookLive do
         scenarios = scenario_entries(catalog)
         selected_entry = select_entry(scenarios, Map.get(params, "scenario"))
 
-        if canonical_catalog_uri?(uri, info) and selected_entry do
-          assign_workbench(socket, catalog, info, selected_entry)
-        else
-          unavailable_socket(socket)
+        cond do
+          scenarios == [] and canonical_catalog_uri?(uri, info) ->
+            assign_empty_book(socket, catalog, info)
+
+          selected_entry && canonical_catalog_uri?(uri, info) ->
+            assign_workbench(socket, catalog, info, selected_entry)
+
+          true ->
+            unavailable_socket(socket)
         end
 
       _ ->
@@ -339,19 +408,39 @@ defmodule Fablebook.BookLive do
   end
 
   defp assign_book(%{"book_id" => book_id} = params, uri, socket) do
-    with %{book: _book} = catalog when not is_nil(catalog) <- socket.assigns.catalog,
-         {:ok, info} <- Fablebook.Catalog.resolve_book(catalog, book_id),
-         scenarios = scenario_entries(catalog),
-         selected_entry = select_entry(scenarios, Map.get(params, "scenario")),
-         true <- selected_entry != nil,
-         true <- canonical_book_uri?(uri, info, selected_entry, Map.has_key?(params, "scenario")) do
-      assign_workbench(socket, catalog, info, selected_entry)
-    else
-      _ -> unavailable_socket(socket)
+    case socket.assigns.catalog do
+      %{book: _book} = catalog ->
+        case Fablebook.Catalog.resolve_book(catalog, book_id) do
+          {:ok, info} -> assign_book_selection(params, uri, socket, catalog, info)
+          :error -> unavailable_socket(socket)
+        end
+
+      _ ->
+        unavailable_socket(socket)
     end
   end
 
   defp assign_book(_params, _uri, socket), do: unavailable_socket(socket)
+
+  defp assign_book_selection(params, uri, socket, catalog, info) do
+    scenarios = scenario_entries(catalog)
+    selected_entry = select_entry(scenarios, Map.get(params, "scenario"))
+
+    case {scenarios, selected_entry} do
+      {[], _selected_entry} ->
+        if canonical_empty_book_uri?(uri, info),
+          do: assign_empty_book(socket, catalog, info),
+          else: unavailable_socket(socket)
+
+      {_scenarios, nil} ->
+        unavailable_socket(socket)
+
+      {_scenarios, selected_entry} ->
+        if canonical_book_uri?(uri, info, selected_entry, Map.has_key?(params, "scenario")),
+          do: assign_workbench(socket, catalog, info, selected_entry),
+          else: unavailable_socket(socket)
+    end
+  end
 
   defp assign_journey(%{"book_id" => book_id, "story_id" => story_id} = params, uri, socket) do
     with %{book: _book} = catalog when not is_nil(catalog) <- socket.assigns.catalog,
@@ -417,6 +506,7 @@ defmodule Fablebook.BookLive do
           scenario_result: nil,
           scenario_id: nil,
           unavailable: true,
+          empty_book: false,
           page_title: "Screen unavailable — Fablebook"
         )
 
@@ -432,6 +522,7 @@ defmodule Fablebook.BookLive do
           scenario_result: nil,
           scenario_id: nil,
           unavailable: true,
+          empty_book: false,
           page_title: "Screen unavailable — Fablebook"
         )
     end
@@ -447,6 +538,7 @@ defmodule Fablebook.BookLive do
       selected_story: story,
       journey_overview: true,
       unavailable: false,
+      empty_book: false,
       page_title: "#{story.title} — #{info.title}"
     )
   end
@@ -463,7 +555,25 @@ defmodule Fablebook.BookLive do
       selected_story: selected_story,
       journey_overview: false,
       unavailable: false,
+      empty_book: false,
       page_title: "#{selected_entry.title} — #{info.title}"
+    )
+  end
+
+  defp assign_empty_book(socket, catalog, info) do
+    assign(socket,
+      catalog: catalog,
+      book_info: info,
+      stories: catalog.stories,
+      scenarios: [],
+      selected_entry: nil,
+      selected_story: nil,
+      journey_overview: false,
+      scenario_result: nil,
+      scenario_id: nil,
+      unavailable: false,
+      empty_book: true,
+      page_title: "#{info.title} — Fablebook"
     )
   end
 
@@ -519,6 +629,11 @@ defmodule Fablebook.BookLive do
       if scenario_query?, do: "scenario=#{URI.encode_www_form(entry.id)}", else: nil
 
     parsed.path === book_path(info) and parsed.query === expected_query
+  end
+
+  defp canonical_empty_book_uri?(uri, info) do
+    parsed = URI.parse(uri)
+    parsed.path === book_path(info) and is_nil(parsed.query)
   end
 
   defp canonical_journey_uri?(uri, info, story, scenario_id) do

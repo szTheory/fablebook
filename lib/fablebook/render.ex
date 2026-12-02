@@ -3,8 +3,8 @@ defmodule Fablebook.Render do
 
   use Phoenix.Component
 
-  alias Fablebook.Error
   alias Fablebook.ComponentInfo
+  alias Fablebook.Error
   alias Phoenix.HTML.Safe
 
   @type purpose :: :canvas | :bundle

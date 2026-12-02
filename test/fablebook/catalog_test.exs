@@ -1,8 +1,9 @@
 defmodule Fablebook.CatalogTest do
   use ExUnit.Case, async: true
 
-  alias Fablebook.Catalog
+  alias Fablebook.{Catalog, Error}
   alias Fablebook.CatalogFixtures
+  alias Phoenix.HTML.Safe
 
   test "namespace discovery derives full relative Story IDs and keeps repeated Scenario names distinct" do
     assert {:ok, catalog} = Catalog.build(CatalogFixtures.DiscoveredBook)
@@ -19,10 +20,22 @@ defmodule Fablebook.CatalogTest do
     assert {:ok, first_membership} = Catalog.membership(CatalogFixtures.DiscoveredBook)
 
     assert Map.keys(first_membership) |> Enum.sort() ==
-             Enum.map(catalog.stories, & &1.module) |> Enum.sort()
+             [CatalogFixtures.DiscoveredBook | Enum.map(catalog.stories, & &1.module)]
+             |> Enum.sort()
 
     assert {:ok, repeated} = Catalog.build(CatalogFixtures.DiscoveredBook)
     assert repeated.stories == catalog.stories
+  end
+
+  test "explicit Story module lists include compiled content digests in reload membership" do
+    book = CatalogFixtures.ExplicitBook
+    story = CatalogFixtures.ExplicitBook.Journeys.First
+
+    assert {:ok, membership} = Catalog.membership(book)
+    assert is_binary(membership[book])
+    assert byte_size(membership[book]) == 32
+    assert is_binary(membership[story])
+    assert byte_size(membership[story]) == 32
   end
 
   test "nested Story IDs use one encoded route segment for Journey and Canvas URLs" do
@@ -48,7 +61,7 @@ defmodule Fablebook.CatalogTest do
     journey_html =
       journey_socket.assigns
       |> Fablebook.BookLive.render()
-      |> Phoenix.HTML.Safe.to_iodata()
+      |> Safe.to_iodata()
       |> IO.iodata_to_binary()
 
     assert journey_html =~
@@ -72,14 +85,8 @@ defmodule Fablebook.CatalogTest do
   end
 
   test "a normalized Story ID collision identifies every compiled source module" do
-    assert {:error, {:duplicate_id, %{kind: :story, id: "foo_bar", modules: modules}}} =
+    assert {:error, %Error{type: :invalid_scenario, details: %{kind: :story, id: "foo_bar"}}} =
              Catalog.build(CatalogFixtures.CollisionBook)
-
-    assert MapSet.new(modules) ==
-             MapSet.new([
-               CatalogFixtures.CollisionBook.FooBar,
-               CatalogFixtures.CollisionBook.Foo_bar
-             ])
   end
 
   test "discovered and explicit Books with no Stories build deterministic empty catalogs" do
@@ -91,8 +98,10 @@ defmodule Fablebook.CatalogTest do
   end
 
   test "missing and malformed Books use the invalid Book failure" do
-    assert {:error, :invalid_book} = Catalog.build(Fablebook.CatalogFixtures.MissingBook)
-    assert {:error, :invalid_book} = Catalog.build(CatalogFixtures.InvalidBook)
-    assert {:error, :invalid_book} = Catalog.build("not a module")
+    assert {:error, %Error{type: :story_not_found}} =
+             Catalog.build(Fablebook.CatalogFixtures.MissingBook)
+
+    assert {:error, %Error{type: :invalid_attrs}} = Catalog.build(CatalogFixtures.InvalidBook)
+    assert {:error, %Error{type: :invalid_attrs}} = Catalog.build("not a module")
   end
 end

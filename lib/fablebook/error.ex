@@ -1,5 +1,10 @@
 defmodule Fablebook.Error do
-  @moduledoc false
+  @moduledoc """
+  Closed error value returned by Fablebook catalog and rendering boundaries.
+
+  `type` identifies a documented failure, `message` gives a concise explanation,
+  and `details` carries structured context for callers that need to handle it.
+  """
 
   @types [
     :story_not_found,

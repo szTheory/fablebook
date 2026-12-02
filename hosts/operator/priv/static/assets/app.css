@@ -46,6 +46,7 @@ a {
 
 a:focus-visible,
 button:focus-visible,
+select:focus-visible,
 iframe:focus-visible {
   outline: 2px solid #17181c;
   outline-offset: 4px;
@@ -160,6 +161,165 @@ h2 {
   transition: background-color 120ms ease-out;
 }
 
+.components-tree {
+  margin: 8px 0 0 12px;
+  min-width: 0;
+}
+
+.components-heading {
+  margin: 0 8px 4px;
+  font-weight: 600;
+}
+
+.components-empty,
+.component-entry {
+  margin: 0;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+}
+
+.components-empty span {
+  display: block;
+}
+
+.component-tier,
+.component-section {
+  min-width: 0;
+  margin: 4px 0 0 8px;
+}
+
+.component-tier h4,
+.component-section h5,
+.journey-scenario-group {
+  margin: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.component-tier ul,
+.component-section ul,
+.journey-scenario-group-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.component-entry {
+  min-width: 0;
+}
+
+.component-declarations ul {
+  gap: 0;
+  margin: 4px 0 0 8px;
+}
+
+.component-declarations li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.component-declarations li span:first-child::after {
+  content: ":";
+}
+
+.needs-story {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.component-reflection-error {
+  margin: 8px 0;
+  padding: 8px;
+  border-left: 2px solid #b42318;
+  overflow-wrap: anywhere;
+}
+
+.component-reflection-error p {
+  margin: 0;
+}
+
+.component-fallback {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 8px 0;
+}
+
+.component-fallback form {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.component-fallback label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.component-fallback select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #17181c;
+  border-radius: 4px;
+  background: #fff;
+  color: #17181c;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.component-no-values {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.component-preview {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #d9d6ce;
+  overflow-wrap: anywhere;
+}
+
+.empty-journey {
+  max-width: 60ch;
+  padding: 16px;
+  border: 1px solid #17181c;
+}
+
+.empty-journey h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.empty-journey p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.scenario-group-heading,
+.scenario-option-group {
+  display: block;
+  margin: 4px 8px;
+  color: #17181c;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.scenario-group .scenario-list {
+  margin-top: 0;
+}
+
 .book-link {
   font-weight: 600;
 }
@@ -247,6 +407,12 @@ h2 {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.journey-scenario-group-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin: 0 0 12px;
 }
 
 .journey-scenario-card {
@@ -536,7 +702,7 @@ h2 {
   font-weight: 600;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 767px) {
   .ui-catalog {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -558,6 +724,10 @@ h2 {
   }
 
   .journey-list {
+    margin-top: 0;
+  }
+
+  .components-tree {
     margin-top: 0;
   }
 

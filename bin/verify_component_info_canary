@@ -38,14 +38,44 @@ version_for() {
 
 core_elixir="$(version_for elixir "$repo_root/.tool-versions")" || fail "core Elixir pin is missing"
 core_otp="$(version_for erlang "$repo_root/.tool-versions")" || fail "core OTP pin is missing"
-command -v asdf >/dev/null 2>&1 || fail "asdf is required to select the pinned core toolchain"
-elixir_home="$(asdf where elixir "$core_elixir" 2>/dev/null || true)"
-otp_home="$(asdf where erlang "$core_otp" 2>/dev/null || true)"
-[[ -n "$elixir_home" && -n "$otp_home" && -x "$elixir_home/bin/mix" && -x "$otp_home/bin/erl" ]] || \
-  fail "the pinned core toolchain is unavailable"
+if command -v asdf >/dev/null 2>&1; then
+  elixir_home="$(asdf where elixir "$core_elixir" 2>/dev/null || true)"
+  otp_home="$(asdf where erlang "$core_otp" 2>/dev/null || true)"
+  [[ -n "$elixir_home" && -n "$otp_home" && -x "$elixir_home/bin/mix" && -x "$otp_home/bin/erl" ]] || \
+    fail "the pinned core toolchain is unavailable"
 
-safe_path="$otp_home/bin:$elixir_home/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-mix_bin="$elixir_home/bin/mix"
+  mix_bin="$elixir_home/bin/mix"
+  elixir_bin="$elixir_home/bin/elixir"
+  erl_bin="$otp_home/bin/erl"
+  safe_path="$otp_home/bin:$elixir_home/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+else
+  mix_bin="$(command -v mix || true)"
+  elixir_bin="$(command -v elixir || true)"
+  erl_bin="$(command -v erl || true)"
+  [[ -x "$mix_bin" && -x "$elixir_bin" && -x "$erl_bin" ]] || \
+    fail "Mix, Elixir, and Erlang must already be installed and selected"
+
+  mix_dir="$(dirname "$mix_bin")"
+  elixir_dir="$(dirname "$elixir_bin")"
+  otp_dir="$(dirname "$erl_bin")"
+  safe_path="$otp_dir:$elixir_dir:$mix_dir:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+fi
+
+actual_elixir="$("$elixir_bin" -e 'IO.write(System.version())' 2>/dev/null || true)"
+actual_otp="$("$erl_bin" -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().' 2>/dev/null || true)"
+expected_otp_major="${core_otp%%.*}"
+[[ "$actual_elixir" == "${core_elixir%%-*}" && "$actual_otp" == "$expected_otp_major" ]] || \
+  fail "the selected BEAM runtime does not match .tool-versions (found Elixir ${actual_elixir:-unavailable} / OTP ${actual_otp:-unavailable})"
+if [[ -n "${FABLEBOOK_CANARY_TOOLCHAIN:-}" ]]; then
+  IFS='|' read -r selected_elixir selected_otp extra <<< "$FABLEBOOK_CANARY_TOOLCHAIN"
+  [[ -z "${extra:-}" && "$selected_elixir" == "$core_elixir" && "$selected_otp" == "$core_otp" ]] || \
+    fail "setup-beam selected ${FABLEBOOK_CANARY_TOOLCHAIN}, expected ${core_elixir}|${core_otp}"
+fi
+if [[ "${1:-}" == "--check-toolchain" ]]; then
+  printf 'Verified Elixir %s / OTP %s for the selected canary runtime.\n' "$actual_elixir" "$core_otp"
+  exit 0
+fi
+
 candidate_sha="$(git -C "$repo_root" rev-parse HEAD)"
 [[ -z "$(git -C "$repo_root" status --porcelain -- lib mix.exs test/fablebook/component_info_test.exs)" ]] || \
   fail "commit candidate library and contract files before running the upstream canary"

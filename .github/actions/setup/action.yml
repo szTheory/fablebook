@@ -10,6 +10,8 @@ inputs:
   cache:
     description: false in release workflows
     default: 'true'
+outputs:
+  toolchain: { description: Exact selected BEAM versions, value: "${{ steps.key.outputs.toolchain }}" }
 runs:
   using: composite
   steps:
@@ -36,6 +38,7 @@ runs:
       run: |
         lock="$(sha256sum "$LOCK" | cut -c1-16)"
         echo "key=mix-$RUNNER_OS-$RUNNER_ARCH-$OTP-$EX-$MIX_ENV-$lock" >> "$GITHUB_OUTPUT"
+        echo "toolchain=$EX|$OTP" >> "$GITHUB_OUTPUT"
     - id: restore
       if: inputs.cache == 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

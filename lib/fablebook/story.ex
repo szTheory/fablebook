@@ -280,45 +280,60 @@ defmodule Fablebook.Story do
     do: compile_error!(env, waiver, "waiver must be a Story-scoped map with a nonempty reason")
 
   defp validate_scenario!(metadata, env) do
-    unless Keyword.keyword?(metadata) do
-      compile_error!(env, metadata, "use literal @scenario keyword metadata")
+    validate_scenario_keyword_list!(metadata, env)
+    validate_scenario_keys!(metadata, env)
+    validate_scenario_literals!(metadata, env)
+    validate_scenario_text!(metadata, env)
+    validate_scenario_citations!(metadata, env)
+  end
+
+  defp validate_scenario_keyword_list!(metadata, env) do
+    unless Keyword.keyword?(metadata),
+      do: compile_error!(env, metadata, "use literal @scenario keyword metadata")
+
+    case duplicate_key(metadata) do
+      nil -> :ok
+      duplicate -> compile_error!(env, duplicate, "declare each @scenario field once")
     end
+  end
 
-    duplicate = duplicate_key(metadata)
-    if duplicate, do: compile_error!(env, duplicate, "declare each @scenario field once")
-
+  defp validate_scenario_keys!(metadata, env) do
     unknown = Keyword.keys(metadata) -- @scenario_option_keys
 
-    if unknown != [] do
+    if unknown == [] do
+      :ok
+    else
       compile_error!(
         env,
         hd(unknown),
         "supported @scenario fields are #{inspect(@scenario_option_keys)}"
       )
     end
+  end
 
-    unless Enum.all?(Keyword.values(metadata), &literal_value?/1) do
-      compile_error!(env, metadata, "use literal values in @scenario metadata")
-    end
+  defp validate_scenario_literals!(metadata, env) do
+    unless Enum.all?(Keyword.values(metadata), &literal_value?/1),
+      do: compile_error!(env, metadata, "use literal values in @scenario metadata")
+  end
 
+  defp validate_scenario_text!(metadata, env) do
     desc = Keyword.get(metadata, :desc)
 
-    unless nonempty_string?(desc) do
-      compile_error!(env, desc, "add a nonempty desc describing the Scenario's situation")
-    end
+    unless nonempty_string?(desc),
+      do: compile_error!(env, desc, "add a nonempty desc describing the Scenario's situation")
 
     title = Keyword.get(metadata, :title)
 
-    if not is_nil(title) and not nonempty_string?(title) do
-      compile_error!(env, title, "use a nonempty string for title")
-    end
+    if not is_nil(title) and not nonempty_string?(title),
+      do: compile_error!(env, title, "use a nonempty string for title")
+  end
 
+  defp validate_scenario_citations!(metadata, env) do
     Enum.each([:persona, :twin], fn key ->
       value = Keyword.get(metadata, key)
 
-      if not is_nil(value) and not nonempty_string?(value) do
-        compile_error!(env, value, "#{key} citations must be nonempty string IDs")
-      end
+      if not is_nil(value) and not nonempty_string?(value),
+        do: compile_error!(env, value, "#{key} citations must be nonempty string IDs")
     end)
 
     validate_job_citation!(Keyword.get(metadata, :job, :missing), env)

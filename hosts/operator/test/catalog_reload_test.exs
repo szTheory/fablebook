@@ -12,6 +12,27 @@ defmodule OperatorHost.Book.WithheldReloadSubject do
   def render(assigns), do: ~H"<span>{@label}</span>"
 end
 
+defmodule OperatorHost.StaticCatalogReloadLive do
+  use Phoenix.LiveView
+
+  @impl Phoenix.LiveView
+  def mount(params, session, socket) do
+    {:ok, socket} = Fablebook.BookLive.mount(params, session, socket)
+    socket = Phoenix.Component.assign(socket, :live_action, :catalog)
+
+    {:noreply, socket} =
+      Fablebook.BookLive.handle_params(%{}, "http://localhost/admin/dev/fablebook", socket)
+
+    {:ok, socket}
+  end
+
+  @impl Phoenix.LiveView
+  def handle_info(message, socket), do: Fablebook.BookLive.handle_info(message, socket)
+
+  @impl Phoenix.LiveView
+  def render(assigns), do: Fablebook.BookLive.render(assigns)
+end
+
 defmodule OperatorHost.CatalogReloadTest do
   use ExUnit.Case, async: false
   import Phoenix.ConnTest
@@ -20,12 +41,37 @@ defmodule OperatorHost.CatalogReloadTest do
   @endpoint OperatorHost.Endpoint
   @book_path "/admin/dev/fablebook"
   @fixture Path.expand("../storybook/phase10_reload_probe.ex", __DIR__)
+  @static_fixture Path.expand("../storybook/phase10_static_reload_probe.ex", __DIR__)
   @kind_fixture Path.expand("../storybook/phase10_subject_probe.ex", __DIR__)
   @order_a_fixture Path.expand("../storybook/phase10_a_order_probe.ex", __DIR__)
   @order_z_fixture Path.expand("../storybook/phase10_z_order_probe.ex", __DIR__)
   @withheld_fixture Path.expand("../storybook/phase10_withheld_probe.ex", __DIR__)
   @story_link "/admin/dev/fablebook/book/operator/journey/journeys%2Fphase10_reload_probe"
   @unavailable "This screen is unavailable in this Book. Choose an available Scenario from the sidebar."
+
+  setup do
+    owner = self()
+    handler_id = "operator-catalog-reload-test-#{System.unique_integer([:positive])}"
+
+    assert :ok =
+             :telemetry.attach_many(
+               handler_id,
+               Fablebook.Telemetry.events(),
+               &__MODULE__.handle_catalog_event/4,
+               {owner, handler_id}
+             )
+
+    on_exit(fn -> :telemetry.detach(handler_id) end)
+    :ok
+  end
+
+  def handle_catalog_event(event, measurements, metadata, {owner, handler_id}) do
+    fablebook_handlers =
+      :telemetry.list_handlers([:fablebook])
+      |> Enum.reject(&(&1.id == handler_id))
+
+    send(owner, {:catalog_event, self(), event, measurements, metadata, fablebook_handlers})
+  end
 
   test "an open Book discovers, selects, and removes a real compiled Story" do
     assert OperatorHost.Endpoint.config(:code_reloader)
@@ -37,6 +83,7 @@ defmodule OperatorHost.CatalogReloadTest do
 
     assert is_pid(live_pid)
     assert html =~ "Logistify operator console"
+    initial_build_id = assert_catalog_lifecycle(catalog_events_for(live_pid), "compile", :ok)
 
     File.write!(@fixture, story_source("Added while the Book was open", "Initial reload probe."))
 
@@ -48,6 +95,8 @@ defmodule OperatorHost.CatalogReloadTest do
         end)
 
       assert build_count == 1
+      reload_build_id = assert_catalog_lifecycle(catalog_events_for(live_pid), "reload", :ok)
+      refute reload_build_id == initial_build_id
       assert Process.alive?(live_pid)
       assert render(view) =~ "Added while the Book was open"
       assert render(view) =~ "href=\"#{@story_link}\""
@@ -67,6 +116,7 @@ defmodule OperatorHost.CatalogReloadTest do
         end)
 
       assert build_count == 0
+      assert catalog_events_for(live_pid) == []
 
       {_, build_count} =
         trace_builds(view, fn ->
@@ -76,6 +126,7 @@ defmodule OperatorHost.CatalogReloadTest do
         end)
 
       assert build_count == 0
+      assert catalog_events_for(live_pid) == []
       selected = render(view)
       assert selected =~ "Added while the Book was open"
       assert selected =~ "Initial reload probe."
@@ -101,6 +152,7 @@ defmodule OperatorHost.CatalogReloadTest do
 
       assert successful_compile?(withheld_result)
       assert build_count == 0
+      assert catalog_events_for(live_pid) == []
       refute render(view) =~ "Withheld completion"
 
       File.rm!(@withheld_fixture)
@@ -112,6 +164,7 @@ defmodule OperatorHost.CatalogReloadTest do
         end)
 
       assert build_count == 0
+      assert catalog_events_for(live_pid) == []
 
       {_, build_count} =
         trace_builds(view, fn ->
@@ -133,6 +186,7 @@ defmodule OperatorHost.CatalogReloadTest do
       assert syntax_response.resp_body =~ "phase10_reload_probe.ex"
       assert syntax_response.resp_body =~ "syntax error"
       assert build_count == 0
+      assert catalog_events_for(live_pid) == []
       assert render(view) =~ "Added while the Book was open"
 
       File.write!(@fixture, story_source("Rejected candidate", ""))
@@ -144,6 +198,7 @@ defmodule OperatorHost.CatalogReloadTest do
       assert validation_response.resp_body =~ "add a nonempty desc"
 
       assert build_count == 0
+      assert catalog_events_for(live_pid) == []
       assert render(view) =~ "Added while the Book was open"
 
       File.write!(
@@ -158,6 +213,7 @@ defmodule OperatorHost.CatalogReloadTest do
         end)
 
       assert build_count == 1
+      assert_catalog_lifecycle(catalog_events_for(live_pid), "reload", :ok)
       assert render(view) =~ "Corrected while the Book was open"
 
       {_, build_count} =
@@ -168,6 +224,7 @@ defmodule OperatorHost.CatalogReloadTest do
         end)
 
       assert build_count == 0
+      assert catalog_events_for(live_pid) == []
       assert render(view) =~ "Corrected reload probe."
       assert Process.alive?(live_pid)
 
@@ -180,6 +237,7 @@ defmodule OperatorHost.CatalogReloadTest do
         end)
 
       assert build_count == 1
+      assert_catalog_lifecycle(catalog_events_for(live_pid), "reload", :ok)
       assert Process.alive?(live_pid)
       removed = render(view)
       assert removed =~ @unavailable
@@ -187,12 +245,103 @@ defmodule OperatorHost.CatalogReloadTest do
       assert removed =~ "Logistify operator console"
       refute_patched(view)
       refute_redirected(view)
+
+      {:ok, fresh_view, _fresh_html} = build_conn() |> get(@book_path) |> live()
+      refute fresh_view.pid == live_pid
+
+      fresh_build_id =
+        assert_catalog_lifecycle(catalog_events_for(fresh_view.pid), "compile", :ok)
+
+      refute fresh_build_id in [initial_build_id, reload_build_id]
     after
       if File.exists?(@fixture) or File.exists?(@withheld_fixture) do
         File.rm(@fixture)
         File.rm(@withheld_fixture)
         compile_host!()
       end
+    end
+  end
+
+  test "a connected explicit Book reloads when its Book or Story module changes" do
+    File.write!(
+      @static_fixture,
+      static_book_source("Static reload fixture", "Original static Story", "Original text.")
+    )
+
+    try do
+      assert successful_compile?(compile_host_result!(false))
+
+      session = %{"book" => OperatorHost.Book.Phase10StaticReloadBook}
+
+      {:ok, view, initial_html} =
+        build_conn()
+        |> live_isolated(OperatorHost.StaticCatalogReloadLive, session: session)
+
+      assert initial_html =~ "Original static Story"
+
+      assert {:ok, original_membership} =
+               Fablebook.Catalog.membership(OperatorHost.Book.Phase10StaticReloadBook)
+
+      drain_catalog_events()
+
+      File.write!(
+        @static_fixture,
+        static_book_source("Updated static Book", "Original static Story", "Original text.")
+      )
+
+      assert successful_compile?(compile_host_result!(false))
+
+      assert {:ok, updated_membership} =
+               Fablebook.Catalog.membership(OperatorHost.Book.Phase10StaticReloadBook)
+
+      assert updated_membership[OperatorHost.Book.Phase10StaticReloadBook.Probe] ==
+               original_membership[OperatorHost.Book.Phase10StaticReloadBook.Probe]
+
+      refute updated_membership[OperatorHost.Book.Phase10StaticReloadBook] ==
+               original_membership[OperatorHost.Book.Phase10StaticReloadBook]
+
+      assert :ok =
+               Phoenix.PubSub.broadcast(
+                 OperatorHost.PubSub,
+                 Fablebook.Catalog.topic(OperatorHost.Book.Phase10StaticReloadBook),
+                 {:fablebook_catalog_reloaded, OperatorHost.Book.Phase10StaticReloadBook,
+                  updated_membership}
+               )
+
+      assert render(view) =~ "Updated static Book"
+      assert render(view) =~ "Original static Story"
+      assert_catalog_lifecycle(catalog_events_for(view.pid), "reload", :ok)
+
+      File.write!(
+        @static_fixture,
+        static_book_source("Updated static Book", "Updated static Story", "Updated text.")
+      )
+
+      assert successful_compile?(compile_host_result!(false))
+
+      assert {:ok, updated_story_membership} =
+               Fablebook.Catalog.membership(OperatorHost.Book.Phase10StaticReloadBook)
+
+      assert updated_story_membership[OperatorHost.Book.Phase10StaticReloadBook] ==
+               updated_membership[OperatorHost.Book.Phase10StaticReloadBook]
+
+      refute updated_story_membership[OperatorHost.Book.Phase10StaticReloadBook.Probe] ==
+               updated_membership[OperatorHost.Book.Phase10StaticReloadBook.Probe]
+
+      assert :ok =
+               Phoenix.PubSub.broadcast(
+                 OperatorHost.PubSub,
+                 Fablebook.Catalog.topic(OperatorHost.Book.Phase10StaticReloadBook),
+                 {:fablebook_catalog_reloaded, OperatorHost.Book.Phase10StaticReloadBook,
+                  updated_story_membership}
+               )
+
+      assert render(view) =~ "Updated static Book"
+      assert render(view) =~ "Updated static Story"
+      assert_catalog_lifecycle(catalog_events_for(view.pid), "reload", :ok)
+    after
+      File.rm(@static_fixture)
+      compile_host!()
     end
   end
 
@@ -234,7 +383,7 @@ defmodule OperatorHost.CatalogReloadTest do
       assert length(owner_diagnostics) == 2, inspect(diagnostics)
 
       assert Enum.any?(owner_diagnostics, fn diagnostic ->
-               diagnostic.file =~ "operator_book.ex" and diagnostic.position == 20
+               diagnostic.file =~ "operator_book.ex" and diagnostic.position == 28
              end)
 
       assert Enum.any?(owner_diagnostics, fn diagnostic ->
@@ -452,6 +601,31 @@ defmodule OperatorHost.CatalogReloadTest do
     """
   end
 
+  defp static_book_source(book_title, story_title, description) do
+    """
+    defmodule OperatorHost.Book.Phase10StaticReloadBook do
+      def __fablebook_book__ do
+        %{
+          id: "static_reload",
+          title: #{inspect(book_title)},
+          description: "A Book with an explicit Story module list.",
+          path: "/admin/dev/fablebook",
+          story_modules: [OperatorHost.Book.Phase10StaticReloadBook.Probe]
+        }
+      end
+    end
+
+    defmodule OperatorHost.Book.Phase10StaticReloadBook.Probe do
+      use Fablebook.Story,
+        subject: &OperatorHost.Book.ReloadProbeSubject.render/1,
+        tier: :primitive
+
+      @scenario title: #{inspect(story_title)}, desc: #{inspect(description)}
+      def show, do: %{id: "static_reload"}
+    end
+    """
+  end
+
   defp kind_story_source(subject, tier, options) do
     """
     defmodule OperatorHost.Book.Journeys.Phase10SubjectProbe do
@@ -601,9 +775,85 @@ defmodule OperatorHost.CatalogReloadTest do
     assert indices == Enum.sort(indices)
   end
 
+  defp catalog_events_for(pid) do
+    drain_catalog_events()
+    |> Enum.filter(&(&1.emitter == pid))
+  end
+
+  defp drain_catalog_events(acc \\ []) do
+    receive do
+      {:catalog_event, emitter, event, measurements, metadata, fablebook_handlers} ->
+        drain_catalog_events([
+          %{
+            emitter: emitter,
+            event: event,
+            measurements: measurements,
+            metadata: metadata,
+            fablebook_handlers: fablebook_handlers
+          }
+          | acc
+        ])
+    after
+      0 -> Enum.reverse(acc)
+    end
+  end
+
+  defp assert_catalog_lifecycle(
+         [
+           %{
+             event: [:fablebook, :catalog, :build, :start],
+             measurements: start_measurements,
+             metadata: start_metadata,
+             fablebook_handlers: start_handlers
+           },
+           %{
+             event: [:fablebook, :catalog, :build, :stop],
+             measurements: stop_measurements,
+             metadata: stop_metadata,
+             fablebook_handlers: stop_handlers
+           }
+         ],
+         source,
+         outcome
+       ) do
+    assert start_metadata.build_id == stop_metadata.build_id
+    assert is_integer(start_metadata.build_id) and start_metadata.build_id > 0
+    assert start_metadata.source == source
+    assert stop_metadata.source == source
+    assert stop_metadata.outcome == outcome
+    assert stop_metadata.story_count >= 0
+    assert stop_metadata.scenario_count >= 0
+    assert stop_measurements.duration >= 0
+    assert start_metadata.telemetry_span_context == stop_metadata.telemetry_span_context
+    assert start_handlers == []
+    assert stop_handlers == []
+
+    assert Map.keys(start_metadata) -- [:build_id, :source, :telemetry_span_context] == []
+
+    assert Map.keys(stop_metadata) --
+             [
+               :build_id,
+               :source,
+               :outcome,
+               :error_type,
+               :story_count,
+               :scenario_count,
+               :telemetry_span_context
+             ] == []
+
+    assert Map.keys(start_measurements) -- [:monotonic_time, :system_time] == []
+    assert Map.keys(stop_measurements) -- [:duration, :monotonic_time] == []
+    assert is_reference(start_metadata.telemetry_span_context)
+    start_metadata.build_id
+  end
+
+  defp assert_catalog_lifecycle(events, _source, _outcome),
+    do: flunk("expected one Catalog start/stop pair for this LiveView, got: #{inspect(events)}")
+
   defp trace_builds(view, callback) do
     pattern = {Fablebook.Catalog, :build, 1}
-    :erlang.trace_pattern(pattern, true, [])
+    :erlang.trace_pattern(pattern, true, [:global])
+    :erlang.trace_pattern(pattern, true, [:local])
     :erlang.trace(view.pid, true, [:call])
 
     try do
@@ -613,7 +863,8 @@ defmodule OperatorHost.CatalogReloadTest do
       {result, await_trace_delivery(view.pid, delivered, 0)}
     after
       :erlang.trace(view.pid, false, [:call])
-      :erlang.trace_pattern(pattern, false, [])
+      :erlang.trace_pattern(pattern, false, [:global])
+      :erlang.trace_pattern(pattern, false, [:local])
       flush_trace_messages(view.pid)
     end
   end

@@ -245,7 +245,7 @@ defmodule OperatorHost.OperatorBookTest do
     end
 
     mobile_css =
-      case Regex.run(~r/@media\s*\(max-width:\s*720px\)\s*\{(.*)\n\}/s, css,
+      case Regex.run(~r/@media\s*\(max-width:\s*767px\)\s*\{(.*)\n\}/s, css,
              capture: :all_but_first
            ) do
         [media_css] -> media_css

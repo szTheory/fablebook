@@ -59,8 +59,8 @@ defmodule Fablebook.ComponentInfoTest do
   use ExUnit.Case, async: true
 
   alias Fablebook.ComponentInfo
-  alias Fablebook.ComponentInfoTest.Components
   alias Fablebook.ComponentInfoTest.Candidates
+  alias Fablebook.ComponentInfoTest.Components
 
   test "reads real declarations in source order with stable line tie-breaks" do
     assert {:ok, %{status: :present, attrs: attrs, slots: slots}} =

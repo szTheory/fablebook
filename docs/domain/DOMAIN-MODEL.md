@@ -4,15 +4,49 @@ The language itself lives in `GLOSSARY.md` at the repo root. This file maps that
 
 ## 1. Domain events → telemetry
 
-All events are `[:fablebook, domain, action, :start | :stop | :exception]` spans unless marked *(single)*.
+Spans normally end in `:start`/`:stop`, or `:start`/`:exception` when their callback raises. The current shipped event set is deliberately smaller than the forward-looking domain vocabulary below: Phase 10 emits only the Catalog build lifecycle listed in `Fablebook.Telemetry.events/0`.
 
-- Metadata is restricted to ids, kinds, counts and enums.
-- Attr values, assigns, params, rendered HTML, file paths and user data are **never** included.
-- Fablebook never attaches handlers; it only emits.
+- Metadata is restricted to opaque ids, kinds, counts and enums.
+- Attr values, assigns, params, rendered HTML, file paths, exception reasons/stacktraces and user data are **never** included.
+- Fablebook never attaches handlers; hosts own their metrics and telemetry handlers.
+- `Fablebook.Catalog.build/1` remains the uninstrumented constructor. `Catalog.load/2` is the application boundary that emits the shipped Catalog span.
+- Catalog callback failures are caught and reduced to closed `%Fablebook.Error{}` values before the `:telemetry.span/3` callback returns. The Catalog span therefore emits only its reachable `:start`/`:stop` pair, including for returned errors; it never exposes Telemetry's automatic `:exception` metadata.
 
-| Domain event | Telemetry event | Metadata |
+| Shipped domain event | Telemetry event | Measurements | Metadata |
+|---|---|---|---|
+| CatalogBuilt | `[:fablebook, :catalog, :build, :start]` and `[:fablebook, :catalog, :build, :stop]` | Start: `system_time`, `monotonic_time`; stop: `duration` (native time units), `monotonic_time` | Both: `build_id` (opaque positive integer), `source` (`"compile"`, `"reload"`, `"bundle"`), and Telemetry's opaque `telemetry_span_context`; stop: `outcome` (`:ok`, `:error`), successful `story_count`/`scenario_count`, or closed `error_type` |
+
+The emitted metadata is allowlisted. Counts and `error_type` appear only on the stop event and only when available. `build_id` is for correlating one pair; omit it from metric tags to avoid high-cardinality metrics.
+
+### Copyable LiveDashboard metrics recipe
+
+Add this to a host application's metrics module, then point its existing `live_dashboard` route at that module. The metric reads the actual stop-event `duration` measurement and converts Telemetry's native time unit to milliseconds; `source` and `outcome` are fixed low-cardinality tags.
+
+```elixir
+defmodule MyAppWeb.Telemetry do
+  import Telemetry.Metrics
+
+  def metrics do
+    [
+      summary("fablebook.catalog.build.stop.duration",
+        unit: {:native, :millisecond},
+        tags: [:source, :outcome],
+        description: "Catalog build duration by source and outcome"
+      )
+    ]
+  end
+end
+
+# In the host router:
+live_dashboard "/dashboard", metrics: MyAppWeb.Telemetry
+```
+
+The host owns `:telemetry_metrics`, LiveDashboard, and any reporters/handlers it starts. Fablebook adds no metrics dependency and attaches no global handler.
+
+The remaining rows describe reserved domain vocabulary only; they are not emitted by this release. Add each event to `Fablebook.Telemetry.events/0` and parity coverage when its owning feature ships.
+
+| Reserved domain event | Proposed Telemetry event | Proposed safe metadata |
 |---|---|---|
-| CatalogBuilt | `[:fablebook, :catalog, :build, *]` | story_count, scenario_count, source (compile, reload) |
 | ScenarioRendered / RenderFailed / RenderContained | `[:fablebook, :scenario, :render, *]` | story_id, scenario_id, purpose (canvas, test, bundle, export), render_mode (live, static), error_type |
 | OverrideApplied / CastRejected | `[:fablebook, :control, :cast]` *(single)* | story_id, control, type, result (ok, invalid) |
 | GlobalsChanged | `[:fablebook, :canvas, :globals]` *(single)* | changed keys |
@@ -32,8 +66,6 @@ All events are `[:fablebook, domain, action, :start | :stop | :exception]` spans
 | ExportWritten (**v1.x**, not in the 1.0 catalogue) | `[:fablebook, :export, :write, *]` | count, needs_server_count |
 
 The prod guard is a compile-time `CompileError`, not an event.
-
-The catalogue of events lives in `Fablebook.Telemetry.events/0`. A test fails on any event that is emitted but not listed, and on any listed event that is never emitted.
 
 ---
 

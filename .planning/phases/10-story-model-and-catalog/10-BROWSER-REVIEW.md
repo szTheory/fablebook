@@ -1,0 +1,58 @@
+---
+phase: 10-story-model-and-catalog
+plan: "04"
+reviewed: 2026-12-02
+checkout: phase/10-story-model-and-catalog
+head: 77adf4afa456595d2683004c22e54626ce4466ae
+latest_main: 4c4222648c8eb3e74ce35111cefcd205d00445d5
+status: complete
+---
+
+# Phase 10 Plan 10-04 — Local Browser Review
+
+## Environment
+
+- Checkout: `~/projects/fablebook`, branch `phase/10-story-model-and-catalog`.
+- Candidate source was the working tree on commit `77adf4afa456595d2683004c22e54626ce4466ae`; GitHub `main` and the existing `origin/main` ref both resolved to `4c4222648c8eb3e74ce35111cefcd205d00445d5`.
+- Local operator host: `http://127.0.0.1:43991`, stopped after review.
+- Core host VM versions: Phoenix 1.8.17 and Phoenix LiveView 1.2.14.
+- Browser: Chrome for Testing 149.0.7827.54, driven through agent-browser 0.27.0 with a task-only profile.
+- Retained evidence: this receipt. The browser screenshot command hung on both a full page and a sidebar capture; those task-owned calls and daemons were stopped. The CUA browser host also reported unavailable, so no image file was retained. The checks below use the live accessibility tree, DOM, computed layout, and native browser keyboard events.
+
+## Live Route and Navigation
+
+Opened `/admin/dev/fablebook/book/operator` and `/admin/dev/fablebook/book/operator/journey/dispatcher_recovery`.
+
+- The Book sidebar exposes Components, the existing Journey, and both Scenario links. Components appear under Screen → Dispatcher. Existing direct Scenario URLs and the Canvas iframe remain present.
+- The Journey overview exposes “Exceptions” and “Bulk operations” as headings. Their Scenario links remain `/admin/dev/fablebook/book/operator/journey/dispatcher_recovery?scenario=failed_shipment` and `...?scenario=bulk_reassignment`.
+- Selecting the first Scenario by keyboard Enter keeps its canonical query URL, sets its sidebar link to `aria-current="page"`, and retains the Journey breadcrumb. One Canvas iframe is present for the selected screen.
+- A stale selection URL (`?scenario=stale_probe`) remains unchanged and renders “Screen unavailable” with a working “Return to Books” link.
+
+## Responsive Layout and Text Size
+
+At each viewport, `document.documentElement.scrollWidth` and `document.body.scrollWidth` matched the viewport. The sidebar had no descendant with horizontal content overflow.
+
+| Viewport | Catalog columns | Sidebar | Main panel | Page overflow |
+|---:|---|---:|---:|---:|
+| 320 × 900 | 320px | 320px | 320px | none |
+| 375 × 900 | 375px | 375px | 375px | none |
+| 768 × 900 | 256px + 512px | 256px | 512px | none |
+| 1280 × 900 | 256px + 1024px | 256px | 1024px | none |
+
+At 320px on the Journey overview, a measured 200% text-size simulation doubled each element’s original computed font size from a snapshot taken before applying overrides. The page and body remained 320px wide, the heading grew from 22px to 44px, and no descendant reported horizontal overflow. This is a per-element text-size simulation, not browser zoom.
+
+## Keyboard and Selection
+
+- Tab order reached the catalog brand, Book link, Journey link, and both Scenario links.
+- Focused links showed a solid 2px Ink outline with 4px offset.
+- Pressing Enter on the first Scenario link navigated to its existing URL and updated the selected marker.
+
+## Fixture States
+
+The production operator route is intentionally bound to `OperatorHost.Book`, so empty Book/Journey and injected reflection-failure fixtures are not independently routable without adding temporary product routes. The connected host suite exercises those states instead: empty guidance, fallback/no-fallback/no-values copy, declared controls, valid and forged changes, reload recovery, and per-socket isolation. Its connected form-change test mounts two LiveViews and verifies that changing one preview leaves the other unchanged. The final core and floor UI/reload commands each passed 14 tests.
+
+The browser snapshot showed the real successful Canvas iframe and the stale-selection recovery state. No failing Canvas renderer was injected into the shipped Book during this review; existing host/bundle tests and the production boundary check cover those fixed renderer contracts.
+
+## Cleanup
+
+Closed the isolated Chrome session and the local operator host, confirmed neither the browser task profile nor the host listener remained active, and removed `/private/tmp/fablebook-phase10-browser.MOwItL`.

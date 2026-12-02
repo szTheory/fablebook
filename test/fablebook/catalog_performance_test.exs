@@ -53,7 +53,7 @@ defmodule Fablebook.CatalogPerformanceTest do
     root = Path.join(System.tmp_dir!(), "fablebook-catalog-perf-#{token}")
     ebin = Path.join(root, "ebin")
     source = Path.join(root, "catalog_performance_fixture.ex")
-    app = String.to_atom("catalog_perf_#{token}")
+    app = :fablebook_catalog_performance
     namespace = "Fablebook.CatalogPerformance.Run#{token}"
 
     File.mkdir_p!(ebin)

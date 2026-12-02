@@ -48,24 +48,28 @@ defmodule Fablebook.ComponentInfo do
   @spec candidate(attribute()) ::
           {:declared, %{source: :default | :examples | :values, value: term()}} | :none
   def candidate(%{opts: opts}) when is_list(opts) do
-    if Keyword.keyword?(opts) do
-      case Keyword.fetch(opts, :default) do
-        {:ok, value} ->
-          {:declared, %{source: :default, value: value}}
-
-        :error ->
-          case {first_option_value(opts, :examples), first_option_value(opts, :values)} do
-            {{:found, example}, _values} -> {:declared, %{source: :examples, value: example}}
-            {:missing, {:found, value}} -> {:declared, %{source: :values, value: value}}
-            _ -> :none
-          end
-      end
-    else
-      :none
-    end
+    if Keyword.keyword?(opts), do: candidate_option(opts), else: :none
   end
 
   def candidate(_attribute), do: :none
+
+  defp candidate_option(opts) do
+    case Keyword.fetch(opts, :default) do
+      {:ok, value} ->
+        {:declared, %{source: :default, value: value}}
+
+      :error ->
+        candidate_without_default(opts)
+    end
+  end
+
+  defp candidate_without_default(opts) do
+    case {first_option_value(opts, :examples), first_option_value(opts, :values)} do
+      {{:found, example}, _values} -> {:declared, %{source: :examples, value: example}}
+      {:missing, {:found, value}} -> {:declared, %{source: :values, value: value}}
+      _ -> :none
+    end
+  end
 
   @spec resolve(module(), atom(), map()) ::
           {:ok,
@@ -143,7 +147,7 @@ defmodule Fablebook.ComponentInfo do
 
   defp read_metadata(module) do
     if function_exported?(module, :__components__, 0) do
-      apply(module, :__components__, [])
+      module.__components__()
     else
       nil
     end
@@ -214,10 +218,22 @@ defmodule Fablebook.ComponentInfo do
 
   defp normalize_fallback(_declaration), do: :error
 
-  defp normalize_control(%{name: name, label: label, type: :select, values: values} = control)
-       when is_atom(name) and not is_nil(name) and is_binary(label) and
-              byte_size(label) in 1..120 and is_list(values) and
-              length(values) <= 50 and map_size(control) == 4 do
+  defp normalize_control(%{name: name, label: label, type: :select, values: values} = control) do
+    if valid_control?(name, label, values, control) do
+      normalize_valid_control(name, label, values)
+    else
+      :error
+    end
+  end
+
+  defp normalize_control(_control), do: :error
+
+  defp valid_control?(name, label, values, control) do
+    is_atom(name) and not is_nil(name) and is_binary(label) and byte_size(label) in 1..120 and
+      is_list(values) and length(values) <= 50 and map_size(control) == 4
+  end
+
+  defp normalize_valid_control(name, label, values) do
     values_valid? =
       String.trim(label) != "" and Enum.all?(values, &(is_binary(&1) and byte_size(&1) <= 120))
 
@@ -227,8 +243,6 @@ defmodule Fablebook.ComponentInfo do
       :error
     end
   end
-
-  defp normalize_control(_control), do: :error
 
   defp valid_type?(type) when is_atom(type) and not is_nil(type), do: true
   defp valid_type?({:fun, arity}) when is_integer(arity), do: true
@@ -273,11 +287,8 @@ defmodule Fablebook.ComponentInfo do
          doc: doc,
          opts: opts,
          line: line
-       })
-       when is_atom(name) and not is_nil(name) and is_boolean(required) and
-              (is_binary(doc) or is_nil(doc) or doc == false) and
-              is_list(opts) and is_integer(line) and line > 0 do
-    if Keyword.keyword?(opts) and valid_type?(type) do
+       }) do
+    if valid_attribute?(name, type, required, doc, opts, line) do
       {:ok, %{name: name, type: type, required: required, doc: doc, opts: opts, line: line}}
     else
       :error
@@ -285,6 +296,20 @@ defmodule Fablebook.ComponentInfo do
   end
 
   defp normalize_attribute(_attribute), do: :error
+
+  defp valid_attribute?(name, type, required, doc, opts, line) do
+    valid_attribute_identity?(name, required, line) and valid_doc?(doc) and
+      valid_options?(opts) and valid_type?(type)
+  end
+
+  defp valid_attribute_identity?(name, required, line),
+    do:
+      is_atom(name) and not is_nil(name) and is_boolean(required) and is_integer(line) and
+        line > 0
+
+  defp valid_doc?(doc), do: is_binary(doc) or is_nil(doc) or doc == false
+
+  defp valid_options?(opts), do: is_list(opts) and Keyword.keyword?(opts)
 
   defp normalize_slots(slots) do
     Enum.reduce_while(slots, {:ok, []}, fn slot, {:ok, acc} ->

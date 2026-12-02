@@ -1,0 +1,189 @@
+defmodule Fablebook.CatalogComponents do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  @tiers [
+    {:primitive, "Primitive"},
+    {:pattern, "Pattern"},
+    {:area, "Area"},
+    {:screen, "Screen"}
+  ]
+
+  attr :catalog, :map, required: true
+  attr :previews, :map, default: %{}
+
+  def components(assigns) do
+    assigns = assign(assigns, :tier_groups, tier_groups(assigns.catalog.components))
+
+    ~H"""
+    <section class="components-tree" aria-labelledby="components-heading">
+      <h3 id="components-heading" class="tree-kind components-heading">Components</h3>
+      <p :if={@catalog.components == []} class="components-empty">
+        <strong>No components are listed for this Book.</strong>
+        <span>Add components to the Book's components list to browse them here.</span>
+      </p>
+      <div :for={{tier, label, sections} <- @tier_groups} class="component-tier" data-tier={tier}>
+        <h4>{label}</h4>
+        <section :for={{section, entries} <- sections} class="component-section">
+          <h5>{section}</h5>
+          <ul>
+            <li :for={component <- entries} class="component-entry" data-component={component.id}>
+              <span class="component-name">{component_label(component)}</span>
+              <div
+                :if={!component.story && component.status == :normal}
+                class="component-declarations"
+              >
+                <ul :if={component.candidates != []}>
+                  <li :for={candidate <- component.candidates}>
+                    <span>{candidate.name}</span>
+                    <span :if={candidate.source != :none}>{candidate_value(candidate)}</span>
+                  </li>
+                </ul>
+                <span :if={needs_story?(component)} class="needs-story">Needs a story.</span>
+              </div>
+              <div
+                :if={component.status in [:reflection_failed_with_fallback, :reflection_failed_without_fallback]}
+                class="component-reflection-error"
+                role="alert"
+                aria-live="assertive"
+              >
+                <p :if={component.fallback}>
+                  Component metadata could not be read. Manual controls are shown for this component.
+                </p>
+                <p :if={is_nil(component.fallback)}>
+                  Component metadata could not be read, and this Book has no fallback declaration for manual controls.
+                </p>
+              </div>
+              <div
+                :if={component.status == :reflection_failed_with_fallback && component.fallback}
+                class="component-fallback"
+              >
+                <form
+                  :for={control <- component.fallback.controls}
+                  id={form_id(component, control)}
+                  phx-change="catalog_component_preview"
+                  phx-value-component={component.id}
+                  phx-value-control={Atom.to_string(control.name)}
+                >
+                  <label :if={control.values != []} for={control_id(component, control)}>
+                    {control.label}
+                  </label>
+                  <span :if={control.values == []} class="component-control-label">
+                    {control.label}
+                  </span>
+                  <p :if={control.values == []} class="component-no-values">
+                    No declared values are available for this preview.
+                  </p>
+                  <select
+                    :if={control.values != []}
+                    id={control_id(component, control)}
+                    name="option"
+                    value={selected_index(@previews, component, control)}
+                  >
+                    <option :for={{value, index} <- Enum.with_index(control.values)} value={index}>
+                      {value}
+                    </option>
+                  </select>
+                </form>
+                <div
+                  :if={Enum.any?(component.fallback.controls, &(&1.values != []))}
+                  class="component-preview"
+                  data-component-preview={component.id}
+                >
+                  {render_preview(component, Map.get(@previews, component.id, %{}))}
+                </div>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </section>
+    """
+  end
+
+  defp tier_groups(components) do
+    Enum.flat_map(@tiers, fn {tier, label} ->
+      entries = Enum.filter(components, &(&1.tier == tier))
+
+      sections = section_groups(entries)
+
+      if sections == [], do: [], else: [{tier, label, sections}]
+    end)
+  end
+
+  defp section_groups(entries) do
+    {order, grouped} =
+      Enum.reduce(entries, {[], %{}}, fn entry, {order, grouped} ->
+        if Map.has_key?(grouped, entry.section) do
+          {order, Map.update!(grouped, entry.section, &[entry | &1])}
+        else
+          {[entry.section | order], Map.put(grouped, entry.section, [entry])}
+        end
+      end)
+
+    order
+    |> Enum.reverse()
+    |> Enum.map(fn section -> {section, grouped |> Map.fetch!(section) |> Enum.reverse()} end)
+  end
+
+  defp component_label(%{story: %{title: title}}), do: title
+  defp component_label(%{id: id}), do: humanize(id)
+
+  defp humanize(id) do
+    id
+    |> String.replace("_", " ")
+    |> String.capitalize()
+  end
+
+  defp needs_story?(%{story: nil, candidates: candidates}) do
+    Enum.any?(candidates, &(&1.source == :none))
+  end
+
+  defp needs_story?(_component), do: false
+
+  defp control_id(component, control),
+    do: "component-#{control_token(component, control)}"
+
+  defp form_id(component, control),
+    do: "component-preview-form-#{control_token(component, control)}"
+
+  defp control_token(component, control) do
+    {component.id, Atom.to_string(control.name)}
+    |> :erlang.term_to_binary()
+    |> Base.url_encode64(padding: false)
+  end
+
+  defp selected_index(previews, component, control) do
+    selected =
+      previews
+      |> Map.get(component.id, %{})
+      |> Map.get(control.name, List.first(control.values))
+
+    Enum.find_index(control.values, &(&1 === selected)) || 0
+  end
+
+  defp render_preview(
+         %{module: module, function: function, fallback: %{controls: controls}},
+         selected
+       ) do
+    attrs =
+      Enum.reduce(controls, %{}, fn control, acc ->
+        if control.values == [] do
+          acc
+        else
+          value = Map.get(selected, control.name, List.first(control.values))
+          Map.put(acc, control.name, value)
+        end
+      end)
+
+    apply(module, function, [attrs])
+  rescue
+    _ -> nil
+  catch
+    _, _ -> nil
+  end
+
+  defp candidate_value(%{value: value}) when is_binary(value), do: value
+  defp candidate_value(%{value: value}), do: inspect(value)
+end

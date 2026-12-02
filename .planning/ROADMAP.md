@@ -4,7 +4,7 @@
 
 ## Milestones
 
-- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (`story-model:1`); five plans and 14 tasks passed independent review. Plans 10-01 and 10-02 are complete: the approved test-only LazyHTML dependency is isolated to the operator host, connected reload behavior and typed Story compile/render contracts pass in core and floor, and production exclusion remains verified. Plan 10-03 is next; Plans 10-04 and 10-05 remain unexecuted. Typed prerequisite `first-inspectable-book:8` is delivered.
+- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (story-model:1); five plans and 14 tasks passed independent review. Plans 10-01 through 10-04 are complete. Plan 10-05 implementation and local core/floor verification pass, including telemetry/error/performance tests, full floor tests and compiles, full core CI in a clean candidate copy, operator UI/reload and bundle suites, and production exclusion. The exact committed-candidate upstream canary and hosted CI receipts remain pending. The approved test-only LazyHTML dependency remains isolated to the operator host. Plan 10-04 browser measurements and its capture limitation remain in its receipt. Typed prerequisite first-inspectable-book:8 is delivered.
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01 as a bounded development milestone. No package release, deployment, or remote publishing. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
 - ✅ **v0.7 First Inspectable Book** — Phase 8, completed 2026-11-26. [Closeout](milestones/v0.7-CLOSEOUT.md) · [archive](milestones/v0.7-ROADMAP.md)
 - ✅ **v0.6 Guard Scope Reconciliation** — Phase 7, completed 2026-11-20. [Closeout](milestones/v0.6-CLOSEOUT.md) · [archive](milestones/v0.6-ROADMAP.md)
@@ -33,8 +33,8 @@
 - **Plans**: 5 reviewed plans / 14 tasks (maximum 5; no proof-only phase). Implementation is underway; Plan 10-01's reload and performance gate passed.
 - [x] 10-01-PLAN.md
 - [x] 10-02-PLAN.md
-- [ ] 10-03-PLAN.md
-- [ ] 10-04-PLAN.md
+- [x] 10-03-PLAN.md
+- [x] 10-04-PLAN.md
 - [ ] 10-05-PLAN.md
 
 **UI hint**: yes
@@ -45,7 +45,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 10. Story Model and Catalog | 2/5 | Plans 10-01 and 10-02 complete; proceed with ComponentInfo reflection contract in Plan 10-03 | 2026-12-02 |
+| 10. Story Model and Catalog | 4/5 | Plans 10-01 through 10-04 complete; Plan 10-05 local gates passed, with exact-candidate canary and hosted CI pending | 2026-12-02 |
 
 <details>
 <summary>✅ v0.8 Fixed Logistify Scenario Bundle (Phase 9) — COMPLETE 2026-12-01</summary>
@@ -79,4 +79,4 @@
 
 ## Current Selection
 
-**v0.9 Story Model and Catalog** is selected for global Phase 10 (`story-model:1`), with approved requirements and roadmap. Its delivered typed prerequisite, `first-inspectable-book:8`, is satisfied. Five plans covering 14 tasks passed independent review. Plans 10-01 and 10-02 completed connected Book reload, Catalog identity/performance, typed Story compilation, ownership diagnostics and safe Canvas rendering in core and floor. The test-only LazyHTML dependency remains isolated to the operator host; root locks and Phase 8/9 receipts remain unchanged. Historical ChannelTest and initial public-client attempts remain preserved in the [initial stop receipt](phases/10-story-model-and-catalog/10-01-INITIAL-STOP-SUMMARY.md) and [public API probe receipt](phases/10-story-model-and-catalog/10-01-PUBLIC-LIVE-PROBE.md); the follow-up request-triggered evidence is in the [reload boundary receipt](phases/10-story-model-and-catalog/10-01-RELOAD-BOUNDARY-PROBE.md). Plan 10-03 is next; Plans 10-04 and 10-05 remain unexecuted. Later slots remain directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
+**v0.9 Story Model and Catalog** is selected for global Phase 10 (story-model:1), with approved requirements and roadmap. Its delivered typed prerequisite, first-inspectable-book:8, is satisfied. Five plans covering 14 tasks passed independent review. Plans 10-01 through 10-04 completed connected Book reload, Catalog identity/performance, typed Story compilation, ownership diagnostics, safe Canvas rendering, ordered ComponentInfo reflection, and the Catalog/Book UI integration in core and floor. Plan 10-05 telemetry/error/performance implementation and local core/floor verification also pass; the exact committed-candidate upstream canary and hosted CI remain pending. Plan 10-04 clean code review and fresh browser measurements are recorded in its phase receipts; screenshot capture stalled, while layout, keyboard, overflow, route, and text-size measurements completed. The test-only LazyHTML dependency remains isolated to the operator host; root locks and Phase 8/9 receipts remain unchanged. Historical ChannelTest and initial public-client attempts remain preserved in the initial-stop, public API probe, and reload-boundary receipts. Later slots remain directional in the rolling product roadmap.

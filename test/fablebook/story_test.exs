@@ -65,8 +65,10 @@ defmodule Fablebook.StoryTest.InvalidSubject do
 end
 
 defmodule Fablebook.StoryTest.CanvasBook.Data do
+  alias Fablebook.StoryTest.{CanvasSubject, RichSlot}
+
   use Fablebook.Story,
-    subject: &Fablebook.StoryTest.CanvasSubject.render/1,
+    subject: &CanvasSubject.render/1,
     tier: :primitive
 
   @scenario desc: "Data with text, slots and one captured rich function."
@@ -77,7 +79,7 @@ defmodule Fablebook.StoryTest.CanvasBook.Data do
         inner_block: "Retry <img>",
         items: [
           %{tone: "plain", content: "First <b>"},
-          %{tone: "rich", content: &Fablebook.StoryTest.RichSlot.content/0}
+          %{tone: "rich", content: &RichSlot.content/0}
         ]
       }
     }
@@ -85,8 +87,10 @@ defmodule Fablebook.StoryTest.CanvasBook.Data do
 end
 
 defmodule Fablebook.StoryTest.CanvasBook.Empty do
+  alias Fablebook.StoryTest.Subject
+
   use Fablebook.Story,
-    subject: &Fablebook.StoryTest.Subject.render/1,
+    subject: &Subject.render/1,
     tier: :primitive
 
   @scenario desc: "Empty attrs and absent slots are valid."
@@ -94,10 +98,12 @@ defmodule Fablebook.StoryTest.CanvasBook.Empty do
 end
 
 defmodule Fablebook.StoryTest.CanvasBook.Template do
+  alias Fablebook.StoryTest.TemplateSubject
+
   use Phoenix.Component
 
   use Fablebook.Story,
-    subject: &Fablebook.StoryTest.TemplateSubject.render/1,
+    subject: &TemplateSubject.render/1,
     tier: :primitive
 
   @scenario desc: "An arity-one Scenario returns a HEEx template."
@@ -105,8 +111,10 @@ defmodule Fablebook.StoryTest.CanvasBook.Template do
 end
 
 defmodule Fablebook.StoryTest.CanvasBook.Invalid do
+  alias Fablebook.StoryTest.{InvalidRichSlot, InvalidSubject, TemplateSubject}
+
   use Fablebook.Story,
-    subject: &Fablebook.StoryTest.InvalidSubject.render/1,
+    subject: &InvalidSubject.render/1,
     tier: :primitive
 
   @scenario desc: "A nil Scenario result becomes a typed rendering error."
@@ -116,17 +124,19 @@ defmodule Fablebook.StoryTest.CanvasBook.Invalid do
   def raw_markup, do: %{attrs: %{}, slots: %{inner_block: {:safe, "<script>unsafe</script>"}}}
 
   @scenario desc: "Arity-zero data cannot bypass the subject with a HEEx template."
-  def rendered, do: Fablebook.StoryTest.TemplateSubject.render(%{})
+  def rendered, do: TemplateSubject.render(%{})
 
   @scenario desc: "A rich slot capture must return a HEEx template."
   def invalid_rich_slot do
-    %{attrs: %{}, slots: %{inner_block: &Fablebook.StoryTest.InvalidRichSlot.content/0}}
+    %{attrs: %{}, slots: %{inner_block: &InvalidRichSlot.content/0}}
   end
 end
 
 defmodule Fablebook.StoryTest.Book.TypedJourney do
+  alias Fablebook.StoryTest.Subject
+
   use Fablebook.Story,
-    subject: &Fablebook.StoryTest.Subject.render/1,
+    subject: &Subject.render/1,
     tier: :primitive
 
   @scenario title: "Single job",
@@ -228,8 +238,51 @@ defmodule Fablebook.StoryTest.PageOnlyBook do
   end
 end
 
+defmodule Fablebook.StoryTest.InjectionProbe do
+  @moduledoc false
+  alias Fablebook.StoryTest.Subject
+
+  defmacro capture_ast do
+    caller = __CALLER__
+    env = %{caller | requires: Enum.uniq([Fablebook.Story | caller.requires])}
+
+    use_ast =
+      quote do
+        Fablebook.Story.__using__(
+          subject: &Subject.render/1,
+          tier: :primitive
+        )
+      end
+
+    injected_ast = Macro.expand_once(use_ast, env)
+
+    quote do
+      @fablebook_test_injected_ast unquote(Macro.escape(injected_ast))
+    end
+  end
+end
+
+defmodule Fablebook.StoryTest.InjectionBudgetProbe do
+  @moduledoc false
+  alias Fablebook.StoryTest.InjectionProbe
+  require InjectionProbe
+
+  InjectionProbe.capture_ast()
+
+  def injected_ast, do: @fablebook_test_injected_ast
+end
+
 defmodule Fablebook.StoryTest do
   use ExUnit.Case, async: false
+
+  alias Fablebook.Catalog
+  alias Fablebook.Render.Slots
+  alias Fablebook.StoryTest.Book
+  alias Fablebook.StoryTest.CanvasBook
+  alias Fablebook.StoryTest.InjectionBudgetProbe
+  alias Fablebook.StoryTest.PageOnlyBook
+  alias Fablebook.StoryTest.SubjectKinds
+  alias Phoenix.HTML.Safe
 
   setup do
     dir = Path.join(System.tmp_dir!(), "fablebook-story-#{System.unique_integer([:positive])}")
@@ -239,14 +292,14 @@ defmodule Fablebook.StoryTest do
   end
 
   test "typed Story metadata resolves through the normal Catalog path" do
-    assert {:ok, catalog} = Fablebook.Catalog.build(Fablebook.StoryTest.Book)
+    assert {:ok, catalog} = Catalog.build(Book)
     assert [%{id: "overview", title: "Overview"}] = catalog.pages
 
     assert [story] = catalog.stories
     assert story.id == "typed_journey"
 
     assert [single_declaration, multiple_declaration] =
-             Fablebook.StoryTest.Book.TypedJourney.__fablebook_story__().scenarios
+             Book.TypedJourney.__fablebook_story__().scenarios
 
     assert single_declaration.metadata.job == "JOB-01"
     assert multiple_declaration.metadata.job == ["JOB-02", "JOB-absent-from-canon"]
@@ -264,7 +317,7 @@ defmodule Fablebook.StoryTest do
   end
 
   test "Page-only Books retain declared Pages and have no Stories or Scenario ownership" do
-    assert {:ok, catalog} = Fablebook.Catalog.build(Fablebook.StoryTest.PageOnlyBook)
+    assert {:ok, catalog} = Catalog.build(PageOnlyBook)
 
     assert [%{id: "about", title: "About this Book"} = page] = catalog.pages
     refute Map.has_key?(page, :subject)
@@ -274,15 +327,15 @@ defmodule Fablebook.StoryTest do
 
   test "typed subject kind metadata retains controls and a Story-scoped waiver" do
     component =
-      Fablebook.StoryTest.Book.ControlledComponentStory.__fablebook_story__()
+      Book.ControlledComponentStory.__fablebook_story__()
 
     assert component.subject.kind == :module
-    assert component.subject.module == Fablebook.StoryTest.SubjectKinds.ControlledComponent
+    assert component.subject.module == SubjectKinds.ControlledComponent
     assert component.controls.label.label == "Preview label"
 
-    view = Fablebook.StoryTest.Book.WaivedViewStory.__fablebook_story__()
+    view = Book.WaivedViewStory.__fablebook_story__()
     assert view.subject.kind == :module
-    assert view.subject.module == Fablebook.StoryTest.SubjectKinds.WaivedView
+    assert view.subject.module == SubjectKinds.WaivedView
     assert view.waiver.reason =~ "explicit LiveView waiver"
   end
 
@@ -324,20 +377,20 @@ defmodule Fablebook.StoryTest do
     assert invalid_slot_html =~ "Screen unavailable"
     refute invalid_slot_html =~ "<script>"
 
-    data = Fablebook.StoryTest.CanvasBook.Invalid.invalid_rich_slot()
+    data = CanvasBook.Invalid.invalid_rich_slot()
 
     assert {:error, %Fablebook.Error{type: :invalid_scenario}} =
-             Fablebook.Render.Slots.build(data)
+             Slots.build(data)
   end
 
-  test "Story's expanded injected code stays below twenty lines and the counter catches an over-budget control" do
-    injected = Fablebook.Story.__injected_ast__()
+  test "Story's expanded use output stays below twenty lines and the counter catches an over-budget AST" do
+    injected = InjectionBudgetProbe.injected_ast()
     assert injected_lines(injected) <= 20
 
     over_budget =
       1..21
-      |> Enum.map_join("\n", fn index -> "@fablebook_probe_#{index} :ok" end)
-      |> Code.string_to_quoted!()
+      |> Enum.map(fn index -> quote(do: @fablebook_probe(unquote(index))) end)
+      |> then(&{:__block__, [], &1})
 
     assert injected_lines(over_budget) > 20
   end
@@ -483,7 +536,7 @@ defmodule Fablebook.StoryTest do
     {:ok, socket} =
       Fablebook.BookLive.mount(
         %{},
-        %{"book" => Fablebook.StoryTest.CanvasBook},
+        %{"book" => CanvasBook},
         %Phoenix.LiveView.Socket{}
       )
 
@@ -505,7 +558,7 @@ defmodule Fablebook.StoryTest do
     html =
       socket.assigns
       |> Fablebook.BookLive.render()
-      |> Phoenix.HTML.Safe.to_iodata()
+      |> Safe.to_iodata()
       |> IO.iodata_to_binary()
 
     {html, socket}

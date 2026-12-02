@@ -1,4 +1,6 @@
 defmodule Fablebook.CatalogFixtures.Subjects.First do
+  @moduledoc false
+
   use Phoenix.Component
 
   attr :label, :string, default: "First"
@@ -6,6 +8,8 @@ defmodule Fablebook.CatalogFixtures.Subjects.First do
 end
 
 defmodule Fablebook.CatalogFixtures.Subjects.Second do
+  @moduledoc false
+
   use Phoenix.Component
 
   attr :label, :string, default: "Second"
@@ -13,6 +17,8 @@ defmodule Fablebook.CatalogFixtures.Subjects.Second do
 end
 
 defmodule Fablebook.CatalogFixtures.Subjects.CollisionOne do
+  @moduledoc false
+
   use Phoenix.Component
 
   attr :label, :string, default: "Collision one"
@@ -20,6 +26,8 @@ defmodule Fablebook.CatalogFixtures.Subjects.CollisionOne do
 end
 
 defmodule Fablebook.CatalogFixtures.Subjects.CollisionTwo do
+  @moduledoc false
+
   use Phoenix.Component
 
   attr :label, :string, default: "Collision two"
@@ -27,6 +35,8 @@ defmodule Fablebook.CatalogFixtures.Subjects.CollisionTwo do
 end
 
 defmodule Fablebook.CatalogFixtures.Subjects.Performance do
+  @moduledoc false
+
   use Phoenix.Component
 
   attr :label, :string, default: "Performance"
@@ -51,8 +61,10 @@ end
 
 defmodule Fablebook.CatalogFixtures.DiscoveredBook.Journeys.First do
   @moduledoc false
+  alias Fablebook.CatalogFixtures.Subjects.First
+
   use Fablebook.Story,
-    subject: &Fablebook.CatalogFixtures.Subjects.First.render/1,
+    subject: &First.render/1,
     tier: :primitive
 
   @scenario title: "First default", desc: "The first nested Journey's default Scenario."
@@ -61,12 +73,40 @@ end
 
 defmodule Fablebook.CatalogFixtures.DiscoveredBook.Journeys.Second do
   @moduledoc false
+  alias Fablebook.CatalogFixtures.Subjects.Second
+
   use Fablebook.Story,
-    subject: &Fablebook.CatalogFixtures.Subjects.Second.render/1,
+    subject: &Second.render/1,
     tier: :primitive
 
   @scenario title: "Second default", desc: "The second nested Journey's default Scenario."
   def default, do: %{id: "second_default"}
+end
+
+defmodule Fablebook.CatalogFixtures.ExplicitBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "explicit_fixture",
+      title: "Explicit fixture",
+      description: "A fixed Book module list with content-based membership.",
+      path: "/admin/dev/fablebook",
+      story_modules: [Fablebook.CatalogFixtures.ExplicitBook.Journeys.First]
+    }
+  end
+end
+
+defmodule Fablebook.CatalogFixtures.ExplicitBook.Journeys.First do
+  @moduledoc false
+  alias Fablebook.CatalogFixtures.Subjects.First
+
+  use Fablebook.Story,
+    subject: &First.render/1,
+    tier: :primitive
+
+  @scenario title: "Explicit default", desc: "The explicit Book's default Scenario."
+  def default, do: %{id: "explicit_default"}
 end
 
 defmodule Fablebook.CatalogFixtures.CollisionBook do
@@ -87,18 +127,24 @@ end
 
 defmodule Fablebook.CatalogFixtures.CollisionBook.FooBar do
   @moduledoc false
+  alias Fablebook.CatalogFixtures.Subjects.CollisionOne
+
   use Fablebook.Story,
-    subject: &Fablebook.CatalogFixtures.Subjects.CollisionOne.render/1,
+    subject: &CollisionOne.render/1,
     tier: :primitive
 
   @scenario title: "FooBar", desc: "First colliding slug source."
   def show, do: %{id: "http_server"}
 end
 
+# This adversarial name must normalize to the same route ID as FooBar.
+# credo:disable-for-next-line Credo.Check.Readability.ModuleNames
 defmodule Fablebook.CatalogFixtures.CollisionBook.Foo_bar do
   @moduledoc false
+  alias Fablebook.CatalogFixtures.Subjects.CollisionTwo
+
   use Fablebook.Story,
-    subject: &Fablebook.CatalogFixtures.Subjects.CollisionTwo.render/1,
+    subject: &CollisionTwo.render/1,
     tier: :primitive
 
   @scenario title: "Foo_bar", desc: "Second colliding slug source."
