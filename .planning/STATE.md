@@ -5,11 +5,11 @@ milestone_name: Story Model and Catalog
 current_phase: 10
 current_phase_name: Story Model and Catalog
 status: executing
-stopped_at: Local verification and upstream canary passed for 2461f745; hosted workflow_dispatch and PR CI pending
-last_updated: "2026-12-02T13:04:25Z"
+PR 114 head 11e6f96 has running core/floor checks; dispatch canary failed before upstream tests on setup-beam prefixes; fix passes focused tests and awaits exact-head rerun
+last_updated: "2026-12-02T13:20:40Z"
 last_activity: 2026-12-02
-last_activity_desc: Core/floor verification and the bounded local upstream canary passed for the Phase 10 implementation commit; exact-head hosted gates remain
-state_head: 2461f745ada71e40e1fc55a7800916810c4d21d2
+The bounded canary passed locally; the first hosted dispatch revealed a setup-beam version-format mismatch, now fixed and covered by a core/floor regression test
+state_head: 11e6f9606560e1f378170ff05b284eb0ec9f986f
 progress:
   total_phases: 1
   completed_phases: 0
@@ -48,17 +48,17 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 
 Phase: 10 (Story Model and Catalog) — EXECUTING Plan 10-05 delivery gates
 Plan: 5 of 5 (Plans 10-01 through 10-04 complete; Plan 10-05 local gates passed)
-Status: Plan 10-05 telemetry/error and performance contracts pass in core and floor. Full floor suite, core CI in a clean candidate copy, host UI/reload and bundle suites, floor compiles, production-boundary checks, and the bounded local upstream canary pass. The hosted workflow_dispatch canary and exact-head PR CI remain pending. The fresh Plan 10-04 browser review remains applicable because Plan 10-05 did not change navigation or presentation.
-Last activity: 2026-12-02 — Plan 10-05 local core/floor checks and bounded upstream canary passed; preparing hosted exact-head gates
+Status: Plan 10-05 telemetry/error and performance contracts pass in core and floor. Full floor suite, core CI in a clean candidate copy, host UI/reload and bundle suites, floor compiles, production-boundary checks, and the bounded local upstream canary pass. Pre-fix PR head 11e6f9606560e1f378170ff05b284eb0ec9f986f passed core, floor, dialyzer, security, and the required CI gate. Its dispatch canary failed before upstream tests because setup-beam prefixes did not match the helper; the helper now normalizes those prefixes and its contract test passes in both lanes. Updated-head hosted canary and PR CI remain pending. The Plan 10-04 browser review remains applicable because no navigation or presentation behavior changed.
+Last activity: 2026-12-02 — pre-fix hosted core/floor CI passed; resolved setup-beam version normalization and verified its regression in both lanes
 
 
 ## Active Handoff
 
-- The execution checkout is ~/projects/fablebook on phase/10-story-model-and-catalog at implementation commit 2461f745ada71e40e1fc55a7800916810c4d21d2; live GitHub main resolves to 4c4222648c8eb3e74ce35111cefcd205d00445d5, an ancestor of the candidate. The local canary and all Phase 10 source/tests are committed; only the canary receipt bookkeeping may follow before push. Nothing was reset, stashed, or cleaned. Phase 8/9 source and delivery receipts remain untouched. The formerly divergent local planning commits remain preserved on archive/main-pre-phase09-reconcile-20261201; see the 2026-12-01 checkout reconciliation reference.
+- The execution checkout is ~/projects/fablebook on phase/10-story-model-and-catalog at PR 114 pre-fix head 11e6f9606560e1f378170ff05b284eb0ec9f986f, based on live main 4c4222648c8eb3e74ce35111cefcd205d00445d5. Its required core/floor/dialyzer/security CI passed. The first hosted canary stopped at setup-beam version-prefix validation before upstream tests; the normalization fix and core/floor contract test pass locally, but are not yet committed. No reset, stash, or cleanup occurred; ignored user files and shared caches remain untouched. Phase 8/9 receipts and preserved historical checkouts remain unchanged.
 - v0.8 Phase 9 and v0.7 Phase 8 are delivered and archived with their receipts untouched. v0.9 Story Model and Catalog (`story-model:1`) is selected for global Phase 10; typed prerequisite `first-inspectable-book:8` is satisfied. The owner-approved scope is five independently reviewed plans and 14 tasks. Plans 10-01 through 10-04 are complete: core/floor Story and ComponentInfo contracts, connected reload, Catalog and operator UI, bundle parity, and production exclusion passed; Plan 10-04's clean review and browser evidence are in [10-REVIEW.md](phases/10-story-model-and-catalog/10-REVIEW.md) and [10-BROWSER-REVIEW.md](phases/10-story-model-and-catalog/10-BROWSER-REVIEW.md). Browser screenshots could not be retained because capture hung; live DOM, keyboard, responsive, and text-size measurements are recorded. The historical stop/public-client probes remain in the [initial stop receipt](phases/10-story-model-and-catalog/10-01-INITIAL-STOP-SUMMARY.md) and [public client probe receipt](phases/10-story-model-and-catalog/10-01-PUBLIC-LIVE-PROBE.md); the [reload boundary receipt](phases/10-story-model-and-catalog/10-01-RELOAD-BOUNDARY-PROBE.md) records both the original evidence and request-triggered follow-up. Plan 10-05 remains unfinished.
 - Preserve delivered Book/Journey/Scenario navigation and stable direct URLs, Canvas/fixed-bundle renderer parity, deterministic output and fixed bundle security boundaries, production exclusion, and the owner-reviewed UI improvements. Phase 9 browser evidence remains `not-run`; Phase 8 browser observations are historical only. Plan 10-04 has a fresh local browser receipt. Existing floor advisories remain recorded; Phoenix >=1.8.17 and current dependency pins are retained.
 - The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01/SEC-04 remain Pending, and the known local `act` no-retry stop remains in force. Phoenix >=1.8.17, root library locks and the runtime dependency closure remain unchanged; no release, deployment, or guard work is authorized.
-- **Next action:** commit the canary receipt bookkeeping, push the phase branch, open/update its PR, and run the existing hosted workflow_dispatch at the exact PR head so the upstream canary and required PR CI both bind to the final candidate. Preserve the guard aggregate, blocked Walking Skeleton, unauthorized guard implementation, denied/unconsumed R9, pending SEC-01/SEC-04, existing floor advisories, and local act no-retry stop. No release or deployment is included. **Next actor:** Codex; no user action is needed.
+- **Next action:** commit and push the verified setup-beam normalization fix, update PR 114, then rerun the hosted workflow_dispatch canary and PR CI on the resulting exact head. The failure cause is resolved; preserve the open guard aggregate, blocked Walking Skeleton, unauthorized guard implementation, denied/unconsumed R9, Pending SEC-01/SEC-04, existing floor advisories, and local act no-retry stop. No release or deployment is included. **Next actor:** Codex; no user action is needed.
 
 ## Performance Metrics
 

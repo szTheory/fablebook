@@ -68,6 +68,8 @@ expected_otp_major="${core_otp%%.*}"
   fail "the selected BEAM runtime does not match .tool-versions (found Elixir ${actual_elixir:-unavailable} / OTP ${actual_otp:-unavailable})"
 if [[ -n "${FABLEBOOK_CANARY_TOOLCHAIN:-}" ]]; then
   IFS='|' read -r selected_elixir selected_otp extra <<< "$FABLEBOOK_CANARY_TOOLCHAIN"
+  selected_elixir="${selected_elixir#v}"
+  selected_otp="${selected_otp#OTP-}"
   [[ -z "${extra:-}" && "$selected_elixir" == "$core_elixir" && "$selected_otp" == "$core_otp" ]] || \
     fail "setup-beam selected ${FABLEBOOK_CANARY_TOOLCHAIN}, expected ${core_elixir}|${core_otp}"
 fi
