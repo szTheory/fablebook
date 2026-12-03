@@ -5,16 +5,16 @@ milestone_name: Render Seam, Rules and Generated Tests
 current_phase: 11
 current_phase_name: Render Seam, Rules and Generated Tests
 status: executing
-stopped_at: Completed 11-02-PLAN.md
-last_updated: "2026-12-03T21:51:53.985Z"
+stopped_at: Completed 11-03-PLAN.md
+last_updated: "2026-12-03T22:35:41.741Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 11 execution started
-state_head: 6fbb9d8b0747cd44075be3847b16701b2f4470e7
+last_activity_desc: Plan 11-03 completed; Plan 11-04 is next
+state_head: a05da91970ebd8ba8d9591527d082ba6ce1b1301
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -50,17 +50,17 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-03), [ROADMAP.md](ROADMAP.md), the
 ## Current Position
 
 Phase: 11 (Render Seam, Rules and Generated Tests) — EXECUTING
-Plan: 3 of 5
-Status: Plan 11-03 ready to execute
-Last activity: 2026-12-03 — Completed Plan 11-02
+Plan: 4 of 5
+Status: Plan 11-03 complete; Plan 11-04 ready to execute
+Last activity: 2026-12-03 — Completed Plan 11-03
 
 
 ## Active Handoff
 
-- Checkout: `~/projects/fablebook`, branch `gsd/phase-11-render-seam-rules-and-generated-tests`, forked from the reviewed local planning head `089f10d` so the approved plan history is retained. Phase 10 prerequisite merge `32fc982` is included.
+- Checkout: `~/projects/fablebook`, branch `gsd/phase-11-render-seam-rules-and-generated-tests`, current head `a05da91` after Plan 11-03 summary bookkeeping. The approved plan history is retained, including Phase 10 prerequisite merge `32fc982`.
 - Delivered prerequisite: The `story-model@v0.9:10` edge selects the merged v0.9 Phase 10 receipt. PR #116 fixed source-version matching and merged after its hosted checks passed.
-- Current milestone: v0.10, Phase 11, **Render Seam, Rules and Generated Tests**. The five reviewed plans cover all six selected requirements and all six recorded decisions; the post-planning check found 12/12 covered. Plans 11-01 and 11-02 are implemented and summarized; Plans 11-03 and 11-04 are ready in Wave 3. [Owner selection](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md) · [Phase plans](phases/11-render-seam-rules-and-generated-tests/)
-- Next: Codex executes Plan 11-03 and then Plan 11-04 serially, followed by Plan 11-05 and the phase gates. No owner action is needed for these approved steps.
+- Current milestone: v0.10, Phase 11, **Render Seam, Rules and Generated Tests**. The five reviewed plans cover all six selected requirements and all six recorded decisions; the post-planning check found 12/12 covered. Plans 11-01, 11-02, and 11-03 are implemented and summarized; Plan 11-04 is next in Wave 3, followed by Plan 11-05. [Owner selection](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md) · [Phase plans](phases/11-render-seam-rules-and-generated-tests/)
+- Next: Codex executes Plan 11-04, then Plan 11-05 and the phase gates. No owner action is needed for these approved steps.
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
@@ -88,6 +88,7 @@ Last activity: 2026-12-03 — Completed Plan 11-02
 | Phase 09 P03 | 12min | 2 tasks | 4 files |
 | Phase 11 P11-01 | 31 | 3 tasks | 4 files |
 | Phase 11 P11-02 | 23 | 3 tasks | 4 files |
+| Phase 11 P03 | 33min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -220,6 +221,9 @@ Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash l
 - [Phase 09]: Restrict the operator host Storybook compile path to dev/test and prove the bundle task and helper are absent from production.
 - [Phase 09]: Keep BND-01 through BND-05 pending until Phase 09 criteria resolve; Plan 09-03 contributes local command, host-suite and production-boundary evidence.
 - [Phase 11]: The visible placeholder rule uses a bounded, purpose-specific scan of rendered text and treats markup over 256 KiB as missing evidence. — This four-rule local registry does not need a parser dependency. The scanner strips attributes, comments, and script/style blocks, and treats oversized markup as unproven rather than passing it.
+- [Phase 11]: Keep generated-case metadata tied to sorted compiled Catalog identities and relative source provenance. — Plan 11-03 provides stable ExUnit names and traceable evidence without deriving identifiers from request data.
+- [Phase 11]: Mount selected Scenarios only from trusted compiled Books and exact binary IDs through the pinned host LiveView test client. — This preserves the isolated Phoenix test boundary and unchanged raw live_isolated results.
+- [Phase 11]: Bootstrap floor test tools inside a task-owned Mix home. — The floor fixture needs Hex/rebar3 without changing shared project caches.
 
 ### Blockers
 
