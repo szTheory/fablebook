@@ -5,16 +5,16 @@ milestone_name: Render Seam, Rules and Generated Tests
 current_phase: 11
 current_phase_name: Render Seam, Rules and Generated Tests
 status: executing
-stopped_at: Completed 11-01-PLAN.md
-last_updated: "2026-12-03T21:25:56.341Z"
+stopped_at: Completed 11-02-PLAN.md
+last_updated: "2026-12-03T21:51:53.985Z"
 last_activity: 2026-12-03
 last_activity_desc: Phase 11 execution started
-state_head: 7fc2f7e8accd73e47b923affc11c62b0e2929070
+state_head: 6fbb9d8b0747cd44075be3847b16701b2f4470e7
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -50,17 +50,17 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-03), [ROADMAP.md](ROADMAP.md), the
 ## Current Position
 
 Phase: 11 (Render Seam, Rules and Generated Tests) — EXECUTING
-Plan: 2 of 5
-Status: Plan 11-02 ready to execute
-Last activity: 2026-12-03 — Completed Plan 11-01
+Plan: 3 of 5
+Status: Plan 11-03 ready to execute
+Last activity: 2026-12-03 — Completed Plan 11-02
 
 
 ## Active Handoff
 
 - Checkout: `~/projects/fablebook`, branch `gsd/phase-11-render-seam-rules-and-generated-tests`, forked from the reviewed local planning head `089f10d` so the approved plan history is retained. Phase 10 prerequisite merge `32fc982` is included.
 - Delivered prerequisite: The `story-model@v0.9:10` edge selects the merged v0.9 Phase 10 receipt. PR #116 fixed source-version matching and merged after its hosted checks passed.
-- Current milestone: v0.10, Phase 11, **Render Seam, Rules and Generated Tests**. The five reviewed plans cover all six selected requirements and all six recorded decisions; the post-planning check found 12/12 covered. Plan 11-01 is implemented and summarized; Plan 11-02 is ready. [Owner selection](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md) · [Phase plans](phases/11-render-seam-rules-and-generated-tests/)
-- Next: Codex executes Plan 11-02, then continues through the dependency-ordered waves and phase gates. No owner action is needed for these approved steps.
+- Current milestone: v0.10, Phase 11, **Render Seam, Rules and Generated Tests**. The five reviewed plans cover all six selected requirements and all six recorded decisions; the post-planning check found 12/12 covered. Plans 11-01 and 11-02 are implemented and summarized; Plans 11-03 and 11-04 are ready in Wave 3. [Owner selection](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md) · [Phase plans](phases/11-render-seam-rules-and-generated-tests/)
+- Next: Codex executes Plan 11-03 and then Plan 11-04 serially, followed by Plan 11-05 and the phase gates. No owner action is needed for these approved steps.
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
@@ -87,6 +87,7 @@ Last activity: 2026-12-03 — Completed Plan 11-01
 | Phase 09 P02 | 24min | 3 tasks | 4 files |
 | Phase 09 P03 | 12min | 2 tasks | 4 files |
 | Phase 11 P11-01 | 31 | 3 tasks | 4 files |
+| Phase 11 P11-02 | 23 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -186,8 +187,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 11 planning is complete and independently checked. Five plans cover all six requirements and decisions; implementation and runtime verification have not started.
-**Last session:** 2026-12-03T21:25:56.323Z
-**Stopped at:** Completed 11-01-PLAN.md
+**Last session:** 2026-12-03T21:51:53.968Z
+**Stopped at:** Completed 11-02-PLAN.md
 **Resume file:** None
 
 Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -218,6 +219,7 @@ Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash l
 - [Phase 09]: Keep BND-01 through BND-05 pending until Phase 09 criteria resolve; Plan 09-02 verifies BND-02 and BND-04 coverage.
 - [Phase 09]: Restrict the operator host Storybook compile path to dev/test and prove the bundle task and helper are absent from production.
 - [Phase 09]: Keep BND-01 through BND-05 pending until Phase 09 criteria resolve; Plan 09-03 contributes local command, host-suite and production-boundary evidence.
+- [Phase 11]: The visible placeholder rule uses a bounded, purpose-specific scan of rendered text and treats markup over 256 KiB as missing evidence. — This four-rule local registry does not need a parser dependency. The scanner strips attributes, comments, and script/style blocks, and treats oversized markup as unproven rather than passing it.
 
 ### Blockers
 
