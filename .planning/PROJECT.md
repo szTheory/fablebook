@@ -16,19 +16,13 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
-## Last Completed Milestone: v0.8 Fixed Logistify Scenario Bundle
+## Last Completed Milestone: v0.9 Story Model and Catalog
+
+Phase 10 delivered typed Story declarations and a deterministic Catalog with tier navigation, reload, honest Unstoried entries, scoped fallback controls, typed errors and telemetry. The accepted Dispatcher Screen previews its states individually. The Dispatcher recovery Journey follows the sourced job and identifies the three steps whose Screen previews remain unauthored. All scoped requirements and hosted checks passed. [Closeout](milestones/v0.9-CLOSEOUT.md) · [audit](milestones/v0.9-MILESTONE-AUDIT.md)
+
+## Previous Milestone: v0.8 Fixed Logistify Scenario Bundle
 
 v0.8 closed on 2026-12-01 as a bounded development milestone. Phase 9 delivered one deterministic, source-cited bundle for “A failed shipment,” sharing the renderer with the host Canvas and keeping its command and Book out of production. All five scoped requirements passed; phase verification passed 8/8 must-haves, Nyquist validation is compliant, and the audit records 1/1 phase, 1/1 integration and 3/3 end-to-end flows. The audit remains `tech_debt` for plan-summary traceability metadata, three source-only UI advisories, and medium advisories on the existing floor pins. PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` passed exact-head hosted CI [46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353) and merged as `941e670c60bfcffbd084e2ecc228b37e159365b1`; post-merge main CI [46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. Archive closeout PR [#112](https://github.com/szTheory/fablebook/pull/112), final head `f5c586597a87bdfb81a156d89008808fa59b1c7a`, passed exact-head CI [46702713146](https://github.com/szTheory/fablebook/actions/runs/46702713146), merged as `1d2916f64089636d0ad190796443d0ee4382a1d6`, and passed post-merge main CI [46705515722](https://github.com/szTheory/fablebook/actions/runs/46705515722). The annotated `v0.8` tag points to the closeout merge locally and was not pushed. No dependency pins, package release, deployment, or remote artifact publishing were included. See the [v0.8 archive](milestones/v0.8-ROADMAP.md), [requirements](milestones/v0.8-REQUIREMENTS.md), [audit](milestones/v0.8-MILESTONE-AUDIT.md), [phase evidence](milestones/v0.8-phases/), and [closeout receipt](milestones/v0.8-CLOSEOUT.md).
-
-## Current Milestone: v0.9 Story Model and Catalog
-
-**Goal:** Extend the compiled Story model and Catalog so Phoenix developers can declare and inspect typed component Scenarios through the existing local Book without losing its working navigation, Canvas, or fixed bundle path.
-
-**Target features:**
-- Compile-time Story subject/tier declarations and a deterministic catalog with stable Scenario identity, grouped URLs, dev/test parity, and add/delete refresh after host reload.
-- Book component inventory with honest Unstoried entries, declared-value-only defaults, and a `ComponentInfo` adapter that degrades to manual controls when reflection fails.
-- Tier and subject validation, actionable typed errors, privacy-safe telemetry, and measurable catalog performance across the authorized core/floor lanes plus the existing LiveView canary contract.
-- Regression coverage for the delivered Book/Journey/Scenario navigation, Canvas/bundle renderer parity and production exclusion; keep the Phoenix >=1.8.17 security floor.
 
 ## Previous Milestone: v0.7 First Inspectable Book
 
@@ -44,11 +38,11 @@ v0.5 closed locally on 2026-11-19 as a bounded evidence milestone. Phase 6 deliv
 
 ## Milestone State
 
-Milestone v0.9 Story Model and Catalog is selected for global Phase 10. Its typed prerequisite, the first inspectable Book delivered in Phase 8, is satisfied. See [STATE.md](STATE.md) for current delivery status and the [rolling product roadmap](references/PRODUCT-ROADMAP.md) for future scope.
+v0.9 is archived. No successor is active. Next, review the render seam, rules engine and generated tests scope and its typed prerequisites. [Rolling product roadmap](references/PRODUCT-ROADMAP.md) · [Accrue workflow findings](research/2026-12-03-accrue-ui-review-handoff.md#smallest-workflow-to-try-in-accrue)
 
 ## Current State
 
-The Phase 10 candidate implements the Story model, Catalog, and revised Book, Journeys and Screen navigation. Local operator-host tests and browser checks passed. Owner visual acceptance and hosted receipts for the latest changes remain pending. The guard aggregate remains open, Walking Skeleton remains blocked, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01/SEC-04 remain Pending, and the local `act` stop remains in force.
+The guard aggregate remains open, Walking Skeleton remains blocked, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` stop remains in force.
 
 v0.8 delivered the fixed operator Scenario bundle from the compiled catalog. Its Markdown and JSON artifacts include the situation, Contract, sanitized markup and pinned citations; both Canvas and bundle use the shared renderer. Generation is local to development/test, deterministic for identical inputs, and excluded from production. No browser check, publication, package release or deployment was part of the scope. The audit records all five requirements, the phase, integration and three expected flows as satisfied, with non-blocking traceability, UI and floor dependency debt; see the [v0.8 closeout receipt](milestones/v0.8-CLOSEOUT.md).
 

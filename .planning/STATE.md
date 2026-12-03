@@ -2,26 +2,27 @@
 gsd_state_version: "1.0"
 milestone: v0.9
 milestone_name: Story Model and Catalog
-current_phase: 10
-current_phase_name: Story Model and Catalog
-status: verifying
-stopped_at: Phase 10 locally verified and visually accepted. Exact-head hosted checks and delivery remain.
-last_updated: "2026-12-03T17:05:39Z"
+status: complete
+stopped_at: Phase 10 merged and v0.9 archived. The closeout PR is the final delivery step.
+last_updated: "2026-12-03T17:23:03.592Z"
 last_activity: 2026-12-03
-last_activity_desc: Recorded owner acceptance, local verification and durable Accrue workflow findings.
+last_activity_desc: Milestone v0.9 completed and archived
+state_head: 980e364f15a88bbcaa2acb7ecb5b00bacd410e15
 progress:
   total_phases: 1
   completed_phases: 1
   total_plans: 5
   completed_plans: 5
-  percent: 100
+current_phase: null
 ---
 
 # Project State
 
 ## Project Reference
 
-See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
+See [PROJECT.md](PROJECT.md) (updated 2026-12-03), [ROADMAP.md](ROADMAP.md), the
+[v0.9 closeout](milestones/v0.9-CLOSEOUT.md),
+[v0.9 audit](milestones/v0.9-MILESTONE-AUDIT.md),
 [v0.8 closeout](milestones/v0.8-CLOSEOUT.md),
 [v0.8 archive roadmap](milestones/v0.8-ROADMAP.md),
 [v0.8 requirements](milestones/v0.8-REQUIREMENTS.md),
@@ -42,21 +43,20 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 10 — Story Model and Catalog
+**Current focus:** v0.9 archive delivery, then scope the next milestone
 
 ## Current Position
 
-Phase: 10 (Story Model and Catalog)
-Plan: 5 of 5
-Status: Local core CI, both operator-host lanes, the production boundary and Chrome review passed. The owner accepted the focused Screen and ordered Journey on 2026-12-03. Hosted verification and delivery are pending.
-Last activity: 2026-12-03 — recorded verification and the Accrue workflow findings
+Phase: None active
+Plan: None active
+Status: v0.9 verified, delivered and archived. Phase 10 merged through PR #114. The archive is tracked on `milestone/v0.9-closeout` through its hosted review.
 
 ## Active Handoff
 
-- `~/projects/fablebook` on `phase/10-story-model-and-catalog` contains the accepted Phase 10 candidate. The local preview on port 43991 serves the focused Dispatcher Screen and ordered Dispatcher recovery Journey. [Owner acceptance](phases/10-story-model-and-catalog/10-UAT.md) · [Verification](phases/10-story-model-and-catalog/10-VERIFICATION.md)
-- Codex next pushes the candidate to PR #114 and obtains hosted core/floor CI and the LiveView canary on its exact head. After merge, record the delivery, audit and archive v0.9.
-- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` no-retry stop remains in force. No package release or deployment is authorized.
-- The [Accrue workflow recommendations and refund pilot](research/2026-12-03-accrue-ui-review-handoff.md#smallest-workflow-to-try-in-accrue) and [rolling roadmap](references/PRODUCT-ROADMAP.md#recommended-quality-loop-for-ui-slices) carry the discovery forward. The render seam and generated checks are the recommended successor. A new milestone scope still requires selection.
+- Review the [v0.9 closeout](milestones/v0.9-CLOSEOUT.md), [audit](milestones/v0.9-MILESTONE-AUDIT.md), and [delivery receipt](references/PHASE-DELIVERIES.json) for the accepted Screen and Journey, exact-head CI and scope limits.
+- The [Accrue recommendations and refund pilot](research/2026-12-03-accrue-ui-review-handoff.md#smallest-workflow-to-try-in-accrue) and [rolling roadmap](references/PRODUCT-ROADMAP.md#recommended-quality-loop-for-ui-slices) carry forward the Journey brief, shared fixtures and Patterns, layered evidence, and owner feedback loop.
+- The guard aggregate remains open and Walking Skeleton stays blocked. Candidate remains null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` no-retry stop remains in force. No tag publication, release or deployment is authorized.
+- Codex completes the archive delivery and reconciles the canonical main checkout. Then run `$gsd-new-milestone` in a fresh context to review the recommended render seam, rules and generated tests. The owner selects a bounded scope before new requirements or execution.
 
 ## Performance Metrics
 
@@ -179,10 +179,10 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Stopped at:** Phase 10 passed local verification and owner visual review. Codex owns the exact-head hosted verification, merge, delivery receipt and closeout.
-**Resume file:** .planning/phases/10-story-model-and-catalog/10-VERIFICATION.md
+**Stopped at:** Phase 10 delivered, verified milestone archived. No next scope has been activated.
+**Resume file:** .planning/milestones/v0.9-CLOSEOUT.md
 
-Checkout `~/projects/fablebook`, branch `phase/10-story-model-and-catalog`, PR #114. Keep the security and release boundaries in the active handoff.
+Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
 
 ## Decisions
 
@@ -224,4 +224,4 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-Codex runs `bin/planning_health --stage ship --phase 10`, pushes PR #114 and waits for exact-head CI and canary. After delivery, run `$gsd-audit-milestone` and `$gsd-complete-milestone v0.9`.
+After the closeout merges, `$gsd-new-milestone` starts recommendation-first research for the render seam, rules and generated tests. Check the landed Phase 10 receipt and the [milestone start guidance](references/MILESTONE-START-RESEARCH.md) before activating any scope.

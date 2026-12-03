@@ -61,7 +61,7 @@ covered_files:
   - "test/fablebook/story_test.exs"
   - "test/fablebook/telemetry_test.exs"
   - "test/support/fablebook/catalog_fixtures.ex"
-covered_digest: "v4:sha256:c8941ab6586495e2c3bf9841d2718c5f4865e6b45af6feb9a96fa0d452f60034"
+covered_digest: "v4:sha256:b06dc6f932f8da80abbebce995017b2578fa682d7bff111ed2279a3c08739a23"
 re_verification:
   previous_status: human_needed
   previous_score: 59/61
@@ -211,9 +211,13 @@ None. The owner accepted the current presentation in `10-UAT.md`; remaining road
 
 ## Delivery and Preserved Stops
 
-No hosted receipt for the final source head is claimed. Exact-head hosted CI and the compatibility canary run after the reviewed phase candidate is pushed. The isolated full core `mix ci` was still running when this report was written and is not reported as passing. These are delivery checks, not unresolved goal truths. Keep the known local `act` no-retry stop, open guard aggregate, blocked Walking Skeleton, unauthorized guard implementation, denied/unconsumed R9, Pending SEC-01 and SEC-04, release and deployment stops unchanged.
+Preserved from before delivery: the final source head still required hosted CI and the compatibility canary. The subsequent delivery receipt below records both runs and the full local core result. Keep the known local `act` no-retry stop, open guard aggregate, blocked Walking Skeleton, unauthorized guard implementation, denied/unconsumed R9, Pending SEC-01 and SEC-04, release and deployment stops unchanged.
 
 ---
 
 _Verified: 2026-12-03T17:03:09Z_
 _Verifier: the agent (gsd-verifier)_
+
+## Final delivery — 2026-12-03
+
+The isolated core suite passed 507 tests with 10 configured exclusions on the same implementation files. The full [PR CI](https://github.com/szTheory/fablebook/actions/runs/47158462291) and [canary dispatch](https://github.com/szTheory/fablebook/actions/runs/47158479608) passed on `68042c6a1179b304ac4772473679eefbd8129785`. [PR #114](https://github.com/szTheory/fablebook/pull/114) squash-merged as `980e364f15a88bbcaa2acb7ecb5b00bacd410e15` with the same tree. The December 3 browser correction and owner acceptance match the source in that merge.

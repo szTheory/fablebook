@@ -61,3 +61,7 @@ No accepted risks. T-10-13 remains open at medium severity; it was not accepted 
 - [x] `status: verified` set in frontmatter.
 
 **Approval:** verified 2026-12-02; T-10-13 remains an open, non-blocking evidence gap, with no risk acceptance implied.
+
+## Final delivery evidence — 2026-12-03
+
+T-10-13 is closed by the dated browser and owner acceptance receipts plus passing [PR CI](https://github.com/szTheory/fablebook/actions/runs/47158462291) and [compatibility dispatch](https://github.com/szTheory/fablebook/actions/runs/47158479608) on the exact reviewed head of [PR #114](https://github.com/szTheory/fablebook/pull/114). The additive Journey preview reads compiled, host-authored step data inside the existing development route boundary. Scenario references resolve only within the selected compiled Story. The host mounts the same Canvas endpoints and restricts the fallback to existing typed failures. Current production checks verified route and module exclusion. This closes the phase delivery evidence gap without accepting a new risk or changing broader security gates.
