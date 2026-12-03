@@ -9,7 +9,13 @@ defmodule Fablebook.Rules do
   @rule_declared_component_input "declared_component_input"
   @rule_citation_resolution "citation_resolution"
   @rule_visible_placeholder_copy "visible_placeholder_copy"
-  @known_options [:authoritative_records]
+  @rule_ids [
+    @rule_required_situation,
+    @rule_declared_component_input,
+    @rule_citation_resolution,
+    @rule_visible_placeholder_copy
+  ]
+  @known_options [:authoritative_records, :policy, :waivers]
   @max_markup_bytes 262_144
   @hidden_blocks ~r/<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>.*?<\/\1\s*>/isu
   @comments ~r/<!--.*?-->/s
@@ -22,7 +28,9 @@ defmodule Fablebook.Rules do
       when is_map(entry) and is_map(globals) and is_map(options) and not is_struct(entry) and
              not is_struct(globals) and not is_struct(options) do
     if valid_options?(options) do
-      evaluate_situation(entry, globals, options)
+      entry
+      |> evaluate_situation(globals, options)
+      |> apply_policy(entry, options)
     else
       result([finding(@rule_declared_component_input, :gap, :invalid_options)], nil)
     end
@@ -417,8 +425,104 @@ defmodule Fablebook.Rules do
     %{verdict: :gap, findings: [finding(@rule_citation_resolution, :gap, issue, error)]}
   end
 
-  defp valid_options?(options),
-    do: Enum.all?(Map.keys(options), &(&1 in @known_options))
+  defp valid_options?(options) do
+    Enum.all?(Map.keys(options), &(&1 in @known_options)) and
+      Map.get(options, :policy, :strict) in [:strict, :draft]
+  end
+
+  defp apply_policy(result, entry, options) do
+    {waivers, policy_errors} = normalize_waivers(Map.get(options, :waivers, []))
+    policy = Map.get(options, :policy, :strict)
+
+    findings =
+      Enum.map(result.findings, fn
+        %{status: :fail, rule_id: rule_id} = current when rule_id in @rule_ids ->
+          case Enum.find(waivers, &waiver_matches?(&1, entry, rule_id)) do
+            nil when policy == :draft ->
+              %{current | status: :warning, severity: :warning}
+
+            nil ->
+              current
+
+            waiver ->
+              current
+              |> Map.put(:status, :waived)
+              |> Map.put(:severity, :waived)
+              |> Map.put(:waiver, waiver)
+          end
+
+        current ->
+          current
+      end)
+
+    %{
+      result
+      | findings: findings,
+        waiver_count: Enum.count(findings, &(&1.status == :waived)),
+        policy_errors: policy_errors,
+        verdict: verdict(findings)
+    }
+  end
+
+  defp normalize_waivers([]), do: {[], []}
+
+  defp normalize_waivers(waivers) when is_list(waivers) and length(waivers) <= 100 do
+    normalized = Enum.reduce_while(waivers, {:ok, [], MapSet.new()}, &collect_waiver/2)
+
+    case normalized do
+      {:ok, accepted, _seen} -> {Enum.reverse(accepted), []}
+      {:error, reasons} -> {[], reasons}
+    end
+  end
+
+  defp normalize_waivers(_waivers), do: {[], [:invalid_waiver_options]}
+
+  defp collect_waiver(waiver, {:ok, accepted, seen}) do
+    case valid_waiver(waiver) do
+      {:ok, normalized} ->
+        identity = {normalized.rule_id, normalized.scope}
+
+        if MapSet.member?(seen, identity) do
+          {:halt, {:error, [:repeated_waiver]}}
+        else
+          {:cont, {:ok, [normalized | accepted], MapSet.put(seen, identity)}}
+        end
+
+      :error ->
+        {:halt, {:error, [:invalid_waiver]}}
+    end
+  end
+
+  defp valid_waiver(%{rule_id: rule_id, scope: scope, reason: reason} = waiver)
+       when map_size(waiver) == 3 and rule_id in @rule_ids and is_binary(reason) do
+    if String.trim(reason) != "" and valid_scope?(scope),
+      do: {:ok, %{rule_id: rule_id, scope: scope, reason: reason}},
+      else: :error
+  end
+
+  defp valid_waiver(_waiver), do: :error
+
+  defp valid_scope?({:story, story_id}),
+    do: is_binary(story_id) and String.trim(story_id) != ""
+
+  defp valid_scope?({:scenario, story_id, scenario_id}),
+    do:
+      is_binary(story_id) and String.trim(story_id) != "" and is_binary(scenario_id) and
+        String.trim(scenario_id) != ""
+
+  defp valid_scope?(_scope), do: false
+
+  defp waiver_matches?(%{rule_id: rule_id, scope: {:story, story_id}}, entry, rule_id),
+    do: Map.get(entry, :story_id) == story_id
+
+  defp waiver_matches?(
+         %{rule_id: rule_id, scope: {:scenario, story_id, scenario_id}},
+         entry,
+         rule_id
+       ),
+       do: Map.get(entry, :story_id) == story_id and Map.get(entry, :id) == scenario_id
+
+  defp waiver_matches?(_waiver, _entry, _rule_id), do: false
 
   defp finding(rule_id, status, issue \\ nil, error \\ nil, citation \\ nil) do
     %{
@@ -428,7 +532,8 @@ defmodule Fablebook.Rules do
       severity: severity(status),
       issue: issue,
       error: error,
-      citation: citation
+      citation: citation,
+      waiver: nil
     }
   end
 
@@ -437,7 +542,13 @@ defmodule Fablebook.Rules do
   defp severity(_status), do: :none
 
   defp result(findings, markup),
-    do: %{verdict: verdict(findings), findings: findings, waiver_count: 0, markup: markup}
+    do: %{
+      verdict: verdict(findings),
+      findings: findings,
+      waiver_count: 0,
+      policy_errors: [],
+      markup: markup
+    }
 
   defp verdict(findings) do
     cond do

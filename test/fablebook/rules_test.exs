@@ -5,6 +5,7 @@ defmodule Fablebook.RulesTest.Subject do
 
   attr :title, :string, required: true
   attr :tone, :string, values: ["calm", "urgent"], default: "calm"
+  attr :note, :string
 
   slot :choice do
     attr :label, :string, required: true
@@ -52,7 +53,7 @@ defmodule Fablebook.RulesTest.Book.Story do
             persona: "ops-lead",
             job: "JOB-01",
             twin: "fr-dispatch"
-  def valid, do: data(%{title: "Résumé", tone: "calm"})
+  def valid, do: data(%{title: "Résumé"})
 
   @scenario title: "Required input omitted", desc: "A required input is missing."
   def missing_title, do: data(%{tone: "calm"})
@@ -198,6 +199,165 @@ defmodule Fablebook.RulesTest do
            )
   end
 
+  test "strict findings are errors and Draft turns eligible rule errors into warnings" do
+    strict = evaluate(scenario("placeholder"), %{}, %{authoritative_records: @authorities})
+    strict_finding = finding(strict, "visible_placeholder_copy")
+    assert strict.verdict == :fail
+    assert strict_finding.status == :fail
+    assert strict_finding.evidence_status == :fail
+    assert strict_finding.severity == :error
+
+    draft =
+      evaluate(scenario("placeholder"), %{}, %{
+        authoritative_records: @authorities,
+        policy: :draft
+      })
+
+    draft_finding = finding(draft, "visible_placeholder_copy")
+    assert draft.verdict == :pass
+    assert draft_finding.status == :warning
+    assert draft_finding.evidence_status == :fail
+    assert draft_finding.severity == :warning
+    assert draft.waiver_count == 0
+  end
+
+  test "a reasoned rule Waiver applies only to its exact Story or Scenario target" do
+    scenario_scope = %{
+      rule_id: "visible_placeholder_copy",
+      scope: {:scenario, "story", "placeholder"},
+      reason: "The fixture retains the source placeholder for this one Scenario."
+    }
+
+    waived =
+      evaluate(scenario("placeholder"), %{}, %{
+        authoritative_records: @authorities,
+        waivers: [scenario_scope]
+      })
+
+    waived_finding = finding(waived, "visible_placeholder_copy")
+    assert waived.verdict == :pass
+    assert waived.waiver_count == 1
+    assert waived_finding.status == :waived
+    assert waived_finding.evidence_status == :fail
+    assert waived_finding.severity == :waived
+    assert waived_finding.waiver == scenario_scope
+
+    story_scope = %{scenario_scope | scope: {:story, "story"}}
+
+    assert evaluate(scenario("placeholder"), %{}, %{
+             authoritative_records: @authorities,
+             waivers: [story_scope]
+           }).waiver_count == 1
+
+    for waiver <- [
+          %{scenario_scope | rule_id: "citation_resolution"},
+          %{scenario_scope | scope: {:story, "another-story"}},
+          %{scenario_scope | scope: {:scenario, "story", "valid"}}
+        ] do
+      unchanged =
+        evaluate(scenario("placeholder"), %{}, %{
+          authoritative_records: @authorities,
+          waivers: [waiver]
+        })
+
+      unchanged_finding = finding(unchanged, "visible_placeholder_copy")
+      assert unchanged.verdict == :fail
+      assert unchanged.waiver_count == 0
+      assert unchanged_finding.status == :fail
+      assert unchanged_finding.severity == :error
+    end
+  end
+
+  test "blank, global and repeated Waiver options never suppress a strict finding" do
+    matching = %{
+      rule_id: "visible_placeholder_copy",
+      scope: {:scenario, "story", "placeholder"},
+      reason: "A deliberate exception."
+    }
+
+    invalid_sets = [
+      [%{matching | reason: "  "}],
+      [%{matching | scope: :global}],
+      [matching, matching]
+    ]
+
+    for waivers <- invalid_sets do
+      result =
+        evaluate(scenario("placeholder"), %{}, %{
+          authoritative_records: @authorities,
+          waivers: waivers
+        })
+
+      issue = finding(result, "visible_placeholder_copy")
+      assert result.verdict == :fail
+      assert issue.status == :fail
+      assert issue.severity == :error
+      assert result.waiver_count == 0
+      assert result.policy_errors != []
+    end
+
+    valid_rule_no_error =
+      evaluate(scenario("clear_copy"), %{}, %{
+        authoritative_records: @authorities,
+        waivers: [matching]
+      })
+
+    assert valid_rule_no_error.verdict == :pass
+    assert valid_rule_no_error.waiver_count == 0
+    assert finding(valid_rule_no_error, "visible_placeholder_copy").status == :pass
+  end
+
+  test "Draft and Waivers never turn unsupported rendering or missing evidence into a pass" do
+    unsupported = scenario("valid") |> put_in([:subject, :kind], :module)
+
+    unsupported_result =
+      evaluate(unsupported, %{}, %{
+        policy: :draft,
+        waivers: [
+          %{
+            rule_id: "declared_component_input",
+            scope: {:scenario, "story", "valid"},
+            reason: "This must not waive a detached rendering gap."
+          }
+        ]
+      })
+
+    assert unsupported_result.verdict == :gap
+    assert unsupported_result.waiver_count == 0
+
+    missing_authority =
+      evaluate(scenario("valid"), %{}, %{
+        policy: :draft,
+        waivers: [
+          %{
+            rule_id: "citation_resolution",
+            scope: {:scenario, "story", "valid"},
+            reason: "This must not waive missing source evidence."
+          }
+        ]
+      })
+
+    assert missing_authority.verdict == :gap
+    assert missing_authority.waiver_count == 0
+    assert Enum.any?(missing_authority.findings, &(&1.status == :gap))
+
+    crashed =
+      evaluate(scenario("crashing"), %{}, %{
+        policy: :draft,
+        waivers: [
+          %{
+            rule_id: "declared_component_input",
+            scope: {:scenario, "story", "crashing"},
+            reason: "This must not waive a Scenario crash."
+          }
+        ]
+      })
+
+    assert crashed.verdict == :gap
+    assert crashed.waiver_count == 0
+    assert Enum.any?(crashed.findings, &(&1.status == :gap))
+  end
+
   test "HEEx renders without a Scenario data envelope and unavailable subjects remain evidence gaps" do
     heex = evaluate(scenario("compiled"), %{title: "Compiled title"})
     assert heex.verdict == :pass
@@ -233,6 +393,9 @@ defmodule Fablebook.RulesTest do
 
   defp evaluate(entry, globals \\ %{}, options \\ %{}),
     do: apply(Fablebook.Rules, :evaluate, [entry, globals, options])
+
+  defp finding(result, rule_id),
+    do: Enum.find(result.findings, &(&1.rule_id == rule_id))
 
   defp resolve_citations(citations, records),
     do: apply(Fablebook.Rules, :resolve_citations, [citations, records])
