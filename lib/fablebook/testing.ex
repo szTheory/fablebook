@@ -160,6 +160,43 @@ defmodule Fablebook.Testing do
     end
   end
 
+  @doc "Mounts a compiled Scenario through the caller test module LiveView endpoint."
+  defmacro mount_scenario(conn_ast, selection_ast) do
+    quote do
+      case Fablebook.Testing.__scenario_session__(unquote(selection_ast)) do
+        {:ok, session} ->
+          live_isolated(unquote(conn_ast), Fablebook.Testing.ScenarioLive, session: session)
+
+        {:error, %Fablebook.Error{} = error} ->
+          {:error, error}
+      end
+    end
+  end
+
+  @doc false
+  def __scenario_session__({book_module, story_id, scenario_id})
+      when is_atom(book_module) and is_binary(story_id) and is_binary(scenario_id) do
+    with {:ok, catalog} <- Catalog.build(book_module),
+         {:ok, _scenario} <- Catalog.resolve(catalog, catalog.book.id, story_id, scenario_id) do
+      {:ok,
+       %{
+         "book_module" => book_module,
+         "book_id" => catalog.book.id,
+         "story_id" => story_id,
+         "scenario_id" => scenario_id
+       }}
+    else
+      _ -> {:error, unavailable_scenario(story_id, scenario_id)}
+    end
+  rescue
+    _ -> {:error, unavailable_scenario(story_id, scenario_id)}
+  catch
+    _kind, _reason -> {:error, unavailable_scenario(story_id, scenario_id)}
+  end
+
+  def __scenario_session__(_selection),
+    do: {:error, unavailable_scenario(nil, nil)}
+
   defp literal_options!(ast, caller) do
     options = literal_ast!(ast, caller)
 
@@ -181,6 +218,9 @@ defmodule Fablebook.Testing do
 
   defp literal_ast!({:{}, _, values}, caller),
     do: values |> Enum.map(&literal_ast!(&1, caller)) |> List.to_tuple()
+
+  defp literal_ast!({key, value}, caller),
+    do: {literal_ast!(key, caller), literal_ast!(value, caller)}
 
   defp literal_ast!(values, caller) when is_list(values),
     do: Enum.map(values, &literal_ast!(&1, caller))
@@ -225,6 +265,14 @@ defmodule Fablebook.Testing do
       markup: nil,
       identity: identity
     }
+  end
+
+  defp unavailable_scenario(story_id, scenario_id) do
+    Error.new(
+      :scenario_not_found,
+      "Selected compiled Scenario is unavailable",
+      %{kind: :testing, story_id: story_id, scenario_id: scenario_id}
+    )
   end
 
   @doc false

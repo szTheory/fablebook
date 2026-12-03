@@ -154,6 +154,14 @@ defmodule Fablebook.TestingTest do
     assert Enum.all?(generated, &(is_integer(&1.tags.source_line) and &1.tags.source_line > 0))
   end
 
+  @tag :mount_scenario
+  test "mount_scenario is available as a test-call-site macro" do
+    assert Enum.any?(Testing.__info__(:macros), fn
+             {:mount_scenario, 2} -> true
+             _ -> false
+           end)
+  end
+
   @tag :scenario_check
   test "scenario checks retain the earliest rule boundary and do not invoke a blank Scenario" do
     assert Code.ensure_loaded?(Testing) and function_exported?(Testing, :check_scenario, 2)
