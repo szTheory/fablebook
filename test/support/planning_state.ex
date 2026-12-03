@@ -4,6 +4,7 @@ defmodule Fablebook.Test.PlanningState do
   @stages ~w(status discuss plan execute verify ship milestone-start milestone-close)
   @map ".planning/migrations/2026-11-11-milestone-reset/PHASE-MAP.json"
   @gates ".planning/references/PLANNING-GATES.json"
+  @dependency_ref ~r/^(?<owner>[a-z0-9-]+)(?:@(?<version>v\d+\.\d+(?:\.\d+)?))?:(?<phase>\d+)$/
   @bad_summary ~w(halted blocked incomplete failed error)
 
   def check(root, stage \\ "status", requested_phase \\ nil) do
@@ -239,16 +240,53 @@ defmodule Fablebook.Test.PlanningState do
     unknown =
       for {node, dependencies} <- nodes,
           dependency <- dependencies,
-          not Map.has_key?(nodes, dependency),
+          not known_dependency?(dependency, nodes),
           not Map.has_key?(legacy, dependency),
           do: %{code: "unknown_prerequisite", detail: "#{node} -> #{dependency}"}
+
+    graph =
+      Map.new(nodes, fn {node, dependencies} ->
+        targets =
+          dependencies
+          |> Enum.map(&dependency_target/1)
+          |> Enum.filter(&Map.has_key?(nodes, &1))
+
+        {node, targets}
+      end)
 
     missing =
       Enum.flat_map(legacy, fn {id, evidence} ->
         require_true(safe_regular?(root, evidence["evidence"]), "legacy_evidence_missing", id)
       end)
 
-    unknown ++ missing ++ require_true(not cyclic?(nodes), "dependency_cycle", Map.keys(nodes))
+    unknown ++ missing ++ require_true(not cyclic?(graph), "dependency_cycle", Map.keys(nodes))
+  end
+
+  defp known_dependency?(dependency, nodes) do
+    case dependency_target(dependency) do
+      nil -> false
+      target -> Map.has_key?(nodes, target)
+    end
+  end
+
+  defp dependency_target(dependency) when is_binary(dependency) do
+    case Regex.named_captures(@dependency_ref, dependency) do
+      %{"owner" => owner, "phase" => phase} ->
+        "#{owner}:#{String.to_integer(phase)}"
+
+      _ ->
+        nil
+    end
+  end
+
+  defp dependency_target(_dependency), do: nil
+
+  defp dependency_version(dependency) do
+    case Regex.named_captures(@dependency_ref, dependency) do
+      %{"version" => version} when version in ["", nil] -> {:ok, nil}
+      %{"version" => version} -> {:ok, version}
+      _ -> :error
+    end
   end
 
   defp cyclic?(nodes) do
@@ -389,26 +427,47 @@ defmodule Fablebook.Test.PlanningState do
   end
 
   defp prerequisite_receipts(nodes, key, phase, deliveries, version) do
-    Enum.flat_map(Map.get(nodes, "#{key}:#{normalized(phase)}", []), fn dependency ->
-      case String.split(dependency, ":", parts: 2) do
-        ["legacy", _] ->
-          []
-
-        [owner, number] ->
-          found =
-            Enum.any?(
-              deliveries["phases"],
-              &prerequisite_delivered?(&1, owner, number, key, version)
-            )
-
-          require_true(found, "prerequisite_not_delivered", dependency)
-      end
-    end)
+    Map.get(nodes, "#{key}:#{normalized(phase)}", [])
+    |> Enum.flat_map(&prerequisite_receipt(&1, deliveries, key, version))
   end
 
-  defp prerequisite_delivered?(entry, owner, number, key, version) do
+  defp prerequisite_receipt(dependency, deliveries, key, version) do
+    with target when is_binary(target) <- dependency_target(dependency),
+         {:ok, required_version} <- dependency_version(dependency),
+         [owner, number] <- String.split(target, ":", parts: 2) do
+      found =
+        Enum.any?(
+          deliveries["phases"],
+          &prerequisite_delivered?(&1, owner, number, key, version, required_version)
+        )
+
+      require_true(found, "prerequisite_not_delivered", dependency)
+    else
+      nil -> unresolved_prerequisite(dependency)
+      _ -> require_true(false, "prerequisite_not_delivered", dependency)
+    end
+  end
+
+  defp unresolved_prerequisite(dependency) do
+    if legacy_dependency?(dependency),
+      do: [],
+      else: require_true(false, "prerequisite_not_delivered", dependency)
+  end
+
+  defp legacy_dependency?(dependency) when is_binary(dependency),
+    do: String.starts_with?(dependency, "legacy:")
+
+  defp legacy_dependency?(_dependency), do: false
+
+  defp prerequisite_delivered?(entry, owner, number, key, version, required_version) do
+    version_matches? =
+      case required_version do
+        nil -> owner != key or entry["milestone"] == version
+        expected -> entry["milestone"] == expected
+      end
+
     entry["milestone_key"] == owner and same?(entry["phase"], number) and
-      (owner != key or entry["milestone"] == version) and entry["status"] == "merged"
+      version_matches? and entry["status"] == "merged"
   end
 
   defp owns?(item, key, phase),
