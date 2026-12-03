@@ -419,6 +419,7 @@ defmodule Fablebook.BookLive do
         id="canvas-screen"
         phx-hook="FablebookCanvas"
         data-screen={@scenario_id}
+        data-render-mode={Render.mode(@selected_entry)}
       >
         <%= case render_canvas(@selected_entry, @scenario_result) do %>
           <% {:ok, rendered} -> %>
@@ -708,7 +709,7 @@ defmodule Fablebook.BookLive do
         stories: catalog.stories,
         scenarios: scenario_entries(catalog),
         selected_entry: entry,
-        scenario_result: Render.prepare(entry, %{}),
+        scenario_result: prepare_canvas(entry),
         scenario_id: entry.id,
         unavailable: false,
         page_title: "#{info.title} — #{entry.title}"
@@ -909,6 +910,13 @@ defmodule Fablebook.BookLive do
     """
   end
 
+  defp prepare_canvas(entry) do
+    case Render.prepare(entry, %{}) do
+      {:error, %Error{} = error} -> error
+      prepared -> prepared
+    end
+  end
+
   defp render_canvas(nil, scenario) do
     case Render.render(scenario, %{}, :canvas) do
       {:ok, markup} -> {:ok, Phoenix.HTML.raw(IO.iodata_to_binary(markup))}
@@ -916,6 +924,7 @@ defmodule Fablebook.BookLive do
     end
   end
 
+  defp render_canvas(_entry, %Error{} = error), do: {:error, error}
   defp render_canvas(_entry, {:ok, prepared}), do: Render.render_prepared(prepared)
   defp render_canvas(_entry, {:error, %Error{} = error}), do: {:error, error}
   defp render_canvas(_entry, _result), do: invalid_scenario()

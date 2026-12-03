@@ -10,6 +10,11 @@ defmodule Fablebook.Render do
 
   @type purpose :: :canvas | :bundle
 
+  # These fields are accepted only under the separately supplied :request map.
+  # Detached markup and authored metadata are hashed without rewriting them.
+  @request_only_metadata_fields [:nonce, :csrf_token, :generated_id, :timestamp]
+  @reserved_assigns [:__changed__, :__given__, :__slot__, :inner_block]
+
   @operator_content_doc "Renders the shared operator Scenario presentation fragment."
   @operator_scenario_attr %{
     name: :scenario,
@@ -54,13 +59,29 @@ defmodule Fablebook.Render do
   end
 
   @doc false
+  def mode(%{
+        arity: 0,
+        subject: %{kind: :component, module: module, function: function, arity: 1}
+      })
+      when is_atom(module) and is_atom(function),
+      do: :attrs_slots
+
+  def mode(%{
+        arity: 1,
+        subject: %{kind: :component, module: module, function: function, arity: 1}
+      })
+      when is_atom(module) and is_atom(function),
+      do: :heex
+
+  def mode(_entry), do: :unsupported
+
+  @doc false
   def fragment(entry, globals) do
     with {:ok, prepared} <- prepare(entry, globals),
          {:ok, %Rendered{} = rendered} <- render_prepared(prepared) do
       {:ok, rendered}
     else
-      {:error, %Error{} = render_error} ->
-        {:error, render_error}
+      {:error, %Error{} = render_error} -> {:error, render_error}
     end
   rescue
     _ -> {:error, error(:render_failed, "Scenario rendering failed")}
@@ -69,26 +90,28 @@ defmodule Fablebook.Render do
   end
 
   @doc false
-  def prepare(
-        %{module: module, function: function, arity: 0, subject: subject} = entry,
-        globals
-      )
-      when is_atom(module) and is_atom(function) and is_map(subject) and is_map(globals) do
-    with :ok <- validate_globals(globals),
-         :ok <- validate_entry(entry),
-         {:ok, scenario} <- invoke(entry) do
-      {:ok, %{entry: entry, globals: globals, mode: :attrs_slots, scenario: scenario}}
-    end
-  end
+  def prepare(entry, globals) when is_map(entry) do
+    with :ok <- validate_globals(globals) do
+      case mode(entry) do
+        :attrs_slots ->
+          with :ok <- validate_entry(entry),
+               {:ok, scenario} <- invoke(entry) do
+            {:ok, %{entry: entry, globals: globals, mode: :attrs_slots, scenario: scenario}}
+          end
 
-  def prepare(
-        %{module: module, function: function, arity: 1, subject: subject} = entry,
-        globals
-      )
-      when is_atom(module) and is_atom(function) and is_map(subject) and is_map(globals) do
-    with :ok <- validate_globals(globals),
-         :ok <- validate_entry(entry) do
-      {:ok, %{entry: entry, globals: globals, mode: :heex}}
+        :heex ->
+          with :ok <- validate_entry(entry) do
+            {:ok, %{entry: entry, globals: globals, mode: :heex}}
+          end
+
+        :unsupported ->
+          if module_subject?(entry) do
+            {:error,
+             error(:unsupported_subject, "This Scenario subject is not supported by the renderer")}
+          else
+            {:error, error(:invalid_scenario, "Scenario entry is invalid")}
+          end
+      end
     end
   end
 
@@ -99,15 +122,12 @@ defmodule Fablebook.Render do
   def render_prepared(%{entry: entry, globals: globals, mode: :attrs_slots, scenario: scenario}) do
     with :ok <- validate_globals(globals),
          :ok <- validate_entry(entry),
-         true <- valid_scenario?(scenario),
-         true <- operator_subject?(entry) do
-      {:ok, operator_content(%{scenario: scenario})}
+         true <- mode(entry) == :attrs_slots,
+         {:ok, %Rendered{} = rendered} <- render_data(entry, scenario) do
+      {:ok, rendered}
     else
-      false ->
-        {:error, error(:invalid_scenario, "Scenario component data is invalid")}
-
-      {:error, %Error{} = render_error} ->
-        {:error, render_error}
+      false -> {:error, error(:invalid_scenario, "Prepared Scenario does not match its entry")}
+      {:error, %Error{} = render_error} -> {:error, render_error}
     end
   rescue
     _ -> {:error, error(:render_failed, "Scenario component rendering failed")}
@@ -118,18 +138,13 @@ defmodule Fablebook.Render do
   def render_prepared(%{entry: entry, globals: globals, mode: :heex}) do
     with :ok <- validate_globals(globals),
          :ok <- validate_entry(entry),
-         true <- operator_subject?(entry) do
-      case apply(entry.module, entry.function, [globals]) do
-        %Rendered{} = rendered -> {:ok, rendered}
-        _ -> {:error, error(:invalid_scenario, "Scenario template is invalid")}
-      end
+         true <- mode(entry) == :heex,
+         %Rendered{} = rendered <- apply(entry.module, entry.function, [globals]) do
+      {:ok, rendered}
     else
-      false ->
-        {:error,
-         error(:unsupported_subject, "This Scenario subject is not supported by the renderer")}
-
-      {:error, %Error{} = render_error} ->
-        {:error, render_error}
+      false -> {:error, error(:invalid_scenario, "Prepared Scenario does not match its entry")}
+      {:error, %Error{} = render_error} -> {:error, render_error}
+      _ -> {:error, error(:invalid_scenario, "Scenario template is invalid")}
     end
   rescue
     _ -> {:error, error(:render_failed, "Scenario component rendering failed")}
@@ -139,6 +154,29 @@ defmodule Fablebook.Render do
 
   def render_prepared(_prepared),
     do: {:error, error(:invalid_scenario, "Prepared Scenario is invalid")}
+
+  @doc false
+  def content_digest(fragment, metadata) when is_map(metadata) and not is_struct(metadata) do
+    with {:ok, iodata} <- safe_iodata(fragment),
+         true <- safe_digest_value?(metadata),
+         {:ok, comparison_metadata} <- comparison_metadata(metadata) do
+      bytes =
+        {IO.iodata_to_binary(iodata), canonical_digest_value(comparison_metadata)}
+        |> :erlang.term_to_binary()
+
+      {:ok, :crypto.hash(:sha256, bytes) |> Base.encode16(case: :lower)}
+    else
+      false -> {:error, error(:invalid_scenario, "Scenario digest metadata is invalid")}
+      {:error, %Error{} = digest_error} -> {:error, digest_error}
+    end
+  rescue
+    _ -> {:error, error(:render_failed, "Scenario digest could not be computed")}
+  catch
+    _kind, _reason -> {:error, error(:render_failed, "Scenario digest could not be computed")}
+  end
+
+  def content_digest(_fragment, _metadata),
+    do: {:error, error(:invalid_scenario, "Scenario digest inputs are invalid")}
 
   @spec operator_contract() :: map()
   def operator_contract do
@@ -223,7 +261,10 @@ defmodule Fablebook.Render do
     do: safe_globals?(globals) and purpose in [:canvas, :bundle]
 
   defp safe_globals?(globals) when is_map(globals) and not is_struct(globals),
-    do: Enum.all?(globals, fn {key, value} -> is_atom(key) and safe_global?(value) end)
+    do:
+      Enum.all?(globals, fn {key, value} ->
+        is_atom(key) and key not in @reserved_assigns and safe_global?(value)
+      end)
 
   defp safe_globals?(_globals), do: false
 
@@ -236,16 +277,31 @@ defmodule Fablebook.Render do
 
   defp safe_global?(_value), do: false
 
-  defp validate_entry(entry) do
-    with true <- operator_subject?(entry),
-         {:module, module} <- Code.ensure_loaded(entry.module),
+  defp validate_entry(
+         %{
+           id: id,
+           module: module,
+           function: function,
+           arity: arity,
+           subject: %{
+             kind: :component,
+             module: subject_module,
+             function: subject_function,
+             arity: 1
+           }
+         } = entry
+       )
+       when is_binary(id) and is_atom(module) and is_atom(function) and arity in [0, 1] and
+              is_atom(subject_module) and is_atom(subject_function) do
+    with true <- id == Atom.to_string(function),
+         {:module, ^module} <- Code.ensure_loaded(module),
          true <- function_exported?(module, :__fablebook_story__, 0),
          metadata when is_map(metadata) <- module.__fablebook_story__(),
-         true <- metadata.subject == entry.subject,
+         true <- Map.get(metadata, :subject) == entry.subject,
          scenarios when is_list(scenarios) <- Map.get(metadata, :scenarios),
-         true <-
-           Enum.any?(scenarios, &(&1.function == entry.function and &1.arity == entry.arity)),
-         true <- function_exported?(module, entry.function, entry.arity) do
+         true <- Enum.any?(scenarios, &scenario_matches?(&1, entry)),
+         {:module, ^subject_module} <- Code.ensure_loaded(subject_module),
+         true <- function_exported?(subject_module, subject_function, 1) do
       :ok
     else
       _ -> {:error, error(:invalid_scenario, "Scenario entry is invalid")}
@@ -256,10 +312,47 @@ defmodule Fablebook.Render do
     _kind, _reason -> {:error, error(:invalid_scenario, "Scenario entry is invalid")}
   end
 
+  defp validate_entry(_entry),
+    do: {:error, error(:invalid_scenario, "Scenario entry is invalid")}
+
+  defp scenario_matches?(%{id: id, function: function, arity: arity}, entry),
+    do: id == entry.id and function == entry.function and arity == entry.arity
+
+  defp scenario_matches?(_scenario, _entry), do: false
+
+  defp module_subject?(%{subject: %{kind: :module, module: module}}) when is_atom(module),
+    do: true
+
+  defp module_subject?(_entry), do: false
+
   defp validate_globals(globals) do
     if safe_globals?(globals),
       do: :ok,
       else: {:error, error(:invalid_scenario, "Scenario rendering globals are invalid")}
+  end
+
+  defp render_data(entry, scenario) do
+    cond do
+      operator_subject?(entry) and valid_scenario?(scenario) ->
+        {:ok, operator_content(%{scenario: scenario})}
+
+      operator_subject?(entry) ->
+        {:error, error(:invalid_scenario, "Scenario component data is invalid")}
+
+      true ->
+        with {:ok, assigns} <- Fablebook.Render.Slots.build(scenario),
+             %Rendered{} = rendered <-
+               apply(entry.subject.module, entry.subject.function, [assigns]) do
+          {:ok, rendered}
+        else
+          {:error, %Error{} = render_error} -> {:error, render_error}
+          _ -> {:error, error(:invalid_scenario, "Scenario component data is invalid")}
+        end
+    end
+  rescue
+    _ -> {:error, error(:render_failed, "Scenario component rendering failed")}
+  catch
+    _kind, _reason -> {:error, error(:render_failed, "Scenario component rendering failed")}
   end
 
   defp operator_subject?(%{
@@ -279,6 +372,53 @@ defmodule Fablebook.Render do
   catch
     _kind, _reason -> {:error, error(:render_failed, "Scenario execution failed")}
   end
+
+  defp safe_digest_value?(value) when is_nil(value) or is_atom(value) or is_binary(value),
+    do: true
+
+  defp safe_digest_value?(value) when is_number(value), do: true
+  defp safe_digest_value?(value) when is_list(value), do: Enum.all?(value, &safe_digest_value?/1)
+
+  defp safe_digest_value?(value) when is_map(value) and not is_struct(value) do
+    Enum.all?(value, fn {key, item} ->
+      (is_atom(key) or is_binary(key)) and safe_digest_value?(item)
+    end)
+  end
+
+  defp safe_digest_value?(_value), do: false
+
+  defp comparison_metadata(metadata) do
+    case Map.fetch(metadata, :request) do
+      :error ->
+        {:ok, metadata}
+
+      {:ok, request} when is_map(request) and not is_struct(request) ->
+        ignored_fields =
+          @request_only_metadata_fields ++
+            Enum.map(@request_only_metadata_fields, &Atom.to_string/1)
+
+        remaining = Map.drop(request, ignored_fields)
+        metadata = Map.delete(metadata, :request)
+
+        if map_size(remaining) == 0,
+          do: {:ok, metadata},
+          else: {:ok, Map.put(metadata, :request, remaining)}
+
+      _ ->
+        {:error, error(:invalid_scenario, "Scenario request metadata is invalid")}
+    end
+  end
+
+  defp canonical_digest_value(value) when is_map(value) do
+    value
+    |> Enum.sort_by(fn {key, _item} -> :erlang.term_to_binary(key) end)
+    |> Enum.map(fn {key, item} -> {key, canonical_digest_value(item)} end)
+  end
+
+  defp canonical_digest_value(value) when is_list(value),
+    do: Enum.map(value, &canonical_digest_value/1)
+
+  defp canonical_digest_value(value), do: value
 
   defp valid_scenario?(scenario) when is_map(scenario) do
     is_binary(Map.get(scenario, :id)) and Map.get(scenario, :id) != "" and
