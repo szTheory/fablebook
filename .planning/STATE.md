@@ -1,19 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.9
-milestone_name: Story Model and Catalog
-status: complete
-stopped_at: Phase 10 merged and v0.9 archived. The closeout PR is the final delivery step.
-last_updated: "2026-12-03T17:23:03.592Z"
+milestone: v0.10
+milestone_name: Render Seam, Rules and Generated Tests
+current_phase: 11
+current_phase_name: Render Seam, Rules and Generated Tests
+status: planning
+last_updated: "2026-12-03T20:40:02.580Z"
 last_activity: 2026-12-03
-last_activity_desc: Milestone v0.9 completed and archived
-state_head: 980e364f15a88bbcaa2acb7ecb5b00bacd410e15
+last_activity_desc: Mapped the approved requirements to Phase 11
+state_head: c45f5eab9ff0d82faa7089e3ae5051361ecac4c6
 progress:
   total_phases: 1
-  completed_phases: 1
+  completed_phases: 0
   total_plans: 5
-  completed_plans: 5
-current_phase: null
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -43,20 +44,23 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-03), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.9 archive delivery, then scope the next milestone
+**Current focus:** Plan and execute the approved Phase 11 render seam, rules, and generated tests slice
 
 ## Current Position
 
-Phase: None active
-Plan: None active
-Status: v0.9 verified, delivered and archived. Phase 10 merged through PR #114. The archive is tracked on `milestone/v0.9-closeout` through its hosted review.
+Phase: 11 (Render Seam, Rules and Generated Tests) — READY TO EXECUTE
+Plan: 5 reviewed plans across 4 waves; implementation not started
+Status: Ready to execute
+Last activity: 2026-12-03 — Independent plan check passed; all 6 requirements and 6 decisions are covered
+
 
 ## Active Handoff
 
-- Review the [v0.9 closeout](milestones/v0.9-CLOSEOUT.md), [audit](milestones/v0.9-MILESTONE-AUDIT.md), and [delivery receipt](references/PHASE-DELIVERIES.json) for the accepted Screen and Journey, exact-head CI and scope limits.
-- The [Accrue recommendations and refund pilot](research/2026-12-03-accrue-ui-review-handoff.md#smallest-workflow-to-try-in-accrue) and [rolling roadmap](references/PRODUCT-ROADMAP.md#recommended-quality-loop-for-ui-slices) carry forward the Journey brief, shared fixtures and Patterns, layered evidence, and owner feedback loop.
-- The guard aggregate remains open and Walking Skeleton stays blocked. Candidate remains null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` no-retry stop remains in force. No tag publication, release or deployment is authorized.
-- Codex completes the archive delivery and reconciles the canonical main checkout. Then run `$gsd-new-milestone` in a fresh context to review the recommended render seam, rules and generated tests. The owner selects a bounded scope before new requirements or execution.
+- Checkout: `~/projects/fablebook`, branch `main`, reconciled through the Phase 10 prerequisite merge `32fc982`. Existing owner planning edits and the scope research remain preserved.
+- Delivered prerequisite: The `story-model@v0.9:10` edge selects the merged v0.9 Phase 10 receipt. PR #116 fixed source-version matching and merged after its hosted checks passed.
+- Current milestone: v0.10, Phase 11, **Render Seam, Rules and Generated Tests**. The five reviewed plans cover all six selected requirements and all six recorded decisions; the post-planning check found 12/12 covered. Execution is pending. [Owner selection](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md) · [Phase plans](phases/11-render-seam-rules-and-generated-tests/)
+- Next: Codex runs `bin/planning_health --stage execute --phase 11`, then executes the reviewed plans if the prerequisite and execution gates pass. No owner action is needed for these approved steps.
+- Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
 
@@ -99,7 +103,7 @@ Status: v0.9 verified, delivered and archived. Phase 10 merged through PR #114. 
 
 ### Pending Todos
 
-Phase 9 is delivered and BND-01–05 are complete. The [milestone audit](milestones/v0.8-MILESTONE-AUDIT.md) records non-blocking traceability, UI, and floor dependency follow-ups. Future product work remains in the [rolling roadmap](references/PRODUCT-ROADMAP.md) and requires its own scope review and delivery prerequisites. Preserve the guard aggregate, Walking Skeleton, denied/unconsumed R9, Pending SEC-01/SEC-04, and the local `act` stop.
+Phase 10 is delivered and the [v0.9 audit](milestones/v0.9-MILESTONE-AUDIT.md) records its remaining traceability and floor dependency notes. Earlier v0.8 follow-ups stay in the [v0.8 audit](milestones/v0.8-MILESTONE-AUDIT.md). Future product work remains in the [rolling roadmap](references/PRODUCT-ROADMAP.md) and requires scope selection and verified delivery prerequisites.
 
 ### Blockers and concerns
 
@@ -179,8 +183,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Stopped at:** Phase 10 delivered, verified milestone archived. No next scope has been activated.
-**Resume file:** .planning/milestones/v0.9-CLOSEOUT.md
+**Reached:** Phase 11 planning is complete and independently checked. Five plans cover all six requirements and decisions; implementation and runtime verification have not started.
+**Resume file:** .planning/phases/11-render-seam-rules-and-generated-tests/
 
 Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
 
@@ -224,4 +228,4 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-After the closeout merges, `$gsd-new-milestone` starts recommendation-first research for the render seam, rules and generated tests. Check the landed Phase 10 receipt and the [milestone start guidance](references/MILESTONE-START-RESEARCH.md) before activating any scope.
+Next command: `bin/planning_health --stage execute --phase 11` — verify the active delivery prerequisite and execution gates before implementation. If clean, run `$gsd-execute-phase 11`. Preserve all listed safety stops; do not start another milestone, publish a tag, release, or deploy.

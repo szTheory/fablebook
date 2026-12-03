@@ -1,12 +1,18 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.9",
-  "phases": [],
+  "milestone": "v0.10 — Render Seam, Rules and Generated Tests",
+  "phases": [
+    {
+      "number": "11",
+      "name": "Render Seam, Rules and Generated Tests",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "$gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "$gsd-progress --next",
+    "label": "Advance to the next step (plan phase 11)",
+    "reason": "Phase 1 of 1 — needs a plan"
   },
-  "updated_at": "2026-12-03T17:25:10.042Z"
+  "updated_at": "2026-12-03T20:42:48.538Z"
 }
