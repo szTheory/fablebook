@@ -30,6 +30,7 @@ defmodule Fablebook.Rules do
     if valid_options?(options) do
       entry
       |> evaluate_situation(globals, options)
+      |> record_unreached_content()
       |> apply_policy(entry, options)
     else
       result([finding(@rule_declared_component_input, :gap, :invalid_options)], nil)
@@ -224,7 +225,11 @@ defmodule Fablebook.Rules do
   defp valid_type_value?(_value, :global), do: true
   defp valid_type_value?(_value, :any), do: true
   defp valid_type_value?(value, {:struct, module}), do: is_struct(value, module)
-  defp valid_type_value?(value, {:fun, arity}), do: is_function(value, arity)
+
+  defp valid_type_value?(value, {:fun, arity}) when is_integer(arity) and arity >= 0,
+    do: is_function(value, arity)
+
+  defp valid_type_value?(_value, {:fun, _arity}), do: false
   defp valid_type_value?(_value, _type), do: false
 
   defp valid_enum_value?(value, opts) do
@@ -460,9 +465,22 @@ defmodule Fablebook.Rules do
       | findings: findings,
         waiver_count: Enum.count(findings, &(&1.status == :waived)),
         policy_errors: policy_errors,
-        verdict: verdict(findings)
+        verdict: evaluation_verdict(findings, result.markup)
     }
   end
+
+  defp record_unreached_content(%{markup: nil} = result) do
+    if Enum.any?(result.findings, &(&1.rule_id == @rule_visible_placeholder_copy)) do
+      result
+    else
+      findings =
+        result.findings ++ [finding(@rule_visible_placeholder_copy, :gap, :render_not_reached)]
+
+      %{result | findings: findings, verdict: evaluation_verdict(findings, nil)}
+    end
+  end
+
+  defp record_unreached_content(result), do: result
 
   defp normalize_waivers([]), do: {[], []}
 
@@ -543,12 +561,21 @@ defmodule Fablebook.Rules do
 
   defp result(findings, markup),
     do: %{
-      verdict: verdict(findings),
+      verdict: evaluation_verdict(findings, markup),
       findings: findings,
       waiver_count: 0,
       policy_errors: [],
       markup: markup
     }
+
+  defp evaluation_verdict(findings, nil) do
+    case verdict(findings) do
+      :pass -> :gap
+      current -> current
+    end
+  end
+
+  defp evaluation_verdict(findings, _markup), do: verdict(findings)
 
   defp verdict(findings) do
     cond do

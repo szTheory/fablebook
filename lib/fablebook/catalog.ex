@@ -21,7 +21,7 @@ defmodule Fablebook.Catalog do
           description: String.t(),
           group: String.t() | nil,
           state: atom() | [atom()] | nil,
-          tags: [String.t()] | nil,
+          tags: term(),
           citations: [%{kind: :persona | :job | :twin, id: String.t()}],
           source: %{file: String.t(), line: pos_integer()} | nil
         }

@@ -131,7 +131,8 @@ defmodule Fablebook.RulesTest do
     result = evaluate(entry)
 
     assert result.verdict == :fail
-    assert [%{rule_id: "required_situation", status: :fail}] = result.findings
+    assert finding(result, "required_situation").status == :fail
+    assert finding(result, "visible_placeholder_copy").status == :gap
     refute Process.get(:rules_scenario_invoked)
   end
 
@@ -305,6 +306,22 @@ defmodule Fablebook.RulesTest do
     assert valid_rule_no_error.verdict == :pass
     assert valid_rule_no_error.waiver_count == 0
     assert finding(valid_rule_no_error, "visible_placeholder_copy").status == :pass
+  end
+
+  test "waiving an early failure does not pass without rendered content evidence" do
+    waiver = %{
+      rule_id: "declared_component_input",
+      scope: {:scenario, "story", "missing_title"},
+      reason: "The fixture records this one invalid declaration for diagnostics."
+    }
+
+    result = evaluate(scenario("missing_title"), %{}, %{waivers: [waiver]})
+
+    assert result.verdict == :gap
+    assert result.markup == nil
+    assert result.waiver_count == 1
+    assert finding(result, "declared_component_input").status == :waived
+    assert finding(result, "declared_component_input").evidence_status == :fail
   end
 
   test "Draft and Waivers never turn unsupported rendering or missing evidence into a pass" do
