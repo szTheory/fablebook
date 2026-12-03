@@ -1,7 +1,7 @@
 # Phase 11: Render Seam, Rules and Generated Tests - Research
 
-**Researched:** 2026-12-03  
-**Domain:** Elixir, Phoenix LiveView rendering, generated ExUnit coverage, rule evaluation, deterministic JSON projections  
+**Researched:** 2026-12-03
+**Domain:** Elixir, Phoenix LiveView rendering, generated ExUnit coverage, rule evaluation, deterministic JSON projections
 **Confidence:** HIGH for repository contracts and architecture; MEDIUM for official Phoenix test API guidance
 
 <user_constraints>
@@ -239,39 +239,39 @@ This call shape is an official API example; confirm imported helpers and local e
 ## Common Pitfalls
 
 ### Pitfall 1: Detached and Canvas rendering diverge
-**What goes wrong:** Canvas accepts generic arity-0 inputs while test/Bundle only handles a fixed operator map, or the arity-1 HEEx function is rejected.  
-**Why it happens:** Current generic arity-0 path lives in `BookLive`; `Render.render/3` has a bespoke operator map branch. [VERIFIED: `lib/fablebook/book_live.ex:949-974`; `lib/fablebook/render.ex:12-36`]  
-**How to avoid:** centralize render dispatch and keep Canvas wrapper/layout metadata separate. Run both forms through independent fixture and existing fixed Bundle.  
+**What goes wrong:** Canvas accepts generic arity-0 inputs while test/Bundle only handles a fixed operator map, or the arity-1 HEEx function is rejected.
+**Why it happens:** Current generic arity-0 path lives in `BookLive`; `Render.render/3` has a bespoke operator map branch. [VERIFIED: `lib/fablebook/book_live.ex:949-974`; `lib/fablebook/render.ex:12-36`]
+**How to avoid:** centralize render dispatch and keep Canvas wrapper/layout metadata separate. Run both forms through independent fixture and existing fixed Bundle.
 **Warning signs:** consumer-specific `case` logic, special-case module checks in `BookLive`, digest generated from a different fragment than displayed.
 
 ### Pitfall 2: Normalization hides authored changes
-**What goes wrong:** Stable digest test passes because meaningful authored fields were stripped together with nonce/CSRF/generated metadata.  
-**Why it happens:** Broad attribute or timestamp filtering confuses authored IDs/date fields with request-generated metadata.  
-**How to avoid:** positive and negative paired tests for each allowlisted request field and meaningful authored ID/reference/date/attr/content. Keep allowlist minimal and exact per D-01.  
+**What goes wrong:** Stable digest test passes because meaningful authored fields were stripped together with nonce/CSRF/generated metadata.
+**Why it happens:** Broad attribute or timestamp filtering confuses authored IDs/date fields with request-generated metadata.
+**How to avoid:** positive and negative paired tests for each allowlisted request field and meaningful authored ID/reference/date/attr/content. Keep allowlist minimal and exact per D-01.
 **Warning signs:** delete-all `id`, `datetime`, or `data-*` logic; digest over original unsanitized request response for only one consumer.
 
 ### Pitfall 3: Rule warnings or Waivers manufacture a pass
-**What goes wrong:** unsupported rendering, missing fixture records or crashes end up categorized as Draft warnings or waived success.  
-**Why it happens:** rule severity and evidence acquisition are collapsed into one boolean.  
-**How to avoid:** represent check status/evidence independently from error-vs-warning; only known eligible rule violations can change severity; exact scoped Waiver matching requires reason. Include wrong-rule and wrong-target negative tests.  
+**What goes wrong:** unsupported rendering, missing fixture records or crashes end up categorized as Draft warnings or waived success.
+**Why it happens:** rule severity and evidence acquisition are collapsed into one boolean.
+**How to avoid:** represent check status/evidence independently from error-vs-warning; only known eligible rule violations can change severity; exact scoped Waiver matching requires reason. Include wrong-rule and wrong-target negative tests.
 **Warning signs:** global `strict: false`, rescue-to-empty-success, Waiver fallback without a rule/target match.
 
 ### Pitfall 4: Generated tests don't prove declaration boundaries
-**What goes wrong:** every generated case exists but does not identify its Scenario, tests no actual citation resolver, or only the happy Dispatcher case executes.  
-**Why it happens:** generator snapshots test count or calls fixture renderer directly.  
-**How to avoid:** run cases from a resolved compiled Book, include identity in each discovered case, and make the test-only source feed the actual citation resolution path. Test explicit earliest errors for missing situation, invalid input/slot and unresolved fixture pointer.  
+**What goes wrong:** every generated case exists but does not identify its Scenario, tests no actual citation resolver, or only the happy Dispatcher case executes.
+**Why it happens:** generator snapshots test count or calls fixture renderer directly.
+**How to avoid:** run cases from a resolved compiled Book, include identity in each discovered case, and make the test-only source feed the actual citation resolution path. Test explicit earliest errors for missing situation, invalid input/slot and unresolved fixture pointer.
 **Warning signs:** `test "all scenarios"`, no assertion or report tying failures to Scenario IDs, fixture source mock bypassing production resolution.
 
 ### Pitfall 5: Manifest determinism is only tested for same input order
-**What goes wrong:** repeated output is stable for one runtime but permuted catalogs change bytes.  
-**Why it happens:** one unsorted list or nested map survives projection.  
-**How to avoid:** permute Stories, Scenarios, components, attrs/slots where ordering is not declaration-semantic; compare full output bytes and verify stale expected files fail. Preserve declared attr line order as ADR 0009 specifies.  
+**What goes wrong:** repeated output is stable for one runtime but permuted catalogs change bytes.
+**Why it happens:** one unsorted list or nested map survives projection.
+**How to avoid:** permute Stories, Scenarios, components, attrs/slots where ordering is not declaration-semantic; compare full output bytes and verify stale expected files fail. Preserve declared attr line order as ADR 0009 specifies.
 **Warning signs:** relying solely on `JSON.encode!` over map/struct values or snapshot tests that compare decoded objects only.
 
 ### Pitfall 6: Independent fixture doesn't exercise adopter boundary
-**What goes wrong:** implementation passes only because it uses OperatorHost Book conventions or controller-specific session values.  
-**Why it happens:** tests extend existing Dispatcher fixtures instead of authoring a small separate Phoenix component and endpoint.  
-**How to avoid:** independent Book/Story/component/endpoint, both authored Scenario forms, test-only citation records, and isolated mount helper. Keep Dispatcher as regression only.  
+**What goes wrong:** implementation passes only because it uses OperatorHost Book conventions or controller-specific session values.
+**Why it happens:** tests extend existing Dispatcher fixtures instead of authoring a small separate Phoenix component and endpoint.
+**How to avoid:** independent Book/Story/component/endpoint, both authored Scenario forms, test-only citation records, and isolated mount helper. Keep Dispatcher as regression only.
 **Warning signs:** new tests reference only `OperatorHost.Book.DispatcherRecovery` or Fablebook's operator rendering module.
 
 ## Code Examples
@@ -423,5 +423,5 @@ No source was used as an authority for deterministic map ordering; byte determin
 - Pitfalls: HIGH — current render dispatch and fixed Bundle tests demonstrate the main divergence and regression risks.
 - External API details: MEDIUM — official Phoenix LiveView documentation verified the function-component and isolated-mount contracts.
 
-**Research date:** 2026-12-03  
+**Research date:** 2026-12-03
 **Valid until:** 2027-01-02 for stable local architecture; recheck Phoenix docs if the supported library floor changes.
