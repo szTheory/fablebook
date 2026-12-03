@@ -104,4 +104,111 @@ defmodule Fablebook.CatalogTest do
     assert {:error, %Error{type: :invalid_attrs}} = Catalog.build(CatalogFixtures.InvalidBook)
     assert {:error, %Error{type: :invalid_attrs}} = Catalog.build("not a module")
   end
+
+  test "compiled Story and Scenario declarations retain metadata and source locations" do
+    assert {:ok, catalog} = Catalog.build(Fablebook.CatalogTest.MetadataBook)
+    story = hd(catalog.stories)
+    scenario = hd(story.scenarios)
+
+    assert story.controls == %{density: [:compact, :comfortable]}
+    assert story.waiver == %{reason: "Retained as Story declaration metadata."}
+    assert %{file: story_file, line: story_line} = story.source
+    assert is_binary(story_file)
+    assert is_integer(story_line) and story_line > 0
+
+    assert scenario.state == :intl
+    assert scenario.tags == ["source-backed", "important"]
+
+    assert scenario.citations == [
+             %{kind: :persona, id: "ops-lead"},
+             %{kind: :job, id: "JOB-01"},
+             %{kind: :job, id: "JOB-02"},
+             %{kind: :twin, id: "fr-dispatch"}
+           ]
+
+    assert %{file: scenario_file, line: scenario_line} = scenario.source
+    assert scenario_file == story_file
+    assert is_integer(scenario_line) and scenario_line > story_line
+
+    assert function_exported?(Catalog, :relative_source, 2)
+    root = File.cwd!()
+
+    assert {:ok, %{file: "test/fablebook/catalog_test.exs", line: ^story_line}} =
+             apply(Catalog, :relative_source, [story, root])
+
+    assert {:ok, %{file: "test/fablebook/catalog_test.exs", line: ^scenario_line}} =
+             apply(Catalog, :relative_source, [scenario, root])
+  end
+
+  test "source provenance stays the same under distinct compile roots and rejects unsafe paths" do
+    assert function_exported?(Catalog, :relative_source, 2)
+
+    root_a = Path.expand("/tmp/catalog-root-a")
+    root_b = Path.expand("/tmp/catalog-root-b")
+    story_a = %{source: %{file: Path.join(root_a, "lib/demo/story.ex"), line: 7}}
+    story_b = %{source: %{file: Path.join(root_b, "lib/demo/story.ex"), line: 7}}
+
+    assert {:ok, %{file: "lib/demo/story.ex", line: 7}} =
+             apply(Catalog, :relative_source, [story_a, root_a])
+
+    assert apply(Catalog, :relative_source, [story_a, root_a]) ==
+             apply(Catalog, :relative_source, [story_b, root_b])
+
+    for {row, root} <- [
+          {%{}, root_a},
+          {%{source: %{file: Path.join("/tmp", "outside.ex"), line: 3}}, root_a},
+          {%{source: %{file: Path.join(root_a, "../outside.ex"), line: 3}}, root_a},
+          {%{source: %{file: "lib/demo/story.ex", line: 3}}, root_a},
+          {%{source: %{file: Path.join(root_a, "lib/demo/story.ex"), line: 0}}, root_a}
+        ] do
+      assert {:error, %Error{type: :evidence_missing} = error} =
+               apply(Catalog, :relative_source, [row, root])
+
+      refute error.message =~ root_a
+      refute inspect(error.details) =~ root_a
+    end
+  end
+end
+
+defmodule Fablebook.CatalogTest.MetadataSubject do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  attr :label, :string, default: "Metadata fixture"
+  def render(assigns), do: ~H"<span>{@label}</span>"
+end
+
+defmodule Fablebook.CatalogTest.MetadataBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "metadata_fixture",
+      title: "Metadata fixture",
+      description: "Compiled Story metadata fixture.",
+      path: "/admin/dev/fablebook",
+      story_modules: [Fablebook.CatalogTest.MetadataBook.AuthoredStory]
+    }
+  end
+end
+
+defmodule Fablebook.CatalogTest.MetadataBook.AuthoredStory do
+  @moduledoc false
+
+  use Fablebook.Story,
+    subject: &Fablebook.CatalogTest.MetadataSubject.render/1,
+    tier: :screen,
+    controls: %{density: [:compact, :comfortable]},
+    waiver: %{reason: "Retained as Story declaration metadata."}
+
+  @scenario title: "Metadata state",
+            desc: "The authored metadata fixture has a stable situation.",
+            persona: "ops-lead",
+            job: ["JOB-01", "JOB-02"],
+            twin: "fr-dispatch",
+            state: :intl,
+            group: "Metadata",
+            tags: ["source-backed", "important"]
+  def default, do: %{attrs: %{label: "Metadata fixture"}}
 end

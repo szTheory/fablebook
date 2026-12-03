@@ -19,13 +19,22 @@ defmodule Fablebook.Catalog do
           story_id: String.t(),
           title: String.t(),
           description: String.t(),
-          group: String.t() | nil
+          group: String.t() | nil,
+          state: atom() | [atom()] | nil,
+          tags: [String.t()] | nil,
+          citations: [%{kind: :persona | :job | :twin, id: String.t()}],
+          source: %{file: String.t(), line: pos_integer()} | nil
         }
 
   @type story :: %{
           id: String.t(),
           module: module(),
           title: String.t(),
+          subject: map(),
+          tier: atom(),
+          controls: map() | keyword() | nil,
+          waiver: map() | nil,
+          source: %{file: String.t(), line: pos_integer()} | nil,
           scenarios: [scenario()],
           scenario_groups: [{String.t() | nil, [scenario()]}]
         }
@@ -264,6 +273,50 @@ defmodule Fablebook.Catalog do
   @spec resolve_book(catalog(), String.t()) :: {:ok, map()} | :error
   def resolve_book(%{book: %{id: id} = book}, id) when is_binary(id), do: {:ok, book}
   def resolve_book(_catalog, _id), do: :error
+
+  @doc "Returns a checked project-relative source location for a compiled Story or Scenario row."
+  @spec relative_source(story() | scenario(), String.t()) ::
+          {:ok, %{file: String.t(), line: pos_integer()}} | {:error, Error.t()}
+  def relative_source(%{source: %{file: file, line: line}}, project_root)
+      when is_binary(file) and is_integer(line) and line > 0 and is_binary(project_root) do
+    with true <- unambiguous_absolute_path?(file),
+         true <- String.trim(project_root) != "" and Path.type(project_root) == :absolute,
+         root <- Path.expand(project_root),
+         source <- Path.expand(file),
+         relative <- Path.relative_to(source, root),
+         true <- contained_relative_path?(relative) do
+      {:ok, %{file: relative, line: line}}
+    else
+      _ -> missing_source()
+    end
+  rescue
+    _ -> missing_source()
+  end
+
+  def relative_source(_row, _project_root), do: missing_source()
+
+  defp unambiguous_absolute_path?(path) do
+    Path.type(path) == :absolute and not String.contains?(path, <<0>>) and
+      path
+      |> String.split(~r{[\\/]+}, trim: true)
+      |> Enum.all?(&(&1 not in [".", ".."]))
+  end
+
+  defp contained_relative_path?(relative) do
+    Path.type(relative) == :relative and relative not in ["", "."] and
+      relative
+      |> String.split(~r{[\\/]+}, trim: true)
+      |> Enum.all?(&(&1 not in [".", ".."]))
+  end
+
+  defp missing_source do
+    {:error,
+     Error.new(
+       :evidence_missing,
+       "Compiled source provenance is missing or outside the project root",
+       %{kind: :source}
+     )}
+  end
 
   defp book_declaration(book_module) do
     with {:module, ^book_module} <- :code.ensure_loaded(book_module),
@@ -685,6 +738,9 @@ defmodule Fablebook.Catalog do
          title: humanize(id),
          subject: subject,
          tier: tier,
+         controls: Map.get(metadata, :controls),
+         waiver: Map.get(metadata, :waiver),
+         source: Map.get(metadata, :source),
          scenarios: entries,
          scenario_groups: group_scenarios(entries)
        }}
@@ -722,7 +778,7 @@ defmodule Fablebook.Catalog do
          story_id,
          subject,
          tier,
-         %{function: function, arity: arity, metadata: metadata}
+         %{function: function, arity: arity, metadata: metadata} = scenario
        )
        when is_atom(function) and arity in [0, 1] and is_map(metadata) do
     title = Map.get(metadata, :title, Map.get(metadata, :desc))
@@ -741,7 +797,11 @@ defmodule Fablebook.Catalog do
          story_id: story_id,
          title: title,
          description: description,
-         group: if(is_atom(group), do: Atom.to_string(group), else: group)
+         group: if(is_atom(group), do: Atom.to_string(group), else: group),
+         state: Map.get(metadata, :state),
+         tags: Map.get(metadata, :tags),
+         citations: scenario_citations(metadata),
+         source: Map.get(scenario, :source)
        }}
     else
       :error
@@ -749,6 +809,19 @@ defmodule Fablebook.Catalog do
   end
 
   defp build_scenario(_module, _story_id, _subject, _tier, _scenario), do: :error
+
+  defp scenario_citations(metadata) do
+    Enum.flat_map([:persona, :job, :twin], fn kind ->
+      metadata
+      |> Map.get(kind)
+      |> citation_ids()
+      |> Enum.map(&%{kind: kind, id: &1})
+    end)
+  end
+
+  defp citation_ids(id) when is_binary(id), do: [id]
+  defp citation_ids(ids) when is_list(ids), do: Enum.filter(ids, &is_binary/1)
+  defp citation_ids(_value), do: []
 
   defp valid_scenario?(module, function, arity, title, description, group) do
     is_binary(title) and is_binary(description) and description != "" and
