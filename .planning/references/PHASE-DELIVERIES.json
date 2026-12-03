@@ -90,6 +90,16 @@
       "reviewed_head": "d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2",
       "merge_commit": "941e670c60bfcffbd084e2ecc228b37e159365b1",
       "ci_run": "https://github.com/szTheory/fablebook/actions/runs/46686867353"
+    },
+    {
+      "milestone": "v0.9",
+      "milestone_key": "story-model",
+      "phase": "10",
+      "status": "merged",
+      "pr": 114,
+      "reviewed_head": "68042c6a1179b304ac4772473679eefbd8129785",
+      "merge_commit": "980e364f15a88bbcaa2acb7ecb5b00bacd410e15",
+      "ci_run": "https://github.com/szTheory/fablebook/actions/runs/47158462291"
     }
   ]
 }

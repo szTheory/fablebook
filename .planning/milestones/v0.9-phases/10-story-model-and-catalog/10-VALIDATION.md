@@ -1,8 +1,8 @@
 ---
 phase: "10"
 slug: "story-model-and-catalog"
-status: in_progress
-nyquist_compliant: false
+status: validated
+nyquist_compliant: true
 wave_0_complete: false
 created: "2026-12-01"
 ---
@@ -81,4 +81,8 @@ Commands and ownership match the current five plans. “Created by task” means
 - [ ] Focused feedback latency is measured; no watch-mode commands are used.
 - [ ] Set `nyquist_compliant: true` only after required automated and manual evidence is complete.
 
-**Approval:** pending
+**Approval:** Complete for the validated scope. Current Chrome observations and recorded owner acceptance close the remaining manual item.
+
+## Final validation — 2026-12-03
+
+The latest [browser review](10-BROWSER-REVIEW.md) covers state selection, ordered steps, direct links, responsive reflow and the keyboard and fallback observations that were open in the earlier report. The owner accepted the presentation in [UAT](10-UAT.md). Core and floor host suites passed on the candidate and [hosted CI](https://github.com/szTheory/fablebook/actions/runs/47158462291). The [canary dispatch](https://github.com/szTheory/fablebook/actions/runs/47158479608) passed on the same head. The earlier sign-off list is retained as historical evidence. The verification report maps the implemented requirements and plan tasks.

@@ -1,5 +1,17 @@
 # Milestone history
 
+## v0.9 Story Model and Catalog (Shipped: 2026-12-03)
+
+**Phases completed:** Phase 10, five plans and 15 tasks. All scoped requirements passed. No new verification override was needed.
+
+- Authors can compile typed Stories and inspect deterministic Scenarios by stable URL. The Catalog reloads with changes and shows only declared values for components without Stories.
+- The owner accepted the focused Dispatcher Screen with selectable states and the ordered Dispatcher recovery Journey with two rendered steps and three explicit preview gaps.
+- The operator Canvas and fixed bundle retain their parity and development-only boundary. Both supported CI lanes and the LiveView canary passed on the reviewed head of [PR #114](https://github.com/szTheory/fablebook/pull/114).
+
+[Closeout](milestones/v0.9-CLOSEOUT.md) · [archive](milestones/v0.9-ROADMAP.md) · [requirements](milestones/v0.9-REQUIREMENTS.md) · [audit](milestones/v0.9-MILESTONE-AUDIT.md)
+
+---
+
 ## v0.8 Fixed Logistify Scenario Bundle (Shipped: 2026-12-01)
 
 **Phases completed:** Phase 9 (1 phase, 3 plans, 7 tasks)
