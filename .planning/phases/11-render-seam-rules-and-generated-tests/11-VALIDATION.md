@@ -17,38 +17,47 @@ created: "2026-12-03"
 |----------|-------|
 | **Framework** | ExUnit with Phoenix.LiveViewTest / Phoenix.ConnTest |
 | **Config file** | `mix.exs` aliases; `hosts/operator/test/test_helper.exs` |
-| **Quick run command** | `mix test test/fablebook/render_test.exs` (created by the render plan) |
-| **Full suite command** | `env MIX_ENV=test bin/lane core mix ci`; `env MIX_ENV=test bin/lane floor test --warnings-as-errors --include prod_guard` |
-| **Estimated runtime** | ~900 seconds for both full lanes run serially; hosted core and floor jobs run concurrently |
+| **Quick run command** | `bin/lane core test test/fablebook/render_test.exs --warnings-as-errors` (created by the render plan) |
+| **Full suite commands** | See the final delivery gate below. |
+| **Estimated runtime** | ~900 seconds for both full root lanes run serially, plus the host production verifier. Hosted core and floor jobs run concurrently. |
 
 ## Sampling Rate
 
-- **After every task commit:** Run the focused ExUnit module for the changed boundary.
-- **After every plan wave:** Run the relevant core/host integration checks; run both full lanes at the phase delivery gate.
-- **Before `$gsd-verify-work`:** Both supported lanes and the focused inner Canvas check must be green.
-- **Max feedback latency:** 600 seconds for focused checks; full two-lane feedback is approximately 900 seconds serially.
+- **After every implementation task:** Run its focused check for the changed boundary, targeting 30 seconds or less with a warm build. Record actual timing when setup or compilation makes a run slower.
+- **After every plan wave:** Run the relevant focused core and host integration checks.
+- **After implementation and focused verification:** Run the final gate in 11-05-03, then obtain the required hosted receipts through shipping.
 
 ## Per-Task Verification Map
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 11-01-01 | 01 | 1 | RENDER-01 | T-11-01 | Only compiled data/functions render; unsupported subjects stay typed non-passing outcomes | unit/property | `mix test test/fablebook/render_test.exs` | ❌ W0 | ⬜ pending |
-| 11-02-01 | 02 | 2 | TEST-01 | — | Generated cases enumerate resolved compiled Scenarios; no request-derived module or atom lookup | unit/integration | `mix test test/fablebook/testing_test.exs` | ❌ W0 | ⬜ pending |
-| 11-02-02 | 02 | 2 | TEST-02 | T-11-01 | Isolated mount exercises a fixed independent endpoint/component fixture | LiveView integration | `cd hosts/operator && mix test test/scenario_fixture_test.exs` | ❌ W0 | ⬜ pending |
-| 11-03-01 | 03 | 2 | RULE-01 | T-11-02 | Waivers match exact rule and target; missing evidence, crashes and unsupported render remain non-passing | unit/property | `mix test test/fablebook/rules_test.exs` | ❌ W0 | ⬜ pending |
-| 11-04-01 | 04 | 3 | MANIFEST-01 | T-11-03 | Manifest emits relative paths and stable metadata only; no timestamps or absolute paths | unit/property | `mix test test/fablebook/manifest_test.exs` | ❌ W0 | ⬜ pending |
-| 11-05-01 | 05 | 4 | REG-01 | T-11-04 | Canvas/Story remain development/test only; fixed Bundle stays sanitized and deterministic | host integration | `cd hosts/operator && mix test test/catalog_ui_test.exs test/bundle_test.exs` | ✅ | ⬜ pending |
+| 11-01-01 | 01 | 1 | RENDER-01, REG-01 | T-11-01 | Compiled Scenario reaches the shared renderer through Canvas and detached use | Unit and host | `bin/lane core test test/fablebook/render_test.exs --warnings-as-errors` | Created in task | Pending |
+| 11-01-02 | 01 | 1 | RENDER-01 | T-11-01, T-11-02 | Both authored forms render with typed evidence gaps and digest-sensitive authored content | Unit | `bin/lane core test test/fablebook/render_test.exs test/fablebook/story_test.exs --warnings-as-errors` | Created by 11-01-01 | Pending |
+| 11-01-03 | 01 | 1 | REG-01 | — | Direct Screen and separate Journey preserve authored states and visible gaps | Host integration | `cd hosts/operator && env -u FABLEBOOK_FLOOR MIX_ENV=test mix test test/catalog_ui_test.exs test/catalog_reload_test.exs test/operator_host_test.exs --warnings-as-errors` | Existing | Pending |
+| 11-02-01 | 02 | 2 | TEST-01, MANIFEST-01 | T-11-04 | Catalog preserves stable identity and scoped relative provenance | Unit | `bin/lane core test test/fablebook/catalog_test.exs --warnings-as-errors` | Existing | Pending |
+| 11-02-02 | 02 | 2 | RULE-01, TEST-01 | T-11-05 | Rule evaluation distinguishes invalid declarations, missing authority and broken citations | Unit | `bin/lane core test test/fablebook/rules_test.exs --warnings-as-errors` | Created in task | Pending |
+| 11-02-03 | 02 | 2 | RULE-01 | T-11-03 | Draft and scoped Waivers keep evidence failures non-passing | Unit | `bin/lane core test test/fablebook/rules_test.exs --warnings-as-errors` | Created by 11-02-02 | Pending |
+| 11-03-01 | 03 | 3 | TEST-01, RULE-01 | T-11-07 | Actual ExUnit registrations match compiled Scenario identity and negative controls | ExUnit discovery | `bin/lane core test test/fablebook/testing_test.exs --warnings-as-errors` | Created in task | Pending |
+| 11-03-02 | 03 | 3 | TEST-01, TEST-02, RULE-01 | T-11-06 | Independent fixture proves isolated mounting, raw mount outcomes and citation resolution | LiveView integration | `cd hosts/operator && env -u FABLEBOOK_FLOOR MIX_ENV=test mix test test/scenario_fixture_test.exs --trace --warnings-as-errors` | Created in task | Pending |
+| 11-03-03 | 03 | 3 | TEST-01, TEST-02 | T-11-07 | Existing core and floor host steps include the new fixture | Workflow diff and lane binding | `git diff --check origin/main -- .github/workflows/ci.yml` plus the two-step count in the plan | Existing workflow | Pending |
+| 11-04-01 | 04 | 3 | MANIFEST-01 | T-11-08 | Projection emits stable bytes and relative provenance | Unit | `bin/lane core test test/fablebook/manifest_test.exs --warnings-as-errors` | Created in task | Pending |
+| 11-04-02 | 04 | 3 | MANIFEST-01, REG-01 | T-11-09 | Fixed operator Manifest drift detects stale, missing and mixed output | Unit and host CLI | `cd hosts/operator && env MIX_ENV=test mix fablebook.manifest --check` | Created in task | Pending |
+| 11-05-01 | 05 | 4 | REG-01, MANIFEST-01, TEST-01, RENDER-01 | T-11-10 | Fixed Bundle keeps sanitized deterministic output and shares compiled identity and provenance | Host integration | `cd hosts/operator && env -u FABLEBOOK_FLOOR MIX_ENV=test mix test test/bundle_test.exs --warnings-as-errors` | Existing | Pending |
+| 11-05-02 | 05 | 4 | REG-01 | — | Task checks both real inner Canvas states and records evidence on the served revision | Receipt check and browser observation | `test -s .planning/phases/11-render-seam-rules-and-generated-tests/11-INNER-CANVAS.md` | Created in task | Pending |
 
-*Plan/wave assignments are provisional inputs to the planner. Keep the final rows synchronized with accepted PLAN.md tasks; do not add tests only for this table.*
+Each row names its primary focused check. Execute the additional checks and both pinned lane versions specified by the owning plan.
 
-## Wave 0 Requirements
+## Final Delivery Gate
 
-- [ ] `test/fablebook/render_test.exs` — arity-0/arity-1 detached rendering, typed unsupported results, and normalization allowlist.
-- [ ] `test/fablebook/testing_test.exs` — per-Scenario generated-test enumeration and earliest failure boundaries.
-- [ ] `hosts/operator/test/scenario_fixture_test.exs` — independent component/endpoint fixture, citation source and isolated mount.
-- [ ] `test/fablebook/rules_test.exs` — strict/Draft/Waiver scope, reasons/counts, zero-Waiver valid fixture and non-passing evidence gaps.
-- [ ] `test/fablebook/manifest_test.exs` — canonical shapes, permuted input byte equality and stale-output rejection.
-- [ ] Bind the existing browser tooling to the real Canvas inner surface without adding a browser dependency or a visual baseline.
+| Task ID | Plan | Wave | Requirement | Threat Ref | Verification | Status |
+|---------|------|------|-------------|------------|--------------|--------|
+| 11-05-03 | 05 | 4 | REG-01 | T-11-11 | `bin/verify_operator_host_prod` followed by `env MIX_ENV=test bin/lane core mix ci` and `env MIX_ENV=test bin/lane floor test --warnings-as-errors --include prod_guard`. Shipping obtains green required hosted checks on the exact reviewed PR revision before merge. | Pending |
+
+Run this gate after all implementation, focused tests and the inner Canvas observation. The full root lanes are expected to take roughly 900 seconds serially and run in the background. The local `act` no-retry stop remains in force.
+
+## Test Scaffolding
+
+The owning test-first tasks create the new render, rules, generated-case, fixture and Manifest test files before implementing their assertions' subject. The browser task uses the existing tooling and creates the receipt checked by its automated command.
 
 ## Manual-Only Verifications
 
@@ -58,11 +67,10 @@ created: "2026-12-03"
 
 ## Validation Sign-Off
 
-- [ ] All tasks have automated verification or an explicit Wave 0 dependency.
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verification.
-- [ ] Wave 0 covers each missing test path before its owning plan's implementation.
-- [ ] No watch-mode flags.
-- [ ] Feedback latency remains bounded for focused checks; full core/floor suites run at the phase gate.
-- [ ] `nyquist_compliant: true` set after validating the final PLAN.md coverage.
+- [x] All 14 tasks map to their plan, wave and an automated check.
+- [x] All implementation tasks have focused automated verification and no watch-mode flags.
+- [x] New test files have explicit creation steps in their owning test-first tasks.
+- [x] The full lanes and production verifier run only at the final delivery gate.
+- [ ] Record executed results and observed timings in the owning evidence artifacts.
 
-**Approval:** pending plan validation
+**Approval:** ready for independent plan recheck
