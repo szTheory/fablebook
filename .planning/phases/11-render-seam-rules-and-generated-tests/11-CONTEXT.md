@@ -56,6 +56,7 @@ Make one compiled Scenario usable by the real host Canvas, generated ExUnit cove
 - `docs/adr/0009-manifest-no-mcp-no-plugin-api.md` — Manifest file shapes and exclusions.
 - `docs/adr/0010-llm-context-bundle.md` — fixed Bundle serialization, redaction and locality.
 - `docs/adr/0014-testing-strategy.md` — generated tests and isolated mounting contract.
+- `docs/adr/0028-operator-liveview-test-client.md` — host-only LiveView test client and dependency boundary.
 - `docs/adr/0021-delivery-rules.md` — task/plan limits, CI and PR delivery rules.
 - `docs/adr/0022-static-export-v1x.md` — renderer API and render/digest contract.
 - `docs/adr/0024-strict-by-default-with-waivers.md` — rule strictness, Draft and scoped Waiver contract.
