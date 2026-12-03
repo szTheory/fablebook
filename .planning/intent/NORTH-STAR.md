@@ -4,6 +4,14 @@
 
 The owner keeps using phoenix_storybook until Fablebook clears `CLEARANCE.md`. That means there is no pressure to ship anything mediocre. Speed comes from small phases, never from weaker gates. (INT-20261028-04)
 
+## From a brand brief to a tested interface
+
+Given a business name, brand book and industry, Fablebook should give an AI the context and tools to develop an on-brand Phoenix LiveView interface with a small team. Start with evidence about the business and users. Draft personas, jobs, Journeys and user-facing vocabulary, mark assumptions, and let people resolve the decisions that require their knowledge or taste. [Owner direction](sources/2026-12-02-07-brand-brief-to-verified-ui.md)
+
+Use those records to design the Screens and the Areas, Patterns and Primitives they share. Run the real host and capture the happy, error and boundary states that matter to the job. Collect screenshots, accessible structure, behavior and performance evidence. Use repeatable checks to catch missing states, unclear onboarding or actions, inconsistent terms, visual and accessibility defects, and regressions. Feed the findings back into the product vocabulary, jobs, Journeys and design system. [Journey and evidence direction](sources/2026-12-02-04-screen-navigation-and-journey-coverage.md) · [Review and tooling direction](sources/2026-12-02-05-journey-review-and-ai-context.md)
+
+The Book, CLI and tests should use the same source records. An agent should be able to propose a scoped change, render and check it, and bring the owner the remaining decisions with concrete evidence. Progress means fewer repeated prompts to enumerate states or catch routine defects, with credible coverage, faithful rendering and human review of design decisions. Compare those touchpoints with the owner's Phoenix Storybook experience in Accrue when planning dogfood. [Accrue research](../research/2026-12-02-accrue-storybook-workflow.md) · [Roadmap](../references/PRODUCT-ROADMAP.md#recommended-quality-loop-for-ui-slices)
+
 ## Non-negotiables
 
 1. **The quality bar is never compromised.** If a phase can't meet its gates, it splits. A gate is lowered only by an owner-signed decision that cites an INT id.

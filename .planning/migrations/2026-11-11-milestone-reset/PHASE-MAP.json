@@ -7,7 +7,7 @@
       "milestone_name": "First inspectable Book",
       "phase": 8,
       "name": "First inspectable Book and local host path",
-      "status": "active",
+      "status": "delivered",
       "gate_exception": "first-inspectable-book-v0.7",
       "depends_on": [
         "legacy:01.1.1.1",
@@ -18,9 +18,9 @@
       "legacy_phase": "3",
       "milestone_key": "story-model",
       "milestone_name": "Story model and render seam",
-      "phase": 1,
+      "phase": 10,
       "name": "Story model and catalog",
-      "status": "future-pending",
+      "status": "active",
       "depends_on": [
         "first-inspectable-book:8"
       ]
@@ -33,7 +33,7 @@
       "name": "Render seam, rules engine and generated tests",
       "status": "future-pending",
       "depends_on": [
-        "story-model:1"
+        "story-model:10"
       ]
     },
     {
@@ -412,7 +412,7 @@
       "milestone_name": "Fixed Logistify Scenario Bundle",
       "phase": 9,
       "name": "Generate the fixed Scenario bundle",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "first-inspectable-book:8"
       ]

@@ -126,8 +126,65 @@
     if (frame.contentDocument?.readyState === "complete") handleFrameLoad();
   }
 
+  const navigationToggle = document.getElementById("catalog-navigation-toggle");
+  const navigation = document.getElementById("catalog-navigation");
+
+  if (navigationToggle && navigation) {
+    const mobileViewport = window.matchMedia("(max-width: 767px)");
+    const collapseNavigation = (restoreFocus) => {
+      if (restoreFocus) navigationToggle.focus({ preventScroll: true });
+      navigationToggle.setAttribute("aria-expanded", "false");
+    };
+
+    navigationToggle.addEventListener("click", () => {
+      const expanded = navigationToggle.getAttribute("aria-expanded") === "true";
+      navigationToggle.setAttribute("aria-expanded", String(!expanded));
+    });
+
+    navigation.parentElement.addEventListener("click", (event) => {
+      if (!mobileViewport.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+
+      if (
+        navigationToggle.getAttribute("aria-expanded") === "true" &&
+        event.target instanceof Element &&
+        event.target.closest("a[href]")
+      ) {
+        collapseNavigation(true);
+      }
+    });
+
+    mobileViewport.addEventListener("change", ({ matches }) => {
+      if (matches) collapseNavigation(navigation.contains(document.activeElement));
+    });
+
+    navigationToggle.hidden = false;
+  }
+
   const canvasScreen = document.querySelector("#canvas-screen");
   const hooks = {
+    FablebookJourneySteps: {
+      mounted() {
+        this.revealStep();
+      },
+      updated() {
+        this.revealStep();
+      },
+      revealStep() {
+        const id = this.el.dataset.selectedStep;
+        if (id === this.previousStep) return;
+        this.previousStep = id;
+        if (!id || window.location.hash) return;
+
+        requestAnimationFrame(() => {
+          const step = document.getElementById(id);
+          if (!step || !this.el.contains(step)) return;
+          step.scrollIntoView({ block: "start" });
+          step.querySelector("h3")?.focus({ preventScroll: true });
+        });
+      }
+    },
     FablebookCanvas: {
       mounted() {
         const screen = this.el.dataset.screen;

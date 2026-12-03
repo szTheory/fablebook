@@ -14,9 +14,21 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Design canon milestone / local slot 4 input (legacy Phase 17):** Before planning or implementing the Logistify brand canon and its three Books, read `.planning/references/logistify-brand-intake.md` (`INT-20261110-08`). Brand sourcebooks are now reproducible from the public repositories and exact commits in `brand_sources.lock.json` (`INT-20261121-01`); this does not apply them as Fablebook canon or resolve reuse rights, font/artwork rights, or name clearance.
 
+**Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
+
 ## Last Completed Milestone: v0.8 Fixed Logistify Scenario Bundle
 
 v0.8 closed on 2026-12-01 as a bounded development milestone. Phase 9 delivered one deterministic, source-cited bundle for “A failed shipment,” sharing the renderer with the host Canvas and keeping its command and Book out of production. All five scoped requirements passed; phase verification passed 8/8 must-haves, Nyquist validation is compliant, and the audit records 1/1 phase, 1/1 integration and 3/3 end-to-end flows. The audit remains `tech_debt` for plan-summary traceability metadata, three source-only UI advisories, and medium advisories on the existing floor pins. PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` passed exact-head hosted CI [46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353) and merged as `941e670c60bfcffbd084e2ecc228b37e159365b1`; post-merge main CI [46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. Archive closeout PR [#112](https://github.com/szTheory/fablebook/pull/112), final head `f5c586597a87bdfb81a156d89008808fa59b1c7a`, passed exact-head CI [46702713146](https://github.com/szTheory/fablebook/actions/runs/46702713146), merged as `1d2916f64089636d0ad190796443d0ee4382a1d6`, and passed post-merge main CI [46705515722](https://github.com/szTheory/fablebook/actions/runs/46705515722). The annotated `v0.8` tag points to the closeout merge locally and was not pushed. No dependency pins, package release, deployment, or remote artifact publishing were included. See the [v0.8 archive](milestones/v0.8-ROADMAP.md), [requirements](milestones/v0.8-REQUIREMENTS.md), [audit](milestones/v0.8-MILESTONE-AUDIT.md), [phase evidence](milestones/v0.8-phases/), and [closeout receipt](milestones/v0.8-CLOSEOUT.md).
+
+## Current Milestone: v0.9 Story Model and Catalog
+
+**Goal:** Extend the compiled Story model and Catalog so Phoenix developers can declare and inspect typed component Scenarios through the existing local Book without losing its working navigation, Canvas, or fixed bundle path.
+
+**Target features:**
+- Compile-time Story subject/tier declarations and a deterministic catalog with stable Scenario identity, grouped URLs, dev/test parity, and add/delete refresh after host reload.
+- Book component inventory with honest Unstoried entries, declared-value-only defaults, and a `ComponentInfo` adapter that degrades to manual controls when reflection fails.
+- Tier and subject validation, actionable typed errors, privacy-safe telemetry, and measurable catalog performance across the authorized core/floor lanes plus the existing LiveView canary contract.
+- Regression coverage for the delivered Book/Journey/Scenario navigation, Canvas/bundle renderer parity and production exclusion; keep the Phoenix >=1.8.17 security floor.
 
 ## Previous Milestone: v0.7 First Inspectable Book
 
@@ -32,11 +44,13 @@ v0.5 closed locally on 2026-11-19 as a bounded evidence milestone. Phase 6 deliv
 
 ## Milestone State
 
-No milestone is currently active or selected. v0.8 is archived; future work remains directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md) until its prerequisites pass and the owner selects a bounded scope.
+Milestone v0.9 Story Model and Catalog is selected for global Phase 10. Its typed prerequisite, the first inspectable Book delivered in Phase 8, is satisfied. See [STATE.md](STATE.md) for current delivery status and the [rolling product roadmap](references/PRODUCT-ROADMAP.md) for future scope.
 
 ## Current State
 
-v0.8 delivers the fixed operator Scenario bundle from the compiled catalog. Its Markdown and JSON artifacts include the situation, Contract, sanitized markup and pinned citations; both Canvas and bundle use the shared renderer. Generation is local to development/test, deterministic for identical inputs, and excluded from production. No browser check, publication, package release or deployment was part of the scope. The audit records all five requirements, the phase, integration and three expected flows as satisfied, with non-blocking traceability, UI and floor dependency debt; see the [v0.8 closeout receipt](milestones/v0.8-CLOSEOUT.md). The guard aggregate remains open, `walking-skeleton` remains blocked, R9 remains denied and unconsumed, and SEC-01/SEC-04 remain Pending.
+The Phase 10 candidate implements the Story model, Catalog, and revised Book, Journeys and Screen navigation. Local operator-host tests and browser checks passed. Owner visual acceptance and hosted receipts for the latest changes remain pending. The guard aggregate remains open, Walking Skeleton remains blocked, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01/SEC-04 remain Pending, and the local `act` stop remains in force.
+
+v0.8 delivered the fixed operator Scenario bundle from the compiled catalog. Its Markdown and JSON artifacts include the situation, Contract, sanitized markup and pinned citations; both Canvas and bundle use the shared renderer. Generation is local to development/test, deterministic for identical inputs, and excluded from production. No browser check, publication, package release or deployment was part of the scope. The audit records all five requirements, the phase, integration and three expected flows as satisfied, with non-blocking traceability, UI and floor dependency debt; see the [v0.8 closeout receipt](milestones/v0.8-CLOSEOUT.md).
 
 v0.7 delivered the first inspectable Book: a fixed, source-cited Logistify operator flow in the local catalog and real host Canvas, with illustrative records/actions and no backend or external writes. Its one milestone exception has expired. The dormant LLM-agent CLI/API idea remains unselected. See the [v0.7 closeout receipt](milestones/v0.7-CLOSEOUT.md).
 
@@ -126,7 +140,7 @@ The lists below summarize the wider v1 product vision; they are not a live progr
 
 ### Active
 
-The v0.8 BND-01–05 requirements are validated and archived in [v0.8 requirements](milestones/v0.8-REQUIREMENTS.md). The remaining entries below record the wider v1.0 commitments; the next milestone is not selected.
+The v0.8 BND-01–05 requirements are validated and archived in [v0.8 requirements](milestones/v0.8-REQUIREMENTS.md). The remaining entries below record the wider v1.0 commitments. The owner selected the Story Model and Catalog increment; its scoped acceptance is being defined from these commitments and the current checkout evidence.
 
 **CORE: story model and catalog**
 - [ ] **CORE-01** Authors declare stories as compiled `.ex` modules in `storybook/` (dev/test `elixirc_paths` only) with `use Fablebook.Story, subject:, tier:`. The macro injects at most 20 lines. (ADR 0001, INT-20261028-01)
@@ -315,7 +329,7 @@ The v0.8 BND-01–05 requirements are validated and archived in [v0.8 requiremen
 **CI / REL / COMPAT**
 - [ ] **CI-01** Exactly three workflows; `ci.yml` stays ≤250 lines with one required `ci-gate` check. A test enforces these caps. PR p50 ≤ 7 min is a feedback-time objective measured from CI history; weekly p50/p95 reports keep overages visible without making timing a release or phase-closure gate. (ADR 0017, INT-20261028-02, INT-20261106-01)
 - [ ] **CI-02** Nightly runs the full suite, Firefox/WebKit and the canary. Release PRs run the heavy suite, and any open `quality-regression` issue blocks the release. (ADR 0017, INT-20261028-04)
-- [ ] **COMPAT-01** Floor: Elixir 1.18 / OTP 27, Phoenix 1.8.9, LiveView 1.2.9 (`mix.floor.lock`). Latest lane: Elixir 1.20 / OTP 29. Canary: LiveView main. The `ComponentInfo` contract test runs on all three. (ADR 0007, ADR 0008, INT-20261028-18)
+- [ ] **COMPAT-01** Floor: Elixir 1.18 / OTP 27, Phoenix 1.8.17, LiveView 1.2.9 (`mix.floor.lock`). Latest lane: Elixir 1.20 / OTP 29. Canary: LiveView main. The `ComponentInfo` contract test runs on all three. Phoenix 1.8.17 is the current security minimum under later owner authorization INT-20261121-03, superseding the historical 1.8.9 wording. (ADR 0007, ADR 0008, INT-20261028-18, INT-20261121-03)
 
 **INTENT**
 - [ ] **INTENT-01** `.planning/intent/` stays authoritative. `test/planning/intent_test.exs` enforces that sources are add-only, that INT ids are valid in full form, and that every REQ line cites at least one INT or ADR. (ADR 0021, INT-20261028-04)
@@ -360,7 +374,7 @@ The v0.8 BND-01–05 requirements are validated and archived in [v0.8 requiremen
 - **Delivered v0.4:** Planning and evidence artifacts only; no application source, dependencies, or runtime behavior changed. Three phases, nine plans and 14 tasks delivered through PRs #90–#92. The aggregate gate, candidate-null decision, actual-library collision stop, Macro checkpoints, SEC-01 owner and Walking Skeleton block remain unchanged.
 - **Delivered v0.6:** Evidence and one existing dependency lock patch only; no application behavior, product UI, Book, or runnable demo was added. Phase 7 passed 4/4 goal verification, Nyquist validation, and its declared security review. PR #96 and post-merge main CI passed; the exact receipts and all bounded limits are in the v0.6 archive. Three inherited deferred records remain unresolved and acknowledged for carry-forward.
 - **Delivered v0.5:** Planning and test-support evidence only; no application source, dependencies, or runtime behavior changed. Phase 6 delivered the exact four-key supplement and checker through PR #93; PR #94 separately fixed the archived-evidence test path. The 9,712-row complement and every prior safety stop remain unchanged.
-- **Milestone review:** Product description and Core Value remain applicable; the description now distinguishes the intended authored-Scenario bundle capability from the single fixed Scenario delivered in v0.8. Out of Scope decisions and constraints remain applicable. No Business Context section exists. The wider v1 commitments remain active, but no next milestone is selected. The dormant CLI/API seed preserves the owner's operator-UI-first sequencing and the distinction between coding-agent and operations-agent jobs. v0.8 did not close the guard aggregate or unblock `walking-skeleton`.
+- **Milestone review:** Product description and Core Value remain applicable; the description now distinguishes the intended authored-Scenario bundle capability from the single fixed Scenario delivered in v0.8. Out of Scope decisions and constraints remain applicable. No Business Context section exists. The wider v1 commitments remain active; v0.9 Story Model and Catalog is selected for requirements/roadmap definition. The dormant CLI/API seed preserves the owner's operator-UI-first sequencing and the distinction between coding-agent and operations-agent jobs. v0.8 did not close the guard aggregate or unblock `walking-skeleton`.
 
 - **Ecosystem (verified 2026-10-28):**
   - Phoenix 1.8.16 and LiveView 1.2.13 are current; there is no Phoenix 1.9.
@@ -397,7 +411,7 @@ The v0.8 BND-01–05 requirements are validated and archived in [v0.8 requiremen
 ## Constraints
 
 - **Quality**: The north-star bar is never lowered. If a phase can't meet its gates, it splits. A gate can only be lowered by an owner-signed DECISION that cites an INT id. (ADR 0021, INT-20261028-04)
-- **Tech**: Phoenix >= 1.8.9 and < 2.0.0, LiveView >= 1.2.9 and < 2.0.0, Elixir ≥ 1.18 / OTP ≥ 27 only. Use public LiveView APIs only, except for one adapter around `__components__/0`. (ADR 0007, ADR 0008, INT-20261028-18)
+- **Tech**: Phoenix >= 1.8.17 and < 2.0.0 (owner-approved security floor, INT-20261121-03), LiveView >= 1.2.9 and < 2.0.0, Elixir ≥ 1.18 / OTP ≥ 27 only. Use public LiveView APIs only, except for one adapter around `__components__/0`. (ADR 0007, ADR 0008, INT-20261028-18)
 - **Tech**: No runtime eval and no atoms from input, ever. (ADR 0004)
 - **Tech**: Start zero processes in the host. No `name: __MODULE__` singletons. No `compile_env` outside config. No `:persistent_term`. (ADR 0005, ADR 0008)
 - **Tech**: The canvas is always an iframe through the host's pipeline and root layout. Stories use only the app's real CSS classes; Fablebook provides placement CSS. (ADR 0003)
@@ -438,6 +452,7 @@ The v0.8 BND-01–05 requirements are validated and archived in [v0.8 requiremen
 | Keep the v0.4 evidence milestone bounded and carry unresolved records explicitly (INT-20261119-02) | Preserve the historical Phase 3 pass and archived v0.1 evidence while allowing a useful new planning boundary | v0.4 is locally archived under `override_closeout`; the stale Phase 3 and Phase 4 reports remain unchanged, the old deferred source hash is preserved, and the guard aggregate remains open. The authorized EX-177 continuation can be planned only if typed gates pass. |
 | Keep Phase 6 additive and value-only (INT-20261119-01, INT-20261119-03) | Reuse reviewed facts without reopening Phoenix source or claiming exhaustive caller closure | The supplement covers exactly four keys and the exact 9,712-row complement; recorded Phoenix paths remain values, one observed `run/1` caller per lane remains non-exhaustive, and all earlier stops remain open. Phase verification passed and PR #93 merged after green exact-head hosted CI; PR #94 separately delivered the archived-path test support. |
 | Retain the selected tracing-front matcher (v0.2 / Phase 1, INT-20261111-11) | Independent exact-lane source review distinguishes caller callbacks and the fixed native boundary from evaluator or atom-creation behavior | PR #85 delivers static dispositions and individual both-lane witnesses with green candidate/main CI. Only EX-010 advances; runtime safety and aggregate/product gates remain open. |
+| Select Story Model and Catalog with regression continuity (v0.9 / Phase 10, INT-20261201-02) | Build only after the latest reviewed main and delivered Phase 8/9 receipts are reconciled; retain existing navigation, Canvas and bundle contracts | Selected `story-model:1` after its typed Phase 8 prerequisite passed. Upstream research is committed; scoped requirements and roadmap approval are pending. No implementation has started; all inherited safety stops remain unchanged. |
 | Close only the verified ASN.1 RTT slice (v0.3 / Phase 2, INT-20261111-13) | Exact lane membership, source/caller evidence and individual controls can be independently checked against final delivery receipts | v0.3 is archived under `override_closeout`; GRC-04–06 passed after reviewed PR #88 and green final-head/main CI. The full EX-107 remainder, runtime limits, collision owner stop and wider gates stay open; no next scope is selected. |
 | Validate lane-selection policy before expensive suites (v0.2 / Phase 1) | Broad tests exposed two wrong-lane tests and an unsupported custom exclusion | Symmetric core/floor tags, wrong-lane and unrelated-tag negatives, cheap CI-shape/lint first and a final focused review preserve coverage while avoiding repeated broad failures. |
 | Source-bind the bounded ASN.1 generator-dispatch slice (Phase 01.1.1.18) | Distinguish caller-prefix atom creation from existing-atom lookup and fixed literal data using independent exact-lane reviews | Two mirrored static patterns cover three exports; individual exclusions, source/caller controls and candidate CI passed in merged PR #79. Upstream internal-IR Prefix provenance stays an explicit evidence limit; SEC-01 remains with Phase 5. |
@@ -452,7 +467,7 @@ The v0.8 BND-01–05 requirements are validated and archived in [v0.8 requiremen
 | No eval, no atoms from input (ADR 0004) | The design lesson of CVE-2026-8467 | — Pending |
 | LiveDashboard-style packaging, zero processes (ADR 0005) | A proven pattern in the owner's own libraries | — Pending |
 | Dependency in all envs, with a compile-time prod guard (ADR 0006) | Router macros expand even inside a false `if` | — Pending |
-| Floors: Elixir 1.18, Phoenix 1.8.9, LiveView 1.2.9, open below 2.0 (ADR 0007, INT-20261028-18) | No legacy; stdlib JSON; the LiveView security floor | — Pending |
+| Floors: Elixir 1.18, Phoenix 1.8.17, LiveView 1.2.9, open below 2.0 (INT-20261121-03, ADR 0007) | No legacy; stdlib JSON; the LiveView security floor | — Pending |
 | Pure catalog; ids from module and function (ADR 0008) | Same in dev and test; every scenario is addressable | — Pending |
 | Manifest yes; MCP and plugin API not in 1.0 (ADR 0009) | Avoids Storybook's addon breakage | — Pending |
 | The LLM context bundle is core (ADR 0010) | The owner's main motivation | — Pending |
@@ -552,4 +567,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-01 after completing the v0.8 Fixed Logistify Scenario Bundle milestone.*
+*Last updated: 2026-12-01 after selecting v0.9 Story Model and Catalog and completing upstream research.*

@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.8
-milestone_name: Fixed Logistify Scenario Bundle
-status: complete
-stopped_at: v0.8 archived; closeout PR #112 merged and main CI passed; no next milestone selected
-last_updated: "2026-12-01T17:54:23Z"
-last_activity: 2026-12-01
-last_activity_desc: v0.8 closeout PR #112 merged with green hosted CI; local tag created and not pushed
-state_head: 1d2916f64089636d0ad190796443d0ee4382a1d6
+milestone: v0.9
+milestone_name: Story Model and Catalog
+current_phase: 10
+current_phase_name: Story Model and Catalog
+status: verifying
+stopped_at: Phase 10 locally verified and visually accepted. Exact-head hosted checks and delivery remain.
+last_updated: "2026-12-03T17:05:39Z"
+last_activity: 2026-12-03
+last_activity_desc: Recorded owner acceptance, local verification and durable Accrue workflow findings.
 progress:
   total_phases: 1
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 5
+  completed_plans: 5
   percent: 100
-current_phase: null
 ---
 
 # Project State
@@ -42,21 +42,21 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.8 is complete on main; no next milestone is selected
+**Current focus:** Phase 10 — Story Model and Catalog
 
 ## Current Position
 
-Milestone: v0.8 — complete
-Status: Archive and closeout merged; exact-head and post-merge CI passed; local v0.8 tag created, not pushed
-Last activity: 2026-12-01 — PR #112 merged; post-merge CI passed; local v0.8 tag created
+Phase: 10 (Story Model and Catalog)
+Plan: 5 of 5
+Status: Local core CI, both operator-host lanes, the production boundary and Chrome review passed. The owner accepted the focused Screen and ordered Journey on 2026-12-03. Hosted verification and delivery are pending.
+Last activity: 2026-12-03 — recorded verification and the Accrue workflow findings
 
 ## Active Handoff
 
-- The canonical checkout is `~/projects/fablebook` on `main`. Phase 9 PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2`; exact-head [CI](https://github.com/szTheory/fablebook/actions/runs/46686867353) and post-merge [main CI](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. Closeout PR [#112](https://github.com/szTheory/fablebook/pull/112), final head `f5c586597a87bdfb81a156d89008808fa59b1c7a`, passed exact-head [CI](https://github.com/szTheory/fablebook/actions/runs/46702713146), merged as `1d2916f64089636d0ad190796443d0ee4382a1d6`, and passed post-merge [main CI](https://github.com/szTheory/fablebook/actions/runs/46705515722). The annotated `v0.8` tag points to that merge locally and remains unpushed. The formerly divergent local planning commits are preserved on `archive/main-pre-phase09-reconcile-20261201`; see the [2026-12-01 checkout reconciliation](references/WORKTREE-RECONCILIATION-2026-12-01.md).
-- Phase 9 implementation, review, refreshed 8/8 goal verification, delivery receipt, hosted timing review and integration audit are complete. All five v0.8 requirements passed. The audit retains non-blocking summary metadata, source-only UI and floor dependency advisories; the three older unassigned quick tasks remain in their original location by owner choice.
-- The v0.8 archive contains the roadmap, requirements, audit and Phase 9 evidence. Phase 8 remains archived with its PR #106 and green hosted CI. The owner-approved required `:scenario` map attr has no declared slots and remains part of the delivered Contract projection.
-- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, and SEC-01/SEC-04 remain Pending. Preserve the known local `act` stop. The bundle remains local development/test scope; no release, deployment or remote artifact publishing occurred.
-- **Next action:** v0.8 is complete and no milestone is active. Preserve the guard aggregate, Walking Skeleton, R9, SEC-01/SEC-04, and local `act` stops; when the owner selects a bounded scope after its typed prerequisites pass, start `$gsd-new-milestone`. **Next actor:** owner.
+- `~/projects/fablebook` on `phase/10-story-model-and-catalog` contains the accepted Phase 10 candidate. The local preview on port 43991 serves the focused Dispatcher Screen and ordered Dispatcher recovery Journey. [Owner acceptance](phases/10-story-model-and-catalog/10-UAT.md) · [Verification](phases/10-story-model-and-catalog/10-VERIFICATION.md)
+- Codex next pushes the candidate to PR #114 and obtains hosted core/floor CI and the LiveView canary on its exact head. After merge, record the delivery, audit and archive v0.9.
+- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` no-retry stop remains in force. No package release or deployment is authorized.
+- The [Accrue workflow recommendations and refund pilot](research/2026-12-03-accrue-ui-review-handoff.md#smallest-workflow-to-try-in-accrue) and [rolling roadmap](references/PRODUCT-ROADMAP.md#recommended-quality-loop-for-ui-slices) carry the discovery forward. The render seam and generated checks are the recommended successor. A new milestone scope still requires selection.
 
 ## Performance Metrics
 
@@ -179,11 +179,10 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-12-01T03:42:51.739Z
-**Stopped at:** Phase 9 complete — all phases complete
-**Resume file:** None
+**Stopped at:** Phase 10 passed local verification and owner visual review. Codex owns the exact-head hosted verification, merge, delivery receipt and closeout.
+**Resume file:** .planning/phases/10-story-model-and-catalog/10-VERIFICATION.md
 
-Phase 04's three plans and goal verification are complete. The stable consumer repair preserves the old typed-gap bytes and validates both the archived stop generation and active ENV06 generation. Phase 5's four selected EX-177 rows now have the reviewed source/caller facts recorded by discovery and Phase 6; the other 9,712 rows remain unchanged. Package-wide caller closure remains unproven, R1–R8 statuses remain unchanged, R9 was not consumed, and no source body was reread for Phase 6. Candidate remains null, implementation unauthorized, aggregate gate open, legacy digest unresolved, and no automatic follow-on is authorized.
+Checkout `~/projects/fablebook`, branch `phase/10-story-model-and-catalog`, PR #114. Keep the security and release boundaries in the active handoff.
 
 ## Decisions
 
@@ -217,8 +216,12 @@ Phase 04's three plans and goal verification are complete. The stable consumer r
 - The metadata index records membership, not source proof. Keyed target-source/gap provenance, coverage-flag caller derivation and the nested SIZING digest recipe remain unresolved. Candidate remains null; implementation unauthorized; aggregate gate open; SEC-01 Pending; Walking Skeleton blocked.
 - Phase 9's phase verification passed 8/8, all five BND requirements are complete, exact-head and main CI passed, and T-09-09 is closed against those receipts. Remaining v0.8 debt and carried safety boundaries are recorded in the [milestone audit](milestones/v0.8-MILESTONE-AUDIT.md).
 
+## Feedback carried into future planning
+
+The [updated North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) captures the brand brief to tested-interface workflow. [Accrue Storybook evidence](research/2026-12-02-accrue-storybook-workflow.md) provides local adopter context for testable coverage, honest rendering evidence and reducing repeated steering. Use both in future milestone discovery. The [Accrue session handoff](research/2026-12-03-accrue-ui-review-handoff.md) adds five concrete review cases and recommends payment and partial refund as a later adopter benchmark.
+
+The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-follow-through) links the original owner feedback to the current navigation changes and the existing owners for Journey authoring, coverage, visual review, and machine-readable exports. Use Dispatcher recovery as the reference case for the planned render and manifest groundwork once Phase 10 is delivered. [Owner instruction](intent/sources/2026-12-02-06-carry-feedback-into-milestones.md).
+
 ## Operator Next Steps
 
-The canonical checkout is `~/projects/fablebook` on `main`; v0.8 is fully archived and closeout PR [#112](https://github.com/szTheory/fablebook/pull/112) is merged. Its final reviewed head passed exact-head hosted CI and the merge commit passed main CI; the [closeout receipt](milestones/v0.8-CLOSEOUT.md) records both runs and the local annotated `v0.8` tag, which was not pushed. The three older unassigned quick tasks remain outside the v0.8 archive by owner choice.
-
-**Next action:** No next milestone is selected. Preserve the existing guard, security, browser, and local `act` stops; when the owner chooses a bounded scope after its typed prerequisites pass, start `$gsd-new-milestone`. **Next actor:** owner.
+Codex runs `bin/planning_health --stage ship --phase 10`, pushes PR #114 and waits for exact-head CI and canary. After delivery, run `$gsd-audit-milestone` and `$gsd-complete-milestone v0.9`.

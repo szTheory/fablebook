@@ -46,6 +46,9 @@ jobs:
       - name: Check the operator host routes and Canvas
         working-directory: hosts/operator
         run: env MIX_ENV=test mix test test/bundle_test.exs test/operator_host_test.exs --warnings-as-errors
+      - name: Check the operator catalog UI and live reload
+        working-directory: hosts/operator
+        run: env MIX_ENV=test mix test test/catalog_ui_test.exs test/catalog_reload_test.exs --warnings-as-errors
       - name: Check the operator host production boundary
         run: bin/verify_operator_host_prod
       - run: mix ci
@@ -80,6 +83,9 @@ jobs:
       - name: Check the operator host against floor pins
         working-directory: hosts/operator
         run: env MIX_ENV=test mix test test/bundle_test.exs test/operator_host_test.exs --warnings-as-errors
+      - name: Check the operator catalog UI and live reload on floor pins
+        working-directory: hosts/operator
+        run: env MIX_ENV=test mix test test/catalog_ui_test.exs test/catalog_reload_test.exs --warnings-as-errors
       - name: Check the operator host production boundary
         run: bin/verify_operator_host_prod
       - run: mix compile --warnings-as-errors
@@ -169,10 +175,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - id: beam
+        uses: ./.github/actions/setup
         with:
           mix-env: dev
       - run: bin/smoke_consumer --path .
+      - name: Check component reflection against upstream LiveView
+        run: bin/verify_component_info_canary
+        env:
+          FABLEBOOK_CANARY_TOOLCHAIN: ${{ steps.beam.outputs.toolchain }}
       - if: failure() && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}

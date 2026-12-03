@@ -5,6 +5,8 @@ config :operator_host,
 
 config :operator_host, OperatorHost.Endpoint,
   url: [host: "127.0.0.1"],
+  code_reloader: config_env() in [:dev, :test],
+  reloadable_compilers: [:elixir, :app, :fablebook],
   render_errors: [formats: [html: OperatorHost.ErrorHTML], layout: false],
   pubsub_server: OperatorHost.PubSub,
   live_view: [signing_salt: "fablebook-operator-live-view"],

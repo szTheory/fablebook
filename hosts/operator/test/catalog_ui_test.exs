@@ -1,0 +1,724 @@
+defmodule OperatorHost.CatalogUITestComponents do
+  use Phoenix.Component
+
+  attr(:label, :string, default: "Default candidate")
+  def primitive(assigns), do: ~H"<span>{@label}</span>"
+
+  attr(:label, :string, required: true, examples: ["Example candidate"])
+  def pattern(assigns), do: ~H"<span>{@label}</span>"
+
+  attr(:label, :string, required: true, values: ["Values candidate"])
+  def area(assigns), do: ~H"<span>{@label}</span>"
+
+  attr(:label, :string, required: true)
+  def screen(assigns), do: ~H"<span>{@label}</span>"
+end
+
+defmodule OperatorHost.CatalogUITestBook do
+  def __fablebook_book__ do
+    %{
+      id: "ui_test",
+      title: "Catalog UI test",
+      description: "Catalog UI fixtures.",
+      path: "/admin/dev/fablebook",
+      story_modules: [OperatorHost.CatalogUITestBook.Workflow],
+      components: [
+        component("primitive", :primitive, :primitive, "Basics"),
+        component("pattern", :pattern, :pattern, "Navigation"),
+        component("area", :area, :area, "Dispatch"),
+        component("screen", :screen, :screen, "Dispatch")
+      ]
+    }
+  end
+
+  defp component(id, function, tier, section) do
+    %{
+      id: id,
+      subject: %{module: OperatorHost.CatalogUITestComponents, function: function, arity: 1},
+      tier: tier,
+      section: section
+    }
+  end
+end
+
+defmodule OperatorHost.CatalogUITestBook.Workflow do
+  use Fablebook.Story,
+    subject: &Fablebook.Render.operator_content/1,
+    tier: :screen
+
+  @scenario title: "Primary state", desc: "The first authored state.", group: "First group"
+  def primary, do: %{attrs: %{label: "Primary"}}
+
+  @scenario title: "Secondary state", desc: "The second authored state.", group: "Second group"
+  def secondary, do: %{attrs: %{label: "Secondary"}}
+end
+
+defmodule OperatorHost.EmptyComponentsBook do
+  def __fablebook_book__ do
+    %{
+      id: "empty_components",
+      title: "Empty components",
+      description: "No components.",
+      path: "/admin/dev/fablebook",
+      story_modules: []
+    }
+  end
+end
+
+defmodule OperatorHost.EmptyJourneyBook do
+  def __fablebook_book__ do
+    %{
+      id: "empty_journey",
+      title: "Empty Journey",
+      description: "A Journey without Scenarios.",
+      path: "/admin/dev/fablebook",
+      story_modules: [
+        OperatorHost.EmptyJourneyBook.Workflow,
+        OperatorHost.EmptyJourneyBook.OtherWorkflow
+      ]
+    }
+  end
+end
+
+defmodule OperatorHost.EmptyJourneyBook.Workflow do
+  use Fablebook.Story,
+    subject: &Fablebook.Render.operator_content/1,
+    tier: :screen
+end
+
+defmodule OperatorHost.EmptyJourneyBook.OtherWorkflow do
+  use Fablebook.Story,
+    subject: &Fablebook.Render.operator_content/1,
+    tier: :screen
+end
+
+defmodule OperatorHost.CatalogUIFallbackComponent do
+  use Phoenix.Component
+
+  attr(:tone, :string, default: "Neutral")
+  def badge(assigns), do: ~H"<span data-tone={@tone}>{@tone}</span>"
+end
+
+defmodule OperatorHost.CatalogUIFallbackSubject do
+  def __components__ do
+    if Application.get_env(:operator_host, :catalog_ui_reflection_failure, false) do
+      raise "injected component metadata failure"
+    end
+
+    OperatorHost.CatalogUIFallbackComponent.__components__()
+  end
+
+  def badge(assigns), do: OperatorHost.CatalogUIFallbackComponent.badge(assigns)
+end
+
+defmodule OperatorHost.CatalogUIFallbackBook do
+  def __fablebook_book__ do
+    %{
+      id: "fallback_test",
+      title: "Fallback test",
+      description: "Fallback controls are isolated to one component.",
+      path: "/admin/dev/fablebook",
+      story_modules: [],
+      components: [
+        %{
+          id: "status_badge",
+          subject: %{module: OperatorHost.CatalogUIFallbackSubject, function: :badge, arity: 1},
+          tier: :primitive,
+          section: "Status",
+          fallback: %{
+            controls: [
+              %{
+                name: :tone,
+                label: "Status badge tone",
+                type: :select,
+                values: ["Neutral", "Warning"]
+              }
+            ]
+          }
+        },
+        %{
+          id: "normal_primitive",
+          subject: %{module: OperatorHost.CatalogUITestComponents, function: :primitive, arity: 1},
+          tier: :primitive,
+          section: "Status"
+        }
+      ]
+    }
+  end
+end
+
+defmodule OperatorHost.CatalogUIFallbackLive do
+  use Phoenix.LiveView
+
+  @impl Phoenix.LiveView
+  def mount(params, session, socket) do
+    {:ok, socket} = Fablebook.BookLive.mount(params, session, socket)
+    socket = Phoenix.Component.assign(socket, :live_action, :catalog)
+
+    {:noreply, socket} =
+      Fablebook.BookLive.handle_params(%{}, "http://localhost/admin/dev/fablebook", socket)
+
+    {:ok, socket}
+  end
+
+  @impl Phoenix.LiveView
+  def handle_event(event, params, socket),
+    do: Fablebook.BookLive.handle_event(event, params, socket)
+
+  @impl Phoenix.LiveView
+  def render(assigns), do: Fablebook.BookLive.render(assigns)
+end
+
+defmodule OperatorHost.CatalogUINoFallbackBook do
+  def __fablebook_book__ do
+    %{
+      id: "no_fallback_test",
+      title: "No fallback test",
+      description: "No manual fallback is declared.",
+      path: "/admin/dev/fablebook",
+      story_modules: [],
+      components: [
+        %{
+          id: "status_badge",
+          subject: %{module: OperatorHost.CatalogUIFallbackComponent, function: :badge, arity: 1},
+          tier: :primitive,
+          section: "Status"
+        }
+      ]
+    }
+  end
+end
+
+defmodule OperatorHost.CatalogUIEmptyFallbackBook do
+  def __fablebook_book__ do
+    %{
+      id: "empty_fallback_test",
+      title: "Empty fallback test",
+      description: "A control with no candidates.",
+      path: "/admin/dev/fablebook",
+      story_modules: [],
+      components: [
+        %{
+          id: "status_badge",
+          subject: %{module: OperatorHost.CatalogUIFallbackComponent, function: :badge, arity: 1},
+          tier: :primitive,
+          section: "Status",
+          fallback: %{
+            controls: [%{name: :tone, label: "Status badge tone", type: :select, values: []}]
+          }
+        }
+      ]
+    }
+  end
+end
+
+defmodule OperatorHost.CatalogUIIdCollisionBook do
+  def __fablebook_book__ do
+    fallback = fn control_name, label ->
+      %{
+        controls: [
+          %{name: control_name, label: label, type: :select, values: ["Neutral", "Warning"]}
+        ]
+      }
+    end
+
+    %{
+      id: "id_collision_test",
+      title: "Identifier collision test",
+      description: "Distinct control pairs must produce distinct HTML IDs.",
+      path: "/admin/dev/fablebook",
+      story_modules: [],
+      components: [
+        %{
+          id: "status-badge",
+          subject: %{module: OperatorHost.CatalogUIFallbackSubject, function: :badge, arity: 1},
+          tier: :primitive,
+          section: "Status",
+          fallback: fallback.(:tone, "Tone")
+        },
+        %{
+          id: "status",
+          subject: %{module: OperatorHost.CatalogUIFallbackSubject, function: :badge, arity: 1},
+          tier: :primitive,
+          section: "Status",
+          fallback: fallback.(:"badge-tone", "Badge tone")
+        }
+      ]
+    }
+  end
+end
+
+defmodule OperatorHost.CatalogUITest do
+  use ExUnit.Case, async: false
+  import Phoenix.ConnTest
+  import Phoenix.LiveViewTest
+
+  alias Fablebook.{Catalog, CatalogComponents}
+
+  @endpoint OperatorHost.Endpoint
+  @root "/admin/dev/fablebook"
+  @book_path "/admin/dev/fablebook/book/operator"
+
+  def handle_catalog_ui_event(event, _measurements, metadata, owner) do
+    send(owner, {:catalog_ui_event, self(), event, metadata.build_id})
+  end
+
+  test "the real operator Book leads with Journeys and keeps the first Scenario and Canvas" do
+    body = get(build_conn(), @root) |> html_response(200)
+
+    assert body =~ ~s(aria-controls="catalog-navigation" aria-expanded="false")
+
+    assert body =~
+             ~s(<nav id="catalog-navigation" class="book-tree" aria-labelledby="catalog-book-title">)
+
+    refute body =~ ~s(class="tree-kind")
+    refute body =~ "<details"
+    assert body =~ "Dispatcher"
+    assert body =~ ">Screens</h2>"
+    assert body =~ "Exceptions"
+    assert index(body, ~s(id="journeys-heading")) < index(body, ">Screens</h2>")
+
+    assert index(body, "<h1") <
+             index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>))
+
+    assert index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>)) <
+             index(body, ~s(<h3 class="scenario-option-group">Exceptions</h3>))
+
+    refute body =~ ~s(<h3 class="scenario-group-heading">Exceptions</h3>)
+    assert body =~ ~s(<h3 class="scenario-option-group">Exceptions</h3>)
+    assert body =~ "Bulk operations"
+    assert body =~ "href=\"#{@book_path}?view=overview\""
+    assert body =~ "href=\"#{@book_path}/journey/dispatcher_recovery?scenario=failed_shipment\""
+    assert body =~ "src=\"#{@root}/canvas/operator/dispatcher_recovery/failed_shipment\""
+    assert body =~ "aria-current=\"page\""
+    refute body =~ "role=\"tree\""
+
+    assert body =~
+             ~r{<a[^>]*href="#{@book_path}/screen/dispatcher_screen"[^>]*>\s*Dispatcher\s*</a>}
+  end
+
+  test "the catalog presents plural tiers high-to-low and declared Unstoried candidates" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.CatalogUITestBook)
+    html = render_components(catalog)
+
+    assert index(html, ">Screens<") < index(html, ">Areas<")
+    assert index(html, ">Areas<") < index(html, ">Patterns<")
+    assert index(html, ">Patterns<") < index(html, ">Primitives<")
+
+    overview = render_component_overview(catalog)
+    assert index(overview, ">Screens<") < index(overview, ">Areas<")
+    assert index(overview, ">Areas<") < index(overview, ">Patterns<")
+    assert index(overview, ">Patterns<") < index(overview, ">Primitives<")
+    assert html =~ "Default candidate"
+    assert html =~ "Example candidate"
+    assert html =~ "Values candidate"
+    assert html =~ "Needs a story."
+    refute html =~ "<a "
+    refute html =~ "<input"
+    refute html =~ "<select"
+  end
+
+  test "a Book without component declarations gets the exact empty Components state" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.EmptyComponentsBook)
+    html = render_components(catalog)
+
+    assert html =~ "No components are listed for this Book."
+    assert html =~ "Add components to the Book's components list to browse them here."
+
+    assert html =~
+             ~s(<h2 class="components-empty-heading">No components are listed for this Book.</h2>)
+
+    refute html =~ "<h2>Screens</h2>"
+    refute html =~ "<h2>Areas</h3>"
+    refute html =~ "<h2>Patterns</h3>"
+    refute html =~ "<h2>Primitives</h3>"
+  end
+
+  test "Book folder links open the matching overview while default and leaf routes stay stable" do
+    overview_uri = "http://localhost#{@book_path}?view=overview"
+
+    overview =
+      render_live_state(
+        OperatorHost.Book,
+        :book,
+        %{"book_id" => "operator", "view" => "overview"},
+        overview_uri
+      )
+
+    default =
+      render_live_state(
+        OperatorHost.Book,
+        :book,
+        %{"book_id" => "operator"},
+        "http://localhost#{@book_path}"
+      )
+
+    scenario =
+      render_live_state(
+        OperatorHost.Book,
+        :book,
+        %{"book_id" => "operator", "scenario" => "failed_shipment"},
+        "http://localhost#{@book_path}?scenario=failed_shipment"
+      )
+
+    overview_content =
+      String.split(overview, ~s(<section class="book-view">), parts: 2) |> List.last()
+
+    assert overview =~ ~s(<h1>Logistify operator console</h1>)
+    assert overview =~ ~s(aria-current="page")
+    assert index(overview_content, ">Journeys</h2>") < index(overview_content, ">Screens</h2>")
+    refute overview_content =~ ">Areas</h2>"
+    refute overview_content =~ ">Patterns</h2>"
+    refute overview_content =~ ">Primitives</h2>"
+    assert overview =~ "href=\"#{@book_path}/journey/dispatcher_recovery\""
+    assert overview =~ "href=\"#{@book_path}/screen/dispatcher_screen\""
+
+    refute overview =~ "data-canvas-frame"
+
+    assert default =~ "src=\"#{@root}/canvas/operator/dispatcher_recovery/failed_shipment\""
+    assert scenario =~ "src=\"#{@root}/canvas/operator/dispatcher_recovery/failed_shipment\""
+  end
+
+  test "zero-Scenario Books and Journeys have distinct empty states on their canonical routes" do
+    root =
+      render_live_state(
+        OperatorHost.EmptyComponentsBook,
+        :catalog,
+        %{},
+        "http://localhost#{@root}"
+      )
+
+    book =
+      render_live_state(
+        OperatorHost.EmptyComponentsBook,
+        :book,
+        %{"book_id" => "empty_components"},
+        "http://localhost#{@root}/book/empty_components"
+      )
+
+    journey =
+      render_live_state(
+        OperatorHost.EmptyJourneyBook,
+        :journey,
+        %{"book_id" => "empty_journey", "story_id" => "workflow"},
+        "http://localhost#{@root}/book/empty_journey/journey/workflow"
+      )
+
+    for html <- [root, book] do
+      assert html =~ "No Scenarios in this Book yet."
+      assert html =~ "Explore this Book’s navigation, or add a Scenario to a Story."
+      assert html =~ "Browse"
+      assert html =~ "No components are listed for this Book."
+      refute html =~ "data-canvas-frame"
+    end
+
+    assert journey =~ "No Scenarios are declared for this Journey."
+    assert journey =~ "Add a Scenario function to the compiled Story to list it here."
+    assert journey =~ "Other workflow"
+    refute journey =~ "data-canvas-frame"
+  end
+
+  test "reflection failures expose only declared fallback controls and socket-local previews" do
+    reader = &reflection_failure_reader/1
+    assert {:ok, catalog} = Catalog.build(OperatorHost.CatalogUIFallbackBook, reader)
+
+    [faulty, normal] = catalog.components
+    assert faulty.status == :reflection_failed_with_fallback
+    assert normal.status == :normal
+
+    html = render_components(catalog)
+
+    assert html =~
+             "Component metadata could not be read. Manual controls are shown for this component."
+
+    assert html =~ "Status badge tone"
+    assert html =~ "name=\"option\""
+    assert html =~ "data-tone=\"Neutral\""
+    assert length(Regex.scan(~r/class="component-reflection-error"/, html)) == 1
+
+    first_socket = preview_socket(catalog)
+    second_socket = preview_socket(catalog)
+
+    {:noreply, selected_socket} =
+      Fablebook.BookLive.handle_event(
+        "catalog_component_preview",
+        %{"component" => "status_badge", "control" => "tone", "option" => "1"},
+        first_socket
+      )
+
+    preview_html = render_components(catalog, selected_socket.assigns.component_previews)
+    assert preview_html =~ "data-tone=\"Warning\""
+    refute preview_html =~ "<select name=\"tone\""
+    assert second_socket.assigns.component_previews == %{}
+
+    for forged <- [
+          %{"component" => "unknown", "control" => "tone", "option" => "1"},
+          %{"component" => "status_badge", "control" => "unknown", "option" => "1"},
+          %{"component" => "status_badge", "control" => "tone", "option" => "8"},
+          %{"component" => "status_badge", "control" => "tone", "option" => "01"},
+          %{"component" => "normal_primitive", "control" => "label", "option" => "0"}
+        ] do
+      {:noreply, unchanged} =
+        Fablebook.BookLive.handle_event("catalog_component_preview", forged, selected_socket)
+
+      assert unchanged.assigns.component_previews == selected_socket.assigns.component_previews
+    end
+
+    {:ok, membership} = Catalog.membership(OperatorHost.CatalogUIFallbackBook)
+
+    recovery_socket =
+      selected_socket
+      |> Phoenix.Component.assign(:book_module, OperatorHost.CatalogUIFallbackBook)
+      |> Phoenix.Component.assign(:live_action, :catalog)
+      |> Phoenix.Component.assign(:current_params, %{})
+      |> Phoenix.Component.assign(:current_uri, "http://localhost#{@root}")
+
+    {:noreply, recovered} =
+      Fablebook.BookLive.handle_info(
+        {:fablebook_catalog_reloaded, OperatorHost.CatalogUIFallbackBook, membership},
+        recovery_socket
+      )
+
+    assert recovered.assigns.component_previews == %{}
+    assert Enum.all?(recovered.assigns.catalog.components, &(&1.status == :normal))
+
+    {:noreply, stale_preview} =
+      Fablebook.BookLive.handle_event(
+        "catalog_component_preview",
+        %{"component" => "status_badge", "control" => "tone", "option" => "1"},
+        recovered
+      )
+
+    assert stale_preview.assigns.component_previews == %{}
+
+    {:ok, no_fallback} = Catalog.build(OperatorHost.CatalogUINoFallbackBook, reader)
+    no_fallback_html = render_components(no_fallback)
+
+    assert no_fallback_html =~
+             "Component metadata could not be read, and this Book has no fallback declaration for manual controls."
+
+    refute no_fallback_html =~ "<select"
+
+    {:ok, empty_fallback} = Catalog.build(OperatorHost.CatalogUIEmptyFallbackBook, reader)
+    empty_fallback_html = render_components(empty_fallback)
+    assert empty_fallback_html =~ "No declared values are available for this preview."
+    refute empty_fallback_html =~ "<select"
+  end
+
+  test "a connected fallback form updates only its LiveView preview" do
+    Application.put_env(:operator_host, :catalog_ui_reflection_failure, true)
+    on_exit(fn -> Application.delete_env(:operator_host, :catalog_ui_reflection_failure) end)
+
+    handler_id = "operator-catalog-ui-test-#{System.unique_integer([:positive])}"
+
+    assert :ok =
+             :telemetry.attach_many(
+               handler_id,
+               Fablebook.Telemetry.events(),
+               &__MODULE__.handle_catalog_ui_event/4,
+               self()
+             )
+
+    on_exit(fn -> :telemetry.detach(handler_id) end)
+
+    session = %{"book" => OperatorHost.CatalogUIFallbackBook}
+
+    {:ok, first_view, initial_html} =
+      build_conn()
+      |> live_isolated(OperatorHost.CatalogUIFallbackLive, session: session)
+
+    {:ok, second_view, second_html} =
+      build_conn()
+      |> live_isolated(OperatorHost.CatalogUIFallbackLive, session: session)
+
+    assert initial_html =~ "data-tone=\"Neutral\""
+    assert second_html =~ "data-tone=\"Neutral\""
+
+    first_build_id = assert_catalog_ui_lifecycle(first_view.pid)
+    second_build_id = assert_catalog_ui_lifecycle(second_view.pid)
+    refute first_view.pid == second_view.pid
+    refute first_build_id == second_build_id
+
+    updated_html =
+      first_view
+      |> element(
+        ~s{form[phx-change="catalog_component_preview"][phx-value-component="status_badge"]}
+      )
+      |> render_change(%{"_target" => ["option"], "option" => "1"})
+
+    assert updated_html =~ "data-tone=\"Warning\""
+    refute updated_html =~ "data-tone=\"Neutral\""
+    assert render(second_view) =~ "data-tone=\"Neutral\""
+    refute render(second_view) =~ "data-tone=\"Warning\""
+    first_pid = first_view.pid
+    second_pid = second_view.pid
+    refute_receive {:catalog_ui_event, ^first_pid, _, _}, 0
+    refute_receive {:catalog_ui_event, ^second_pid, _, _}, 0
+  end
+
+  test "fallback control identifiers remain unique across valid component and control names" do
+    assert {:ok, catalog} =
+             Catalog.build(OperatorHost.CatalogUIIdCollisionBook, &reflection_failure_reader/1)
+
+    html = render_components(catalog)
+
+    ids =
+      Regex.scan(~r/<(?:form|select)[^>]*\bid="([^"]+)"/, html, capture: :all_but_first)
+      |> List.flatten()
+
+    assert length(ids) == 4
+    assert length(Enum.uniq(ids)) == 4
+  end
+
+  test "Scenario groups add headings without changing the stable Scenario URL" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.CatalogUITestBook)
+    story = hd(catalog.stories)
+    assert Enum.map(story.scenarios, & &1.id) == ["primary", "secondary"]
+    assert Enum.map(story.scenario_groups, &elem(&1, 0)) == ["First group", "Second group"]
+
+    {:ok, view, html} = build_conn() |> get(@root) |> live()
+    assert html =~ "Exceptions"
+    assert html =~ "Bulk operations"
+
+    path =
+      "/admin/dev/fablebook/book/operator/journey/dispatcher_recovery?scenario=failed_shipment"
+
+    assert html =~ "href=\"#{path}\""
+
+    journey_path = "#{@book_path}/journey/dispatcher_recovery"
+    render_patch(view, journey_path)
+    journey_html = render(view)
+    assert journey_html =~ ~s(id="journey-step-1")
+    assert journey_html =~ ~s(id="journey-step-5")
+    refute journey_html =~ ~s(class="scenario-groups")
+
+    render_patch(view, path)
+    assert render(view) =~ ~s(data-selected-step="journey-step-3")
+  end
+
+  test "the Dispatcher Screen opens its Canvas and switches Scenarios within Screens" do
+    screen_path = "#{@book_path}/screen/dispatcher_screen"
+    {:ok, view, _html} = live(build_conn(), @book_path)
+
+    view |> element(".component-entry a", "Dispatcher") |> render_click()
+    assert_patch(view, screen_path)
+    assert has_element?(view, "h1", "Dispatcher")
+    assert has_element?(view, ".breadcrumbs [aria-current=page]", "Dispatcher")
+    assert has_element?(view, ".component-entry [aria-current=page]", "Dispatcher")
+    refute has_element?(view, ".journey-list [aria-current=page]")
+    refute has_element?(view, ".screen-heading > .screen-description")
+    assert has_element?(view, ".screen-states h2", "Screen states")
+    assert has_element?(view, ".screen-state-option[aria-current=page]", "A failed shipment")
+
+    assert has_element?(
+             view,
+             ".screen-state-option",
+             "A failed driver stop reaches the dispatcher"
+           )
+
+    assert has_element?(
+             view,
+             ".screen-state-option",
+             "The dispatcher sees the bulk reassignment result"
+           )
+
+    assert has_element?(view, "iframe[data-screen=failed_shipment]")
+
+    view |> element(".screen-state-option", "Twelve shipments reassigned") |> render_click()
+    assert_patch(view, screen_path <> "?scenario=bulk_reassignment")
+    assert has_element?(view, "h1", "Dispatcher")
+
+    assert has_element?(
+             view,
+             ".screen-state-option[aria-current=page]",
+             "Twelve shipments reassigned"
+           )
+
+    assert has_element?(view, "iframe[data-screen=bulk_reassignment]")
+
+    for uri <- [screen_path <> "?scenario=missing", "#{@book_path}/screen/unknown"] do
+      assert get(build_conn(), uri) |> html_response(200) =~ "Screen unavailable"
+    end
+  end
+
+  defp render_components(catalog, previews \\ %{}) do
+    render_component(&CatalogComponents.components/1,
+      catalog: catalog,
+      previews: previews,
+      component_path: fn _ -> nil end
+    )
+  end
+
+  defp render_component_overview(catalog) do
+    render_component(&CatalogComponents.overview/1,
+      catalog: catalog,
+      component_path: fn _ -> nil end
+    )
+  end
+
+  defp assert_catalog_ui_lifecycle(pid) do
+    events = catalog_ui_events_for(pid)
+
+    assert [
+             {:catalog_ui_event, ^pid, [:fablebook, :catalog, :build, :start], start_id},
+             {:catalog_ui_event, ^pid, [:fablebook, :catalog, :build, :stop], stop_id}
+           ] = events
+
+    assert start_id == stop_id
+
+    start_id
+  end
+
+  defp catalog_ui_events_for(pid, events \\ []) do
+    receive do
+      {:catalog_ui_event, ^pid, _event, _build_id} = event ->
+        catalog_ui_events_for(pid, [event | events])
+    after
+      0 -> Enum.reverse(events)
+    end
+  end
+
+  defp render_live_state(book, action, params, uri) do
+    {:ok, socket} = Fablebook.BookLive.mount(%{}, %{"book" => book}, %Phoenix.LiveView.Socket{})
+    socket = Phoenix.Component.assign(socket, :live_action, action)
+    {:noreply, socket} = Fablebook.BookLive.handle_params(params, uri, socket)
+
+    socket
+    |> Map.fetch!(:assigns)
+    |> Fablebook.BookLive.render()
+    |> Phoenix.HTML.Safe.to_iodata()
+    |> IO.iodata_to_binary()
+  end
+
+  defp reflection_failure_reader(module) do
+    if module in [
+         OperatorHost.CatalogUIFallbackComponent,
+         OperatorHost.CatalogUIFallbackSubject
+       ] do
+      raise "injected component metadata failure"
+    else
+      apply(module, :__components__, [])
+    end
+  end
+
+  defp preview_socket(catalog) do
+    {:ok, socket} =
+      Fablebook.BookLive.mount(
+        %{},
+        %{"book" => OperatorHost.CatalogUIFallbackBook},
+        %Phoenix.LiveView.Socket{}
+      )
+
+    socket
+    |> Phoenix.Component.assign(:catalog, catalog)
+    |> Phoenix.Component.assign(:component_previews, %{})
+    |> Phoenix.Component.assign(:catalog_membership, :before_reload)
+  end
+
+  defp index(html, marker) do
+    case :binary.match(html, marker) do
+      {position, _length} -> position
+      :nomatch -> flunk("expected #{inspect(marker)} in rendered Components")
+    end
+  end
+end

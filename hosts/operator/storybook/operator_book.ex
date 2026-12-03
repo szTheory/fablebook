@@ -9,13 +9,25 @@ defmodule OperatorHost.Book do
       description:
         "A short dispatcher recovery flow from a fictional demo brand. The name is not cleared for real-world use.",
       path: "/admin/dev/fablebook",
-      story_modules: [OperatorHost.Book.DispatcherRecovery]
+      components: [
+        %{
+          id: "dispatcher_screen",
+          subject: %{module: Fablebook.Render, function: :operator_content, arity: 1},
+          tier: :screen,
+          section: "Dispatcher"
+        }
+      ],
+      otp_app: :operator_host,
+      namespace: OperatorHost.Book,
+      story_modules: :discover
     }
   end
 end
 
 defmodule OperatorHost.Book.DispatcherRecovery do
-  use Fablebook.Story
+  use Fablebook.Story,
+    subject: &Fablebook.Render.operator_content/1,
+    tier: :screen
 
   @source_commit "6189eb2f013496644ece948f287d69a6695c1156"
   @source_file "records/logistify/logistify-records.json"
@@ -23,7 +35,10 @@ defmodule OperatorHost.Book.DispatcherRecovery do
 
   @scenario title: "A failed shipment",
             desc: "A failed driver stop reaches the dispatcher, who sees the shipment as Failed.",
-            state: :failed
+            persona: "ops-lead",
+            job: "JOB-01",
+            group: "Exceptions",
+            state: :error
   def failed_shipment do
     %{
       id: "failed_shipment",
@@ -52,7 +67,10 @@ defmodule OperatorHost.Book.DispatcherRecovery do
 
   @scenario title: "Twelve shipments reassigned",
             desc: "The dispatcher sees the bulk reassignment result and the source gaps.",
-            state: :complete
+            persona: "ops-lead",
+            job: "JOB-02",
+            group: "Bulk operations",
+            state: :happy
   def bulk_reassignment do
     %{
       id: "bulk_reassignment",
@@ -79,5 +97,47 @@ defmodule OperatorHost.Book.DispatcherRecovery do
 
   defp citation(pointer, section) do
     %{path: @source_file, section: "#{section} — JSON Pointer #{pointer}", url: @source_url}
+  end
+end
+
+defmodule OperatorHost.Book.JourneyPreview do
+  @moduledoc false
+
+  @doc false
+  def session(_conn) do
+    # Order follows /flows/1/steps in the pinned Logistify excerpt.
+    %{
+      "book" => OperatorHost.Book,
+      "journey_previews" => %{
+        "dispatcher_recovery" => %{
+          description:
+            "A driver reports a failed stop so the dispatcher can reassign the shipment.",
+          steps: [
+            %{
+              title: "Report a problem at the stop",
+              description: "The driver opens the problem report from their next stop."
+            },
+            %{
+              title: "Tell dispatch the stop failed",
+              description: "The driver selects Nobody was there. The shipment becomes Failed."
+            },
+            %{
+              title: "Find the failed shipment",
+              description: "The dispatcher sees the failed shipment and chooses Reassign.",
+              scenario_id: "failed_shipment"
+            },
+            %{
+              title: "Reassign the selected shipments",
+              description: "The bulk action shows 12 selected shipments before reassignment."
+            },
+            %{
+              title: "Check the reassignment result",
+              description: "The dispatcher sees that 12 shipments were reassigned.",
+              scenario_id: "bulk_reassignment"
+            }
+          ]
+        }
+      }
+    }
   end
 end

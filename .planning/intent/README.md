@@ -2,6 +2,13 @@
 
 This folder holds **why Fablebook exists** and **what "good" means**, in the owner's words, with provenance. Every plan, phase and review traces back here.
 
+## Start here
+
+- [North Star](NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) describes the workflow from a brand brief to a tested interface and its quality requirements.
+- [Accrue Storybook evidence](../research/2026-12-02-accrue-storybook-workflow.md) records observed sources and how they should inform future planning.
+- [Accrue session handoff and refund benchmark](../research/2026-12-03-accrue-ui-review-handoff.md) records the session’s five review cases, their evidence limits, and the proposed first-pass dogfood comparison.
+- [Phase 10 feedback map](../references/PRODUCT-ROADMAP.md#phase-10-feedback-follow-through) connects the current navigation, Journey coverage and AI export feedback to its dated sources and planned owners.
+
 ## Precedence
 
 When two sources disagree, the higher one wins:

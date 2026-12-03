@@ -1,0 +1,19 @@
+# Accrue Storybook review evidence
+
+**Date:** 2026-12-02
+**Intent:** [Brand brief to verified UI](../intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
+**Source:** Three read-only reviews of the local Accrue checkout at `77a9c96ba30933f072acee9df1f7aeaea21744e7`. Current files include pre-existing working-tree edits. The commit references below describe committed history. No builds, tests, remote requests, or Accrue edits were performed. Recheck mutable paths before using these observations to plan implementation.
+
+| Signal | Observed evidence in Accrue | Fablebook implication |
+|---|---|---|
+| State coverage requires coordination | `storybook/pages/subscription.story.exs:16-157` declares named states and renders the production subscription component. `accrue_admin/storybook/_support/subscription_page_scenarios.ex:55-98` validates fixture metadata. `accrue_admin/test/accrue_admin/dev/storybook_coverage_test.ex:1411-1425,1756-1799` checks state classification, production renderer markers and deterministic markup. | Derive inventory and exports from the same authored state records. Report drift between routes, authored states and verification, and name which gaps matter to the job. |
+| A preview, real action and review receipt establish different facts | `accrue_admin/test/accrue_admin/dev/billing_records_storybook_live_test.exs:104-126` deliberately verifies an inert preview with no form submit behavior. `accrue_admin/e2e/phase252-story-helpers.js:48-114,593-648,850-874` derives browser cases from an inventory and records capture identity, viewport and theme. | Label evidence with the exercised behavior and its limits. Tie screenshots, DOM observations and interaction tests to the scenario and source revision. |
+| Source freshness can cost a review round | `.planning/notes/2026-11-13-admin-storybook-feedback.md:3-5` records an owner review invalidated by an older JS bundle. Accrue commits `663ade050` and `09f5bd386` record a cold-start route regression test and subsequent repair. | Verify route and loaded asset identity before asking for design feedback. Convert observed routing failures into focused regression cases. |
+| Production reuse and realistic data make a gallery useful | Accrue commits `80aa39c08`, `abd032615` and `9def87b41` show a Page Header gallery connected to production usage, verified, then narrowed to actual examples. `.planning/milestones/v1.72-phases/268-seeded-storybook-review-and-next-admin-priority/268-OWNER-REVIEW.md:13-20` records cleanup of preview wording that read like product status and revisions to make invoice states plausible. | Prefer real compositions and realistic state data. Keep provenance and preview-only labels outside the rendered product language. Put unsupported composition on the coverage list. |
+| A brand book still needs verified application | `.planning/notes/2026-11-04-brand-language-ui-direction.md:22-28,66-75` distinguishes the documented brand update from the assets and tokens the runtime loads. | Track the sourcebook, adopted rules and actual host rendering separately. Use host-render evidence to spot drift before asking the owner to judge the look. |
+
+## Carry into planning
+
+Use the current render-and-manifest slot to prove one production-backed Scenario can keep one stable identity through the Book, test and Bundle. In later Journey and dogfood work, track missing job-relevant states before review and note how many rounds require the owner to repeat a coverage or consistency correction. Keep owner judgment focused on the job model, ambiguous terminology, tradeoffs and visual quality. These observations sharpen the existing roadmap and establish no new adopter selection or release acceptance.
+
+[Rolling roadmap and milestone owners](../references/PRODUCT-ROADMAP.md#phase-10-feedback-follow-through)

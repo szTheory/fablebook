@@ -1,0 +1,250 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+work="$(mktemp -d "${TMPDIR:-/tmp}/fablebook-component-info-canary.XXXXXX")"
+readonly canary_timeout_seconds=1800
+canary_started_at=$SECONDS
+private_home="$work/home"
+safe_tmp="$work/tmp"
+mix_home="$work/mix"
+hex_home="$work/hex"
+deps_path="$work/deps"
+build_path="$work/build"
+candidate_path="$work/candidate"
+host_path="$work/host"
+mkdir -p "$private_home" "$safe_tmp" "$mix_home" "$hex_home" "$deps_path" "$build_path"
+
+cleanup() {
+  chmod -R u+w "$work" 2>/dev/null || true
+  rm -rf -- "$work"
+  if [[ -e "$work" ]]; then
+    printf 'canary cleanup failed: %s remains\n' "$work" >&2
+    exit 1
+  fi
+  printf 'Canary temporary files removed.\n'
+}
+trap cleanup EXIT
+
+fail() {
+  printf 'component-info canary: %s\n' "$*" >&2
+  exit 1
+}
+
+version_for() {
+  local tool="$1" file="$2"
+  awk -v tool="$tool" '$1 == tool { print $2; found = 1; exit } END { if (!found) exit 1 }' "$file"
+}
+
+core_elixir="$(version_for elixir "$repo_root/.tool-versions")" || fail "core Elixir pin is missing"
+core_otp="$(version_for erlang "$repo_root/.tool-versions")" || fail "core OTP pin is missing"
+if command -v asdf >/dev/null 2>&1; then
+  elixir_home="$(asdf where elixir "$core_elixir" 2>/dev/null || true)"
+  otp_home="$(asdf where erlang "$core_otp" 2>/dev/null || true)"
+  [[ -n "$elixir_home" && -n "$otp_home" && -x "$elixir_home/bin/mix" && -x "$otp_home/bin/erl" ]] || \
+    fail "the pinned core toolchain is unavailable"
+
+  mix_bin="$elixir_home/bin/mix"
+  elixir_bin="$elixir_home/bin/elixir"
+  erl_bin="$otp_home/bin/erl"
+  safe_path="$otp_home/bin:$elixir_home/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+else
+  mix_bin="$(command -v mix || true)"
+  elixir_bin="$(command -v elixir || true)"
+  erl_bin="$(command -v erl || true)"
+  [[ -x "$mix_bin" && -x "$elixir_bin" && -x "$erl_bin" ]] || \
+    fail "Mix, Elixir, and Erlang must already be installed and selected"
+
+  mix_dir="$(dirname "$mix_bin")"
+  elixir_dir="$(dirname "$elixir_bin")"
+  otp_dir="$(dirname "$erl_bin")"
+  safe_path="$otp_dir:$elixir_dir:$mix_dir:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+fi
+
+actual_elixir="$("$elixir_bin" -e 'IO.write(System.version())' 2>/dev/null || true)"
+actual_otp="$("$erl_bin" -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().' 2>/dev/null || true)"
+expected_otp_major="${core_otp%%.*}"
+[[ "$actual_elixir" == "${core_elixir%%-*}" && "$actual_otp" == "$expected_otp_major" ]] || \
+  fail "the selected BEAM runtime does not match .tool-versions (found Elixir ${actual_elixir:-unavailable} / OTP ${actual_otp:-unavailable})"
+if [[ -n "${FABLEBOOK_CANARY_TOOLCHAIN:-}" ]]; then
+  IFS='|' read -r selected_elixir selected_otp extra <<< "$FABLEBOOK_CANARY_TOOLCHAIN"
+  selected_elixir="${selected_elixir#v}"
+  selected_otp="${selected_otp#OTP-}"
+  [[ -z "${extra:-}" && "$selected_elixir" == "$core_elixir" && "$selected_otp" == "$core_otp" ]] || \
+    fail "setup-beam selected ${FABLEBOOK_CANARY_TOOLCHAIN}, expected ${core_elixir}|${core_otp}"
+fi
+if [[ "${1:-}" == "--check-toolchain" ]]; then
+  printf 'Verified Elixir %s / OTP %s for the selected canary runtime.\n' "$actual_elixir" "$core_otp"
+  exit 0
+fi
+
+candidate_sha="$(git -C "$repo_root" rev-parse HEAD)"
+[[ -z "$(git -C "$repo_root" status --porcelain -- lib mix.exs test/fablebook/component_info_test.exs)" ]] || \
+  fail "commit candidate library and contract files before running the upstream canary"
+
+sha256_file() {
+  shasum -a 256 "$1" | awk '{print $1}'
+}
+
+lockfiles=(mix.lock mix.floor.lock hosts/operator/mix.lock hosts/operator/mix.floor.lock)
+lock_snapshot="$work/locks.before"
+for lockfile in "${lockfiles[@]}"; do
+  printf '%s %s\n' "$(sha256_file "$repo_root/$lockfile")" "$lockfile" >> "$lock_snapshot"
+done
+
+clean_env() {
+  env -i \
+    HOME="$private_home" \
+    PATH="$safe_path" \
+    TMPDIR="$safe_tmp" \
+    MIX_HOME="$mix_home" \
+    HEX_HOME="$hex_home" \
+    MIX_DEPS_PATH="$deps_path" \
+    MIX_BUILD_ROOT="$build_path" \
+    GIT_CONFIG_NOSYSTEM=1 \
+    GIT_CONFIG_GLOBAL=/dev/null \
+    GIT_TERMINAL_PROMPT=0 \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    "$@"
+}
+
+run_bounded() {
+  local timeout_seconds="$1"
+  shift
+
+  local elapsed_seconds=$((SECONDS - canary_started_at))
+  local remaining_seconds=$((canary_timeout_seconds - elapsed_seconds))
+  if (( remaining_seconds <= 0 )); then
+    fail "the 30-minute canary time budget expired"
+  fi
+  if (( timeout_seconds > remaining_seconds )); then
+    timeout_seconds="$remaining_seconds"
+  fi
+
+  clean_env python3 - "$timeout_seconds" "$@" <<'PY'
+import os
+import signal
+import subprocess
+import sys
+
+timeout_seconds = float(sys.argv[1])
+command = sys.argv[2:]
+process = subprocess.Popen(command, env=os.environ, start_new_session=True)
+
+try:
+    exit_code = process.wait(timeout=timeout_seconds)
+except subprocess.TimeoutExpired:
+    print(f"canary command exceeded {timeout_seconds:g}s: {command[0]}", file=sys.stderr)
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait()
+    sys.exit(124)
+
+sys.exit(exit_code)
+PY
+}
+
+run_mix_at() {
+  local mix_env="$1" cwd="$2"
+  shift 2
+  (
+    cd "$cwd"
+    run_bounded 600 env MIX_ENV="$mix_env" "$mix_bin" "$@"
+  )
+}
+
+upstream_sha="$(run_bounded 120 git -c credential.helper= -c http.lowSpeedLimit=1 -c http.lowSpeedTime=30 ls-remote --exit-code \
+  https://github.com/phoenixframework/phoenix_live_view.git refs/heads/main | awk 'NR == 1 { print $1 }')"
+[[ "$upstream_sha" =~ ^[0-9a-f]{40}$ ]] || fail "official LiveView main did not resolve to a full commit SHA"
+
+run_bounded 60 curl --connect-timeout 15 --max-time 60 -fsSL \
+  https://hex.pm/api/packages/phx_new -o "$work/phx_new.json"
+generator_version="$(clean_env jq -er '.latest_version' "$work/phx_new.json")"
+[[ "$generator_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$ ]] || fail "latest phx_new version was not a stable version string"
+
+run_mix_at dev "$work" local.hex --force
+run_mix_at dev "$work" local.rebar --force
+run_mix_at dev "$work" archive.install hex phx_new "$generator_version" --force
+
+mkdir -p "$candidate_path"
+cp -R "$repo_root/lib" "$candidate_path/lib"
+cp "$repo_root/mix.exs" "$candidate_path/mix.exs"
+chmod -R a-w "$candidate_path"
+
+run_mix_at dev "$work" phx.new "$(basename "$host_path")" \
+  --no-ecto --no-mailer --no-assets --no-dashboard --no-install
+
+clean_env python3 - "$host_path/mix.exs" "$candidate_path" "$upstream_sha" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+mix_path = Path(sys.argv[1])
+candidate = sys.argv[2].replace("\\", "\\\\").replace('"', '\\"')
+upstream_sha = sys.argv[3]
+source = mix_path.read_text()
+pattern = re.compile(r'^\s*\{:phoenix_live_view,.*$', re.MULTILINE)
+replacement = f'      {{:phoenix_live_view, github: "phoenixframework/phoenix_live_view", ref: "{upstream_sha}", override: true}},'
+source, replacements = pattern.subn(replacement, source)
+if replacements != 1:
+    raise SystemExit(f"expected exactly one generated LiveView dependency, found {replacements}")
+
+phoenix_pattern = re.compile(r'^(\s*)\{:phoenix,', re.MULTILINE)
+source, insertions = phoenix_pattern.subn(
+    lambda match: f'{match.group(1)}{{:fablebook, path: "{candidate}"}},\n{match.group(0)}',
+    source,
+    count=1,
+)
+if insertions != 1:
+    raise SystemExit("could not add the Fablebook path dependency to the generated host")
+mix_path.write_text(source)
+PY
+
+mkdir -p "$host_path/test/fablebook"
+cp "$repo_root/test/fablebook/component_info_test.exs" "$host_path/test/fablebook/component_info_test.exs"
+cmp "$repo_root/test/fablebook/component_info_test.exs" "$host_path/test/fablebook/component_info_test.exs" || fail "the canary contract differs from the reviewed source bytes"
+
+run_mix_at dev "$host_path" deps.get
+actual_upstream_sha="$(clean_env git -C "$deps_path/phoenix_live_view" rev-parse HEAD)"
+[[ "$actual_upstream_sha" == "$upstream_sha" ]] || fail "Mix loaded LiveView $actual_upstream_sha, expected $upstream_sha"
+
+if [[ -f "$deps_path/lazy_html/mix.exs" ]]; then
+  cat >> "$host_path/config/config.exs" <<'EOF'
+
+# Component metadata reflection does not depend on LazyHTML's precompiled archive.
+# Build the generated test host's locked LazyHTML source locally inside this disposable tree.
+config :elixir_make, force_build: [lazy_html: true]
+EOF
+fi
+
+printf 'Candidate HEAD: %s\n' "$candidate_sha"
+printf 'Upstream LiveView main: %s\n' "$upstream_sha"
+printf 'Latest phx_new generator: %s\n' "$generator_version"
+printf 'Pinned toolchain: Elixir %s / OTP %s\n' "$core_elixir" "$core_otp"
+printf 'Selected canary lock: generated host mix.lock\n'
+printf 'Loaded LiveView checkout: %s\n' "$actual_upstream_sha"
+
+(
+  cd "$host_path"
+  run_bounded 600 env \
+    MIX_ENV=test \
+    FABLEBOOK_COMPONENT_INFO_CANARY_SHA="$upstream_sha" \
+    FABLEBOOK_COMPONENT_INFO_GENERATOR="$generator_version" \
+    "$mix_bin" test test/fablebook/component_info_test.exs --warnings-as-errors
+)
+
+while read -r expected_hash lockfile; do
+  current_hash="$(sha256_file "$repo_root/$lockfile")"
+  [[ "$current_hash" == "$expected_hash" ]] || fail "repository lock changed during canary: $lockfile"
+done < "$lock_snapshot"
+printf 'All tracked repository lockfiles are unchanged.\n'

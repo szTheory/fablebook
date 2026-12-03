@@ -186,11 +186,14 @@ defmodule OperatorHost.Bundle do
   def sanitize_markup(_markup), do: error(:render_failed, "Rendered markup is invalid")
 
   defp validate_selector(@selector), do: :ok
-  defp validate_selector(_selector), do: error(:scenario_not_found, "Unsupported Scenario selector")
+
+  defp validate_selector(_selector),
+    do: error(:scenario_not_found, "Unsupported Scenario selector")
 
   defp fixed_scenario do
-    with {:ok, catalog} <- Catalog.build(OperatorHost.Book),
-         {:ok, entry} <- Catalog.resolve(catalog, "operator", "dispatcher_recovery", "failed_shipment"),
+    with {:ok, catalog} <- Catalog.load(OperatorHost.Book, "bundle"),
+         {:ok, entry} <-
+           Catalog.resolve(catalog, "operator", "dispatcher_recovery", "failed_shipment"),
          true <- entry.arity == 0 do
       {:ok, entry, apply(entry.module, entry.function, [])}
     else
@@ -199,10 +202,12 @@ defmodule OperatorHost.Bundle do
   end
 
   defp validate_fixed_scenario(scenario, entry) when is_map(scenario) and is_map(entry) do
-    if Map.get(entry, :id) == "failed_shipment" and Map.get(entry, :story_id) == "dispatcher_recovery" and
+    if Map.get(entry, :id) == "failed_shipment" and
+         Map.get(entry, :story_id) == "dispatcher_recovery" and
          Map.get(entry, :module) == OperatorHost.Book.DispatcherRecovery and
          Map.get(entry, :function) == :failed_shipment and Map.get(entry, :arity) == 0 and
-         Map.get(scenario, :id) == "failed_shipment" and Map.get(entry, :title) == Map.get(scenario, :title) do
+         Map.get(scenario, :id) == "failed_shipment" and
+         Map.get(entry, :title) == Map.get(scenario, :title) do
       :ok
     else
       error(:invalid_scenario, "Scenario identity is invalid")
@@ -396,11 +401,12 @@ defmodule OperatorHost.Bundle do
   defp display_timestamp(_timestamp), do: nil
 
   defp validate_public_content(scenario, entry, citations, source) do
-    texts = [entry.title, entry.description, scenario.title, scenario.status, scenario.summary] ++
-      Enum.flat_map(Map.get(scenario, :facts, []), fn fact -> [fact.label, fact.value] end) ++
-      Map.get(scenario, :action, []) ++
-      Enum.map(citations, & &1["claim"]) ++
-      Map.values(source.disclosures || %{})
+    texts =
+      [entry.title, entry.description, scenario.title, scenario.status, scenario.summary] ++
+        Enum.flat_map(Map.get(scenario, :facts, []), fn fact -> [fact.label, fact.value] end) ++
+        Map.get(scenario, :action, []) ++
+        Enum.map(citations, & &1["claim"]) ++
+        Map.values(source.disclosures || %{})
 
     if Enum.all?(texts, &(is_binary(&1) and safe_public_text?(&1))) do
       :ok
@@ -465,8 +471,9 @@ defmodule OperatorHost.Bundle do
 
   defp validate_attributes(attributes) do
     if Regex.match?(~r/\A(?:\s+[a-z][a-z0-9:_-]*="[^"]*")*\s*\z/i, attributes) do
-      names = Regex.scan(~r/\s+([a-z][a-z0-9:_-]*)="[^"]*"/i, attributes, capture: :all_but_first)
-      |> List.flatten()
+      names =
+        Regex.scan(~r/\s+([a-z][a-z0-9:_-]*)="[^"]*"/i, attributes, capture: :all_but_first)
+        |> List.flatten()
 
       if Enum.all?(names, &(&1 in @allowed_attributes)), do: :ok, else: :error
     else
@@ -540,6 +547,7 @@ defmodule OperatorHost.Bundle do
       case declaration["slots"] do
         [] ->
           "Declared slots: none.\n\n"
+
         declared_slots ->
           [
             "Declared slots:\n\n",
@@ -618,7 +626,9 @@ defmodule OperatorHost.Bundle do
 
     result =
       Enum.reduce_while(parts, {:ok, current, initial_project, initial_approved}, fn part,
-                                                                                      {:ok, path, project_seen, approved_seen} ->
+                                                                                     {:ok, path,
+                                                                                      project_seen,
+                                                                                      approved_seen} ->
         next =
           cond do
             part in ["", "."] -> path
@@ -677,7 +687,9 @@ defmodule OperatorHost.Bundle do
         next = Path.join(current, component)
 
         case File.lstat(next) do
-          {:ok, %{type: :directory}} -> {:cont, {:ok, next}}
+          {:ok, %{type: :directory}} ->
+            {:cont, {:ok, next}}
+
           {:error, :enoent} ->
             case File.mkdir(next) do
               :ok ->
@@ -779,7 +791,8 @@ defmodule OperatorHost.Bundle do
 
   defp write_stage(stage, artifacts) do
     with {:ok, %{type: :directory}} <- File.lstat(stage),
-         :ok <- File.write(Path.join(stage, "BUNDLE.md"), artifacts.markdown, [:binary, :exclusive]),
+         :ok <-
+           File.write(Path.join(stage, "BUNDLE.md"), artifacts.markdown, [:binary, :exclusive]),
          :ok <- File.write(Path.join(stage, "bundle.json"), artifacts.json, [:binary, :exclusive]),
          :ok <- regular_file(Path.join(stage, "BUNDLE.md")),
          :ok <- regular_file(Path.join(stage, "bundle.json")) do
@@ -793,11 +806,16 @@ defmodule OperatorHost.Bundle do
     case File.lstat(destination) do
       {:error, :enoent} ->
         case File.rename(stage, destination) do
-          :ok -> :ok
+          :ok ->
+            :ok
+
           {:error, _} ->
             case existing_destination(destination, artifacts) do
-              :identical -> :ok
-              _ -> error(:path_rejected, "Bundle publication collided with an existing destination")
+              :identical ->
+                :ok
+
+              _ ->
+                error(:path_rejected, "Bundle publication collided with an existing destination")
             end
         end
 
@@ -825,13 +843,13 @@ defmodule OperatorHost.Bundle do
   defp stable_json(value) do
     encoded =
       :json.encode(value, fn
-      map, encode when is_map(map) ->
-        map
-        |> Enum.sort_by(fn {key, _value} -> key end)
-        |> :json.encode_key_value_list(encode)
+        map, encode when is_map(map) ->
+          map
+          |> Enum.sort_by(fn {key, _value} -> key end)
+          |> :json.encode_key_value_list(encode)
 
-      other, encode ->
-        :json.encode_value(other, encode)
+        other, encode ->
+          :json.encode_value(other, encode)
       end)
 
     IO.iodata_to_binary(encoded) <> "\n"

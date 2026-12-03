@@ -12,7 +12,9 @@ defmodule OperatorHost.MixProject do
       build_path: Path.expand("../../_build/operator_host/#{lane}/build", __DIR__),
       deps_path: Path.expand("../../_build/operator_host/#{lane}/deps", __DIR__),
       lockfile: lockfile(),
+      listeners: listeners(Mix.env()),
       elixirc_paths: elixirc_paths(Mix.env()),
+      compilers: compilers(Mix.env()),
       deps: deps()
     ]
   end
@@ -23,7 +25,7 @@ defmodule OperatorHost.MixProject do
 
   defp lockfile do
     if System.get_env("FABLEBOOK_FLOOR") == "1",
-      do: Path.expand("../../mix.floor.lock", __DIR__),
+      do: Path.join(__DIR__, "mix.floor.lock"),
       else: Path.join(__DIR__, "mix.lock")
   end
 
@@ -38,11 +40,18 @@ defmodule OperatorHost.MixProject do
   defp elixirc_paths(env) when env in [:dev, :test], do: ["lib", "storybook"]
   defp elixirc_paths(_env), do: ["lib"]
 
+  defp compilers(env) when env in [:dev, :test], do: Mix.compilers() ++ [:fablebook]
+  defp compilers(_env), do: Mix.compilers()
+
+  defp listeners(env) when env in [:dev, :test], do: [Phoenix.CodeReloader]
+  defp listeners(_env), do: []
+
   defp deps do
     shared = [
       {:fablebook, path: "../.."},
       {:phoenix, ">= 1.8.17 and < 2.0.0"},
       {:phoenix_live_view, ">= 1.2.9 and < 2.0.0"},
+      {:lazy_html, "~> 0.1.0", only: :test},
       {:jason, "~> 1.4", only: [:dev, :test]}
     ]
 
