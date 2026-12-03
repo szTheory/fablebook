@@ -5,16 +5,16 @@ milestone_name: Render Seam, Rules and Generated Tests
 current_phase: 11
 current_phase_name: Render Seam, Rules and Generated Tests
 status: executing
-stopped_at: Completed 11-03-PLAN.md
-last_updated: "2026-12-03T22:35:41.741Z"
+stopped_at: Completed 11-04-PLAN.md
+last_updated: "2026-12-03T23:06:20.539Z"
 last_activity: 2026-12-03
-last_activity_desc: Plan 11-03 completed; Plan 11-04 is next
-state_head: a05da91970ebd8ba8d9591527d082ba6ce1b1301
+last_activity_desc: Completed Plan 11-04; Plan 11-05 starts next
+state_head: a3ecd4828d52233d9436a9cc14fa7e5614d18221
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -50,9 +50,9 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-03), [ROADMAP.md](ROADMAP.md), the
 ## Current Position
 
 Phase: 11 (Render Seam, Rules and Generated Tests) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Plan 11-03 complete; Plan 11-04 ready to execute
-Last activity: 2026-12-03 — Completed Plan 11-03
+Last activity: 2026-12-03 — Completed Plan 11-04; Plan 11-05 starts next
 
 
 ## Active Handoff
@@ -89,6 +89,7 @@ Last activity: 2026-12-03 — Completed Plan 11-03
 | Phase 11 P11-01 | 31 | 3 tasks | 4 files |
 | Phase 11 P11-02 | 23 | 3 tasks | 4 files |
 | Phase 11 P03 | 33min | 3 tasks | 6 files |
+| Phase 11 P04 | 28min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -187,9 +188,9 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Reached:** Phase 11 planning is complete and independently checked. Five plans cover all six requirements and decisions; implementation and runtime verification have not started.
-**Last session:** 2026-12-03T21:51:53.968Z
-**Stopped at:** Completed 11-02-PLAN.md
+**Reached:** Phase 11 planning remains complete. Plans 11-01 through 11-04 are implemented and summarized; Plan 11-05 remains. Final integration verification and delivery gates are not complete.
+**Last session:** 2026-12-03T23:04:49.143Z
+**Stopped at:** Completed 11-04-PLAN.md
 **Resume file:** None
 
 Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -224,6 +225,9 @@ Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash l
 - [Phase 11]: Keep generated-case metadata tied to sorted compiled Catalog identities and relative source provenance. — Plan 11-03 provides stable ExUnit names and traceable evidence without deriving identifiers from request data.
 - [Phase 11]: Mount selected Scenarios only from trusted compiled Books and exact binary IDs through the pinned host LiveView test client. — This preserves the isolated Phoenix test boundary and unchanged raw live_isolated results.
 - [Phase 11]: Bootstrap floor test tools inside a task-owned Mix home. — The floor fixture needs Hex/rebar3 without changing shared project caches.
+- [Phase 11]: Keep the Manifest local to the operator host behind a fixed development/test task, with no web route or public API.
+- [Phase 11]: Represent unavailable source and documentation evidence explicitly, and never serialize absolute paths or request/session values.
+- [Phase 11]: Concurrent Manifest projections use independent destinations; shared-destination writers are outside the command guarantee and differing partial pairs fail drift checks.
 
 ### Blockers
 
@@ -238,4 +242,4 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-Next command: `bin/planning_health --stage execute --phase 11` — verify the active delivery prerequisite and execution gates before implementation. If clean, run `$gsd-execute-phase 11`. Preserve all listed safety stops; do not start another milestone, publish a tag, release, or deploy.
+Next command: bin/planning_health --stage execute --phase 11 — recheck execution gates before continuing Plan 11-05 with $gsd-execute-phase 11; retain every listed safety stop.

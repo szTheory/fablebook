@@ -79,7 +79,7 @@ Phase 11 activates legacy Phase 4 as `story-model:11`. Its prerequisite `story-m
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [x] 11-03-PLAN.md
-- [ ] 11-04-PLAN.md
+- [x] 11-04-PLAN.md
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 11-05-PLAN.md
@@ -92,4 +92,4 @@ Phase 11 activates legacy Phase 4 as `story-model:11`. Its prerequisite `story-m
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 11. Render Seam, Rules and Generated Tests | 3/5 | In Progress | — |
+| 11. Render Seam, Rules and Generated Tests | 4/5 | In Progress | — |
