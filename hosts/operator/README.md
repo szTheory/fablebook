@@ -61,12 +61,16 @@ curl --fail --silent --show-error "http://127.0.0.1:$port/admin/dev/fablebook"
 ```
 
 Open the UI catalog at `http://127.0.0.1:$port/admin/dev/fablebook`. It opens
-the first Scenario in the main Canvas, with Books → Book → Dispatcher recovery
-(Journey) → Scenarios → Scenario links in the sidebar. Selecting the Journey
-opens its main-panel Scenario overview. The Book breadcrumb is plain text; the
-Journey breadcrumb opens that overview. The selected sidebar item has a
-bookmark marker, and the main panel and Canvas document are white. The Home
-route is `/`; the Book's default URL is
+the first Scenario in the main Canvas. The sidebar starts with the current Book
+title and lists Journeys, Screens, Areas, Patterns, and Primitives. The Book
+title and breadcrumb open the Book overview. The Journeys link and breadcrumb
+open the Journeys listing. Selecting a Journey opens its Scenario overview.
+Selecting Dispatcher under Screens opens its Screen with the first authored
+Scenario in the Canvas. Its state picker stays on
+`/admin/dev/fablebook/book/operator/screen/dispatcher_screen`. On narrow screens, Browse opens the collapsed
+navigation. On desktop, the full sidebar is always visible. The selected sidebar item has a bookmark
+marker, and the main panel and Canvas document are white. The Home route is
+`/`; the Book's default URL is
 `/admin/dev/fablebook/book/operator`. The stable Scenario URLs are:
 
 - `/admin/dev/fablebook/book/operator/journey/dispatcher_recovery?scenario=failed_shipment`

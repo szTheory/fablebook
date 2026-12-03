@@ -1,16 +1,16 @@
 defmodule OperatorHost.CatalogUITestComponents do
   use Phoenix.Component
 
-  attr :label, :string, default: "Default candidate"
+  attr(:label, :string, default: "Default candidate")
   def primitive(assigns), do: ~H"<span>{@label}</span>"
 
-  attr :label, :string, required: true, examples: ["Example candidate"]
+  attr(:label, :string, required: true, examples: ["Example candidate"])
   def pattern(assigns), do: ~H"<span>{@label}</span>"
 
-  attr :label, :string, required: true, values: ["Values candidate"]
+  attr(:label, :string, required: true, values: ["Values candidate"])
   def area(assigns), do: ~H"<span>{@label}</span>"
 
-  attr :label, :string, required: true
+  attr(:label, :string, required: true)
   def screen(assigns), do: ~H"<span>{@label}</span>"
 end
 
@@ -95,7 +95,7 @@ end
 defmodule OperatorHost.CatalogUIFallbackComponent do
   use Phoenix.Component
 
-  attr :tone, :string, default: "Neutral"
+  attr(:tone, :string, default: "Neutral")
   def badge(assigns), do: ~H"<span data-tone={@tone}>{@tone}</span>"
 end
 
@@ -263,13 +263,20 @@ defmodule OperatorHost.CatalogUITest do
     send(owner, {:catalog_ui_event, self(), event, metadata.build_id})
   end
 
-  test "the real operator Book adds Components while retaining the first Scenario and Canvas" do
+  test "the real operator Book leads with Journeys and keeps the first Scenario and Canvas" do
     body = get(build_conn(), @root) |> html_response(200)
 
-    assert body =~ "aria-labelledby=\"components-heading\""
+    assert body =~ ~s(aria-controls="catalog-navigation" aria-expanded="false")
+
+    assert body =~
+             ~s(<nav id="catalog-navigation" class="book-tree" aria-labelledby="catalog-book-title">)
+
+    refute body =~ ~s(class="tree-kind")
+    refute body =~ "<details"
     assert body =~ "Dispatcher"
-    assert body =~ "Screen"
+    assert body =~ ">Screens</h2>"
     assert body =~ "Exceptions"
+    assert index(body, ~s(id="journeys-heading")) < index(body, ">Screens</h2>")
 
     assert index(body, "<h1") <
              index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>))
@@ -277,22 +284,31 @@ defmodule OperatorHost.CatalogUITest do
     assert index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>)) <
              index(body, ~s(<h3 class="scenario-option-group">Exceptions</h3>))
 
-    assert body =~ ~s(<h4 class="scenario-group-heading">Exceptions</h4>)
+    assert body =~ ~s(<h3 class="scenario-group-heading">Exceptions</h3>)
     assert body =~ ~s(<h3 class="scenario-option-group">Exceptions</h3>)
     assert body =~ "Bulk operations"
+    assert body =~ "href=\"#{@book_path}?view=overview\""
     assert body =~ "href=\"#{@book_path}/journey/dispatcher_recovery?scenario=failed_shipment\""
     assert body =~ "src=\"#{@root}/canvas/operator/dispatcher_recovery/failed_shipment\""
     assert body =~ "aria-current=\"page\""
     refute body =~ "role=\"tree\""
+
+    assert body =~
+             ~r{<a[^>]*href="#{@book_path}/screen/dispatcher_screen"[^>]*>\s*Dispatcher\s*</a>}
   end
 
-  test "the catalog orders four tiers and renders only declared Unstoried candidates" do
+  test "the catalog presents plural tiers high-to-low and declared Unstoried candidates" do
     assert {:ok, catalog} = Catalog.build(OperatorHost.CatalogUITestBook)
     html = render_components(catalog)
 
-    assert index(html, ">Primitive<") < index(html, ">Pattern<")
-    assert index(html, ">Pattern<") < index(html, ">Area<")
-    assert index(html, ">Area<") < index(html, ">Screen<")
+    assert index(html, ">Screens<") < index(html, ">Areas<")
+    assert index(html, ">Areas<") < index(html, ">Patterns<")
+    assert index(html, ">Patterns<") < index(html, ">Primitives<")
+
+    overview = render_component_overview(catalog)
+    assert index(overview, ">Screens<") < index(overview, ">Areas<")
+    assert index(overview, ">Areas<") < index(overview, ">Patterns<")
+    assert index(overview, ">Patterns<") < index(overview, ">Primitives<")
     assert html =~ "Default candidate"
     assert html =~ "Example candidate"
     assert html =~ "Values candidate"
@@ -310,12 +326,62 @@ defmodule OperatorHost.CatalogUITest do
     assert html =~ "Add components to the Book's components list to browse them here."
 
     assert html =~
-             ~s(<h4 class="components-empty-heading">No components are listed for this Book.</h4>)
+             ~s(<h2 class="components-empty-heading">No components are listed for this Book.</h2>)
 
-    refute html =~ "<h4>Primitive</h4>"
-    refute html =~ "<h4>Pattern</h4>"
-    refute html =~ "<h4>Area</h4>"
-    refute html =~ "<h4>Screen</h4>"
+    refute html =~ "<h2>Screens</h2>"
+    refute html =~ "<h2>Areas</h3>"
+    refute html =~ "<h2>Patterns</h3>"
+    refute html =~ "<h2>Primitives</h3>"
+  end
+
+  test "Book folder links open the matching overview while default and leaf routes stay stable" do
+    overview_uri = "http://localhost#{@book_path}?view=overview"
+
+    overview =
+      render_live_state(
+        OperatorHost.Book,
+        :book,
+        %{"book_id" => "operator", "view" => "overview"},
+        overview_uri
+      )
+
+    default =
+      render_live_state(
+        OperatorHost.Book,
+        :book,
+        %{"book_id" => "operator"},
+        "http://localhost#{@book_path}"
+      )
+
+    scenario =
+      render_live_state(
+        OperatorHost.Book,
+        :book,
+        %{"book_id" => "operator", "scenario" => "failed_shipment"},
+        "http://localhost#{@book_path}?scenario=failed_shipment"
+      )
+
+    overview_content =
+      String.split(overview, ~s(<section class="book-view">), parts: 2) |> List.last()
+
+    assert overview =~ ~s(<h1>Logistify operator console</h1>)
+    assert overview =~ ~s(aria-current="page")
+    assert index(overview_content, ">Journeys</h2>") < index(overview_content, ">Screens</h2>")
+    refute overview_content =~ ">Areas</h2>"
+    refute overview_content =~ ">Patterns</h2>"
+    refute overview_content =~ ">Primitives</h2>"
+    assert overview =~ "href=\"#{@book_path}/journey/dispatcher_recovery\""
+
+    assert overview =~
+             "href=\"#{@book_path}/journey/dispatcher_recovery?scenario=failed_shipment\""
+
+    assert overview =~
+             "href=\"#{@book_path}/journey/dispatcher_recovery?scenario=bulk_reassignment\""
+
+    refute overview =~ "data-canvas-frame"
+
+    assert default =~ "src=\"#{@root}/canvas/operator/dispatcher_recovery/failed_shipment\""
+    assert scenario =~ "src=\"#{@root}/canvas/operator/dispatcher_recovery/failed_shipment\""
   end
 
   test "zero-Scenario Books and Journeys have distinct empty states on their canonical routes" do
@@ -345,8 +411,9 @@ defmodule OperatorHost.CatalogUITest do
 
     for html <- [root, book] do
       assert html =~ "No Scenarios in this Book yet."
-      assert html =~ "Browse its Components in the sidebar, or add a Scenario to a Story."
-      assert html =~ "Components"
+      assert html =~ "Explore this Book’s navigation, or add a Scenario to a Story."
+      assert html =~ "Browse"
+      assert html =~ "No components are listed for this Book."
       refute html =~ "data-canvas-frame"
     end
 
@@ -534,8 +601,41 @@ defmodule OperatorHost.CatalogUITest do
     assert render(view) =~ "A failed shipment"
   end
 
+  test "the Dispatcher Screen opens its Canvas and switches Scenarios within Screens" do
+    screen_path = "#{@book_path}/screen/dispatcher_screen"
+    {:ok, view, _html} = live(build_conn(), @book_path)
+
+    view |> element(".component-entry a", "Dispatcher") |> render_click()
+    assert_patch(view, screen_path)
+    assert has_element?(view, "h1", "Dispatcher")
+    assert has_element?(view, ".breadcrumbs [aria-current=page]", "Dispatcher")
+    assert has_element?(view, ".component-entry [aria-current=page]", "Dispatcher")
+    refute has_element?(view, ".journey-list [aria-current=page]")
+    assert has_element?(view, "iframe[data-screen=failed_shipment]")
+
+    view |> element(".scenario-option", "Twelve shipments reassigned") |> render_click()
+    assert_patch(view, screen_path <> "?scenario=bulk_reassignment")
+    assert has_element?(view, "h1", "Dispatcher")
+    assert has_element?(view, "iframe[data-screen=bulk_reassignment]")
+
+    for uri <- [screen_path <> "?scenario=missing", "#{@book_path}/screen/unknown"] do
+      assert get(build_conn(), uri) |> html_response(200) =~ "Screen unavailable"
+    end
+  end
+
   defp render_components(catalog, previews \\ %{}) do
-    render_component(&CatalogComponents.components/1, catalog: catalog, previews: previews)
+    render_component(&CatalogComponents.components/1,
+      catalog: catalog,
+      previews: previews,
+      component_path: fn _ -> nil end
+    )
+  end
+
+  defp render_component_overview(catalog) do
+    render_component(&CatalogComponents.overview/1,
+      catalog: catalog,
+      component_path: fn _ -> nil end
+    )
   end
 
   defp assert_catalog_ui_lifecycle(pid) do

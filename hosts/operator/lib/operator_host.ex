@@ -10,9 +10,7 @@ defmodule OperatorHost.Layouts do
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="csrf-token" content={Plug.CSRFProtection.get_csrf_token()} />
         <link rel="icon" href="data:," />
-        <.live_title default="Fablebook UI catalog" suffix=" — Fablebook">
-          {assigns[:page_title]}
-        </.live_title>
+        <.live_title prefix="Fablebook — " default="UI catalog">{assigns[:page_title]}</.live_title>
         <link rel="stylesheet" href="/assets/app.css" />
         <script defer src="/phoenix/phoenix.js"></script>
         <script defer src="/phoenix_live_view/phoenix_live_view.js"></script>
@@ -38,7 +36,7 @@ defmodule OperatorHost.ErrorHTML do
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{@status_message} — Fablebook</title>
+        <title>Fablebook — {@status_message}</title>
         <link rel="icon" href="data:," />
         <link rel="stylesheet" href="/assets/app.css" />
       </head>
@@ -147,6 +145,7 @@ defmodule OperatorHost.Router do
         live("/fablebook/book", Fablebook.BookLive, :unavailable)
         live("/fablebook/book/:book_id", Fablebook.BookLive, :book)
         live("/fablebook/book/:book_id/journey/:story_id", Fablebook.BookLive, :journey)
+        live("/fablebook/book/:book_id/screen/:component_id", Fablebook.BookLive, :screen)
         live("/fablebook/book/*rest", Fablebook.BookLive, :unavailable)
         live("/fablebook/canvas", Fablebook.BookLive, :unavailable)
         live("/fablebook/canvas/:book_id/:story_id/:scenario_id", Fablebook.BookLive, :canvas)

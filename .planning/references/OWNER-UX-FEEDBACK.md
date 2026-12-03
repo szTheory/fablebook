@@ -19,10 +19,10 @@ This is a short, reusable checklist distilled from direct owner feedback. The da
 
 ## Information hierarchy and flow
 
-- Prefer familiar, proven navigation when there is no concrete user benefit to a new pattern: a persistent left sidebar for the catalog tree, with the selected UI in the main Canvas.
+- Prefer familiar, proven navigation when there is no concrete user benefit to a new pattern: a persistent left sidebar for the catalog tree, with the selected UI in the main Canvas. Keep desktop navigation visible before JavaScript runs and reserve the Browse control for narrow layouts.
 - Show the useful content immediately. With one available Book, the local UI should open on its first inspectable screen instead of making the user pass through a one-card index first.
 - Make the hierarchy legible at a glance: Book → Journey → Scenarios → Scenario, with the selected item and its Canvas easy to identify. Selecting a Journey opens its Scenario overview in the main panel; preserve stable direct links.
-- Put the Book → Journey → Scenario location in the main-panel breadcrumb. Keep the Book title plain, link the Journey to its overview, mark the current Scenario as the final item, and offer sibling Scenario links near the breadcrumb.
+- Put the Book → Journey → Scenario location in the main-panel breadcrumb. Link the Book and Journey parents to their overviews, mark the current Scenario as the final item, and offer sibling Scenario links near the breadcrumb.
 - Before implementation, state the primary user flow and job to be done. The current developer job is: “When I open a local UI example, I want to browse its structure in a familiar sidebar and see the selected screen in the main Canvas, so I can understand and inspect what the catalog contains.” This is a derived summary, not a new owner quote.
 
 ## Fablebook UI design
@@ -57,3 +57,4 @@ Capture the actual rendered result at representative widths. Keep a new or chang
 | 2026-11-25 | [Journey review correction](../intent/sources/2026-11-25-01-restore-book-journey-navigation.md) | A selected Journey opens a main-panel Scenario overview; the Book breadcrumb is plain text; keep the selected bookmark cue and white main/Canvas surfaces. | Phase 8 live review correction. |
 | 2026-11-25 | [Regression-prevention direction](../intent/sources/2026-11-25-02-prevent-reviewed-ui-regressions.md) | On resumed UI work, compare active source and contracts with the latest live review; keep working behavior as regression checks and bind preview evidence to the intended checkout. | Project-level UI continuity rule and Phase 8 regression coverage. |
 | 2026-11-25 | [Canvas/status correction](../intent/sources/2026-11-25-03-quiet-canvas-status.md) | Drop the redundant visible Canvas heading; keep transient loading/readiness status for assistive technology without a competing visible line, and show actual failure guidance. | Phase 8 live Scenario review. |
+| 2026-12-02 | [INT-20261202-01](../intent/sources/2026-12-02-01-catalog-navigation-and-parent-overviews.md) | Order collection navigation from Journeys to Screens, Areas, Patterns and Primitives; use plural headings, collapse navigation on mobile, and let parent Book links open an overview that mirrors the sidebar. Keep Scenario/Journey vocabulary open. | Phase 10 catalog navigation refinement. |

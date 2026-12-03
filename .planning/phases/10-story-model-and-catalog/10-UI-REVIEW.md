@@ -2,9 +2,9 @@
 
 **Audited:** 2026-12-02
 **Baseline:** Approved Phase 10 UI-SPEC.md
-**Code baseline:** HEAD a100aebfcc3d07679db3fe4ba888acaa965923a5 plus the current uncommitted accessibility and typography corrections
-**Screenshots:** Not captured. Per task instructions, port 8080 was not accessed because it belongs to an unrelated user-owned Docker service. The existing browser receipt predates the current corrections and retained no images.
-**Interaction captures:** off (workflow.ui_interaction_capture is false)
+**Code baseline:** Initial audit: HEAD a100aebfcc3d07679db3fe4ba888acaa965923a5 plus then-uncommitted accessibility and typography corrections. The current browser addendum reviews candidate `0c964ecf5db2aead65a31c15eff096024f987488`.
+**Screenshots:** No image files were retained. Port 8080 was not accessed because it belongs to an unrelated user-owned Docker service. The addendum records current direct visual observations.
+**Interaction captures:** off (workflow.ui_interaction_capture is false); the addendum records observed keyboard actions without retained image/video artifacts.
 
 ---
 
@@ -57,13 +57,13 @@
 ### Pillar 5: Spacing (4/4)
 
 - **Positive evidence:** Catalog spacing uses the declared 4/8/16/24/32/48px rhythm for list gaps, padding, and section grouping; the desktop sidebar remains 256px, and the mobile layout changes below 768px (`hosts/operator/priv/static/assets/app.css:97-114,134-162,216-223,420-443,731-783`).
-- **Positive evidence:** Book/Journey/Scenario links, breadcrumbs, fallback controls, and recovery links have 44px minimum heights (`hosts/operator/priv/static/assets/app.css:118-120,150-161,283-286,493-503,530-535,570-575`). The earlier browser receipt reported no horizontal overflow at 320, 375, 768, or 1280px; its viewport evidence predates the current corrections.
+- **Positive evidence:** Book/Journey/Scenario links, breadcrumbs, fallback controls, and recovery links have 44px minimum heights (`hosts/operator/priv/static/assets/app.css:118-120,150-161,283-286,493-503,530-535,570-575`). The browser addendum reports no visible horizontal overflow at 320, 375, 768, or 1280px after the current corrections.
 
 ### Pillar 6: Experience Design (3/4)
 
 - **Positive evidence:** Components uses a labeled semantic section and nested headings/lists; Scenario navigation uses an h2 followed by h3 group labels and native links with `aria-current="page"` (`lib/fablebook/catalog_components.ex:20-30`, `lib/fablebook/book_live.ex:248-272`). Focus styling is visible, and reduced-motion styling is present (`hosts/operator/priv/static/assets/app.css:47-53,804-810`).
 - **Positive evidence:** Code includes the empty Book/Journey/Components states, scoped reflection-failure alert, declared-only native select fallback, no-values state, stale-route recovery, and polite Canvas readiness status (`lib/fablebook/catalog_components.ex:20-95`, `lib/fablebook/book_live.ex:225-228,275-282,658-665`). Existing host assertions cover connected states, but tests were not run for this audit.
-- **WARNING — current dynamic behavior is not recaptured:** The browser receipt records Tab, Enter, focus outline, selection navigation, and stale-route recovery on an earlier code state. Current source corrections are semantic/style changes, but keyboard interaction and focus visibility on the corrected UI were not re-observed. Interaction capture was off by configuration.
+- **WARNING — remaining keyboard coverage:** The initial audit noted that current dynamic behavior had not been recaptured. The browser addendum now records visible focus and Enter activation for Scenario links on the corrected UI; Shift+Tab, deep vertical scrolling, and fallback controls remain unobserved. Interaction capture was off by configuration.
 
 ---
 
@@ -81,3 +81,14 @@
 - `.planning/phases/10-story-model-and-catalog/10-CONTEXT.md`
 - `.planning/phases/10-story-model-and-catalog/10-01-PLAN.md` through `10-05-PLAN.md`
 - `.planning/phases/10-story-model-and-catalog/10-01-SUMMARY.md` through `10-05-SUMMARY.md`
+
+## Browser Evidence Addendum — 2026-12-02
+
+The native Chrome review recorded in `10-BROWSER-REVIEW.md` now covers the corrected UI at 320, 375, 768, and 1280 CSS pixels, plus 200% browser zoom. Scenario navigation stacked at narrow widths and remained beside the selected screen/Canvas at tablet and desktop widths; no visible horizontal overflow or clipping was observed. Tab showed a visible focus outline on the next Scenario link, and Enter selected it and updated the Canvas.
+
+This resolves the earlier note that corrected Scenario-link interaction had not been recaptured. The score remains 21/24: no screenshot file was retained, so surface balance cannot be audited from saved images, and the empty/fallback fixture states were not visually inspected. No new color-area, fallback-control, or empty-state visual conclusion is recorded here.
+
+
+## Desktop sidebar correction — 2026-12-02
+
+The latest owner screenshot exposed a desktop disclosure that could remain closed. The desktop sidebar now renders as navigation without a toggle. A labeled Browse button appears only below 768px when the script is available. Headless Chrome confirmed the 1280px layout with scripts blocked and the 375px keyboard interaction, including focus return and the LiveView title. See `10-BROWSER-REVIEW.md` for the specific checks and local captures. Owner acceptance is pending.

@@ -76,4 +76,49 @@ The code-level heading, typography, interaction, and accessibility assertions re
 - After the computer restarted, the computer-use inventory again reported `Browsers: Error: The browser access host is unavailable` and returned no browser tabs. No local host or task profile was started for this check.
 - No screenshot or keyboard observation was produced. No local port was touched; port 8080 remains outside the review.
 
-The owner must complete the live browser review after browser access is available. Keep Phase 10 open until the current-width, text-reflow, empty-state, and keyboard evidence is recorded.
+That observation is historical; a later native Chrome session is recorded below.
+
+## Browser Review After Sleep Recovery — 2026-12-02
+
+- Checkout: `phase/10-story-model-and-catalog`, candidate `0c964ecf5db2aead65a31c15eff096024f987488`. GitHub reports PR #114 at that head, with base/main `4c4222648c8eb3e74ce35111cefcd205d00445d5`.
+- The Fablebook operator host served `/admin/dev/fablebook/book/operator` on `http://127.0.0.1:43991`; the selected Scenario route was `/admin/dev/fablebook/book/operator/journey/dispatcher_recovery?scenario=failed_shipment`.
+- Visual inspection used native Chrome responsive device mode. No screenshot file was retained. Port 8080 was not accessed.
+
+| Viewport | Observed layout |
+|---:|---|
+| 320 × 700 | Breadcrumb wraps; the selected Scenario and marker remain visible; cards stack without visible horizontal overflow. |
+| 375 × 812 | Catalog navigation and Scenario links flow vertically; labels remain readable without visible horizontal overflow. |
+| 768 × 1024 | Sidebar and selected screen/Canvas sit side by side; long Scenario labels wrap. |
+| 1280 × 900 | Sidebar and main content/Canvas remain side by side; no visible horizontal overflow. |
+
+At 200% browser zoom the page reflowed to a vertical, single-column flow. The selected Scenario remained readable without visible horizontal clipping. This was browser zoom, not the per-element text-size simulation recorded in the earlier review.
+
+For keyboard interaction, Tab moved from “A failed shipment” to “Twelve shipments reassigned” and showed a visible focus outline. Enter activated the link, updated the URL to `?scenario=bulk_reassignment`, and changed the Canvas content to the selected Scenario. This confirms the current Scenario-link focus and activation path; Shift+Tab, deep vertical scrolling, and fallback controls were not separately exercised in this pass.
+
+Empty Book/Journey, no-components, and no-declared-values fixture states were not visually inspected. The shipped operator Book does not expose those test fixtures through its route, and the Playwright browser service remained unresponsive during one bounded availability check. Existing connected host tests cover their copy and behavior. Keep the empty-state reflow item open rather than treating those tests as visual evidence.
+
+Chrome was restored to 100% zoom, both temporary device presets were removed, and DevTools was closed. The host session was stopped; port 43991 was confirmed closed. The task-owned scratch directory was removed after its recorded PID was confirmed absent. No implementation files or routes were changed.
+
+
+## Persistent desktop sidebar follow-up — 2026-12-02
+
+The Phase 10 checkout on `phase/10-story-model-and-catalog` at `0c964ec` plus the current working-tree edits served the Book overview on `127.0.0.1:43991`. Confirmed the listener's working directory is this checkout's `hosts/operator`. The earlier browser entries refer to their recorded source versions.
+
+In headless Chrome 155, the 1280px overview showed the Book navigation with scripts blocked and the Browse control absent. At 375px with LiveView connected, the default route showed the first Scenario and Canvas with Browse collapsed. Enter opened Browse. Enter on the Book link opened `?view=overview`, collapsed Browse, restored focus to it, and retained the Fablebook title prefix. At 768px the sidebar was visible, at 767px and 320px Browse was visible, and none of the checked widths showed horizontal overflow. With scripts blocked at 375px, navigation remained available. The desktop and mobile captures are in the ignored `_build/operator_host/review/` directory. Impeccable layout and type detectors returned no findings.
+
+Current owner visual acceptance, 200% zoom, deep scrolling and test-only empty and fallback fixture review remain open. The prior hosted checks apply to the earlier commit.
+
+
+## Current Book sidebar and Journeys listing — 2026-12-02
+
+Headless Chrome 155 on the restarted checkout preview at `127.0.0.1:43991` showed only the active Book title and its contents in the desktop sidebar. At 1280 px, the default Book opened the first Scenario and its Canvas. The sidebar showed Exceptions and Bulk operations nested under Dispatcher recovery, with no standalone Scenarios label. The Journey and Scenario breadcrumbs include a Journeys link. Activating it opened the dedicated listing at `?view=journeys`. The listing opened Dispatcher recovery, the sidebar title opened the Book overview, and the Dispatcher Screen linked to Dispatcher recovery. At 375 px the Book title remained visible with Browse collapsed. Activating Dispatcher in the expanded navigation opened its overview, collapsed Browse, and returned focus to Browse. The checked mobile pages had no horizontal overflow. Local captures are in `_build/operator_host/review/`.
+
+## Dispatcher Screen follow-up — 2026-12-02
+
+The 1280px preview opened Dispatcher recovery as a Journey, then opened Dispatcher from Screens at `/admin/dev/fablebook/book/operator/screen/dispatcher_screen`. The title, Screens breadcrumb, and selected sidebar row identified Dispatcher. The Canvas displayed A failed shipment on arrival and Twelve shipments reassigned after switching Scenarios on the Screen route. The Screens breadcrumb returned to the Book overview and its Dispatcher link opened the Screen again. The Screens heading and first row had no extra gap. At 375px and 320px the page had no horizontal overflow. Activating Dispatcher through Browse on mobile collapsed navigation and returned focus to Browse. Local captures are in the ignored `_build/operator_host/review/` directory. All 52 operator-host tests passed on both pinned lanes. The core production verifier confirmed the new route is excluded from production. Owner visual acceptance and hosted checks remain open.
+
+## Text reflow and keyboard follow-up — 2026-12-02
+
+The current checkout preview was restarted on port 43991 after a reload error. Headless Chrome verified Book overview, Journeys listing, Dispatcher recovery and Dispatcher Screen at 320, 375, 768 and 1280 CSS px with navigation expanded. A measured 200% text-size simulation doubled each element's initial computed font size. None of the pages showed horizontal page overflow. Native Tab and Shift+Tab moved between Browse and Journeys. Tabbing to Dispatcher in a short mobile viewport scrolled the link fully into view and retained a visible focus outline.
+
+Test-only markup for the empty Book, empty Journey, missing component declarations, reflection failure with controls, no declared values, and no fallback was generated from the existing BookLive fixtures. It was served on a separate temporary loopback listener on port 43992 with the same stylesheet, font and disclosure script. At 320 and 375 CSS px with doubled text and Browse expanded, there was no horizontal overflow and the reviewed guidance wrapped in the viewport. Typing the first letter of an option in the focused native fallback select changed its selection. The static fixture run covers reflow and native input, with connected fallback behavior covered by the existing host suite. No product route was added. Screenshots are retained in the ignored local review directory.

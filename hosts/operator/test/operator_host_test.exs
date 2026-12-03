@@ -5,6 +5,7 @@ defmodule OperatorHost.OperatorBookTest do
 
   @endpoint OperatorHost.Endpoint
   @root "/admin/dev/fablebook"
+  @book_path "#{@root}/book/operator"
   @commit "6189eb2f013496644ece948f287d69a6695c1156"
   @scenario "/admin/dev/fablebook/canvas/operator/dispatcher_recovery/failed_shipment"
   @app_css Path.expand("../priv/static/assets/app.css", __DIR__)
@@ -92,17 +93,21 @@ defmodule OperatorHost.OperatorBookTest do
     conn = get(build_conn(), @root)
     body = html_response(conn, 200)
 
-    assert body =~ "Books"
-    assert body =~ "Logistify operator console"
-    assert body =~ "alt=\"Fablebook UI catalog\""
+    assert body =~ ~r{<a[^>]*id="catalog-book-title"[^>]*>\s*Logistify operator console\s*</a>}
+    refute body =~ ">Books</h2>"
+    refute body =~ ~s(class="catalog-brand")
     assert body =~ "Dispatcher recovery"
     assert body =~ "A failed shipment"
     assert body =~ "Twelve shipments reassigned"
+    assert body =~ "Journeys"
+    assert body =~ ">Screens</h2>"
+    assert body =~ ~s(<nav id="catalog-navigation")
     assert body =~ "aria-current=\"page\""
     assert body =~ "aria-label=\"Breadcrumb\""
     assert body =~ "aria-label=\"Scenarios in Dispatcher recovery\""
-    assert body =~ "Journey"
+    assert body =~ "Journeys"
     refute body =~ ">Story</span>"
+    assert length(Regex.scan(~r/href="#{Regex.escape(@book_path)}\?view=overview"/, body)) == 2
 
     assert body =~
              "href=\"#{@root}/book/operator/journey/dispatcher_recovery?scenario=failed_shipment\""
@@ -113,7 +118,28 @@ defmodule OperatorHost.OperatorBookTest do
     assert get_resp_header(conn, "content-security-policy") != []
   end
 
-  test "the Books navigation explains when no Book is compiled" do
+  test "Book parent route renders the overview and puts Fablebook first in the title" do
+    conn = get(build_conn(), "#{@book_path}?view=overview")
+    body = html_response(conn, 200)
+
+    assert body =~ ~s(data-prefix="Fablebook — ")
+
+    assert Regex.match?(
+             ~r{<title[^>]*>\s*Fablebook — Logistify operator console\s*</title>},
+             body
+           )
+
+    assert body =~ "<h1>Logistify operator console</h1>"
+    assert body =~ "Journeys"
+    assert body =~ ">Screens</h2>"
+    refute body =~ ">Areas</h2>"
+    refute body =~ ">Patterns</h2>"
+    refute body =~ ">Primitives</h2>"
+    assert body =~ "href=\"#{@book_path}/journey/dispatcher_recovery\""
+    refute body =~ "data-canvas-frame"
+  end
+
+  test "the catalog explains when no Book is compiled" do
     {:ok, socket} = Fablebook.BookLive.mount(%{}, %{}, %Phoenix.LiveView.Socket{})
     socket = Phoenix.Component.assign(socket, :live_action, :catalog)
 
@@ -126,11 +152,27 @@ defmodule OperatorHost.OperatorBookTest do
       |> Phoenix.HTML.Safe.to_iodata()
       |> IO.iodata_to_binary()
 
-    assert html =~ "aria-label=\"Books\""
+    assert html =~ ~s(alt="Fablebook UI catalog")
+    refute html =~ ~s(id="catalog-navigation-toggle")
     assert html =~ "No Book is available"
     assert html =~ "This development host has no compiled Book to display."
-    assert html =~ "No compiled Book is available."
     refute html =~ "data-canvas-frame"
+  end
+
+  test "the Journeys collection is a browsable page inside the current Book" do
+    body = get(build_conn(), "#{@book_path}?view=journeys") |> html_response(200)
+
+    assert body =~ ~s(<h1 id="book-overview-journeys-heading">Journeys</h1>)
+    assert body =~ "Fablebook — Logistify operator console — Journeys"
+
+    [collection] =
+      Regex.run(~r{<ul class="book-overview-journeys">(.*?)</ul>}s, body, capture: :all_but_first)
+
+    assert collection =~ ~s(href="#{@book_path}/journey/dispatcher_recovery")
+    assert collection =~ "Dispatcher recovery"
+    refute collection =~ "A failed shipment"
+    refute body =~ ~s(class="book-component-overview")
+    refute body =~ "data-canvas-frame"
   end
 
   test "the fixed Scenario resolves through the actual host Canvas" do
@@ -154,8 +196,12 @@ defmodule OperatorHost.OperatorBookTest do
     assert get_resp_header(conn, "x-frame-options") == ["SAMEORIGIN"]
     assert get_resp_header(conn, "content-security-policy") != []
 
-    assert body =~ "A failed shipment — Logistify operator console"
-    assert body =~ "— Fablebook</title>"
+    assert Regex.match?(
+             ~r{<title[^>]*>\s*Fablebook — Logistify operator console — A failed shipment\s*</title>},
+             body
+           )
+
+    refute Regex.match?(~r{<title[^>]*>\s*[^<]*— Fablebook\s*</title>}, body)
   end
 
   test "both fixed Scenarios put the exact illustrative notice in a footer landmark" do
@@ -176,6 +222,8 @@ defmodule OperatorHost.OperatorBookTest do
     declared_colors = ["#f6f4ef", "#ffffff", "#17181c", "#d9d6ce", "#b42318"]
 
     contrast_boundaries = [
+      {".book-link[aria-current=\"page\"]", "border-color", ".book-link[aria-current=\"page\"]",
+       "background"},
       {".journey-link[aria-current=\"page\"]", "border-color",
        ".journey-link[aria-current=\"page\"]", "background"},
       {".scenario-link[aria-current=\"page\"]", "border-color",
@@ -223,12 +271,14 @@ defmodule OperatorHost.OperatorBookTest do
     end
 
     assert css_declaration(css, ".catalog-brand", "min-height") == "44px"
+    assert css_declaration(css, ".catalog-navigation-toggle", "min-height") == "44px"
+    assert css_declaration(css, ".catalog-navigation-toggle", "display") == "none"
     assert css_declaration(css, ".scenario-option", "min-height") == "44px"
     assert css_declaration(css, ".journey-scenario-title", "text-decoration") == "underline"
-    assert css_declaration(css, ".components-heading", "font-size") == "16px"
-    assert css_declaration(css, ".components-heading", "line-height") == "1.4"
-    assert css_declaration(css, ".component-section h5", "font-size") == "16px"
-    assert css_declaration(css, ".component-section h5", "line-height") == "1.4"
+    assert css_declaration(css, ".catalog-collection-heading", "font-size") == "14px"
+    assert css_declaration(css, ".catalog-collection-heading", "line-height") == "1.4"
+    assert css_declaration(css, ".component-tier h2", "font-size") == "14px"
+    assert css_declaration(css, ".component-tier h2", "line-height") == "1.4"
     assert css_declaration(css, ".scenario-navigation-label", "font-size") == "16px"
     assert css_declaration(css, ".scenario-navigation-label", "line-height") == "1.4"
 
@@ -249,12 +299,11 @@ defmodule OperatorHost.OperatorBookTest do
       |> List.flatten()
       |> Enum.map(&String.trim/1)
 
-    assert Enum.all?(sizes, &(&1 in ["13px", "14px", "16px", "22px"]))
+    assert Enum.all?(sizes, &(&1 in ["13px", "14px", "16px", "20px", "24px"]))
     assert Enum.all?(weights, &(&1 in ["400", "600"]))
 
     for selector <- [
-          ".tree-kind",
-          ".tree-empty",
+          ".scenario-group-heading",
           ".journey-scenario-description",
           ".scenario-navigation-label",
           "#canvas-status"
@@ -465,7 +514,7 @@ defmodule OperatorHost.OperatorBookTest do
     assert css =~ ~r{clip-path:\s*polygon\(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%\)}
   end
 
-  test "the Scenario breadcrumb keeps the Book static and Journey useful" do
+  test "the Scenario breadcrumb opens the Book overview and keeps the Journey overview useful" do
     body =
       get(
         build_conn(),
@@ -478,12 +527,14 @@ defmodule OperatorHost.OperatorBookTest do
         capture: :all_but_first
       )
 
-    refute Regex.match?(
-             ~r{<a[^>]*>\s*Logistify operator console\s*</a>},
+    assert Regex.match?(
+             ~r{<a[^>]*href="#{Regex.escape(@book_path)}\?view=overview"[^>]*>\s*Logistify operator console\s*</a>},
              breadcrumbs
            )
 
-    assert breadcrumbs =~ "<span>Logistify operator console</span>"
+    assert breadcrumbs =~
+             ~r{<a[^>]*href="#{Regex.escape(@book_path)}\?view=journeys"[^>]*>Journeys</a>}
+
     assert breadcrumbs =~ "aria-current=\"page\">Twelve shipments reassigned</span>"
     assert body =~ "href=\"#{@root}/book/operator/journey/dispatcher_recovery\""
     assert body =~ "aria-label=\"Scenarios in Dispatcher recovery\""

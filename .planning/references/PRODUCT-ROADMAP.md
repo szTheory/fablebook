@@ -48,6 +48,8 @@ A bounded increment closes only its named selection. Walking Skeleton requires t
 
 ## Recommended quality loop for UI slices
 
+The [North Star](../intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) begins with a business name, brand book and industry. Use that input to draft reviewable personas, jobs, Journeys and product language. Carry the same structured context through the Book, the test suite and agent exports. Each iteration should produce evidence about the real UI and reduce the amount of routine coverage and quality feedback the owner has to supply. Later dogfood should show which decisions still need a person and which gaps the tooling catches on its own. The [Accrue review](../research/2026-12-02-accrue-storybook-workflow.md) records concrete cases for coverage bookkeeping, source freshness, state evidence, realistic data and brand drift. [Owner direction](../intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
+
 This is a cross-cutting product direction, not a newly activated requirement set. The aim is to turn a sourced job into inspectable, realistic UI evidence, then use bounded automation to find and fix defects with little repeated owner input.
 
 1. Start from the business goal, target persona and job, product vocabulary, accepted brand rules, and source provenance. Treat brandbook examples as input rather than proof of product behavior. Keep unclear naming or conflicting recommendations visible for an owner decision.
@@ -56,6 +58,29 @@ This is a cross-cutting product direction, not a newly activated requirement set
 4. Produce repeatable evidence for accessibility, contrast, focus and keyboard use, target size, overflow, responsive layout, terminology and voice, onboarding completion, Journey dead ends and copy drift, and deterministic visual captures. Missing coverage stays visible; a waiver has a reason.
 5. Give an LLM a deterministic, cited bundle with the job, brand and glossary context, relevant screens, screenshots, markup, accessibility tree, measurements and current findings. Ask for a focused critique such as layout, typography, copy, accessibility, brand consistency or Journey usability. Keep recommendations advisory and actionable.
 6. Fix the findings, rerun the same checks, record the verdict and reason, and ratchet unresolved findings down. A person judges spacing, alignment, proximity, grouping, breathing room and type hierarchy against the brand book, resolves ambiguity with a rationale, and accepts visual baselines; baselines are never accepted automatically.
+
+### Journey review and coverage
+
+[Owner direction on the Journey experience](../intent/sources/2026-12-02-04-screen-navigation-and-journey-coverage.md) calls for a job summary, a short description, and an ordered step index at the top. Show each step below with a clear action title, relevant context, and the Screen rendered in its authored state. Trace the Journey's Screens to the Areas, Patterns and Primitives they use. Review the relevant happy, error and boundary states for the job. Keep gaps visible and use the real renderings to review domain language, content hierarchy, visual design, brand fit, interface conventions, and reuse across the design system.
+
+Dispatcher recovery is the recommended concrete reference. The pinned Logistify records declare five steps in the driver-to-dispatcher handoff. The current Book has inspectable Scenarios for the failed shipment and reassignment result. The Driver app’s stop and problem reporting Screens and the console’s bulk selection state are gaps. Use this small inventory to ground the planned render and rules work after Phase 10 closes, and carry the ordered Journey view and enforcement through their existing requirements.
+
+Use the review to find missing transitions and states, contradictions in the job definition, and wording that can lead users to a wrong conclusion. Record the evidence for each finding and fold accepted changes back into the user-facing vocabulary, job definitions, Journey steps or shared components. Rerun the same review against the updated records. [Owner direction on structured review and AI context](../intent/sources/2026-12-02-05-journey-review-and-ai-context.md).
+
+Keep one source for Jobs, Journey steps, Screens, Scenarios, component references and citations. The catalog and Markdown should be readable by a person. The manifest and bundle JSON should make the same graph traversable by tools using stable IDs. Build on the existing `mix fablebook.bundle`: the first Journey export should contain the ordered steps, available rendered evidence, coverage gaps, relevant brand and vocabulary references, and screenshots linked to the exact Scenario and viewport when available. A review suggestion should cite the step, term or component it would change so a person can inspect and decide on it.
+
+### Phase 10 feedback follow-through
+
+Use this map when preparing the next milestone and each owning phase. The dated source records keep the owner's wording and the review context. This map connects the resulting work to existing owners; future work remains directional. [Owner instruction on feedback continuity](../intent/sources/2026-12-02-06-carry-feedback-into-milestones.md).
+
+| Feedback and provenance | Where it goes | Evidence to bring back |
+|---|---|---|
+| [Hierarchy, title and Book overview](../intent/sources/2026-12-02-01-catalog-navigation-and-parent-overviews.md), [persistent desktop sidebar](../intent/sources/2026-12-02-02-persistent-desktop-sidebar.md), and [one Book and the Journeys directory](../intent/sources/2026-12-02-03-sidebar-current-book.md) | Current v0.9 candidate. Preserve working navigation and the first Scenario as regression coverage in later UI work. | Current local browser receipt and owner review of the refreshed preview. |
+| [Screen distinct from Journey](../intent/sources/2026-12-02-04-screen-navigation-and-journey-coverage.md) | Current v0.9 candidate opens Dispatcher with its own Screen URL and authored states in Canvas. | Screen link, state selection, breadcrumb and active row remain distinct from the Journey overview. |
+| [Job summary, ordered steps and Screen-state evidence](../intent/sources/2026-12-02-04-screen-navigation-and-journey-coverage.md) | Design canon and adopter Books local slot 2 owns the ordered model and coverage (JOURNEY-01, CORE-08). Checks and visual regression local slot 5 owns visual Journey playback and checks (JOURNEY-02, partial JOURNEY-03). | One source-backed recovery Journey with five steps. Show the two rendered states and the three gaps until those states are authored. Review the job, copy, missing transitions, and the reusable Areas, Patterns and Primitives that support it. |
+| [Structured context and suggestions that improve the source](../intent/sources/2026-12-02-05-journey-review-and-ai-context.md) | Render seam local slot 2 provides deterministic render and manifest groundwork (CORE-09, partial LLM-06). LLM context bundles local slot 3 owns complete Journey context (JOURNEY-03). | Markdown and JSON use the same step and state identities. Link screenshots to specific renditions. Review findings can identify which term, step, state or shared component should change. |
+
+**Recommended successor after v0.9:** review the existing render seam, rules and generated tests scope. Use Dispatcher recovery as a reference case for stable rendering and source identity. Preserve the typed Phase 10 delivery prerequisite. Keep expanded Journey authoring, coverage and export with their scheduled owners until a later scope decision moves them.
 
 The intended catalog structure, browser checks, evidence bundles, and baseline rules remain those in the accepted product requirements and ADRs. This roadmap does not add an LLM API or replace owner review.
 
@@ -148,7 +173,7 @@ Legacy Phase 2 is re-scoped as the v0.7 first visible product slice under INT-20
 
 ### Story model and render seam / global Phase 10: Story model and catalog
 
-Legacy Phase 3. Selected for v0.9; requirements and roadmap are approved, and Phase 10 discussion is underway.
+Legacy Phase 3. Selected for v0.9; the catalog and navigation are implemented in the Phase 10 candidate, with owner visual and hosted verification pending.
 
 **Goal**: Authors declare stories as compiled modules, and the catalog finds, identifies and describes every scenario and every component, with or without a story, deterministically, with typed errors and telemetry in place.
 **Mode:** mvp
@@ -169,6 +194,8 @@ Legacy Phase 3. Selected for v0.9; requirements and roadmap are approved, and Ph
 Legacy Phase 4. Future, not activated.
 
 **Goal**: Any scenario can be rendered outside a LiveView and judged by one rules registry, so the canvas, tests and bundles agree; every strict-rule failure is an error unless a visible Waiver or Draft says otherwise.
+
+**Reference when planning:** Use the existing Dispatcher recovery Scenarios as the first proof of stable identity and agreement between Canvas, tests, manifest and bundle. Keep the sourced five-step map and its three missing renditions visible in the [feedback map](#phase-10-feedback-follow-through) so later Journey plans can inherit the same reference case.
 **Mode:** mvp
 **Depends on**: Story model and render seam / local slot 1
 **Requirements**: CORE-09, CORE-12, CHECK-05

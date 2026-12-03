@@ -4,7 +4,7 @@
 
 ## Milestones
 
-- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (story-model:1); five plans and 14 tasks passed independent review. Plans 10-01 through 10-04 are complete. Final UI heading/typography corrections have a clean focused source review; the prior clean 32-file review is preserved verbatim. Full core/floor, host and production-boundary checks passed on the final implementation source; the TEL-03 diagnostic snapshot tests pass locally. Goal-backward verification found no implementation gaps (55/61 truths verified) and returned `human_needed`. Exact-head PR CI [46965910099](https://github.com/szTheory/fablebook/actions/runs/46965910099) and workflow dispatch [46965952568](https://github.com/szTheory/fablebook/actions/runs/46965952568) passed on `d7651e5`; dispatch canary passed 8 tests against LiveView `efd5bd368d4b15d99c07784b7aeaf72604d95c0f`. The final handoff commit will receive its own exact-head rerun. The fresh browser layout/reflow/keyboard review remains required and unavailable in the current browser tool. The approved test-only LazyHTML dependency remains isolated to the operator host. Typed prerequisite first-inspectable-book:8 is delivered.
+- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (story-model:1). The Book overview and catalog hierarchy are implemented. The desktop sidebar stays visible and Browse is available on narrow screens. Current headless Chrome checks and the core operator-host suite passed. Owner visual acceptance and hosted verification for these changes are pending. PR #114 remains open. Typed prerequisite first-inspectable-book:8 is delivered.
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01 as a bounded development milestone. No package release, deployment, or remote publishing. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
 - ✅ **v0.7 First Inspectable Book** — Phase 8, completed 2026-11-26. [Closeout](milestones/v0.7-CLOSEOUT.md) · [archive](milestones/v0.7-ROADMAP.md)
 - ✅ **v0.6 Guard Scope Reconciliation** — Phase 7, completed 2026-11-20. [Closeout](milestones/v0.6-CLOSEOUT.md) · [archive](milestones/v0.6-ROADMAP.md)
@@ -30,12 +30,12 @@
   3. A developer browsing a Book sees listed components without Stories as Unstoried; required attrs use declared values in `default`, `examples`, then `values` order, or show “Needs a story,” and Fablebook never invents a value. (CORE-05)
   4. Catalog/declaration failures use the closed typed error set with actionable declaration details; emitted events exactly match the published event list and carry only IDs, counts, and enums with no Fablebook-attached handlers; the metrics recipe is available; the 5,000-Scenario build meets its time/scaling limits without `Code` calls; and `ComponentInfo` passes supported floor, latest, and LiveView canary contracts while reflection failure falls back to manual controls. Phoenix remains >=1.8.17 and root library dependency pins remain unchanged; the only added package is the owner-approved LazyHTML test dependency in the isolated operator host. (TEL-01, TEL-02, TEL-03, PERF-01, COMPAT-01)
   5. A developer can still navigate the delivered Book/Journey/Scenario hierarchy, use stable direct Scenario URLs, breadcrumbs, sibling links, selection/bookmark cues and Canvas failure guidance, and obtain Canvas/fixed-bundle renderer parity, deterministic output, redaction, containment, selector bounds and production exclusion with the existing core/floor coverage; retain owner-reviewed UI improvements and run a fresh local browser review if navigation or presentation changes. (REG-01)
-- **Plans**: 5 reviewed plans / 14 tasks (maximum 5; no proof-only phase). Implementation is underway; Plan 10-01's reload and performance gate passed.
+- **Plans**: 5 reviewed plans / 15 tasks (maximum 5; no proof-only phase). The added 10-05-03 implementation and focused checks are complete; fresh visual review, full verification, and exact-head hosted receipts remain open.
 - [x] 10-01-PLAN.md
 - [x] 10-02-PLAN.md
 - [x] 10-03-PLAN.md
 - [x] 10-04-PLAN.md
-- [ ] 10-05-PLAN.md
+- [x] 10-05-PLAN.md
 
 **UI hint**: yes
 
@@ -45,7 +45,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 10. Story Model and Catalog | 4/5 | Final local core/floor, host, and production checks pass; push reviewed candidate and pass exact-head PR CI plus upstream canary | 2026-12-02 |
+| 10. Story Model and Catalog | 5/5 | Owner-directed UI follow-up is implemented; finish full core/floor checks, obtain current browser review, and pass exact-head hosted checks | 2026-12-02 |
 
 <details>
 <summary>✅ v0.8 Fixed Logistify Scenario Bundle (Phase 9) — COMPLETE 2026-12-01</summary>
@@ -79,4 +79,4 @@
 
 ## Current Selection
 
-**v0.9 Story Model and Catalog** is selected for global Phase 10 (story-model:1), with approved requirements and roadmap. Its delivered typed prerequisite, first-inspectable-book:8, is satisfied. Five plans covering 14 tasks passed independent review. Full local core/floor verification, host suites, and production-boundary checks pass on the final implementation source; the new exact diagnostic snapshot tests also pass. The focused test review is clean, and the prior clean 32-file review is preserved separately. Goal-backward verification reports 55/61 truths verified with no implementation gaps and status `human_needed`. Exact-head PR CI and workflow dispatch passed on `d7651e5`; the final handoff commit will receive its own exact-head runs. The required fresh browser review after final heading/typography edits remains open; computer-use browser access is unavailable. The test-only LazyHTML dependency remains isolated to the operator host; root locks and Phase 8/9 receipts remain unchanged. Historical reload probes remain preserved. Later slots remain directional in the rolling product roadmap.
+**v0.9 Story Model and Catalog** is selected for global Phase 10 (story-model:1). The corrected sidebar and Book overview are ready on the local preview. [The browser receipt](phases/10-story-model-and-catalog/10-BROWSER-REVIEW.md) records desktop and mobile observations. Owner visual acceptance, remaining browser checks, and hosted receipts for the new source are pending. The earlier hosted results at `0c964ec` remain historical. Preserve the existing guard, security and delivery boundaries.

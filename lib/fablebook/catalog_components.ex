@@ -4,32 +4,33 @@ defmodule Fablebook.CatalogComponents do
   use Phoenix.Component
 
   @tiers [
-    {:primitive, "Primitive"},
-    {:pattern, "Pattern"},
-    {:area, "Area"},
-    {:screen, "Screen"}
+    {:screen, "Screens"},
+    {:area, "Areas"},
+    {:pattern, "Patterns"},
+    {:primitive, "Primitives"}
   ]
 
   attr :catalog, :map, required: true
   attr :previews, :map, default: %{}
+  attr :current_component, :string, default: nil
+  attr :component_path, :any, required: true
 
   def components(assigns) do
     assigns = assign(assigns, :tier_groups, tier_groups(assigns.catalog.components))
 
     ~H"""
-    <section class="components-tree" aria-labelledby="components-heading">
-      <h3 id="components-heading" class="tree-kind components-heading">Components</h3>
+    <div class="components-tree">
       <div :if={@catalog.components == []} class="components-empty">
-        <h4 class="components-empty-heading">No components are listed for this Book.</h4>
+        <h2 class="components-empty-heading">No components are listed for this Book.</h2>
         <p>Add components to the Book's components list to browse them here.</p>
       </div>
       <div :for={{tier, label, sections} <- @tier_groups} class="component-tier" data-tier={tier}>
-        <h4>{label}</h4>
+        <h2>{label}</h2>
         <section :for={{section, entries} <- sections} class="component-section">
-          <h5>{section}</h5>
+          <h3 :if={component_section_heading?(section, entries)}>{section}</h3>
           <ul>
             <li :for={component <- entries} class="component-entry" data-component={component.id}>
-              <span class="component-name">{component_label(component)}</span>
+              <.component_name component={component} path={@component_path.(component)} current={component.id === @current_component} />
               <div
                 :if={!component.story && component.status == :normal}
                 class="component-declarations"
@@ -98,7 +99,51 @@ defmodule Fablebook.CatalogComponents do
           </ul>
         </section>
       </div>
-    </section>
+    </div>
+    """
+  end
+
+  attr :catalog, :map, required: true
+  attr :component_path, :any, required: true
+
+  def overview(assigns) do
+    assigns = assign(assigns, :tier_groups, tier_groups(assigns.catalog.components))
+
+    ~H"""
+    <div class="book-component-overview">
+      <p :if={@catalog.components == []} class="components-empty">
+        No components are listed for this Book. Add components to the Book's components list to browse them here.
+      </p>
+      <section
+        :for={{tier, label, sections} <- @tier_groups}
+        class="book-overview-collection"
+        data-tier={tier}
+        aria-labelledby={"book-overview-tier-#{tier}"}
+      >
+        <h2 id={"book-overview-tier-#{tier}"}>{label}</h2>
+        <section :for={{section, entries} <- sections} class="book-overview-section">
+          <h3 :if={component_section_heading?(section, entries)}>{section}</h3>
+          <ul>
+            <li :for={component <- entries}>
+              <.component_name component={component} path={@component_path.(component)} />
+            </li>
+          </ul>
+        </section>
+      </section>
+    </div>
+    """
+  end
+
+  attr :component, :map, required: true
+  attr :path, :string, default: nil
+  attr :current, :boolean, default: false
+
+  defp component_name(assigns) do
+    ~H"""
+    <.link :if={@path} class="component-name" patch={@path} aria-current={if @current, do: "page"}>
+      {component_label(@component)}
+    </.link>
+    <span :if={!@path} class="component-name">{component_label(@component)}</span>
     """
   end
 
@@ -111,6 +156,12 @@ defmodule Fablebook.CatalogComponents do
       if sections == [], do: [], else: [{tier, label, sections}]
     end)
   end
+
+  defp component_section_heading?(section, [entry]) do
+    String.downcase(section) != String.downcase(component_label(entry))
+  end
+
+  defp component_section_heading?(_section, _entries), do: true
 
   defp section_groups(entries) do
     {order, grouped} =
@@ -127,8 +178,12 @@ defmodule Fablebook.CatalogComponents do
     |> Enum.map(fn section -> {section, grouped |> Map.fetch!(section) |> Enum.reverse()} end)
   end
 
-  defp component_label(%{story: %{title: title}}), do: title
-  defp component_label(%{id: id}), do: humanize(id)
+  @doc false
+  def component_label(%{id: id}) do
+    id
+    |> String.replace_suffix("_screen", "")
+    |> humanize()
+  end
 
   defp humanize(id) do
     id

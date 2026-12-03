@@ -37,7 +37,7 @@ created: "2026-12-02"
 | T-10-10 | Elevation of privilege | Development/test operator navigation | high | mitigate | Development routes and reload code are compile-time gated; `bin/verify_operator_host_prod` checks excluded routes/modules and a reachable-mount negative control. | closed |
 | T-10-11 | Information disclosure | Observed telemetry | high | mitigate | `lib/fablebook/telemetry.ex` allowlists metadata and converts failures safely; observer checks cover successful and faulting calls in `test/fablebook/telemetry_test.exs`. | closed |
 | T-10-12 | Tampering | Event catalogue and error reports | medium | mitigate | Independent emitter omission/wrong-prefix controls and parallel failure checks are in `test/fablebook/telemetry_test.exs` and `test/fablebook/error_test.exs`. | closed |
-| T-10-13 | Repudiation | Delivery provenance | medium | mitigate | Exact-head PR CI [46965910099](https://github.com/szTheory/fablebook/actions/runs/46965910099) and the upstream dispatch [46965952568](https://github.com/szTheory/fablebook/actions/runs/46965952568) passed on candidate `d7651e5c9db5455e79baa0f3d8b154a5e7a26b5b`, and earlier delivery receipts are unchanged. A current browser/keyboard recapture after the final UI edits could not be produced; see `10-BROWSER-REVIEW.md`. | open — below high threshold (non-blocking) |
+| T-10-13 | Repudiation | Delivery provenance | medium | mitigate | Current exact-head PR CI [46970591401](https://github.com/szTheory/fablebook/actions/runs/46970591401) and upstream dispatch [46970611565](https://github.com/szTheory/fablebook/actions/runs/46970611565) passed on candidate `0c964ecf5db2aead65a31c15eff096024f987488`. The current-width and ordinary Scenario keyboard review is recorded in `10-BROWSER-REVIEW.md`; Shift+Tab/deep scrolling, empty/fallback visual states, and retained image files remain outstanding. | open — below high threshold (non-blocking) |
 | T-10-SC | Tampering | Dependencies | high | mitigate | Root constraints and lockfiles match `main`; the approved LazyHTML dependency is test-only in `hosts/operator/mix.exs` and confined to the two host lockfiles. | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*
@@ -45,7 +45,7 @@ created: "2026-12-02"
 
 ## Accepted Risks Log
 
-No accepted risks. T-10-13 remains open at medium severity; it was not accepted or reclassified as mitigated.
+No accepted risks. T-10-13 remains open at medium severity; it was not accepted or reclassified as mitigated. Its current evidence and remaining review limits are recorded in the threat register above.
 
 ## Security Audit Trail
 
