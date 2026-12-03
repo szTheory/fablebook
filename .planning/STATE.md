@@ -223,7 +223,7 @@ Preserve the open guard aggregate, blocked Walking Skeleton, unauthorized guard 
 
 ## Feedback carried into future planning
 
-The [updated North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) captures the brand brief to tested-interface workflow. [Accrue Storybook evidence](research/2026-12-02-accrue-storybook-workflow.md) provides local adopter context for testable coverage, honest rendering evidence and reducing repeated steering. Use both in future milestone discovery.
+The [updated North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) captures the brand brief to tested-interface workflow. [Accrue Storybook evidence](research/2026-12-02-accrue-storybook-workflow.md) provides local adopter context for testable coverage, honest rendering evidence and reducing repeated steering. Use both in future milestone discovery. The [Accrue session handoff](research/2026-12-03-accrue-ui-review-handoff.md) adds five concrete review cases and recommends payment and partial refund as a later adopter benchmark.
 
 The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-follow-through) links the original owner feedback to the current navigation changes and the existing owners for Journey authoring, coverage, visual review, and machine-readable exports. Use Dispatcher recovery as the reference case for the planned render and manifest groundwork once Phase 10 is delivered. [Owner instruction](intent/sources/2026-12-02-06-carry-feedback-into-milestones.md).
 
