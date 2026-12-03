@@ -252,10 +252,10 @@ defmodule Fablebook.RenderTest do
     assert {:ok, baseline_digest} = baseline
 
     for field <- [:nonce, :csrf_token, :generated_id, :timestamp] do
-      changed = metadata |> Map.put(:request, request_values("two"))
+      changed_request = request_values("one") |> Map.put(field, "two-#{field}")
 
       assert {:ok, ^baseline_digest} =
-               digest(rendered, put_in(changed.request[field], "two-#{field}"))
+               digest(rendered, Map.put(metadata, :request, changed_request))
     end
 
     for authored_change <- [
@@ -280,6 +280,23 @@ defmodule Fablebook.RenderTest do
 
     assert {:ok, ^baseline_digest} =
              digest(rendered, Map.put(metadata, :request, request_values("one")))
+
+    assert {:ok, changed_markup_digest} =
+             digest(rendered <> "!", Map.put(metadata, :request, request_values("one")))
+
+    refute changed_markup_digest == baseline_digest
+
+    parallel_digests =
+      1..8
+      |> Task.async_stream(
+        fn index ->
+          digest(rendered, Map.put(metadata, :request, request_values("parallel-#{index}")))
+        end,
+        max_concurrency: 4
+      )
+      |> Enum.map(fn {:ok, {:ok, value}} -> value end)
+
+    assert Enum.uniq(parallel_digests) == [baseline_digest]
   end
 
   defp resolve!(story_id, scenario_id) do
