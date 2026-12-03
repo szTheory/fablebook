@@ -592,12 +592,57 @@ defmodule OperatorHost.CatalogUITest do
     assert journey_html =~ ~s(id="journey-step-5")
     refute journey_html =~ ~s(class="scenario-groups")
 
+    step_ids =
+      Regex.scan(~r/<li id="(journey-step-\d+)"/, journey_html, capture: :all_but_first)
+      |> List.flatten()
+
+    assert step_ids == Enum.map(1..5, &"journey-step-#{&1}")
+    assert length(Regex.scan(~r/class="journey-step-frame"/, journey_html)) == 2
+    assert length(Regex.scan(~r/class="journey-step-gap"/, journey_html)) == 3
+
+    assert has_element?(
+             view,
+             "#journey-step-1 .journey-step-gap",
+             "Screen preview not available."
+           )
+
+    assert has_element?(
+             view,
+             "#journey-step-2 .journey-step-gap",
+             "Screen preview not available."
+           )
+
+    assert has_element?(
+             view,
+             "#journey-step-4 .journey-step-gap",
+             "Screen preview not available."
+           )
+
+    assert has_element?(view, "#journey-step-3 iframe.journey-step-frame[src$=failed_shipment]")
+    assert has_element?(view, "#journey-step-5 iframe.journey-step-frame[src$=bulk_reassignment]")
+
     render_patch(view, path)
     assert render(view) =~ ~s(data-selected-step="journey-step-3")
   end
 
   test "the Dispatcher Screen opens its Canvas and switches Scenarios within Screens" do
     screen_path = "#{@book_path}/screen/dispatcher_screen"
+
+    for {screen_uri, scenario_id} <- [
+          {screen_path, "failed_shipment"},
+          {screen_path <> "?scenario=bulk_reassignment", "bulk_reassignment"}
+        ] do
+      screen_html = get(build_conn(), screen_uri) |> html_response(200)
+      canvas_uri = "#{@root}/canvas/operator/dispatcher_recovery/#{scenario_id}"
+      canvas_html = get(build_conn(), canvas_uri) |> html_response(200)
+
+      assert length(Regex.scan(~r/<iframe\b/, screen_html)) == 1
+      assert screen_html =~ "src=\"#{canvas_uri}\""
+      assert canvas_html =~ "id=\"canvas-screen\""
+      assert canvas_html =~ "data-screen=\"#{scenario_id}\""
+      assert canvas_html =~ "data-render-mode=\"attrs_slots\""
+    end
+
     {:ok, view, _html} = live(build_conn(), @book_path)
 
     view |> element(".component-entry a", "Dispatcher") |> render_click()
@@ -623,6 +668,7 @@ defmodule OperatorHost.CatalogUITest do
            )
 
     assert has_element?(view, "iframe[data-screen=failed_shipment]")
+    assert length(Regex.scan(~r/<iframe\b/, render(view))) == 1
 
     view |> element(".screen-state-option", "Twelve shipments reassigned") |> render_click()
     assert_patch(view, screen_path <> "?scenario=bulk_reassignment")
@@ -635,6 +681,8 @@ defmodule OperatorHost.CatalogUITest do
            )
 
     assert has_element?(view, "iframe[data-screen=bulk_reassignment]")
+    assert length(Regex.scan(~r/<iframe\b/, render(view))) == 1
+    refute render(view) =~ "data-screen=\"failed_shipment\""
 
     for uri <- [screen_path <> "?scenario=missing", "#{@book_path}/screen/unknown"] do
       assert get(build_conn(), uri) |> html_response(200) =~ "Screen unavailable"
