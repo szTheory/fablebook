@@ -225,6 +225,44 @@ defmodule Fablebook.Planning.PlanningStateTest do
     assert_ok(root, "execute")
   end
 
+  test "versioned prerequisites bind a same-key delivery to its source milestone", %{root: root} do
+    setup_v010_phase_11(root)
+    plan(root, "11", "11")
+
+    assert_error(root, "execute", "prerequisite_not_delivered")
+
+    update_json(root, @mapping, fn mapping ->
+      put_in(mapping, ["future_phases", Access.at(1), "depends_on"], ["story-model@v0.9:10"])
+    end)
+
+    assert_ok(root, "execute")
+
+    rejected_receipt_changes = [
+      fn records -> Enum.take(records, 9) end,
+      fn records -> List.update_at(records, 9, &Map.put(&1, "milestone", "v0.8")) end,
+      fn records ->
+        List.update_at(records, 9, &Map.put(&1, "milestone_key", "controls-bundle"))
+      end,
+      fn records -> List.update_at(records, 9, &Map.put(&1, "phase", "9")) end,
+      fn records -> List.update_at(records, 9, &Map.put(&1, "status", "pending")) end
+    ]
+
+    Enum.each(rejected_receipt_changes, fn mutate ->
+      setup_v010_phase_11(root)
+      plan(root, "11", "11")
+
+      update_json(root, @mapping, fn mapping ->
+        put_in(mapping, ["future_phases", Access.at(1), "depends_on"], ["story-model@v0.9:10"])
+      end)
+
+      update_json(root, @deliveries, fn registry ->
+        Map.update!(registry, "phases", mutate)
+      end)
+
+      assert_error(root, "execute", "prerequisite_not_delivered")
+    end)
+  end
+
   test "a new product phase requires the real receipt without changing legacy owners", %{
     root: root
   } do
@@ -514,19 +552,44 @@ defmodule Fablebook.Planning.PlanningStateTest do
 
   defp deliver(root, version \\ "v0.2", key \\ "guard-recovery", phase \\ "1") do
     update_json(root, @deliveries, fn registry ->
-      record = %{
-        "milestone" => version,
-        "milestone_key" => key,
-        "phase" => phase,
-        "status" => "merged",
-        "pr" => 1,
-        "reviewed_head" => String.duplicate("a", 40),
-        "merge_commit" => String.duplicate("b", 40),
-        "ci_run" => "https://github.com/example/project/actions/runs/1"
-      }
-
-      Map.update!(registry, "phases", &(&1 ++ [record]))
+      Map.update!(registry, "phases", &(&1 ++ [delivery_record(version, key, phase)]))
     end)
+  end
+
+  defp setup_v010_phase_11(root) do
+    receipts =
+      Enum.map(1..9, &delivery_record("v0.2", "guard-recovery", to_string(&1))) ++
+        [delivery_record("v0.9", "story-model", "10")]
+
+    write_json(root, @deliveries, %{
+      "schema" => "fablebook.phase-deliveries/1",
+      "phases" => receipts
+    })
+
+    write_json(root, @mapping, %{
+      "future_phases" => [
+        node("3", "story-model", 10, []),
+        node("4", "story-model", 11, ["story-model:10"]),
+        node("5", "controls-bundle", 12, [])
+      ],
+      "legacy_dependencies" => %{}
+    })
+
+    update_json(root, @gates, &put_in(&1, ["requirement_owners", "SEC-01"], "controls-bundle:12"))
+    activate(root, "v0.10", "story-model", ["11"], "11")
+  end
+
+  defp delivery_record(version, key, phase) do
+    %{
+      "milestone" => version,
+      "milestone_key" => key,
+      "phase" => phase,
+      "status" => "merged",
+      "pr" => 1,
+      "reviewed_head" => String.duplicate("a", 40),
+      "merge_commit" => String.duplicate("b", 40),
+      "ci_run" => "https://github.com/example/project/actions/runs/1"
+    }
   end
 
   defp assert_ok(root, stage), do: assert(PlanningState.check(root, stage).errors == [])
