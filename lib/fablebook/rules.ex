@@ -183,7 +183,7 @@ defmodule Fablebook.Rules do
   defp validate_attrs(values, declarations) do
     declared = Map.new(declarations, &{&1.name, &1})
 
-    with :ok <- reject_unknown_keys(values, declared),
+    with :ok <- reject_unknown_keys(values, declared, :attribute),
          :ok <- validate_declared_values(values, declarations) do
       :ok
     end
@@ -242,7 +242,7 @@ defmodule Fablebook.Rules do
   defp validate_slots(values, declarations) do
     declared = Map.new(declarations, &{&1.name, &1})
 
-    with :ok <- reject_unknown_keys(values, declared),
+    with :ok <- reject_unknown_keys(values, declared, :slot),
          :ok <- validate_required_slots(values, declarations),
          :ok <- validate_slot_entries(values, declarations) do
       :ok
@@ -322,12 +322,15 @@ defmodule Fablebook.Rules do
 
   defp valid_slot_content?(_content), do: false
 
-  defp reject_unknown_keys(values, declared) do
+  defp reject_unknown_keys(values, declared, kind) do
     case Enum.find(Map.keys(values), &(not Map.has_key?(declared, &1))) do
       nil -> :ok
-      key -> {:error, {:unknown_attribute, key}}
+      key -> {:error, {unknown_key_issue(kind), key}}
     end
   end
+
+  defp unknown_key_issue(:attribute), do: :unknown_attribute
+  defp unknown_key_issue(:slot), do: :unknown_slot
 
   defp plain_atom_map?(value) when is_map(value) and not is_struct(value),
     do: Enum.all?(Map.keys(value), &is_atom/1)
