@@ -1,0 +1,449 @@
+defmodule Fablebook.Rules do
+  @moduledoc false
+
+  alias Fablebook.{ComponentInfo, Error, Render}
+  alias Phoenix.HTML.Safe
+  alias Phoenix.LiveView.Rendered
+
+  @rule_required_situation "required_situation"
+  @rule_declared_component_input "declared_component_input"
+  @rule_citation_resolution "citation_resolution"
+  @rule_visible_placeholder_copy "visible_placeholder_copy"
+  @known_options [:authoritative_records]
+  @max_markup_bytes 262_144
+  @hidden_blocks ~r/<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>.*?<\/\1\s*>/isu
+  @comments ~r/<!--.*?-->/s
+  @tags ~r/<(?:[^>"']|"[^"]*"|'[^']*')*>/s
+  @placeholder ~r/lorem\s+ipsum/i
+
+  @doc "Evaluates the bounded Scenario rules against compiled declarations and explicit local evidence."
+  @spec evaluate(map(), map(), map()) :: map()
+  def evaluate(entry, globals, options)
+      when is_map(entry) and is_map(globals) and is_map(options) and not is_struct(entry) and
+             not is_struct(globals) and not is_struct(options) do
+    if valid_options?(options) do
+      evaluate_situation(entry, globals, options)
+    else
+      result([finding(@rule_declared_component_input, :gap, :invalid_options)], nil)
+    end
+  rescue
+    _ -> result([finding(@rule_declared_component_input, :gap, :evaluation_failed)], nil)
+  catch
+    _kind, _reason ->
+      result([finding(@rule_declared_component_input, :gap, :evaluation_failed)], nil)
+  end
+
+  def evaluate(_entry, _globals, _options),
+    do: result([finding(@rule_declared_component_input, :gap, :invalid_input)], nil)
+
+  @doc "Resolves compiled citation IDs only against caller-supplied local authoritative records."
+  @spec resolve_citations(list(), map()) :: map()
+  def resolve_citations(citations, authoritative_records)
+      when is_list(citations) and is_map(authoritative_records) and
+             not is_struct(authoritative_records) do
+    if citations == [] do
+      %{
+        verdict: :pass,
+        findings: [finding(@rule_citation_resolution, :not_applicable, :no_citations)]
+      }
+    else
+      findings = Enum.map(citations, &resolve_citation(&1, authoritative_records))
+      %{verdict: verdict(findings), findings: findings}
+    end
+  rescue
+    _ -> citation_gap(:invalid_authority)
+  catch
+    _kind, _reason -> citation_gap(:invalid_authority)
+  end
+
+  def resolve_citations(_citations, _authoritative_records),
+    do: citation_gap(:missing_authority)
+
+  defp evaluate_situation(entry, globals, options) do
+    case Map.get(entry, :description) do
+      description when is_binary(description) and byte_size(description) > 0 ->
+        if String.trim(description) == "" do
+          result([finding(@rule_required_situation, :fail, :blank_situation)], nil)
+        else
+          prepare_entry(entry, globals, options)
+        end
+
+      _ ->
+        result([finding(@rule_required_situation, :fail, :missing_situation)], nil)
+    end
+  end
+
+  defp prepare_entry(entry, globals, options) do
+    case Render.prepare(entry, globals) do
+      {:ok, prepared} ->
+        evaluate_prepared(entry, prepared, options)
+
+      {:error, %Error{} = error} ->
+        result([finding(@rule_declared_component_input, :gap, error.type, error)], nil)
+    end
+  end
+
+  defp evaluate_prepared(entry, %{mode: mode} = prepared, options) do
+    input_finding = declared_inputs(entry, prepared, mode)
+
+    case input_finding.status do
+      status when status in [:fail, :gap] ->
+        result([finding(@rule_required_situation, :pass), input_finding], nil)
+
+      _ ->
+        citation_result =
+          resolve_citations(
+            Map.get(entry, :citations, []),
+            Map.get(options, :authoritative_records, %{})
+          )
+
+        case citation_result.verdict do
+          verdict when verdict in [:fail, :gap] ->
+            result(
+              [
+                finding(@rule_required_situation, :pass),
+                input_finding | citation_result.findings
+              ],
+              nil
+            )
+
+          :pass ->
+            render_and_check(prepared, [
+              finding(@rule_required_situation, :pass),
+              input_finding | citation_result.findings
+            ])
+        end
+    end
+  end
+
+  defp declared_inputs(_entry, %{mode: :heex}, _mode),
+    do: finding(@rule_declared_component_input, :not_applicable, :compiled_heex)
+
+  defp declared_inputs(entry, %{mode: :attrs_slots, scenario: scenario}, _mode) do
+    case ComponentInfo.fetch(entry.subject.module, entry.subject.function) do
+      {:ok, %{status: :present, attrs: attrs, slots: slots}} ->
+        if operator_subject?(entry) do
+          validate_operator_input(scenario, attrs)
+        else
+          validate_scenario_input(scenario, attrs, slots)
+        end
+
+      {:ok, :missing} ->
+        finding(@rule_declared_component_input, :gap, :declaration_metadata_missing)
+
+      {:error, _reason} ->
+        finding(@rule_declared_component_input, :gap, :declaration_metadata_unavailable)
+    end
+  end
+
+  defp declared_inputs(_entry, _prepared, _mode),
+    do: finding(@rule_declared_component_input, :gap, :missing_render_data)
+
+  defp validate_operator_input(scenario, attrs) do
+    case validate_attrs(%{scenario: scenario}, attrs) do
+      :ok -> finding(@rule_declared_component_input, :pass)
+      {:error, issue} -> finding(@rule_declared_component_input, :fail, issue)
+    end
+  end
+
+  defp validate_scenario_input(scenario, attrs, slots) do
+    with {:ok, input} <- input_envelope(scenario),
+         :ok <- validate_attrs(input.attrs, attrs),
+         :ok <- validate_slots(input.slots, slots),
+         {:ok, _assigns} <- Render.Slots.build(scenario) do
+      finding(@rule_declared_component_input, :pass)
+    else
+      {:error, issue} -> finding(@rule_declared_component_input, :fail, issue)
+    end
+  end
+
+  defp input_envelope(input) when is_map(input) and not is_struct(input) do
+    attrs = Map.get(input, :attrs, %{})
+    slots = Map.get(input, :slots, %{})
+
+    if Enum.all?(Map.keys(input), &(&1 in [:attrs, :slots])) and plain_atom_map?(attrs) and
+         plain_atom_map?(slots) do
+      {:ok, %{attrs: attrs, slots: slots}}
+    else
+      {:error, :invalid_envelope}
+    end
+  end
+
+  defp input_envelope(_input), do: {:error, :invalid_envelope}
+
+  defp validate_attrs(values, declarations) do
+    declared = Map.new(declarations, &{&1.name, &1})
+
+    with :ok <- reject_unknown_keys(values, declared),
+         :ok <- validate_declared_values(values, declarations) do
+      :ok
+    end
+  end
+
+  defp validate_declared_values(values, declarations) do
+    Enum.reduce_while(declarations, :ok, fn declaration, :ok ->
+      case Map.fetch(values, declaration.name) do
+        {:ok, value} ->
+          if valid_declared_value?(value, declaration),
+            do: {:cont, :ok},
+            else: {:halt, {:error, {:invalid_attribute, declaration.name}}}
+
+        :error ->
+          cond do
+            declaration.required and not Keyword.has_key?(declaration.opts, :default) ->
+              {:halt, {:error, {:missing_attribute, declaration.name}}}
+
+            true ->
+              {:cont, :ok}
+          end
+      end
+    end)
+  end
+
+  defp valid_declared_value?(nil, %{required: false}), do: true
+
+  defp valid_declared_value?(value, %{type: type, opts: opts}) do
+    valid_type_value?(value, type) and valid_enum_value?(value, opts)
+  end
+
+  defp valid_type_value?(value, :string), do: is_binary(value)
+  defp valid_type_value?(value, :atom), do: is_atom(value) and not is_nil(value)
+  defp valid_type_value?(value, :boolean), do: is_boolean(value)
+  defp valid_type_value?(value, :integer), do: is_integer(value)
+  defp valid_type_value?(value, :float), do: is_float(value)
+  defp valid_type_value?(value, :map), do: is_map(value) and not is_struct(value)
+  defp valid_type_value?(value, :list), do: is_list(value)
+  defp valid_type_value?(_value, :global), do: true
+  defp valid_type_value?(_value, :any), do: true
+  defp valid_type_value?(value, {:struct, module}), do: is_struct(value, module)
+  defp valid_type_value?(value, {:fun, arity}), do: is_function(value, arity)
+  defp valid_type_value?(_value, _type), do: false
+
+  defp valid_enum_value?(value, opts) do
+    case Keyword.fetch(opts, :values) do
+      {:ok, values} when is_list(values) -> value in values
+      _ -> true
+    end
+  end
+
+  defp validate_slots(values, declarations) do
+    declared = Map.new(declarations, &{&1.name, &1})
+
+    with :ok <- reject_unknown_keys(values, declared),
+         :ok <- validate_required_slots(values, declarations),
+         :ok <- validate_slot_entries(values, declarations) do
+      :ok
+    end
+  end
+
+  defp validate_required_slots(values, declarations) do
+    Enum.reduce_while(declarations, :ok, fn declaration, :ok ->
+      if declaration.required and not nonempty_slot?(Map.get(values, declaration.name)) do
+        {:halt, {:error, {:missing_slot, declaration.name}}}
+      else
+        {:cont, :ok}
+      end
+    end)
+  end
+
+  defp nonempty_slot?([_ | _]), do: true
+  defp nonempty_slot?(value) when is_binary(value), do: value != ""
+  defp nonempty_slot?(%Phoenix.LiveView.Rendered{}), do: true
+  defp nonempty_slot?(_value), do: false
+
+  defp validate_slot_entries(values, declarations) do
+    Enum.reduce_while(values, :ok, fn {name, entries}, :ok ->
+      case Map.fetch(Map.new(declarations, &{&1.name, &1}), name) do
+        {:ok, declaration} ->
+          case validate_slot_value(entries, declaration) do
+            :ok -> {:cont, :ok}
+            {:error, issue} -> {:halt, {:error, issue}}
+          end
+
+        :error ->
+          {:halt, {:error, {:unknown_slot, name}}}
+      end
+    end)
+  end
+
+  defp validate_slot_value(entries, %{name: :inner_block, attrs: attrs}) do
+    validate_slot_entry(entries, attrs)
+  end
+
+  defp validate_slot_value(entries, declaration) when is_list(entries) do
+    Enum.reduce_while(entries, :ok, fn entry, :ok ->
+      case validate_slot_entry(entry, declaration.attrs) do
+        :ok -> {:cont, :ok}
+        {:error, issue} -> {:halt, {:error, issue}}
+      end
+    end)
+  end
+
+  defp validate_slot_value(_entries, %{name: name}), do: {:error, {:invalid_slot, name}}
+
+  defp validate_slot_entry(entry, attrs) when is_map(entry) and not is_struct(entry) do
+    values = Map.drop(entry, [:content, :inner_block])
+
+    with true <- plain_atom_map?(values),
+         :ok <- validate_attrs(values, attrs),
+         true <- valid_slot_content?(Map.get(entry, :content, Map.get(entry, :inner_block))) do
+      :ok
+    else
+      false -> {:error, :invalid_slot_content}
+      {:error, issue} -> {:error, issue}
+    end
+  end
+
+  defp validate_slot_entry(value, _attrs)
+       when is_binary(value) or is_function(value, 0) or is_function(value, 1) or
+              is_struct(value, Phoenix.LiveView.Rendered),
+       do: :ok
+
+  defp validate_slot_entry(_entry, _attrs), do: {:error, :invalid_slot_entry}
+
+  defp valid_slot_content?(content) when is_binary(content), do: true
+  defp valid_slot_content?(%Rendered{}), do: true
+
+  defp valid_slot_content?(content) when is_function(content, 0) or is_function(content, 1),
+    do: true
+
+  defp valid_slot_content?(_content), do: false
+
+  defp reject_unknown_keys(values, declared) do
+    case Enum.find(Map.keys(values), &(not Map.has_key?(declared, &1))) do
+      nil -> :ok
+      key -> {:error, {:unknown_attribute, key}}
+    end
+  end
+
+  defp plain_atom_map?(value) when is_map(value) and not is_struct(value),
+    do: Enum.all?(Map.keys(value), &is_atom/1)
+
+  defp plain_atom_map?(_value), do: false
+
+  defp operator_subject?(%{subject: %{module: Render, function: :operator_content}}), do: true
+  defp operator_subject?(_entry), do: false
+
+  defp render_and_check(prepared, findings) do
+    case Render.render_prepared(prepared) do
+      {:ok, %Rendered{} = rendered} ->
+        markup = rendered |> Safe.to_iodata() |> IO.iodata_to_binary()
+
+        case placeholder_status(markup) do
+          :present ->
+            result(
+              findings ++ [finding(@rule_visible_placeholder_copy, :fail, :visible_placeholder)],
+              markup
+            )
+
+          :absent ->
+            result(findings ++ [finding(@rule_visible_placeholder_copy, :pass)], markup)
+
+          :unknown ->
+            result(
+              findings ++
+                [finding(@rule_visible_placeholder_copy, :gap, :copy_evidence_too_large)],
+              markup
+            )
+        end
+
+      {:error, %Error{} = error} ->
+        result(
+          findings ++ [finding(@rule_visible_placeholder_copy, :gap, error.type, error)],
+          nil
+        )
+    end
+  rescue
+    _ -> result(findings ++ [finding(@rule_visible_placeholder_copy, :gap, :render_failed)], nil)
+  catch
+    _kind, _reason ->
+      result(findings ++ [finding(@rule_visible_placeholder_copy, :gap, :render_failed)], nil)
+  end
+
+  defp placeholder_status(markup) when byte_size(markup) <= @max_markup_bytes do
+    visible_text =
+      markup
+      |> then(&Regex.replace(@hidden_blocks, &1, " "))
+      |> then(&Regex.replace(@comments, &1, " "))
+      |> then(&Regex.replace(@tags, &1, " "))
+
+    if Regex.match?(@placeholder, visible_text), do: :present, else: :absent
+  end
+
+  defp placeholder_status(_markup), do: :unknown
+
+  defp resolve_citation(%{kind: kind, id: id}, records)
+       when kind in [:persona, :job, :twin] and is_binary(id) and id != "" do
+    case Map.fetch(records, kind) do
+      {:ok, source} when is_map(source) and not is_struct(source) ->
+        if Map.has_key?(source, id) do
+          finding(@rule_citation_resolution, :pass, nil, nil, %{kind: kind, id: id})
+        else
+          error =
+            Error.new(
+              :broken_citation,
+              "A cited record is missing from its authoritative source",
+              %{kind: kind}
+            )
+
+          finding(@rule_citation_resolution, :fail, :broken_citation, error, %{kind: kind, id: id})
+        end
+
+      _ ->
+        error =
+          Error.new(:evidence_missing, "The authoritative citation source is unavailable", %{
+            kind: kind
+          })
+
+        finding(@rule_citation_resolution, :gap, :authority_missing, error, %{kind: kind, id: id})
+    end
+  end
+
+  defp resolve_citation(_citation, _records) do
+    error =
+      Error.new(:evidence_missing, "A compiled citation is unavailable or invalid", %{
+        kind: :citation
+      })
+
+    finding(@rule_citation_resolution, :gap, :citation_missing, error)
+  end
+
+  defp citation_gap(issue) do
+    error =
+      Error.new(:evidence_missing, "Authoritative citation records are unavailable", %{
+        kind: :citation
+      })
+
+    %{verdict: :gap, findings: [finding(@rule_citation_resolution, :gap, issue, error)]}
+  end
+
+  defp valid_options?(options),
+    do: Enum.all?(Map.keys(options), &(&1 in @known_options))
+
+  defp finding(rule_id, status, issue \\ nil, error \\ nil, citation \\ nil) do
+    %{
+      rule_id: rule_id,
+      status: status,
+      evidence_status: status,
+      severity: severity(status),
+      issue: issue,
+      error: error,
+      citation: citation
+    }
+  end
+
+  defp severity(:fail), do: :error
+  defp severity(:gap), do: :unavailable
+  defp severity(_status), do: :none
+
+  defp result(findings, markup),
+    do: %{verdict: verdict(findings), findings: findings, waiver_count: 0, markup: markup}
+
+  defp verdict(findings) do
+    cond do
+      Enum.any?(findings, &(&1.status == :fail)) -> :fail
+      Enum.any?(findings, &(&1.status == :gap)) -> :gap
+      true -> :pass
+    end
+  end
+end
