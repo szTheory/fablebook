@@ -150,6 +150,13 @@ None - no external service configuration required.
 
 Plan 11-03 is ready for Plan 11-04. Generated tests, rule evidence, and the independent fixture are available to the local Manifest work; both pinned host selectors pass locally.
 
+## Self-Check: PASSED
+
+- All three task commits are present on this branch, and all six created/modified implementation artifacts are present.
+- The plan's acceptance criteria are exercised by the generated-case unit checks and the two pinned host fixture runs; both generated authored forms mount and preserve exact selection, failure, and redirect behavior.
+- Plan verification commands passed, including both existing host selectors with the fixture, the focused core and floor test suites, format checks, and workflow selector/diff checks.
+- Summary structure and coverage classify as valid; all three deliverables have passing automated evidence.
+
 ---
 *Phase: 11-render-seam-rules-and-generated-tests*
 *Completed: 2026-12-03*
