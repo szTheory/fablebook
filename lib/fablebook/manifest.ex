@@ -569,7 +569,7 @@ defmodule Fablebook.Manifest do
 
         {name, status}
       end)
-      |> object()
+      |> Map.new()
 
     Error.new(:manifest_drift, "Committed Manifest output is missing or stale", %{
       kind: :manifest,

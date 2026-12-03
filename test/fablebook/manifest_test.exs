@@ -101,6 +101,18 @@ defmodule Fablebook.ManifestTest do
 
   @book Fablebook.ManifestTest.Book
 
+  setup do
+    root =
+      Path.join(
+        System.tmp_dir!(),
+        "fablebook-manifest-#{System.unique_integer([:positive, :monotonic])}"
+      )
+
+    File.mkdir_p!(root)
+    on_exit(fn -> File.rm_rf(root) end)
+    {:ok, scratch_root: root}
+  end
+
   test "projects stable Book, Story, Scenario, render and source identities" do
     files = manifest_files!()
     index = JSON.decode!(files["index.json"])
@@ -264,6 +276,120 @@ defmodule Fablebook.ManifestTest do
   test "invalid Catalogs and roots return typed evidence errors" do
     assert {:error, %Error{type: :evidence_missing}} = Manifest.files(%{}, File.cwd!())
     assert {:error, %Error{type: :evidence_missing}} = Manifest.files(catalog!(), "relative/root")
+  end
+
+  test "writes exactly the canonical pair and verifies the current bytes", %{scratch_root: root} do
+    catalog = catalog!()
+    directory = Path.join(root, "written")
+
+    assert {:ok, :written} = Manifest.write(directory, catalog, File.cwd!())
+    assert :ok = Manifest.check_current(directory, catalog, File.cwd!())
+    assert Enum.sort(File.ls!(directory)) == ["components.json", "index.json"]
+
+    expected = Manifest.files(catalog, File.cwd!())
+    assert {:ok, expected_files} = expected
+    assert File.read!(Path.join(directory, "index.json")) == expected_files["index.json"]
+
+    assert File.read!(Path.join(directory, "components.json")) ==
+             expected_files["components.json"]
+
+    assert {:ok, :written} = Manifest.write(directory, catalog, File.cwd!())
+    assert :ok = Manifest.check_current(directory, catalog, File.cwd!())
+  end
+
+  @tag :manifest_drift
+  test "detects stale, missing and mixed pairs without rewriting them", %{scratch_root: root} do
+    catalog = catalog!()
+    directory = Path.join(root, "drift")
+    assert {:ok, :written} = Manifest.write(directory, catalog, File.cwd!())
+
+    index_path = Path.join(directory, "index.json")
+    components_path = Path.join(directory, "components.json")
+    File.write!(index_path, "stale index\n")
+
+    assert {:error,
+            %Error{
+              type: :manifest_drift,
+              details: %{files: %{"index.json" => "stale"}}
+            }} = Manifest.check_current(directory, catalog, File.cwd!())
+
+    assert File.read!(index_path) == "stale index\n"
+
+    assert {:ok, :written} = Manifest.write(directory, catalog, File.cwd!())
+    File.rm!(components_path)
+
+    assert {:error,
+            %Error{
+              type: :manifest_drift,
+              details: %{files: %{"components.json" => "missing"}}
+            }} = Manifest.check_current(directory, catalog, File.cwd!())
+
+    refute File.exists?(components_path)
+    assert {:ok, :written} = Manifest.write(directory, catalog, File.cwd!())
+
+    alternate_catalog =
+      catalog
+      |> Map.update!(:book, &Map.put(&1, :title, "Changed Manifest fixture"))
+      |> Map.update!(:components, fn components ->
+        Enum.map(components, fn component ->
+          if component.id == "a-heex",
+            do: Map.put(component, :id, "changed-heex"),
+            else: component
+        end)
+      end)
+
+    assert {:ok, alternate_files} = Manifest.files(alternate_catalog, File.cwd!())
+    File.write!(index_path, alternate_files["index.json"])
+    old_components = File.read!(components_path)
+
+    assert {:error,
+            %Error{
+              type: :manifest_drift,
+              details: %{files: %{"components.json" => "stale"}}
+            }} = Manifest.check_current(directory, alternate_catalog, File.cwd!())
+
+    assert File.read!(index_path) == alternate_files["index.json"]
+    assert File.read!(components_path) == old_components
+  end
+
+  test "removes a temporary file when a replacement fails", %{scratch_root: root} do
+    directory = Path.join(root, "blocked")
+    index_directory = Path.join(directory, "index.json")
+    File.mkdir_p!(index_directory)
+    File.write!(Path.join(index_directory, "owned.txt"), "fixture")
+
+    assert {:error, %Error{type: :evidence_missing}} =
+             Manifest.write(directory, catalog!(), File.cwd!())
+
+    assert File.ls!(directory) == ["index.json"]
+    assert File.ls!(index_directory) == ["owned.txt"]
+  end
+
+  test "writes and checks independent output directories concurrently", %{scratch_root: root} do
+    catalog = catalog!()
+
+    results =
+      ["first", "second"]
+      |> Task.async_stream(
+        fn name ->
+          directory = Path.join(root, name)
+
+          with {:ok, :written} <- Manifest.write(directory, catalog, File.cwd!()),
+               :ok <- Manifest.check_current(directory, catalog, File.cwd!()) do
+            {:ok,
+             %{
+               "index.json" => File.read!(Path.join(directory, "index.json")),
+               "components.json" => File.read!(Path.join(directory, "components.json"))
+             }}
+          end
+        end,
+        max_concurrency: 2,
+        timeout: 5_000
+      )
+      |> Enum.map(fn {:ok, result} -> result end)
+
+    assert {:ok, expected} = Manifest.files(catalog, File.cwd!())
+    assert results == [{:ok, expected}, {:ok, expected}]
   end
 
   defp manifest_files! do
