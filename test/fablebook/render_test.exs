@@ -193,6 +193,7 @@ defmodule Fablebook.RenderTest do
 
   test "render modes identify supported forms and unsupported socket subjects" do
     mode = fn entry ->
+      Code.ensure_loaded!(Render)
       if function_exported?(Render, :mode, 1), do: apply(Render, :mode, [entry]), else: :missing
     end
 
@@ -215,38 +216,46 @@ defmodule Fablebook.RenderTest do
   end
 
   test "Canvas retains its root and reports the selected entry render mode" do
-    {:ok, socket} =
-      Fablebook.BookLive.mount(
-        %{},
-        %{"book" => Fablebook.RenderTest.Book},
-        %Phoenix.LiveView.Socket{}
-      )
-
-    params = %{"book_id" => "render_test", "story_id" => "attrs_slots", "scenario_id" => "show"}
-    uri = "http://localhost/fablebook/canvas/render_test/attrs_slots/show"
-
-    {:noreply, canvas_socket} =
-      Fablebook.BookLive.handle_params(
-        params,
-        uri,
-        Phoenix.Component.assign(socket, :live_action, :canvas)
-      )
-
-    html =
-      canvas_socket.assigns
-      |> Fablebook.BookLive.render()
-      |> Phoenix.HTML.Safe.to_iodata()
-      |> IO.iodata_to_binary()
+    {html, _socket} = render_canvas_for("attrs_slots", "show")
 
     assert html =~ "id=\"canvas-screen\""
     assert html =~ "phx-hook=\"FablebookCanvas\""
     assert html =~ "data-render-mode=\"attrs_slots\""
     assert html =~ "data-screen=\"show\""
+    assert html =~ "Grüße &lt;tag&gt;"
+  end
+
+  test "unsupported subjects and Scenario crashes show unavailable in the Canvas" do
+    {unsupported_html, unsupported_socket} = render_canvas_for("unsupported", "show")
+    {crash_html, crash_socket} = render_canvas_for("crashes", "explode")
+
+    assert %Fablebook.Error{type: :unsupported_subject} =
+             unsupported_socket.assigns.scenario_result
+
+    assert %Fablebook.Error{type: :render_failed} = crash_socket.assigns.scenario_result
+    assert unsupported_html =~ "Screen unavailable"
+    assert crash_html =~ "Screen unavailable"
+    assert unsupported_html =~ "data-render-mode=\"unsupported\""
+    assert crash_html =~ "data-render-mode=\"attrs_slots\""
+    refute crash_html =~ "sensitive implementation detail"
   end
 
   test "content digests ignore only request metadata and retain authored values" do
-    rendered = "<main id=\"phx-authored-42\">/cases/9 2026-12-03 Résumé</main>"
-    metadata = %{authored: %{id: "phx-authored-42", reference: "/cases/9", date: "2026-12-03"}}
+    rendered =
+      "<main id=\"phx-authored-42\" data-reference=\"/cases/9\" data-date=\"2026-12-03\" data-label=\"Réal\">Résumé</main>"
+
+    metadata = %{
+      authored: %{
+        id: "phx-authored-42",
+        reference: "/cases/9",
+        date: "2026-12-03",
+        nonce: "authored-nonce",
+        csrf_token: "authored-csrf",
+        generated_id: "authored-generated-id",
+        timestamp: "authored-timestamp"
+      }
+    }
+
     baseline = digest(rendered, Map.put(metadata, :request, request_values("one")))
 
     assert {:ok, baseline_digest} = baseline
@@ -258,20 +267,17 @@ defmodule Fablebook.RenderTest do
                digest(rendered, Map.put(metadata, :request, changed_request))
     end
 
-    for authored_change <- [
-          %{
-            metadata
-            | authored: %{id: "phx-authored-43", reference: "/cases/9", date: "2026-12-03"}
-          },
-          %{
-            metadata
-            | authored: %{id: "phx-authored-42", reference: "/cases/10", date: "2026-12-03"}
-          },
-          %{
-            metadata
-            | authored: %{id: "phx-authored-42", reference: "/cases/9", date: "2026-12-04"}
-          }
+    for {field, value} <- [
+          {:id, "phx-authored-43"},
+          {:reference, "/cases/10"},
+          {:date, "2026-12-04"},
+          {:nonce, "authored-nonce-changed"},
+          {:csrf_token, "authored-csrf-changed"},
+          {:generated_id, "authored-generated-id-changed"},
+          {:timestamp, "authored-timestamp-changed"}
         ] do
+      authored_change = %{metadata | authored: Map.put(metadata.authored, field, value)}
+
       assert {:ok, changed_digest} =
                digest(rendered, Map.put(authored_change, :request, request_values("one")))
 
@@ -286,6 +292,29 @@ defmodule Fablebook.RenderTest do
 
     refute changed_markup_digest == baseline_digest
 
+    assert {:ok, changed_unknown_request_digest} =
+             digest(
+               rendered,
+               Map.put(metadata, :request, Map.put(request_values("one"), :trace_id, "request-2"))
+             )
+
+    refute changed_unknown_request_digest == baseline_digest
+
+    authored_markup_changes = [
+      String.replace(rendered, "phx-authored-42", "phx-authored-43"),
+      String.replace(rendered, "/cases/9", "/cases/10"),
+      String.replace(rendered, "2026-12-03", "2026-12-04"),
+      String.replace(rendered, "data-label=\"Réal\"", "data-label=\"Autre\""),
+      String.replace(rendered, ">Résumé</main>", ">Résumé adapté</main>")
+    ]
+
+    for authored_markup <- authored_markup_changes do
+      assert {:ok, changed_digest} =
+               digest(authored_markup, Map.put(metadata, :request, request_values("one")))
+
+      refute changed_digest == baseline_digest
+    end
+
     parallel_digests =
       1..8
       |> Task.async_stream(
@@ -297,6 +326,33 @@ defmodule Fablebook.RenderTest do
       |> Enum.map(fn {:ok, {:ok, value}} -> value end)
 
     assert Enum.uniq(parallel_digests) == [baseline_digest]
+  end
+
+  defp render_canvas_for(story_id, scenario_id) do
+    {:ok, socket} =
+      Fablebook.BookLive.mount(
+        %{},
+        %{"book" => Fablebook.RenderTest.Book},
+        %Phoenix.LiveView.Socket{}
+      )
+
+    params = %{"book_id" => "render_test", "story_id" => story_id, "scenario_id" => scenario_id}
+    uri = "http://localhost/fablebook/canvas/render_test/#{story_id}/#{scenario_id}"
+
+    {:noreply, canvas_socket} =
+      Fablebook.BookLive.handle_params(
+        params,
+        uri,
+        Phoenix.Component.assign(socket, :live_action, :canvas)
+      )
+
+    html =
+      canvas_socket.assigns
+      |> Fablebook.BookLive.render()
+      |> Phoenix.HTML.Safe.to_iodata()
+      |> IO.iodata_to_binary()
+
+    {html, canvas_socket}
   end
 
   defp resolve!(story_id, scenario_id) do
@@ -315,6 +371,8 @@ defmodule Fablebook.RenderTest do
   end
 
   defp digest(markup, metadata) do
+    Code.ensure_loaded!(Render)
+
     if function_exported?(Render, :content_digest, 2),
       do: apply(Render, :content_digest, [markup, metadata]),
       else: {:error, :not_implemented}
