@@ -57,6 +57,10 @@ Build the proof around one resolved compiled Book and an independently authored 
 
 **Primary recommendation:** Implement pure internal projection/evaluation helpers around the compiled `Catalog`, reuse one render seam from Canvas, generated tests and Bundle, then add independent fixture coverage and integrate the fixed Dispatcher regressions last. Keep the scoped product work within the existing dependency set and five-plan/about-three-day delivery limit. [VERIFIED: `docs/adr/0021-delivery-rules.md:17-31`; `.planning/REQUIREMENTS.md:38-41`]
 
+**Research refresh after context update:** The current `11-CONTEXT.md` explicitly includes ADR 0028. That ADR governs the host test harness: `lazy_html` stays test-only under `hosts/operator`, the host selects its own core or floor lock, and both locked host toolchains must exercise the LiveView test client before it is relied on. The Phase 11 no-dependency decision means plans should use this already-established host boundary and leave root library locks and runtime dependencies untouched. [VERIFIED: `11-CONTEXT.md:58-60`; `docs/adr/0028-operator-liveview-test-client.md:7-17`; `hosts/operator/mix.exs:5,26-30,49-60`]
+
+The official LiveView 1.2.9 reference defines `live_isolated/3` as “Spawns a connected LiveView process mounted in isolation as the sole rendered element.” That fits the separate helper contract for a non-routable Scenario; it does not replace the real host Canvas regression. The same dependency boundary is exercised with the floor-pinned client, while the host's core lock can use its newer pinned LiveView. [CITED: https://phoenix-live-view.hexdocs.pm/1.2.9/Phoenix.LiveViewTest.html; VERIFIED: `hosts/operator/mix.floor.lock:22`; `hosts/operator/mix.lock:13`; `docs/adr/0028-operator-liveview-test-client.md:13-17`]
+
 ## Architectural Responsibility Map
 
 | Capability | Primary Tier | Secondary Tier | Rationale |
@@ -88,18 +92,18 @@ Project skill discovery found no repo-local `.agents/skills/` or `.codex/skills/
 
 | Library | Version | Purpose | Why Standard |
 |---------|---------|---------|--------------|
-| Elixir | root lane 1.20.4 / OTP 29.1.2; floor 1.18.5 / OTP 27.3.4.9 | Core implementation, tests, stdlib JSON | Both locked lanes must keep running. Exact toolchain values are present in `.tool-versions` and `.tool-versions.floor`; no upgrade belongs in this scope. [VERIFIED: `.tool-versions:1-2`; `.tool-versions.floor:1-2`] |
-| Phoenix | core 1.8.17; floor lock is project-pinned | Independent endpoint and host route fixture | Existing dependency and host pipeline. [VERIFIED: `hosts/operator/mix.lock:11`; `mix.floor.lock:16`] |
-| Phoenix LiveView | core 1.2.14; floor 1.2.9 | HEEx function components, LiveViewTest and isolated mount | Existing minimum/locked lane; D-03 requires the public isolated mounting API. [VERIFIED: `hosts/operator/mix.lock:13`; `mix.floor.lock:18`; CITED: https://phoenix-live-view.hexdocs.pm/1.2.12/Phoenix.LiveViewTest.html] |
+| Elixir | root lane 1.20.4 / OTP 29.1.2; floor 1.18.5 / OTP 27.3.4.9 | Core implementation, tests, stdlib JSON | Both locked lanes must keep running; no upgrade belongs in this scope. Exact source quotes: `.tool-versions` says `elixir 1.20.4-otp-29` and `erlang 29.1.2`; `.tool-versions.floor` says `elixir 1.18.5-otp-27` and `erlang 27.3.4.9`. [VERIFIED: `.tool-versions:1-2`; `.tool-versions.floor:1-2`] |
+| Phoenix | core and floor 1.8.17 | Independent endpoint and host route fixture | Existing dependency and host pipeline. Exact lock quote: `"phoenix": {:hex, :phoenix, "1.8.17"`. [VERIFIED: `hosts/operator/mix.lock:11`; `hosts/operator/mix.floor.lock:20`] |
+| Phoenix LiveView | core 1.2.14; floor 1.2.9 | HEEx function components, LiveViewTest and isolated mount | Existing pinned lane; D-03 requires the public isolated mounting API. Exact lock quotes: `"phoenix_live_view": {:hex, :phoenix_live_view, "1.2.14"` and `"phoenix_live_view": {:hex, :phoenix_live_view, "1.2.9"`. [VERIFIED: `hosts/operator/mix.lock:13`; `hosts/operator/mix.floor.lock:22`; CITED: https://phoenix-live-view.hexdocs.pm/1.2.9/Phoenix.LiveViewTest.html] |
 | ExUnit / Mix | shipped with Elixir | Generated scenario checks and standard test commands | Already used throughout both host and library tests; no extra test runner is needed. [VERIFIED: `docs/adr/0014-testing-strategy.md:10-26`; `mix.exs:55-66`] |
 | stdlib `JSON` | shipped with floor Elixir | Deterministic Manifest JSON | ADR 0009 explicitly requires stdlib JSON and recursively sorted keys; do not add Jason or a JSON dependency. [VERIFIED: `docs/adr/0009-manifest-no-mcp-no-plugin-api.md:9-17`; `docs/adr/0007-version-floors.md:8-17`] |
-| Phoenix.ConnTest / Phoenix.LiveViewTest | locked Phoenix versions | Small independent endpoint fixture and `live_isolated` test | Existing Operator tests already exercise isolated mounts; official docs describe the isolated mount as a connected view rendered alone. [VERIFIED: `hosts/operator/test/catalog_ui_test.exs:528-532`; CITED: https://phoenix-live-view.hexdocs.pm/1.2.12/Phoenix.LiveViewTest.html] |
+| Phoenix.ConnTest / Phoenix.LiveViewTest | locked Phoenix versions | Small independent endpoint fixture and `live_isolated` test | Existing Operator tests already exercise isolated mounts; official 1.2.9 docs describe the isolated mount as a connected view rendered alone. [VERIFIED: `hosts/operator/test/catalog_ui_test.exs:528-532`; CITED: https://phoenix-live-view.hexdocs.pm/1.2.9/Phoenix.LiveViewTest.html] |
 
 ### Supporting
 
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| `lazy_html` | Host test lock: 0.1.16; floor host lock must remain respected | Host DOM parsing for LiveView test client | Keep existing operator-only test dependency. Do not add it to Fablebook runtime or root locks. [VERIFIED: `hosts/operator/mix.lock:8`; `docs/adr/0028-operator-liveview-test-client.md:13-28`] |
+| `lazy_html` | Core and floor host lock 0.1.16 | Host DOM parsing for LiveView test client | Keep the existing operator-only test dependency; the host declaration is `{:lazy_html, "~> 0.1.0", only: :test}`. Do not add it to Fablebook runtime or root locks. Exact lock quote: `"lazy_html": {:hex, :lazy_html, "0.1.16"`. [VERIFIED: `hosts/operator/mix.exs:49-60`; `hosts/operator/mix.lock:8`; `hosts/operator/mix.floor.lock:13`; `docs/adr/0028-operator-liveview-test-client.md:13-17`] |
 | Existing browser test lane | existing pinned CI setup | Verify the real inner Canvas and Dispatcher selection | Keep this as a narrow smoke check; it does not turn browser-only Bundle evidence into a pass. [VERIFIED: `.planning/research/2026-12-03-render-seam-successor.md:30-34`; `.planning/REQUIREMENTS.md:27`] |
 
 ### Alternatives Considered
@@ -410,7 +414,7 @@ Security enforcement is enabled at ASVS level 1 and blocks high findings. [VERIF
 ### Official documentation (MEDIUM confidence)
 
 - [Phoenix.Component — Phoenix LiveView 1.2](https://phoenix-live-view.hexdocs.pm/Phoenix.Component.html) — function component, `~H`, `attr/3` and slot behavior.
-- [Phoenix.LiveViewTest — Phoenix LiveView 1.2.12](https://phoenix-live-view.hexdocs.pm/1.2.12/Phoenix.LiveViewTest.html) — `live_isolated/3` behavior and route-vs-isolated test distinction.
+- [Phoenix.LiveViewTest — Phoenix LiveView 1.2.9](https://phoenix-live-view.hexdocs.pm/1.2.9/Phoenix.LiveViewTest.html) — pinned floor API; `live_isolated/3` creates an isolated connected mount. ADR 0028 bounds the DOM parser dependency to operator-host tests and requires both locked host toolchains be exercised. [VERIFIED: `docs/adr/0028-operator-liveview-test-client.md:7-17`]
 - [Phoenix.Endpoint — Phoenix 1.8](https://phoenix.hexdocs.pm/Phoenix.Endpoint.html) — endpoint is the Plug boundary for the independent fixture.
 
 No source was used as an authority for deterministic map ordering; byte determinism is treated as a test requirement per ADR 0009, not presumed from encoder iteration semantics.
