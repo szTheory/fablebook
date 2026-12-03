@@ -4,17 +4,17 @@ milestone: v0.9
 milestone_name: Story Model and Catalog
 current_phase: 10
 current_phase_name: Story Model and Catalog
-status: executing
-Phase 10 current Book sidebar and Journeys listing are implemented on branch phase/10-story-model-and-catalog at source head 0c964ec with the local review candidate based on that commit. Owner visual acceptance and hosted verification are pending.
-last_updated: "2026-12-03T01:54:00Z"
-last_activity: 2026-12-02
-The current working tree includes the current Book sidebar, Book and Journeys overviews, and Story links for authored components. Current core and floor host tests and focused headless Chrome checks passed.
-state_head: 0c964ecf5db2aead65a31c15eff096024f987488
+status: verifying
+stopped_at: Phase 10 locally verified and visually accepted. Exact-head hosted checks and delivery remain.
+last_updated: "2026-12-03T17:05:39Z"
+last_activity: 2026-12-03
+last_activity_desc: Recorded owner acceptance, local verification and durable Accrue workflow findings.
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 5
   completed_plans: 5
+  percent: 100
 ---
 
 # Project State
@@ -46,19 +46,17 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-01), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: 10 (Story Model and Catalog) — executing final owner-directed catalog follow-up and verification
-Plan: 5 of 5 (all 15 plan tasks have implementation; current local and human gates are tracked separately)
-Status: The operator-host suite passed on both pinned lanes on the current working tree. Current headless Chrome review verified the desktop sidebar with JavaScript blocked, responsive visibility and mobile keyboard activation and focus return. Earlier hosted checks cover the previous commit. The browser follow-up also passed doubled text at four widths, narrow fixture reflow, Tab/Shift+Tab, and fallback keyboard selection. Owner visual acceptance and hosted checks for this source remain pending.
-Last activity: 2026-12-03 — reconciled current checkout and ran Phase 10 follow-up checks
-
+Phase: 10 (Story Model and Catalog)
+Plan: 5 of 5
+Status: Local core CI, both operator-host lanes, the production boundary and Chrome review passed. The owner accepted the focused Screen and ordered Journey on 2026-12-03. Hosted verification and delivery are pending.
+Last activity: 2026-12-03 — recorded verification and the Accrue workflow findings
 
 ## Active Handoff
 
-- The checkout is `~/projects/fablebook` on `phase/10-story-model-and-catalog` at `0c964ecf5db2aead65a31c15eff096024f987488` with the local review candidate based on that commit. PR #114 is open at `0c964ec`, based on main `4c4222648c8eb3e74ce35111cefcd205d00445d5`. The restarted preview at `http://127.0.0.1:43991/admin/dev/fablebook/book/operator?view=overview` serves the corrected navigation. Current browser results are in [10-BROWSER-REVIEW.md](phases/10-story-model-and-catalog/10-BROWSER-REVIEW.md). The earlier clean-copy core suite passed 506 of 507 tests and the failed intent suite passed in isolation after fixing its cloned remote ref. A fresh clean-copy core CI run passed all 507 applicable tests on the current implementation.
-- v0.8 Phase 9 and v0.7 Phase 8 are delivered and archived with their receipts untouched. v0.9 Story Model and Catalog (`story-model:1`) is selected for global Phase 10; typed prerequisite `first-inspectable-book:8` is satisfied. The owner-approved scope is five reviewed plans and 15 tasks. Plans 10-01 through 10-04 remain implemented as recorded; Plan 10-05 now also carries the owner-directed hierarchy and Book overview follow-up. Previous browser observations are retained in [10-BROWSER-REVIEW.md](phases/10-story-model-and-catalog/10-BROWSER-REVIEW.md), but predate the current navigation and disclosure changes. The current overview still needs a human browser review. The updated goal-backward evidence is in [10-VERIFICATION.md](phases/10-story-model-and-catalog/10-VERIFICATION.md); do not reuse the earlier 59/61 score for the changed worktree. Historical stop/public-client and reload probes remain preserved. The phase and milestone stay open until current browser evidence, final exact-head hosted receipts, and remaining gates are resolved.
-- Preserve delivered Book/Journey/Scenario navigation and stable direct URLs, Canvas/fixed-bundle renderer parity, deterministic output and fixed bundle security boundaries, production exclusion, and the owner-reviewed UI improvements. Phase 9 browser evidence remains `not-run`; Phase 8 browser observations are historical only. Plan 10-04 has a fresh local browser receipt. Existing floor advisories remain recorded; Phoenix >=1.8.17 and current dependency pins are retained.
-- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01/SEC-04 remain Pending, and the known local `act` no-retry stop remains in force. Phoenix >=1.8.17, root library locks and the runtime dependency closure remain unchanged; no release, deployment, or guard work is authorized.
-- **Next action:** Owner reviews the distinct Dispatcher Screen and the Dispatcher recovery Journey and confirms whether the navigation, labels, and sidebar hierarchy read clearly. After that, Codex records the result, finishes any required keyboard/reflow observations, runs `bin/planning_health --stage verify --phase 10` and refreshes the projection. Keep Phase 10 open until current browser evidence and exact-head hosted receipts pass; preserve the guard aggregate, blocked Walking Skeleton, unauthorized guard implementation, denied/unconsumed R9, Pending SEC-01/SEC-04, existing floor advisories, local `act` no-retry stop, and release/deployment boundary. **Next actor:** owner for the current browser review, then Codex.
+- `~/projects/fablebook` on `phase/10-story-model-and-catalog` contains the accepted Phase 10 candidate. The local preview on port 43991 serves the focused Dispatcher Screen and ordered Dispatcher recovery Journey. [Owner acceptance](phases/10-story-model-and-catalog/10-UAT.md) · [Verification](phases/10-story-model-and-catalog/10-VERIFICATION.md)
+- Codex next pushes the candidate to PR #114 and obtains hosted core/floor CI and the LiveView canary on its exact head. After merge, record the delivery, audit and archive v0.9.
+- The guard aggregate remains open and Walking Skeleton stays blocked. The guard candidate is null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` no-retry stop remains in force. No package release or deployment is authorized.
+- The [Accrue workflow recommendations and refund pilot](research/2026-12-03-accrue-ui-review-handoff.md#smallest-workflow-to-try-in-accrue) and [rolling roadmap](references/PRODUCT-ROADMAP.md#recommended-quality-loop-for-ui-slices) carry the discovery forward. The render seam and generated checks are the recommended successor. A new milestone scope still requires selection.
 
 ## Performance Metrics
 
@@ -181,13 +179,10 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Last session:** 2026-12-03T01:54:00Z
-**Stopped at:** Dispatcher now opens a distinct Screen page with an authored Scenario in the Canvas. The Journey route and Book/Journeys navigation remain available. Preview restarted. Current browser and core/floor operator-host checks passed. Verification remains open for owner visual acceptance, additional browser observations, and current hosted receipts.
+**Stopped at:** Phase 10 passed local verification and owner visual review. Codex owns the exact-head hosted verification, merge, delivery receipt and closeout.
 **Resume file:** .planning/phases/10-story-model-and-catalog/10-VERIFICATION.md
 
-Current checkout: `~/projects/fablebook`, branch `phase/10-story-model-and-catalog`, source head `0c964ecf5db2aead65a31c15eff096024f987488` plus uncommitted UI and planning edits. The task-owned preview remains on `127.0.0.1:43991` for the owner. The previous planning directory ownership errors did not reproduce. `bin/planning_health --stage verify --phase 10` passed, while `--stage ship` requires phase verification to pass.
-
-Preserve the open guard aggregate, blocked Walking Skeleton, unauthorized guard implementation, denied/unconsumed R9, Pending SEC-01/04, and local `act` no-retry stop. No release, deployment, merge, or next-milestone start is authorized by this handoff.
+Checkout `~/projects/fablebook`, branch `phase/10-story-model-and-catalog`, PR #114. Keep the security and release boundaries in the active handoff.
 
 ## Decisions
 
@@ -229,6 +224,4 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-The canonical planning checkout is `~/projects/fablebook` on `phase/10-story-model-and-catalog` for the selected v0.9 Phase 10. PR #114 is open at the exact-head green candidate noted above. The local operator host is available at `http://127.0.0.1:43991/admin/dev/fablebook/book/operator` for the pending owner review.
-
-**Next action:** Owner reviews the [Dispatcher Screen](http://127.0.0.1:43991/admin/dev/fablebook/book/operator/screen/dispatcher_screen) and [Dispatcher recovery Journey](http://127.0.0.1:43991/admin/dev/fablebook/book/operator/journey/dispatcher_recovery) for navigation and visual hierarchy. Codex then records the result in 10-UAT.md, runs `bin/planning_health --stage ship --phase 10` after phase verification passes, and obtains hosted CI and canary results for the reviewed commit. Do not merge or close v0.9 before those gates pass. **Next actor:** owner, then Codex.
+Codex runs `bin/planning_health --stage ship --phase 10`, pushes PR #114 and waits for exact-head CI and canary. After delivery, run `$gsd-audit-milestone` and `$gsd-complete-milestone v0.9`.

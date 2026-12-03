@@ -140,7 +140,7 @@ defmodule OperatorHost.Router do
     scope "/admin/dev" do
       pipe_through(:browser)
 
-      live_session :operator_book, session: %{"book" => OperatorHost.Book} do
+      live_session :operator_book, session: {OperatorHost.Book.JourneyPreview, :session, []} do
         live("/fablebook", Fablebook.BookLive, :catalog)
         live("/fablebook/book", Fablebook.BookLive, :unavailable)
         live("/fablebook/book/:book_id", Fablebook.BookLive, :book)

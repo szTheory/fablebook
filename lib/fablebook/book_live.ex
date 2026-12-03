@@ -9,8 +9,11 @@ defmodule Fablebook.BookLive do
   alias Phoenix.LiveView.Rendered
 
   @impl Phoenix.LiveView
-  def mount(params, %{"book" => book}, socket) when is_atom(book) do
-    socket = assign_defaults(socket, book)
+  def mount(params, %{"book" => book} = session, socket) when is_atom(book) do
+    socket =
+      socket
+      |> assign_defaults(book)
+      |> assign(:journey_previews, Map.get(session, "journey_previews", %{}))
 
     if connected?(socket) do
       subscribe_to_catalog(socket, book)
@@ -161,7 +164,10 @@ defmodule Fablebook.BookLive do
                 >
                   {story.title}
                 </.link>
-                <ul :if={story.scenario_groups != []} class="scenario-groups">
+                <ul
+                  :if={!@journey_previews[story.id] && story.scenario_groups != []}
+                  class="scenario-groups"
+                >
                   <li :for={{group, entries} <- story.scenario_groups}>
                     <h3 :if={group} class="scenario-group-heading">{group}</h3>
                     <ul class="scenario-list">
@@ -222,10 +228,10 @@ defmodule Fablebook.BookLive do
                   <.link class="book-overview-journey" patch={journey_path(@book_info, story)}>
                     {story.title}
                   </.link>
-                  <span :if={@book_view == "overview" && story.scenario_groups != []} class="book-overview-child-label">
+                  <span :if={@book_view == "overview" && !@journey_previews[story.id] && story.scenario_groups != []} class="book-overview-child-label">
                     Scenarios
                   </span>
-                  <ul :if={@book_view == "overview" && story.scenario_groups != []} class="book-overview-scenarios">
+                  <ul :if={@book_view == "overview" && !@journey_previews[story.id] && story.scenario_groups != []} class="book-overview-scenarios">
                     <li :for={{group, entries} <- story.scenario_groups}>
                       <h3 :if={group} class="book-overview-scenario-group">{group}</h3>
                       <ul>
@@ -263,10 +269,27 @@ defmodule Fablebook.BookLive do
               </ol>
             </nav>
             <h1>{@selected_story.title}</h1>
+            <p class="screen-description">
+              {if preview = @journey_previews[@selected_story.id],
+                do: preview.description,
+                else: "An ordered walkthrough is not available yet."}
+            </p>
           </header>
 
-          <section class="journey-scenarios" aria-labelledby="journey-scenarios-heading">
-            <h2 id="journey-scenarios-heading">Scenarios</h2>
+          <.journey_steps
+            :if={@journey_previews[@selected_story.id]}
+            preview={@journey_previews[@selected_story.id]}
+            story={@selected_story}
+            selected={@selected_entry}
+            book={@book_info}
+          />
+
+          <section
+            :if={!@journey_previews[@selected_story.id]}
+            class="journey-scenarios"
+            aria-labelledby="journey-scenarios-heading"
+          >
+            <h2 id="journey-scenarios-heading">Available states</h2>
             <div :if={@selected_story.scenarios == []} class="empty-journey">
               <h3>No Scenarios are declared for this Journey.</h3>
               <p>Add a Scenario function to the compiled Story to list it here.</p>
@@ -292,7 +315,7 @@ defmodule Fablebook.BookLive do
           <p>Explore this Book’s navigation, or add a Scenario to a Story.</p>
         </section>
 
-        <section :if={@selected_entry && @selected_story} class="screen-view">
+        <section :if={!@journey_overview && @selected_entry && @selected_story} class="screen-view">
           <header class="screen-heading">
             <nav class="breadcrumbs" aria-label="Breadcrumb">
               <ol>
@@ -322,11 +345,28 @@ defmodule Fablebook.BookLive do
             </nav>
 
             <h1>{if @selected_screen, do: CatalogComponents.component_label(@selected_screen), else: @selected_entry.title}</h1>
-            <p class="screen-description">{@selected_entry.description}</p>
+            <p :if={!@selected_screen} class="screen-description">{@selected_entry.description}</p>
+
+            <nav :if={@selected_screen} class="screen-states" aria-labelledby="screen-states-heading">
+              <h2 id="screen-states-heading">Screen states</h2>
+              <ul>
+                <li :for={entry <- @selected_story.scenarios}>
+                  <.link
+                    patch={scenario_path(@book_info, @selected_screen, entry)}
+                    class="screen-state-option"
+                    aria-current={if entry.id === @selected_entry.id, do: "page"}
+                  >
+                    <span class="screen-state-title">{entry.title}</span>
+                    <span>{entry.description}</span>
+                  </.link>
+                </li>
+              </ul>
+            </nav>
 
             <nav
+              :if={!@selected_screen}
               class="scenario-navigation"
-              aria-label={if @selected_screen, do: "Scenarios for #{CatalogComponents.component_label(@selected_screen)}", else: "Scenarios in #{@selected_story.title}"}
+              aria-label={"Scenarios in #{@selected_story.title}"}
             >
               <h2 class="scenario-navigation-label">Scenarios</h2>
               <ul>
@@ -335,7 +375,7 @@ defmodule Fablebook.BookLive do
                   <ul>
                     <li :for={entry <- entries}>
                       <.link
-                        patch={scenario_path(@book_info, @selected_screen, entry)}
+                        patch={book_path(@book_info, entry)}
                         class="scenario-option"
                         aria-current={if entry.id === @selected_entry.id, do: "page"}
                       >
@@ -348,7 +388,7 @@ defmodule Fablebook.BookLive do
             </nav>
           </header>
 
-          <section class="canvas-shell" aria-label="Scenario screen">
+          <section class="canvas-shell" aria-label={"Preview: #{@selected_entry.title}"}>
             <p
               id="canvas-status"
               class="visually-hidden"
@@ -406,6 +446,61 @@ defmodule Fablebook.BookLive do
     """
   end
 
+  attr :preview, :map, required: true
+  attr :story, :map, required: true
+  attr :selected, :map, default: nil
+  attr :book, :map, required: true
+
+  defp journey_steps(assigns) do
+    entries = Map.new(assigns.story.scenarios, &{&1.id, &1})
+
+    steps =
+      assigns.preview.steps
+      |> Enum.with_index(1)
+      |> Enum.map(fn {step, number} ->
+        {"journey-step-#{number}", step, entries[Map.get(step, :scenario_id)]}
+      end)
+
+    selected_step =
+      Enum.find_value(steps, fn {id, _step, entry} ->
+        if entry && assigns.selected && entry.id === assigns.selected.id, do: id
+      end)
+
+    assigns = assign(assigns, steps: steps, selected_step: selected_step)
+
+    ~H"""
+    <section
+      id="journey-steps"
+      class="journey-steps"
+      aria-labelledby="journey-steps-heading"
+      data-selected-step={@selected_step}
+      phx-hook="FablebookJourneySteps"
+    >
+      <h2 id="journey-steps-heading">Steps</h2>
+      <ol class="journey-step-index">
+        <li :for={{id, step, _entry} <- @steps}>
+          <a href={"##{id}"}>{step.title}</a>
+        </li>
+      </ol>
+
+      <ol class="journey-step-list">
+        <li :for={{{id, step, entry}, number} <- Enum.with_index(@steps, 1)} id={id}>
+          <h3 tabindex="-1">{number}. {step.title}</h3>
+          <p>{step.description}</p>
+          <iframe
+            :if={entry}
+            class="journey-step-frame"
+            loading="lazy"
+            title={entry.title}
+            src={canvas_path(@book, entry)}
+          />
+          <p :if={!entry} class="journey-step-gap">Screen preview not available.</p>
+        </li>
+      </ol>
+    </section>
+    """
+  end
+
   defp assign_defaults(socket, book_module) do
     assign(socket,
       book_module: book_module,
@@ -414,6 +509,7 @@ defmodule Fablebook.BookLive do
       catalog_membership: nil,
       stories: [],
       scenarios: [],
+      journey_previews: %{},
       selected_entry: nil,
       selected_story: nil,
       selected_screen: nil,
@@ -568,7 +664,17 @@ defmodule Fablebook.BookLive do
   defp assign_journey_selection(socket, catalog, info, story, scenario_id) do
     case select_entry(story.scenarios, scenario_id) do
       nil -> unavailable_socket(socket)
-      entry -> assign_workbench(socket, catalog, info, entry)
+      entry -> assign_journey_entry(socket, catalog, info, story, entry)
+    end
+  end
+
+  defp assign_journey_entry(socket, catalog, info, story, entry) do
+    if Map.has_key?(socket.assigns.journey_previews, story.id) do
+      socket
+      |> assign_journey_overview(catalog, info, story)
+      |> assign(:selected_entry, entry)
+    else
+      assign_workbench(socket, catalog, info, entry)
     end
   end
 
@@ -764,8 +870,6 @@ defmodule Fablebook.BookLive do
 
   defp screen_path(info, screen),
     do: "#{book_path(info)}/screen/#{URI.encode_www_form(screen.id)}"
-
-  defp scenario_path(info, nil, entry), do: book_path(info, entry)
 
   defp scenario_path(info, screen, entry),
     do: "#{screen_path(info, screen)}?scenario=#{URI.encode_www_form(entry.id)}"

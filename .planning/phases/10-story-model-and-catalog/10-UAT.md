@@ -1,5 +1,5 @@
 ---
-status: testing
+status: complete
 phase: 10-story-model-and-catalog
 source:
   - 10-UI-SPEC.md
@@ -9,15 +9,15 @@ source:
 
 ## Current Test
 
-Owner review of the refreshed Book navigation and Screen/Journey distinction.
+Complete. The owner accepted the refreshed presentation on 2026-12-03.
 
 ## Tests
 
 ### 1. Book and Screen navigation
-expected: The sidebar names the current Book, desktop navigation remains visible, mobile Browse starts collapsed, and Dispatcher opens the Screen and switches its Canvas states. Journeys opens a collection list, and Dispatcher recovery opens the Journey overview.
+expected: The sidebar names the current Book, desktop navigation remains visible, mobile Browse starts collapsed, and Dispatcher opens the Screen and switches its Canvas states. Journeys opens a collection list, and Dispatcher recovery opens a scrollable Journey with its step index, two available previews and three explicit gaps. A Scenario query lands on the matching step while keeping the full Journey visible.
 result: pass
 source: automated and browser
-evidence: The [browser receipt](10-BROWSER-REVIEW.md) and the 52-test core/floor operator-host suites verify route selection, Canvas states, and the narrow sidebar behavior.
+evidence: The [browser receipt](10-BROWSER-REVIEW.md) and the 52-test core/floor operator-host suites verify ordered Journey steps, matching Canvas frames, the focused Screen state picker, and narrow navigation.
 
 ### 2. Text reflow, focus and fallback
 expected: Catalog text and test-only empty and fallback guidance fit narrow viewports at double text size. Keyboard navigation reaches the catalog links and native fallback control.
@@ -26,16 +26,16 @@ source: browser and connected host tests
 evidence: The [text reflow and keyboard follow-up](10-BROWSER-REVIEW.md#text-reflow-and-keyboard-follow-up--2026-12-02) records headless Chrome observations and the bounds of the static fixture run.
 
 ### 3. Current visual acceptance
-expected: In the owner’s judgment, the UI hierarchy makes it clear which Book is open, which entries are Journeys and Screens, and what is selected.
-result: pending
+expected: In the owner’s judgment the two views clearly serve different purposes: a Journey shows the steps of the job and a Screen lets the user inspect states of one Screen.
+result: pass
 source: owner
-evidence: Earlier feedback and corrections are indexed in the [Phase 10 feedback map](../../references/PRODUCT-ROADMAP.md#phase-10-feedback-follow-through). Review the current [Dispatcher Screen](http://127.0.0.1:43991/admin/dev/fablebook/book/operator/screen/dispatcher_screen) and [Journeys listing](http://127.0.0.1:43991/admin/dev/fablebook/book/operator?view=journeys).
+evidence: The owner selected “Accept the current presentation” in the 2026-12-03 Phase 10 review prompt, which named the one-preview Screen with selectable states and the five-step Journey with two previews and three explicit gaps. [Browser evidence](10-BROWSER-REVIEW.md#ordered-walkthrough-and-focused-screen--2026-12-03) · [Feedback history](../../references/PRODUCT-ROADMAP.md#phase-10-feedback-follow-through)
 
 ## Summary
 
 total: 3
-passed: 2
+passed: 3
 issues: 0
-pending: 1
+pending: 0
 skipped: 0
 blocked: 0

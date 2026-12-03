@@ -4,7 +4,7 @@
 
 ## Milestones
 
-- 🚧 **v0.9 Story Model and Catalog** — one approved phase, global Phase 10 (story-model:1). The Book overview and catalog hierarchy are implemented. The desktop sidebar stays visible and Browse is available on narrow screens. Current headless Chrome checks and the core operator-host suite passed. Owner visual acceptance and hosted verification for these changes are pending. PR #114 remains open. Typed prerequisite first-inspectable-book:8 is delivered.
+- 🚧 **v0.9 Story Model and Catalog** — global Phase 10 (story-model:1) is verified locally and the owner accepted the revised Screen and Journey. Delivery awaits exact-head hosted checks and merge of PR #114.
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01 as a bounded development milestone. No package release, deployment, or remote publishing. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
 - ✅ **v0.7 First Inspectable Book** — Phase 8, completed 2026-11-26. [Closeout](milestones/v0.7-CLOSEOUT.md) · [archive](milestones/v0.7-ROADMAP.md)
 - ✅ **v0.6 Guard Scope Reconciliation** — Phase 7, completed 2026-11-20. [Closeout](milestones/v0.6-CLOSEOUT.md) · [archive](milestones/v0.6-ROADMAP.md)
@@ -16,7 +16,7 @@
 
 ## Phases
 
-- [ ] **Phase 10: Story Model and Catalog** - Developers can declare typed Stories and inspect a deterministic component Catalog while the delivered operator Book and fixed bundle remain usable.
+- [x] **Phase 10: Story Model and Catalog** - Developers can declare typed Stories and inspect a deterministic component Catalog while the delivered operator Book and fixed bundle remain usable. (completed 2026-12-03)
 
 ## Phase Details
 
@@ -30,7 +30,7 @@
   3. A developer browsing a Book sees listed components without Stories as Unstoried; required attrs use declared values in `default`, `examples`, then `values` order, or show “Needs a story,” and Fablebook never invents a value. (CORE-05)
   4. Catalog/declaration failures use the closed typed error set with actionable declaration details; emitted events exactly match the published event list and carry only IDs, counts, and enums with no Fablebook-attached handlers; the metrics recipe is available; the 5,000-Scenario build meets its time/scaling limits without `Code` calls; and `ComponentInfo` passes supported floor, latest, and LiveView canary contracts while reflection failure falls back to manual controls. Phoenix remains >=1.8.17 and root library dependency pins remain unchanged; the only added package is the owner-approved LazyHTML test dependency in the isolated operator host. (TEL-01, TEL-02, TEL-03, PERF-01, COMPAT-01)
   5. A developer can still navigate the delivered Book/Journey/Scenario hierarchy, use stable direct Scenario URLs, breadcrumbs, sibling links, selection/bookmark cues and Canvas failure guidance, and obtain Canvas/fixed-bundle renderer parity, deterministic output, redaction, containment, selector bounds and production exclusion with the existing core/floor coverage; retain owner-reviewed UI improvements and run a fresh local browser review if navigation or presentation changes. (REG-01)
-- **Plans**: 5 reviewed plans / 15 tasks (maximum 5; no proof-only phase). The added 10-05-03 implementation and focused checks are complete; fresh visual review, full verification, and exact-head hosted receipts remain open.
+- **Plans**: 5 reviewed plans / 15 tasks (maximum 5; no proof-only phase). Implementation, local verification and visual acceptance are complete. Exact-head hosted receipts and merge remain open.
 - [x] 10-01-PLAN.md
 - [x] 10-02-PLAN.md
 - [x] 10-03-PLAN.md
@@ -45,7 +45,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 10. Story Model and Catalog | 5/5 | Owner-directed UI follow-up is implemented; finish full core/floor checks, obtain current browser review, and pass exact-head hosted checks | 2026-12-02 |
+| 10. Story Model and Catalog | 5/5 | Complete | 2026-12-03 |
 
 <details>
 <summary>✅ v0.8 Fixed Logistify Scenario Bundle (Phase 9) — COMPLETE 2026-12-01</summary>
@@ -79,4 +79,4 @@
 
 ## Current Selection
 
-**v0.9 Story Model and Catalog** is selected for global Phase 10 (story-model:1). The corrected sidebar and Book overview are ready on the local preview. [The browser receipt](phases/10-story-model-and-catalog/10-BROWSER-REVIEW.md) records desktop and mobile observations. Owner visual acceptance, remaining browser checks, and hosted receipts for the new source are pending. The earlier hosted results at `0c964ec` remain historical. Preserve the existing guard, security and delivery boundaries.
+**v0.9 Story Model and Catalog** is the active milestone. Phase 10 passed local verification and owner visual review. [Phase evidence](phases/10-story-model-and-catalog/10-VERIFICATION.md) and [delivery policy](references/PLANNING-LIFECYCLE.md) govern the exact-head checks and merge still required before closeout.

@@ -284,7 +284,7 @@ defmodule OperatorHost.CatalogUITest do
     assert index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>)) <
              index(body, ~s(<h3 class="scenario-option-group">Exceptions</h3>))
 
-    assert body =~ ~s(<h3 class="scenario-group-heading">Exceptions</h3>)
+    refute body =~ ~s(<h3 class="scenario-group-heading">Exceptions</h3>)
     assert body =~ ~s(<h3 class="scenario-option-group">Exceptions</h3>)
     assert body =~ "Bulk operations"
     assert body =~ "href=\"#{@book_path}?view=overview\""
@@ -371,12 +371,7 @@ defmodule OperatorHost.CatalogUITest do
     refute overview_content =~ ">Patterns</h2>"
     refute overview_content =~ ">Primitives</h2>"
     assert overview =~ "href=\"#{@book_path}/journey/dispatcher_recovery\""
-
-    assert overview =~
-             "href=\"#{@book_path}/journey/dispatcher_recovery?scenario=failed_shipment\""
-
-    assert overview =~
-             "href=\"#{@book_path}/journey/dispatcher_recovery?scenario=bulk_reassignment\""
+    assert overview =~ "href=\"#{@book_path}/screen/dispatcher_screen\""
 
     refute overview =~ "data-canvas-frame"
 
@@ -593,12 +588,12 @@ defmodule OperatorHost.CatalogUITest do
     journey_path = "#{@book_path}/journey/dispatcher_recovery"
     render_patch(view, journey_path)
     journey_html = render(view)
-    assert journey_html =~ "Exceptions"
-    assert journey_html =~ "Bulk operations"
-    assert journey_html =~ "href=\"#{path}\""
+    assert journey_html =~ ~s(id="journey-step-1")
+    assert journey_html =~ ~s(id="journey-step-5")
+    refute journey_html =~ ~s(class="scenario-groups")
 
     render_patch(view, path)
-    assert render(view) =~ "A failed shipment"
+    assert render(view) =~ ~s(data-selected-step="journey-step-3")
   end
 
   test "the Dispatcher Screen opens its Canvas and switches Scenarios within Screens" do
@@ -611,11 +606,34 @@ defmodule OperatorHost.CatalogUITest do
     assert has_element?(view, ".breadcrumbs [aria-current=page]", "Dispatcher")
     assert has_element?(view, ".component-entry [aria-current=page]", "Dispatcher")
     refute has_element?(view, ".journey-list [aria-current=page]")
+    refute has_element?(view, ".screen-heading > .screen-description")
+    assert has_element?(view, ".screen-states h2", "Screen states")
+    assert has_element?(view, ".screen-state-option[aria-current=page]", "A failed shipment")
+
+    assert has_element?(
+             view,
+             ".screen-state-option",
+             "A failed driver stop reaches the dispatcher"
+           )
+
+    assert has_element?(
+             view,
+             ".screen-state-option",
+             "The dispatcher sees the bulk reassignment result"
+           )
+
     assert has_element?(view, "iframe[data-screen=failed_shipment]")
 
-    view |> element(".scenario-option", "Twelve shipments reassigned") |> render_click()
+    view |> element(".screen-state-option", "Twelve shipments reassigned") |> render_click()
     assert_patch(view, screen_path <> "?scenario=bulk_reassignment")
     assert has_element?(view, "h1", "Dispatcher")
+
+    assert has_element?(
+             view,
+             ".screen-state-option[aria-current=page]",
+             "Twelve shipments reassigned"
+           )
+
     assert has_element?(view, "iframe[data-screen=bulk_reassignment]")
 
     for uri <- [screen_path <> "?scenario=missing", "#{@book_path}/screen/unknown"] do

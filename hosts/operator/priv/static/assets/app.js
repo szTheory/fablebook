@@ -164,6 +164,27 @@
 
   const canvasScreen = document.querySelector("#canvas-screen");
   const hooks = {
+    FablebookJourneySteps: {
+      mounted() {
+        this.revealStep();
+      },
+      updated() {
+        this.revealStep();
+      },
+      revealStep() {
+        const id = this.el.dataset.selectedStep;
+        if (id === this.previousStep) return;
+        this.previousStep = id;
+        if (!id || window.location.hash) return;
+
+        requestAnimationFrame(() => {
+          const step = document.getElementById(id);
+          if (!step || !this.el.contains(step)) return;
+          step.scrollIntoView({ block: "start" });
+          step.querySelector("h3")?.focus({ preventScroll: true });
+        });
+      }
+    },
     FablebookCanvas: {
       mounted() {
         const screen = this.el.dataset.screen;

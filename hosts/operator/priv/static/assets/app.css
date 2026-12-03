@@ -599,6 +599,68 @@ a.component-name {
   color: #17181c;
 }
 
+.journey-steps {
+  max-width: 960px;
+}
+
+.journey-step-index {
+  margin: 0 0 24px;
+  padding-left: 24px;
+}
+
+.journey-step-index a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.journey-step-list {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-step-list > li {
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid #d9d6ce;
+  scroll-margin-top: 16px;
+}
+
+.journey-step-list h3:focus-visible {
+  outline: 2px solid #17181c;
+  outline-offset: 4px;
+}
+
+.journey-step-list h3 {
+  width: fit-content;
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.journey-step-list p {
+  max-width: 65ch;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.journey-step-list .journey-step-gap {
+  margin: 0;
+  color: #37393f;
+}
+
+.journey-step-frame {
+  display: block;
+  width: 100%;
+  min-height: 680px;
+  border: 1px solid #d9d6ce;
+  background: #fff;
+}
+
 .screen-heading {
   margin-bottom: 24px;
 }
@@ -689,6 +751,54 @@ a.component-name {
 .screen-description {
   max-width: 65ch;
   margin-bottom: 0;
+}
+
+.screen-states {
+  max-width: 680px;
+  margin-top: 16px;
+}
+
+.screen-states h2 {
+  margin-bottom: 8px;
+}
+
+.screen-states ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen-state-option {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  min-height: 44px;
+  align-content: start;
+  padding: 8px 12px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  color: #17181c;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color 120ms ease-out;
+}
+
+.screen-state-option:hover,
+.screen-state-option[aria-current="page"] {
+  background: #f6f4ef;
+}
+
+.screen-state-option[aria-current="page"] {
+  border-color: #17181c;
+}
+
+.screen-state-title {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .empty-state,
