@@ -27,7 +27,8 @@ end
 defmodule OperatorHost.Book.DispatcherRecovery do
   use Fablebook.Story,
     subject: &Fablebook.Render.operator_content/1,
-    tier: :screen
+    tier: :screen,
+    controls: %{summary: %{label: "Summary", type: :text}}
 
   @source_commit "6189eb2f013496644ece948f287d69a6695c1156"
   @source_file "records/logistify/logistify-records.json"
