@@ -29,10 +29,11 @@ defmodule Fablebook.BookLive do
 
   @impl Phoenix.LiveView
   def handle_params(params, uri, socket) do
+    pending_edit = socket.assigns.scenario_pending_edit
     socket = assign(socket, current_params: params, current_uri: uri)
 
     socket = assign_current_route(socket, params, uri)
-    {:noreply, assign_scenario_url_state(socket, params)}
+    {:noreply, assign_scenario_url_state(socket, pending_edit)}
   end
 
   @impl Phoenix.LiveView
@@ -96,40 +97,128 @@ defmodule Fablebook.BookLive do
     end
   end
 
-  def handle_event("scenario_control", %{"name" => name, "value" => value}, socket)
-      when is_binary(name) and is_binary(value) do
+  def handle_event("scenario_control", %{"name" => name, "value" => submitted}, socket)
+      when is_binary(name) do
     controls = socket.assigns.scenario_controls
 
-    case Enum.find(controls, &(&1.name_string === name)) do
-      %{name: control_name} ->
+    case {socket.assigns.scenario_state_error, Enum.find(controls, &(&1.name_string === name)),
+          control_event_value(submitted)} do
+      {nil, %{name: control_name} = control, {:ok, value}} ->
         case Cast.cast(controls, name, value) do
           {:ok, %{name: ^control_name, value: accepted_value}} ->
-            overrides = Map.put(socket.assigns.scenario_overrides, control_name, accepted_value)
-
-            case URLState.patch(socket.assigns.current_uri, overrides) do
-              {:ok, uri} -> {:noreply, push_patch(socket, to: uri)}
-              {:error, _error} -> {:noreply, socket}
-            end
+            accept_control_value(socket, control, control_name, name, accepted_value)
 
           {:error, %Error{} = error} ->
-            drafts = Map.put(socket.assigns.scenario_drafts, name, value)
-            errors = Map.put(socket.assigns.scenario_errors, name, error)
-
-            {:noreply,
-             assign(socket,
-               scenario_drafts: drafts,
-               scenario_errors: errors,
-               scenario_render_controls:
-                 render_controls(controls, socket.assigns.scenario_overrides, drafts)
-             )}
+            keep_invalid_draft(socket, controls, name, value, error)
         end
+
+      {nil, %{name: _control_name}, {:error, value}} ->
+        keep_invalid_draft(
+          socket,
+          controls,
+          name,
+          value,
+          Error.new(:cast_failed, "Enter a valid value for this attr.")
+        )
 
       _ ->
         {:noreply, socket}
     end
   end
 
+  def handle_event("scenario_control_blur", _params, socket) do
+    {:noreply, assign(socket, :scenario_history_burst, nil)}
+  end
+
+  def handle_event("restore_scenario", _params, socket) do
+    case URLState.clear_overrides(socket.assigns.current_uri) do
+      {:ok, uri} ->
+        pending_edit = %{
+          entry_id: socket.assigns.selected_entry && socket.assigns.selected_entry.id,
+          drafts: %{},
+          errors: %{},
+          history_burst: nil
+        }
+
+        socket = assign(socket, :scenario_pending_edit, pending_edit)
+        {:noreply, push_patch(socket, to: uri)}
+
+      {:error, %Error{} = error} ->
+        {:noreply, assign(socket, :scenario_state_error, error)}
+    end
+  end
+
   def handle_event(_event, _params, socket), do: {:noreply, socket}
+
+  defp accept_control_value(socket, control, control_name, name, value) do
+    overrides =
+      if value === control.value do
+        Map.delete(socket.assigns.scenario_overrides, control_name)
+      else
+        Map.put(socket.assigns.scenario_overrides, control_name, value)
+      end
+
+    drafts = Map.delete(socket.assigns.scenario_drafts, name)
+    errors = Map.delete(socket.assigns.scenario_errors, name)
+
+    if overrides == socket.assigns.scenario_overrides do
+      {:noreply,
+       assign(socket,
+         scenario_drafts: drafts,
+         scenario_errors: errors,
+         scenario_state_error: nil,
+         scenario_render_controls:
+           render_controls(socket.assigns.scenario_controls, overrides, drafts)
+       )}
+    else
+      typed? = control.type in [:string, :integer, :float]
+      replace? = typed? and socket.assigns.scenario_history_burst == name
+      history_burst = if typed?, do: name, else: nil
+
+      case URLState.patch(socket.assigns.current_uri, overrides, socket.assigns.scenario_controls) do
+        {:ok, uri} ->
+          pending_edit = %{
+            entry_id: socket.assigns.selected_entry.id,
+            drafts: drafts,
+            errors: errors,
+            history_burst: history_burst
+          }
+
+          socket = assign(socket, :scenario_pending_edit, pending_edit)
+          {:noreply, push_patch(socket, to: uri, replace: replace?)}
+
+        {:error, %Error{} = error} ->
+          {:noreply, assign(socket, :scenario_state_error, error)}
+      end
+    end
+  end
+
+  defp keep_invalid_draft(socket, controls, name, value, error) do
+    drafts =
+      if String.valid?(value),
+        do: Map.put(socket.assigns.scenario_drafts, name, value),
+        else: socket.assigns.scenario_drafts
+
+    errors = Map.put(socket.assigns.scenario_errors, name, error)
+
+    {:noreply,
+     assign(socket,
+       scenario_drafts: drafts,
+       scenario_errors: errors,
+       scenario_render_controls:
+         render_controls(controls, socket.assigns.scenario_overrides, drafts)
+     )}
+  end
+
+  defp control_event_value(values) when is_list(values) do
+    case List.last(values) do
+      value when is_binary(value) -> {:ok, value}
+      _ -> {:error, ""}
+    end
+  end
+
+  defp control_event_value(value) when is_binary(value), do: {:ok, value}
+  defp control_event_value(_value), do: {:error, ""}
 
   @impl Phoenix.LiveView
   def render(assigns) do
@@ -436,37 +525,121 @@ defmodule Fablebook.BookLive do
               data-canvas-frame
               data-screen={@selected_entry.id}
               title={"#{@book_info.title} — #{@selected_entry.title}"}
-              src={canvas_path(@book_info, @selected_entry, @scenario_overrides)}
+              src={
+                canvas_path(
+                  @book_info,
+                  @selected_entry,
+                  @scenario_overrides,
+                  @scenario_controls
+                )
+              }
             />
           </section>
 
+          <button
+            id="scenario-attrs-toggle"
+            class="scenario-attrs-toggle"
+            type="button"
+            aria-controls="scenario-inspector"
+            aria-expanded="false"
+            hidden
+          >
+            Attrs
+          </button>
           <section
+            id="scenario-inspector"
             class="scenario-inspector"
             aria-labelledby="scenario-attrs-heading"
             data-scenario-inspector
           >
-            <h2 id="scenario-attrs-heading">Attrs</h2>
+            <header class="scenario-inspector-header">
+              <h2 id="scenario-attrs-heading">Attrs</h2>
+              <span :if={map_size(@scenario_overrides) > 0} class="scenario-edited">Edited</span>
+              <button
+                :if={map_size(@scenario_overrides) > 0 || @scenario_state_error}
+                class="scenario-restore"
+                type="button"
+                phx-click="restore_scenario"
+              >
+                Restore scenario
+              </button>
+            </header>
             <p :if={@scenario_state_error} class="scenario-state-error" role="alert">
               {@scenario_state_error.message}
             </p>
+            <div :if={@scenario_render_controls == []} class="scenario-attrs-empty">
+              <p class="scenario-attrs-empty-heading">This Scenario has no editable attrs.</p>
+              <p>Select a Scenario with declared attrs to edit them here.</p>
+            </div>
             <form
               :for={control <- @scenario_render_controls}
               id={"scenario-control-#{control.name_string}"}
+              class="scenario-control-form"
               phx-change="scenario_control"
             >
               <label for={"scenario-control-input-#{control.name_string}"}>{control.label}</label>
+              <input type="hidden" name="name" value={control.name_string} />
               <input
-                id={"scenario-control-input-#{control.name_string}"}
+                :if={control.type == :boolean}
+                type="hidden"
                 name="value"
-                type="text"
-                value={control.input_value}
+                value="false"
+              />
+              <input
+                :if={control.type == :boolean}
+                id={"scenario-control-input-#{control.name_string}"}
+                class="scenario-boolean-input"
+                name="value"
+                type="checkbox"
+                value="true"
+                checked={control.input_value == "true"}
                 aria-invalid={if @scenario_errors[control.name_string], do: "true"}
                 aria-describedby={
                   if @scenario_errors[control.name_string],
                     do: "scenario-control-error-#{control.name_string}"
                 }
               />
-              <input type="hidden" name="name" value={control.name_string} />
+              <select
+                :if={control.type in [:select, :preset]}
+                id={"scenario-control-input-#{control.name_string}"}
+                name="value"
+                value={control.input_value}
+                aria-invalid={if @scenario_errors[control.name_string], do: "true"}
+                aria-describedby={
+                  if @scenario_errors[control.name_string],
+                    do: "scenario-control-error-#{control.name_string}"
+                }
+              >
+                <option
+                  :if={@scenario_errors[control.name_string]}
+                  value={control.input_value}
+                  selected
+                >
+                  Invalid value: {Map.get(@scenario_drafts, control.name_string, "")}
+                </option>
+                <option
+                  :for={option <- control.options}
+                  value={option.key}
+                  selected={option.key == control.input_value}
+                >
+                  {option.label}
+                </option>
+              </select>
+              <input
+                :if={control.type in [:string, :integer, :float]}
+                id={"scenario-control-input-#{control.name_string}"}
+                name="value"
+                type="text"
+                inputmode={input_mode(control.type)}
+                value={control.input_value}
+                phx-debounce="120"
+                phx-blur="scenario_control_blur"
+                aria-invalid={if @scenario_errors[control.name_string], do: "true"}
+                aria-describedby={
+                  if @scenario_errors[control.name_string],
+                    do: "scenario-control-error-#{control.name_string}"
+                }
+              />
               <p
                 :if={error = @scenario_errors[control.name_string]}
                 id={"scenario-control-error-#{control.name_string}"}
@@ -589,6 +762,8 @@ defmodule Fablebook.BookLive do
       scenario_drafts: %{},
       scenario_errors: %{},
       scenario_state_error: nil,
+      scenario_pending_edit: nil,
+      scenario_history_burst: nil,
       scenario_id: nil,
       unavailable: false,
       empty_book: false,
@@ -961,10 +1136,10 @@ defmodule Fablebook.BookLive do
     "#{info.path}/canvas/#{info.id}/#{URI.encode_www_form(entry.story_id)}/#{URI.encode_www_form(entry.id)}"
   end
 
-  defp canvas_path(info, entry, overrides) do
+  defp canvas_path(info, entry, overrides, controls) do
     path = canvas_path(info, entry)
 
-    case URLState.patch(path, overrides) do
+    case URLState.patch(path, overrides, controls) do
       {:ok, uri} -> uri
       {:error, _error} -> path
     end
@@ -1009,14 +1184,10 @@ defmodule Fablebook.BookLive do
   end
 
   defp canonical_query?(query, expected) do
-    expected_params = if expected, do: URI.decode_query(expected), else: %{}
-    params = if query, do: URI.decode_query(query), else: %{}
-    Map.drop(params, ["o"]) === expected_params
-  rescue
-    _ -> false
+    URLState.without_overrides?(query, expected)
   end
 
-  defp assign_scenario_url_state(%{assigns: %{selected_entry: nil}} = socket, _params) do
+  defp assign_scenario_url_state(%{assigns: %{selected_entry: nil}} = socket, _pending_edit) do
     assign(socket,
       scenario_base_result: nil,
       scenario_result: nil,
@@ -1025,32 +1196,46 @@ defmodule Fablebook.BookLive do
       scenario_overrides: %{},
       scenario_drafts: %{},
       scenario_errors: %{},
-      scenario_state_error: nil
+      scenario_state_error: nil,
+      scenario_pending_edit: nil,
+      scenario_history_burst: nil
     )
   end
 
-  defp assign_scenario_url_state(socket, params) do
+  defp assign_scenario_url_state(socket, pending_edit) do
     controls = socket.assigns.scenario_controls
+    entry_id = socket.assigns.selected_entry.id
 
-    case URLState.decode_overrides(Map.get(params, "o"), controls) do
+    pending_edit =
+      if is_map(pending_edit) and pending_edit.entry_id === entry_id, do: pending_edit
+
+    drafts = if pending_edit, do: pending_edit.drafts, else: %{}
+    errors = if pending_edit, do: pending_edit.errors, else: %{}
+    history_burst = if pending_edit, do: pending_edit.history_burst, else: nil
+
+    case URLState.decode_overrides_from_uri(socket.assigns.current_uri, controls) do
       {:ok, overrides} ->
         assign(socket,
           scenario_result: apply_overrides(socket.assigns.scenario_base_result, overrides),
           scenario_overrides: overrides,
-          scenario_drafts: %{},
-          scenario_errors: %{},
+          scenario_drafts: drafts,
+          scenario_errors: errors,
           scenario_state_error: nil,
-          scenario_render_controls: render_controls(controls, overrides, %{})
+          scenario_render_controls: render_controls(controls, overrides, drafts),
+          scenario_pending_edit: nil,
+          scenario_history_burst: history_burst
         )
 
       {:error, %Error{} = error} ->
         assign(socket,
           scenario_result: socket.assigns.scenario_base_result,
           scenario_overrides: %{},
-          scenario_drafts: %{},
-          scenario_errors: %{},
+          scenario_drafts: drafts,
+          scenario_errors: errors,
           scenario_state_error: error,
-          scenario_render_controls: render_controls(controls, %{}, %{})
+          scenario_render_controls: render_controls(controls, %{}, drafts),
+          scenario_pending_edit: nil,
+          scenario_history_burst: history_burst
         )
     end
   end
@@ -1071,11 +1256,25 @@ defmodule Fablebook.BookLive do
   defp render_controls(controls, overrides, drafts) do
     Enum.map(controls, fn control ->
       input_value =
-        Map.get(drafts, control.name_string, Map.get(overrides, control.name, control.value))
+        case Map.fetch(drafts, control.name_string) do
+          {:ok, draft} ->
+            draft
+
+          :error ->
+            Cast.form_value(
+              controls,
+              control.name,
+              Map.get(overrides, control.name, control.value)
+            )
+        end
 
       Map.put(control, :input_value, input_value)
     end)
   end
+
+  defp input_mode(:integer), do: "numeric"
+  defp input_mode(:float), do: "decimal"
+  defp input_mode(_type), do: "text"
 
   defp apply_overrides({:ok, %{scenario: scenario} = prepared}, overrides)
        when is_map(scenario) do

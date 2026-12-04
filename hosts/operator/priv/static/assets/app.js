@@ -162,6 +162,44 @@
     navigationToggle.hidden = false;
   }
 
+  const attrsToggle = document.getElementById("scenario-attrs-toggle");
+  const scenarioInspector = document.getElementById("scenario-inspector");
+
+  if (attrsToggle && scenarioInspector) {
+    const mobileViewport = window.matchMedia("(max-width: 767px)");
+    const closeAttrs = (restoreFocus) => {
+      scenarioInspector.classList.remove("is-open");
+      attrsToggle.setAttribute("aria-expanded", "false");
+      if (restoreFocus) attrsToggle.focus({ preventScroll: true });
+    };
+    const syncAttrsViewport = () => {
+      if (mobileViewport.matches) {
+        attrsToggle.hidden = false;
+        closeAttrs(false);
+      } else {
+        attrsToggle.hidden = true;
+        scenarioInspector.classList.remove("is-open");
+        attrsToggle.setAttribute("aria-expanded", "false");
+      }
+    };
+
+    attrsToggle.addEventListener("click", () => {
+      const open = attrsToggle.getAttribute("aria-expanded") !== "true";
+      scenarioInspector.classList.toggle("is-open", open);
+      attrsToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    scenarioInspector.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && mobileViewport.matches && scenarioInspector.classList.contains("is-open")) {
+        event.preventDefault();
+        closeAttrs(true);
+      }
+    });
+
+    mobileViewport.addEventListener("change", syncAttrsViewport);
+    syncAttrsViewport();
+  }
+
   const canvasScreen = document.querySelector("#canvas-screen");
   const hooks = {
     FablebookJourneySteps: {

@@ -46,6 +46,7 @@ a {
 
 a:focus-visible,
 button:focus-visible,
+input:focus-visible,
 select:focus-visible,
 iframe:focus-visible {
   outline: 2px solid #17181c;
@@ -821,6 +822,122 @@ a.component-name {
   font-weight: 600;
 }
 
+.screen-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.screen-heading {
+  grid-column: 1 / -1;
+}
+
+.scenario-attrs-toggle {
+  display: none;
+}
+
+.scenario-inspector {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #d9d6ce;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.scenario-inspector-header {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.scenario-inspector-header h2 {
+  margin: 0 auto 0 0;
+}
+
+.scenario-edited {
+  padding: 2px 8px;
+  border: 1px solid #17181c;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.scenario-restore,
+.scenario-attrs-toggle {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #17181c;
+  border-radius: 4px;
+  background: #fff;
+  color: #17181c;
+  font: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.scenario-control-form {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.scenario-control-form label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.scenario-control-form input[type="text"],
+.scenario-control-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #17181c;
+  border-radius: 4px;
+  background: #fff;
+  color: #17181c;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.scenario-control-form .scenario-boolean-input {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  accent-color: #17181c;
+  cursor: pointer;
+}
+
+.scenario-control-error,
+.scenario-state-error {
+  margin: 0;
+  color: #8d1d18;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.scenario-state-error {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #8d1d18;
+  background: #fff8f6;
+}
+
+.scenario-attrs-empty p {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.scenario-attrs-empty p:last-child {
+  margin-bottom: 0;
+  color: #37393f;
+}
+
 .canvas-shell {
   min-width: 0;
   padding: 24px;
@@ -1054,6 +1171,10 @@ a.component-name {
     margin-bottom: 4px;
   }
 
+  .screen-view {
+    gap: 16px;
+  }
+
   .catalog-main {
     padding: 8px 16px 16px;
   }
@@ -1064,6 +1185,34 @@ a.component-name {
 
   .canvas-shell {
     padding: 4px;
+  }
+
+  .scenario-attrs-toggle:not([hidden]) {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scenario-inspector {
+    display: none;
+  }
+
+  .scenario-inspector.is-open {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: min(100%, 680px);
+    max-height: min(78vh, 720px);
+    margin: 0 auto;
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -8px 24px rgb(23 24 28 / 16%);
   }
 
   .canvas-document {
@@ -1077,6 +1226,31 @@ a.component-name {
 
   .record-facts {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .screen-view {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+    align-items: start;
+  }
+
+  .screen-heading {
+    grid-column: 1 / -1;
+  }
+
+  .canvas-shell {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .scenario-inspector {
+    position: sticky;
+    top: 16px;
+    grid-column: 2;
+    grid-row: 2;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
   }
 }
 

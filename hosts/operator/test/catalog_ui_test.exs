@@ -533,6 +533,8 @@ defmodule OperatorHost.CatalogUITest do
 
     assert initial_html =~ "data-tone=\"Neutral\""
     assert second_html =~ "data-tone=\"Neutral\""
+    refute initial_html =~ "data-scenario-inspector"
+    refute initial_html =~ ~s{form[phx-change="scenario_control"]}
 
     first_build_id = assert_catalog_ui_lifecycle(first_view.pid)
     second_build_id = assert_catalog_ui_lifecycle(second_view.pid)
@@ -590,7 +592,7 @@ defmodule OperatorHost.CatalogUITest do
     journey_html = render(view)
     assert journey_html =~ ~s(id="journey-step-1")
     assert journey_html =~ ~s(id="journey-step-5")
-    refute journey_html =~ ~s(class="scenario-groups")
+    refute has_element?(view, ~s{a.journey-link[aria-current="page"] + ul.scenario-groups})
 
     step_ids =
       Regex.scan(~r/<li id="(journey-step-\d+)"/, journey_html, capture: :all_but_first)
