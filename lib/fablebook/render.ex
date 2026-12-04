@@ -5,6 +5,7 @@ defmodule Fablebook.Render do
 
   alias Fablebook.ComponentInfo
   alias Fablebook.Error
+  alias Fablebook.Render.Slots
   alias Phoenix.HTML.Safe
   alias Phoenix.LiveView.Rendered
 
@@ -31,9 +32,8 @@ defmodule Fablebook.Render do
       )
       when is_atom(module) and is_atom(function) and arity in [0, 1] and is_map(subject) do
     if valid_options?(globals, purpose) do
-      with {:ok, fragment} <- fragment(entry, globals),
-           {:ok, markup} <- safe_iodata(fragment) do
-        {:ok, markup}
+      with {:ok, fragment} <- fragment(entry, globals) do
+        safe_iodata(fragment)
       end
     else
       {:error, error(:invalid_scenario, "Scenario rendering options are invalid")}
@@ -92,31 +92,34 @@ defmodule Fablebook.Render do
   @doc false
   def prepare(entry, globals) when is_map(entry) do
     with :ok <- validate_globals(globals) do
-      case mode(entry) do
-        :attrs_slots ->
-          with :ok <- validate_entry(entry),
-               {:ok, scenario} <- invoke(entry) do
-            {:ok, %{entry: entry, globals: globals, mode: :attrs_slots, scenario: scenario}}
-          end
-
-        :heex ->
-          with :ok <- validate_entry(entry) do
-            {:ok, %{entry: entry, globals: globals, mode: :heex}}
-          end
-
-        :unsupported ->
-          if module_subject?(entry) do
-            {:error,
-             error(:unsupported_subject, "This Scenario subject is not supported by the renderer")}
-          else
-            {:error, error(:invalid_scenario, "Scenario entry is invalid")}
-          end
-      end
+      prepare_mode(mode(entry), entry, globals)
     end
   end
 
   def prepare(_entry, _globals),
     do: {:error, error(:invalid_scenario, "Scenario entry is invalid")}
+
+  defp prepare_mode(:attrs_slots, entry, globals) do
+    with :ok <- validate_entry(entry),
+         {:ok, scenario} <- invoke(entry) do
+      {:ok, %{entry: entry, globals: globals, mode: :attrs_slots, scenario: scenario}}
+    end
+  end
+
+  defp prepare_mode(:heex, entry, globals) do
+    with :ok <- validate_entry(entry) do
+      {:ok, %{entry: entry, globals: globals, mode: :heex}}
+    end
+  end
+
+  defp prepare_mode(:unsupported, entry, _globals) do
+    if module_subject?(entry) do
+      {:error,
+       error(:unsupported_subject, "This Scenario subject is not supported by the renderer")}
+    else
+      {:error, error(:invalid_scenario, "Scenario entry is invalid")}
+    end
+  end
 
   @doc false
   def render_prepared(%{entry: entry, globals: globals, mode: :attrs_slots, scenario: scenario}) do
@@ -248,13 +251,11 @@ defmodule Fablebook.Render do
   end
 
   defp safe_iodata(fragment) do
-    try do
-      {:ok, Safe.to_iodata(fragment)}
-    rescue
-      _ -> {:error, error(:render_failed, "Scenario rendering failed")}
-    catch
-      _kind, _reason -> {:error, error(:render_failed, "Scenario rendering failed")}
-    end
+    {:ok, Safe.to_iodata(fragment)}
+  rescue
+    _ -> {:error, error(:render_failed, "Scenario rendering failed")}
+  catch
+    _kind, _reason -> {:error, error(:render_failed, "Scenario rendering failed")}
   end
 
   defp valid_options?(globals, purpose),
@@ -340,7 +341,7 @@ defmodule Fablebook.Render do
         {:error, error(:invalid_scenario, "Scenario component data is invalid")}
 
       true ->
-        with {:ok, assigns} <- Fablebook.Render.Slots.build(scenario),
+        with {:ok, assigns} <- Slots.build(scenario),
              %Rendered{} = rendered <-
                apply(entry.subject.module, entry.subject.function, [assigns]) do
           {:ok, rendered}

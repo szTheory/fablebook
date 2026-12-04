@@ -1,5 +1,5 @@
 defmodule Fablebook.CatalogTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias Fablebook.{Catalog, Error}
   alias Fablebook.CatalogFixtures
@@ -134,10 +134,10 @@ defmodule Fablebook.CatalogTest do
     root = File.cwd!()
 
     assert {:ok, %{file: "test/fablebook/catalog_test.exs", line: ^story_line}} =
-             apply(Catalog, :relative_source, [story, root])
+             Catalog.relative_source(story, root)
 
     assert {:ok, %{file: "test/fablebook/catalog_test.exs", line: ^scenario_line}} =
-             apply(Catalog, :relative_source, [scenario, root])
+             Catalog.relative_source(scenario, root)
   end
 
   test "source provenance stays the same under distinct compile roots and rejects unsafe paths" do
@@ -149,10 +149,9 @@ defmodule Fablebook.CatalogTest do
     story_b = %{source: %{file: Path.join(root_b, "lib/demo/story.ex"), line: 7}}
 
     assert {:ok, %{file: "lib/demo/story.ex", line: 7}} =
-             apply(Catalog, :relative_source, [story_a, root_a])
+             Catalog.relative_source(story_a, root_a)
 
-    assert apply(Catalog, :relative_source, [story_a, root_a]) ==
-             apply(Catalog, :relative_source, [story_b, root_b])
+    assert Catalog.relative_source(story_a, root_a) == Catalog.relative_source(story_b, root_b)
 
     for {row, root} <- [
           {%{}, root_a},
@@ -162,7 +161,7 @@ defmodule Fablebook.CatalogTest do
           {%{source: %{file: Path.join(root_a, "lib/demo/story.ex"), line: 0}}, root_a}
         ] do
       assert {:error, %Error{type: :evidence_missing} = error} =
-               apply(Catalog, :relative_source, [row, root])
+               Catalog.relative_source(row, root)
 
       refute error.message =~ root_a
       refute inspect(error.details) =~ root_a
@@ -196,8 +195,10 @@ end
 defmodule Fablebook.CatalogTest.MetadataBook.AuthoredStory do
   @moduledoc false
 
+  alias Fablebook.CatalogTest.MetadataSubject
+
   use Fablebook.Story,
-    subject: &Fablebook.CatalogTest.MetadataSubject.render/1,
+    subject: &MetadataSubject.render/1,
     tier: :screen,
     controls: %{density: [:compact, :comfortable]},
     waiver: %{reason: "Retained as Story declaration metadata."}

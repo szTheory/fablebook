@@ -104,17 +104,37 @@ defmodule Fablebook.Manifest do
          },
          project_root
        ) do
-    if is_binary(id) and id != "" and is_binary(title) and is_binary(description) and
-         is_binary(path) and Path.type(project_root) == :absolute and
-         String.trim(project_root) != "" and
-         is_list(stories) and is_list(components) do
-      :ok
-    else
-      {:error, evidence_error(:catalog, "Compiled Catalog or project root is invalid")}
+    with :ok <- validate_book_identity(id, title, description, path),
+         :ok <- validate_project_root(project_root) do
+      validate_catalog_collections(stories, components)
     end
   end
 
   defp validate_inputs(_catalog, _project_root),
+    do: {:error, evidence_error(:catalog, "Compiled Catalog or project root is invalid")}
+
+  defp validate_book_identity(id, title, description, path)
+       when is_binary(id) and id != "" and is_binary(title) and is_binary(description) and
+              is_binary(path),
+       do: :ok
+
+  defp validate_book_identity(_id, _title, _description, _path),
+    do: invalid_catalog()
+
+  defp validate_project_root(root)
+       when is_binary(root) and root != "" do
+    if Path.type(root) == :absolute, do: :ok, else: invalid_catalog()
+  end
+
+  defp validate_project_root(_root), do: invalid_catalog()
+
+  defp validate_catalog_collections(stories, components)
+       when is_list(stories) and is_list(components),
+       do: :ok
+
+  defp validate_catalog_collections(_stories, _components), do: invalid_catalog()
+
+  defp invalid_catalog,
     do: {:error, evidence_error(:catalog, "Compiled Catalog or project root is invalid")}
 
   defp validate_directory(directory) do
@@ -394,13 +414,7 @@ defmodule Fablebook.Manifest do
   defp function_doc(module, function) do
     case Code.fetch_docs(module) do
       {:docs_v1, _anno, _language, _format, _moduledoc, _metadata, entries} ->
-        case Enum.find(entries, fn
-               {{:function, ^function, 1}, _line, _signatures, _doc, _metadata} -> true
-               _entry -> false
-             end) do
-          {{:function, ^function, 1}, _line, _signatures, doc, _metadata} -> doc_evidence(doc)
-          nil -> object([{"status", "missing"}])
-        end
+        function_doc_evidence(entries, function)
 
       _ ->
         object([{"status", "unavailable"}])
@@ -410,6 +424,21 @@ defmodule Fablebook.Manifest do
   catch
     _kind, _reason -> object([{"status", "unavailable"}])
   end
+
+  defp function_doc_evidence(entries, function) do
+    case Enum.find(entries, &function_doc_entry?(&1, function)) do
+      {{:function, ^function, 1}, _line, _signatures, doc, _metadata} -> doc_evidence(doc)
+      nil -> object([{"status", "missing"}])
+    end
+  end
+
+  defp function_doc_entry?(
+         {{:function, function, 1}, _line, _signatures, _doc, _metadata},
+         function
+       ),
+       do: true
+
+  defp function_doc_entry?(_entry, _function), do: false
 
   defp doc_evidence(%{"en" => text}) when is_binary(text),
     do: object([{"status", "present"}, {"text", text}])
@@ -549,9 +578,7 @@ defmodule Fablebook.Manifest do
 
     try do
       with :ok <- File.write(temporary, bytes, [:binary, :exclusive]),
-           :ok <- File.rename(temporary, path) do
-        :ok
-      end
+           do: File.rename(temporary, path)
     after
       File.rm(temporary)
     end

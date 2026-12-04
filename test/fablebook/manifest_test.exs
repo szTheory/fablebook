@@ -25,8 +25,11 @@ end
 
 defmodule Fablebook.ManifestTest.Book.Alpha do
   @moduledoc false
+
+  alias Fablebook.ManifestTest.AttrsSlotsSubject
+
   use Fablebook.Story,
-    subject: &Fablebook.ManifestTest.AttrsSlotsSubject.render/1,
+    subject: &AttrsSlotsSubject.render/1,
     tier: :primitive
 
   @scenario title: "Authored attrs and slots",
@@ -42,8 +45,10 @@ defmodule Fablebook.ManifestTest.Book.Beta do
   @moduledoc false
   use Phoenix.Component
 
+  alias Fablebook.ManifestTest.HeexSubject
+
   use Fablebook.Story,
-    subject: &Fablebook.ManifestTest.HeexSubject.render/1,
+    subject: &HeexSubject.render/1,
     tier: :primitive
 
   @scenario title: "Authored HEEx",
@@ -404,32 +409,31 @@ defmodule Fablebook.ManifestTest do
 
   defp permute_unordered_inputs(catalog) do
     catalog
-    |> Map.update!(:stories, fn stories ->
-      stories
-      |> Enum.reverse()
-      |> Enum.map(fn story ->
-        story
-        |> reverse_map_values()
-        |> Map.update!(:source, &reverse_map/1)
-        |> Map.update!(:scenarios, fn scenarios ->
-          scenarios
-          |> Enum.reverse()
-          |> Enum.map(fn scenario ->
-            scenario
-            |> reverse_map_values()
-            |> Map.update!(:source, &reverse_map/1)
-            |> Map.update!(:citations, &Enum.reverse/1)
-            |> Map.update!(:tags, &permute_tag_map/1)
-          end)
-        end)
-      end)
-    end)
+    |> Map.update!(:stories, &Enum.map(Enum.reverse(&1), fn story -> permute_story(story) end))
     |> Map.update!(:components, fn components ->
       components
       |> Enum.reverse()
       |> Enum.map(&reverse_map_values/1)
     end)
     |> Map.update!(:book, &reverse_map/1)
+  end
+
+  defp permute_story(story) do
+    story
+    |> reverse_map_values()
+    |> Map.update!(:source, &reverse_map/1)
+    |> Map.update!(
+      :scenarios,
+      &Enum.map(Enum.reverse(&1), fn scenario -> permute_scenario(scenario) end)
+    )
+  end
+
+  defp permute_scenario(scenario) do
+    scenario
+    |> reverse_map_values()
+    |> Map.update!(:source, &reverse_map/1)
+    |> Map.update!(:citations, &Enum.reverse/1)
+    |> Map.update!(:tags, &permute_tag_map/1)
   end
 
   defp reverse_map_values(map) do

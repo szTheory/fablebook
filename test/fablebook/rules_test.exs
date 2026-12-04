@@ -18,6 +18,22 @@ defmodule Fablebook.RulesTest.Subject do
     <section aria-label="Lorem ipsum attribute">
       <script>const note = "Lorem ipsum hidden";</script>
       <style>.copy::after { content: "Lorem ipsum hidden"; }</style>
+      <span hidden>Lorem ipsum hidden</span>
+      <div hidden><div>Lorem ipsum hidden</div><p>Lorem ipsum hidden</p></div>
+      <p style="display: none">Lorem ipsum hidden</p>
+      <template><div><p>Lorem ipsum hidden</p></div></template>
+      <p :if={@title == "encoded_decimal"}>lorem&#32;ipsum</p>
+      <p :if={@title == "encoded_hex"}>lorem&#x20;ipsum</p>
+      <p :if={@title == "encoded_nbsp"}>lorem&nbsp;ipsum</p>
+      <p :if={@title == "encoded_emsp"}>lorem&emsp;ipsum</p>
+      <p :if={@title == "encoded_tab"}>lorem&Tab;ipsum</p>
+      <p :if={@title == "encoded_newline"}>lorem&NewLine;ipsum</p>
+      <p :if={@title == "visible_style_comment"} style="/* display: none */">Lorem ipsum</p>
+      <p :if={@title == "visible_custom_property"} style="--copy: display:none">Lorem ipsum</p>
+      <p :if={@title == "visible_quoted_semicolon"} style="--copy: 'x; display:none;'">Lorem ipsum</p>
+      <p :if={@title == "visible_bracket_block"} style="--copy: [x; display:none;]">Lorem ipsum</p>
+      <p :if={@title == "visible_brace_block"} style="--copy: {x; display:none;}">Lorem ipsum</p>
+      <p :if={@title == "visible_mismatched_block"} style="--copy: [x); display:none;]">Lorem ipsum</p>
       <h1 data-tone={@tone}>{@title}</h1>
       <div :for={choice <- @choice}>{render_slot(choice)}</div>
     </section>
@@ -42,10 +58,12 @@ end
 defmodule Fablebook.RulesTest.Book.Story do
   @moduledoc false
 
+  alias Fablebook.RulesTest.Subject
+
   use Phoenix.Component
 
   use Fablebook.Story,
-    subject: &Fablebook.RulesTest.Subject.render/1,
+    subject: &Subject.render/1,
     tier: :screen
 
   @scenario title: "Valid declaration",
@@ -82,6 +100,47 @@ defmodule Fablebook.RulesTest.Book.Story do
   @scenario title: "Visible placeholder", desc: "A visible placeholder must be reported."
   def placeholder, do: data(%{title: "Lorem ipsum", tone: "calm"})
 
+  @scenario title: "Decimal entity placeholder", desc: "Decimal HTML spaces are visible."
+  def encoded_decimal, do: data(%{title: "encoded_decimal", tone: "calm"})
+
+  @scenario title: "Hex entity placeholder", desc: "Hexadecimal HTML spaces are visible."
+  def encoded_hex, do: data(%{title: "encoded_hex", tone: "calm"})
+
+  @scenario title: "Named nonbreaking space placeholder", desc: "Named HTML spaces are visible."
+  def encoded_nbsp, do: data(%{title: "encoded_nbsp", tone: "calm"})
+
+  @scenario title: "Named em space placeholder", desc: "Named HTML spaces are visible."
+  def encoded_emsp, do: data(%{title: "encoded_emsp", tone: "calm"})
+
+  @scenario title: "Named tab placeholder", desc: "Named HTML whitespace is visible."
+  def encoded_tab, do: data(%{title: "encoded_tab", tone: "calm"})
+
+  @scenario title: "Named newline placeholder", desc: "Named HTML whitespace is visible."
+  def encoded_newline, do: data(%{title: "encoded_newline", tone: "calm"})
+
+  @scenario title: "Visible copy with CSS comment", desc: "Comments are not declarations."
+  def visible_style_comment, do: data(%{title: "visible_style_comment", tone: "calm"})
+
+  @scenario title: "Visible copy with custom property",
+            desc: "Custom values are not declarations."
+  def visible_custom_property, do: data(%{title: "visible_custom_property", tone: "calm"})
+
+  @scenario title: "Visible copy with quoted semicolon",
+            desc: "Quoted semicolons do not split CSS."
+  def visible_quoted_semicolon, do: data(%{title: "visible_quoted_semicolon", tone: "calm"})
+
+  @scenario title: "Visible copy with bracketed semicolon",
+            desc: "Bracketed semicolons do not split CSS."
+  def visible_bracket_block, do: data(%{title: "visible_bracket_block", tone: "calm"})
+
+  @scenario title: "Visible copy with braced semicolon",
+            desc: "Braced semicolons do not split CSS."
+  def visible_brace_block, do: data(%{title: "visible_brace_block", tone: "calm"})
+
+  @scenario title: "Visible copy with mismatched block closer",
+            desc: "A mismatched closer does not end a CSS block."
+  def visible_mismatched_block, do: data(%{title: "visible_mismatched_block", tone: "calm"})
+
   @scenario title: "No visible placeholder", desc: "Hidden and authored values stay distinct."
   def clear_copy, do: data(%{title: "Clean visible copy", tone: "calm"})
 
@@ -100,7 +159,7 @@ end
 defmodule Fablebook.RulesTest do
   use ExUnit.Case, async: true
 
-  alias Fablebook.{Catalog, Error}
+  alias Fablebook.{Catalog, Error, Rules}
 
   @authorities %{
     persona: %{"ops-lead" => %{id: "ops-lead"}},
@@ -198,6 +257,25 @@ defmodule Fablebook.RulesTest do
              placeholder.findings,
              &(&1.rule_id == "visible_placeholder_copy" and &1.status == :fail)
            )
+
+    for id <- [
+          "encoded_decimal",
+          "encoded_hex",
+          "encoded_nbsp",
+          "encoded_emsp",
+          "encoded_tab",
+          "encoded_newline",
+          "visible_style_comment",
+          "visible_custom_property",
+          "visible_quoted_semicolon",
+          "visible_bracket_block",
+          "visible_brace_block",
+          "visible_mismatched_block"
+        ] do
+      encoded = evaluate(scenario(id), %{}, %{authoritative_records: @authorities})
+      assert encoded.verdict == :fail
+      assert finding(encoded, "visible_placeholder_copy").status == :fail
+    end
   end
 
   test "strict findings are errors and Draft turns eligible rule errors into warnings" do
@@ -409,11 +487,11 @@ defmodule Fablebook.RulesTest do
   end
 
   defp evaluate(entry, globals \\ %{}, options \\ %{}),
-    do: apply(Fablebook.Rules, :evaluate, [entry, globals, options])
+    do: Rules.evaluate(entry, globals, options)
 
   defp finding(result, rule_id),
     do: Enum.find(result.findings, &(&1.rule_id == rule_id))
 
   defp resolve_citations(citations, records),
-    do: apply(Fablebook.Rules, :resolve_citations, [citations, records])
+    do: Rules.resolve_citations(citations, records)
 end

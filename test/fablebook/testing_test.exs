@@ -32,8 +32,10 @@ end
 defmodule Fablebook.TestingTest.GeneratedBook.Alpha do
   @moduledoc false
 
+  alias Fablebook.TestingTest.Subject
+
   use Fablebook.Story,
-    subject: &Fablebook.TestingTest.Subject.render/1,
+    subject: &Subject.render/1,
     tier: :primitive
 
   @scenario title: "Alpha default", desc: "Alpha has a real authored situation."
@@ -46,8 +48,10 @@ end
 defmodule Fablebook.TestingTest.GeneratedBook.Beta do
   @moduledoc false
 
+  alias Fablebook.TestingTest.Subject
+
   use Fablebook.Story,
-    subject: &Fablebook.TestingTest.Subject.render/1,
+    subject: &Subject.render/1,
     tier: :primitive
 
   @scenario title: "Beta default", desc: "Beta has a different authored situation."
@@ -74,8 +78,10 @@ end
 defmodule Fablebook.TestingTest.BoundaryBook.Boundary do
   @moduledoc false
 
+  alias Fablebook.TestingTest.Subject
+
   use Fablebook.Story,
-    subject: &Fablebook.TestingTest.Subject.render/1,
+    subject: &Subject.render/1,
     tier: :primitive
 
   @scenario title: "Invalid attrs", desc: "This Scenario declares an unknown component attr."
@@ -112,16 +118,16 @@ defmodule Fablebook.TestingTest do
   use ExUnit.Case, async: true
 
   alias Fablebook.{Catalog, Testing}
+  alias Fablebook.TestingTest.GeneratedCases
 
   @tag :scenario_cases
   test "scenario cases include each full identity and relative source" do
     assert Code.ensure_loaded?(Testing) and function_exported?(Testing, :scenario_cases, 2)
 
     assert {:ok, cases} =
-             apply(Testing, :scenario_cases, [
-               Fablebook.TestingTest.GeneratedBook,
-               [source_root: File.cwd!()]
-             ])
+             Testing.scenario_cases(Fablebook.TestingTest.GeneratedBook,
+               source_root: File.cwd!()
+             )
 
     assert Enum.map(cases, &{&1.book_id, &1.story_id, &1.scenario_id}) == [
              {"generated_fixture", "alpha", "default"},
@@ -141,7 +147,7 @@ defmodule Fablebook.TestingTest do
              end)
 
     generated =
-      Fablebook.TestingTest.GeneratedCases.__ex_unit__().tests
+      GeneratedCases.__ex_unit__().tests
       |> Enum.filter(&Map.has_key?(&1.tags, :scenario_id))
 
     assert Enum.map(generated, fn test ->
@@ -170,7 +176,7 @@ defmodule Fablebook.TestingTest do
     Process.put(:generated_scenario_invoked, false)
     Process.delete(:generated_subject_invoked)
 
-    result = apply(Testing, :check_scenario, [Map.put(entry, :description, "  "), %{}])
+    result = Testing.check_scenario(Map.put(entry, :description, "  "), %{})
 
     assert result.verdict == :fail
 

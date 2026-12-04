@@ -6,7 +6,9 @@ defmodule Fablebook.Testing do
   application runtime.
   """
 
-  alias Fablebook.{Catalog, Error, Rules}
+  alias Fablebook.{Catalog, Error, Manifest, Rules}
+
+  @manifest_assertion_options [:root, :output_dir]
 
   @doc "Returns sorted Scenario descriptors with project-relative declaration sources."
   @spec scenario_cases(module(), keyword()) :: {:ok, [map()]} | {:error, Error.t()}
@@ -87,6 +89,37 @@ defmodule Fablebook.Testing do
 
   def check_scenario(_entry_or_selection, _options),
     do: unavailable_result(:invalid_selection, %{book_id: nil, story_id: nil, scenario_id: nil})
+
+  @doc "Checks both committed Manifest files for a trusted compiled Book."
+  @spec assert_manifest_current(module(), keyword()) :: :ok | {:error, Error.t()}
+  def assert_manifest_current(book_module, options \\ [])
+
+  def assert_manifest_current(book_module, options)
+      when is_atom(book_module) and is_list(options) do
+    if Keyword.keyword?(options) and Keyword.keys(options) -- @manifest_assertion_options == [] do
+      root = Keyword.get(options, :root)
+      output_dir = Keyword.get(options, :output_dir)
+
+      with true <- valid_manifest_directory?(root),
+           true <- valid_manifest_directory?(output_dir),
+           {:ok, catalog} <- Catalog.build(book_module) do
+        Manifest.check_current(output_dir, catalog, root)
+      else
+        false -> {:error, invalid_manifest_assertion_options()}
+        {:error, %Error{} = error} -> {:error, error}
+        _ -> {:error, manifest_assertion_evidence_missing()}
+      end
+    else
+      {:error, invalid_manifest_assertion_options()}
+    end
+  rescue
+    _ -> {:error, manifest_assertion_evidence_missing()}
+  catch
+    _kind, _reason -> {:error, manifest_assertion_evidence_missing()}
+  end
+
+  def assert_manifest_current(_book_module, _options),
+    do: {:error, invalid_manifest_assertion_options()}
 
   @doc "Registers one ExUnit test for every compiled Scenario in a Book."
   defmacro generate_tests(book_ast, options_ast \\ []) do
@@ -265,6 +298,27 @@ defmodule Fablebook.Testing do
       markup: nil,
       identity: identity
     }
+  end
+
+  defp valid_manifest_directory?(path),
+    do: is_binary(path) and String.trim(path) != "" and Path.type(path) == :absolute
+
+  defp invalid_manifest_assertion_options do
+    Error.new(
+      :invalid_attrs,
+      "Manifest assertion requires absolute root and output_dir options",
+      %{
+        kind: :testing,
+        evidence: :manifest
+      }
+    )
+  end
+
+  defp manifest_assertion_evidence_missing do
+    Error.new(:evidence_missing, "Committed Manifest evidence is unavailable", %{
+      kind: :testing,
+      evidence: :manifest
+    })
   end
 
   defp unavailable_scenario(story_id, scenario_id) do

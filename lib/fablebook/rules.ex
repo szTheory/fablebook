@@ -19,7 +19,16 @@ defmodule Fablebook.Rules do
   @max_markup_bytes 262_144
   @hidden_blocks ~r/<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>.*?<\/\1\s*>/isu
   @comments ~r/<!--.*?-->/s
-  @tags ~r/<(?:[^>"']|"[^"]*"|'[^']*')*>/s
+  @tag_token ~r/<(?:[^>"']|"[^"]*"|'[^']*')*>/s
+  @opening_tag ~r/^<\s*([a-z][a-z0-9:-]*)\b(.*?)(\/?)\s*>$/isu
+  @closing_tag ~r/^<\/\s*([a-z][a-z0-9:-]*)\s*>$/iu
+  @attribute ~r/(?:^|\s)([^\s=\/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/s
+  @inline_style_attribute "sty" <> "le"
+  @css_block_closers %{40 => 41, 91 => 93, 123 => 125}
+  @void_elements ~w(area base br col embed hr img input link meta param source track wbr)
+  @numeric_reference ~r/&#(?:([0-9]+)|[xX]([0-9a-fA-F]+));?/
+  @space_references ~r/&(?:nbsp|NonBreakingSpace|Tab|NewLine|ZeroWidthSpace|ensp|emsp|emsp13|emsp14|numsp|puncsp|thinsp|ThinSpace|hairsp|VeryThinSpace|MediumSpace|ThickSpace|NegativeThinSpace|NegativeMediumSpace|NegativeThickSpace|NegativeVeryThinSpace);?/u
+  @unicode_spaces ~r/[\s\p{Z}]+/u
   @placeholder ~r/lorem\s+ipsum/i
 
   @doc "Evaluates the bounded Scenario rules against compiled declarations and explicit local evidence."
@@ -183,9 +192,9 @@ defmodule Fablebook.Rules do
   defp validate_attrs(values, declarations) do
     declared = Map.new(declarations, &{&1.name, &1})
 
-    with :ok <- reject_unknown_keys(values, declared, :attribute),
-         :ok <- validate_declared_values(values, declarations) do
-      :ok
+    case reject_unknown_keys(values, declared, :attribute) do
+      :ok -> validate_declared_values(values, declarations)
+      {:error, _issue} = error -> error
     end
   end
 
@@ -193,20 +202,24 @@ defmodule Fablebook.Rules do
     Enum.reduce_while(declarations, :ok, fn declaration, :ok ->
       case Map.fetch(values, declaration.name) do
         {:ok, value} ->
-          if valid_declared_value?(value, declaration),
-            do: {:cont, :ok},
-            else: {:halt, {:error, {:invalid_attribute, declaration.name}}}
+          declared_attribute_result(value, declaration)
 
         :error ->
-          cond do
-            declaration.required and not Keyword.has_key?(declaration.opts, :default) ->
-              {:halt, {:error, {:missing_attribute, declaration.name}}}
-
-            true ->
-              {:cont, :ok}
-          end
+          missing_attribute_result(declaration)
       end
     end)
+  end
+
+  defp declared_attribute_result(value, declaration) do
+    if valid_declared_value?(value, declaration),
+      do: {:cont, :ok},
+      else: {:halt, {:error, {:invalid_attribute, declaration.name}}}
+  end
+
+  defp missing_attribute_result(declaration) do
+    if declaration.required and not Keyword.has_key?(declaration.opts, :default),
+      do: {:halt, {:error, {:missing_attribute, declaration.name}}},
+      else: {:cont, :ok}
   end
 
   defp valid_declared_value?(nil, %{required: false}), do: true
@@ -243,9 +256,8 @@ defmodule Fablebook.Rules do
     declared = Map.new(declarations, &{&1.name, &1})
 
     with :ok <- reject_unknown_keys(values, declared, :slot),
-         :ok <- validate_required_slots(values, declarations),
-         :ok <- validate_slot_entries(values, declarations) do
-      :ok
+         :ok <- validate_required_slots(values, declarations) do
+      validate_slot_entries(values, declared)
     end
   end
 
@@ -264,19 +276,20 @@ defmodule Fablebook.Rules do
   defp nonempty_slot?(%Phoenix.LiveView.Rendered{}), do: true
   defp nonempty_slot?(_value), do: false
 
-  defp validate_slot_entries(values, declarations) do
+  defp validate_slot_entries(values, declarations_by_name) do
     Enum.reduce_while(values, :ok, fn {name, entries}, :ok ->
-      case Map.fetch(Map.new(declarations, &{&1.name, &1}), name) do
-        {:ok, declaration} ->
-          case validate_slot_value(entries, declaration) do
-            :ok -> {:cont, :ok}
-            {:error, issue} -> {:halt, {:error, issue}}
-          end
-
-        :error ->
-          {:halt, {:error, {:unknown_slot, name}}}
+      case validate_slot_entries_for_name(name, entries, declarations_by_name) do
+        :ok -> {:cont, :ok}
+        {:error, issue} -> {:halt, {:error, issue}}
       end
     end)
+  end
+
+  defp validate_slot_entries_for_name(name, entries, declarations_by_name) do
+    case Map.fetch(declarations_by_name, name) do
+      {:ok, declaration} -> validate_slot_value(entries, declaration)
+      :error -> {:error, {:unknown_slot, name}}
+    end
   end
 
   defp validate_slot_value(entries, %{name: :inner_block, attrs: attrs}) do
@@ -379,14 +392,217 @@ defmodule Fablebook.Rules do
   defp placeholder_status(markup) when byte_size(markup) <= @max_markup_bytes do
     visible_text =
       markup
-      |> then(&Regex.replace(@hidden_blocks, &1, " "))
-      |> then(&Regex.replace(@comments, &1, " "))
-      |> then(&Regex.replace(@tags, &1, " "))
+      |> visible_text()
+      |> decode_character_references()
+      |> then(&Regex.replace(@unicode_spaces, &1, " "))
 
     if Regex.match?(@placeholder, visible_text), do: :present, else: :absent
   end
 
   defp placeholder_status(_markup), do: :unknown
+
+  defp visible_text(markup) do
+    markup =
+      markup
+      |> then(&Regex.replace(@hidden_blocks, &1, " "))
+      |> then(&Regex.replace(@comments, &1, " "))
+
+    {offset, visible_parts, stack} =
+      Enum.reduce(Regex.scan(@tag_token, markup, return: :index), {0, [], []}, fn [
+                                                                                    {start,
+                                                                                     length}
+                                                                                  ],
+                                                                                  {offset, parts,
+                                                                                   stack} ->
+        text = binary_part(markup, offset, start - offset)
+        parts = if hidden_stack?(stack), do: parts, else: [text | parts]
+        token = binary_part(markup, start, length)
+        {start + length, parts, update_visibility_stack(token, stack)}
+      end)
+
+    trailing = binary_part(markup, offset, byte_size(markup) - offset)
+    visible_parts = if hidden_stack?(stack), do: visible_parts, else: [trailing | visible_parts]
+
+    visible_parts
+    |> Enum.reverse()
+    |> IO.iodata_to_binary()
+  end
+
+  defp update_visibility_stack(token, stack) do
+    case Regex.run(@closing_tag, token) do
+      [_, name] -> close_element(stack, String.downcase(name))
+      nil -> open_element(token, stack)
+    end
+  end
+
+  defp open_element(token, stack) do
+    case Regex.run(@opening_tag, token) do
+      [_, name, attributes, self_closing] ->
+        name = String.downcase(name)
+
+        if self_closing == "/" or name in @void_elements do
+          stack
+        else
+          [{name, hidden_element?(name, attributes)} | stack]
+        end
+
+      _ ->
+        stack
+    end
+  end
+
+  defp close_element(stack, name) do
+    case Enum.split_while(stack, fn {open_name, _hidden?} -> open_name != name end) do
+      {_above, []} -> stack
+      {_above, [_matching | below]} -> below
+    end
+  end
+
+  defp hidden_element?(name, attributes) do
+    name == "template" or
+      Enum.any?(Regex.scan(@attribute, attributes), fn [_whole, attribute | values] ->
+        attribute = String.downcase(attribute)
+        value = Enum.find(values, &(&1 != ""))
+
+        attribute == "hidden" or
+          (attribute == @inline_style_attribute and is_binary(value) and hidden_style?(value))
+      end)
+  end
+
+  defp hidden_style?(style) do
+    style
+    |> css_declarations()
+    |> Enum.any?(fn declaration ->
+      case String.split(declaration, ":", parts: 2) do
+        [property, value] ->
+          property = String.downcase(String.trim(property))
+
+          value =
+            value
+            |> String.split("!", parts: 2)
+            |> hd()
+            |> String.trim()
+            |> String.downcase()
+
+          (property == "display" and value == "none") or
+            (property == "visibility" and value in ["hidden", "collapse"])
+
+        _ ->
+          false
+      end
+    end)
+  end
+
+  defp css_declarations(style), do: split_css_declarations(style, [], [], nil, [], false)
+
+  defp split_css_declarations(<<>>, current, declarations, _quote, _blocks, _escaped) do
+    Enum.reverse([IO.iodata_to_binary(Enum.reverse(current)) | declarations])
+  end
+
+  defp split_css_declarations(<<char, rest::binary>>, current, declarations, quote, blocks, true) do
+    split_css_declarations(rest, [char | current], declarations, quote, blocks, false)
+  end
+
+  defp split_css_declarations(<<char, rest::binary>>, current, declarations, quote, blocks, false)
+       when not is_nil(quote) and char == ?\\ do
+    split_css_declarations(rest, [char | current], declarations, quote, blocks, true)
+  end
+
+  defp split_css_declarations(<<char, rest::binary>>, current, declarations, quote, blocks, false)
+       when not is_nil(quote) and char == quote do
+    split_css_declarations(rest, [char | current], declarations, nil, blocks, false)
+  end
+
+  defp split_css_declarations(<<char, rest::binary>>, current, declarations, quote, blocks, false)
+       when not is_nil(quote) do
+    split_css_declarations(rest, [char | current], declarations, quote, blocks, false)
+  end
+
+  defp split_css_declarations(<<"/*", rest::binary>>, current, declarations, nil, blocks, false) do
+    split_css_declarations(
+      skip_css_comment(rest),
+      [32 | current],
+      declarations,
+      nil,
+      blocks,
+      false
+    )
+  end
+
+  defp split_css_declarations(<<char, rest::binary>>, current, declarations, nil, blocks, false)
+       when char in [?', ?"] do
+    split_css_declarations(rest, [char | current], declarations, char, blocks, false)
+  end
+
+  defp split_css_declarations(<<char, rest::binary>>, current, declarations, nil, blocks, false)
+       when char == ?\\ do
+    split_css_declarations(rest, [char | current], declarations, nil, blocks, true)
+  end
+
+  defp split_css_declarations(<<char, rest::binary>>, current, declarations, nil, blocks, false)
+       when char in [?(, ?[, ?{] do
+    split_css_declarations(rest, [char | current], declarations, nil, [char | blocks], false)
+  end
+
+  defp split_css_declarations(<<char, rest::binary>>, current, declarations, nil, blocks, false)
+       when char in [?), ?], ?}] do
+    split_css_declarations(
+      rest,
+      [char | current],
+      declarations,
+      nil,
+      pop_css_block(char, blocks),
+      false
+    )
+  end
+
+  defp split_css_declarations(<<?;, rest::binary>>, current, declarations, nil, [], false) do
+    declaration = IO.iodata_to_binary(Enum.reverse(current))
+    split_css_declarations(rest, [], [declaration | declarations], nil, [], false)
+  end
+
+  defp split_css_declarations(<<char, rest::binary>>, current, declarations, nil, blocks, false) do
+    split_css_declarations(rest, [char | current], declarations, nil, blocks, false)
+  end
+
+  defp pop_css_block(char, [opener | blocks]) do
+    if Map.get(@css_block_closers, opener) == char, do: blocks, else: [opener | blocks]
+  end
+
+  defp pop_css_block(_char, blocks), do: blocks
+
+  defp skip_css_comment(<<"*/", rest::binary>>), do: rest
+  defp skip_css_comment(<<_char, rest::binary>>), do: skip_css_comment(rest)
+  defp skip_css_comment(<<>>), do: <<>>
+
+  defp hidden_stack?(stack), do: Enum.any?(stack, fn {_name, hidden?} -> hidden? end)
+
+  defp decode_character_references(text) do
+    text = Regex.replace(@numeric_reference, text, &decode_numeric_reference/1)
+
+    Regex.replace(@space_references, text, " ")
+  end
+
+  defp decode_numeric_reference(reference) do
+    digits = reference |> String.trim_leading("&#") |> String.trim_trailing(";")
+
+    case digits do
+      <<prefix, hexadecimal::binary>> when prefix in [?x, ?X] -> decode_codepoint(hexadecimal, 16)
+      decimal -> decode_codepoint(decimal, 10)
+    end
+  end
+
+  defp decode_codepoint(digits, base) do
+    codepoint = String.to_integer(digits, base)
+
+    if codepoint in 1..0x10FFFF and codepoint not in 0xD800..0xDFFF do
+      <<codepoint::utf8>>
+    else
+      "�"
+    end
+  rescue
+    ArgumentError -> "�"
+  end
 
   defp resolve_citation(%{kind: kind, id: id}, records)
        when kind in [:persona, :job, :twin] and is_binary(id) and id != "" do

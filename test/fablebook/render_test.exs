@@ -62,8 +62,11 @@ end
 
 defmodule Fablebook.RenderTest.Book.AttrsSlots do
   @moduledoc false
+
+  alias Fablebook.RenderTest.{Components, RichSlot}
+
   use Fablebook.Story,
-    subject: &Fablebook.RenderTest.Components.render/1,
+    subject: &Components.render/1,
     tier: :primitive
 
   @scenario desc: "Declared attrs and text and compiled slots render detached."
@@ -72,7 +75,7 @@ defmodule Fablebook.RenderTest.Book.AttrsSlots do
       attrs: %{label: "Grüße <tag>"},
       slots: %{
         inner_block: "Retry <img>",
-        items: [%{tone: "urgent", content: &Fablebook.RenderTest.RichSlot.content/0}]
+        items: [%{tone: "urgent", content: &RichSlot.content/0}]
       }
     }
   end
@@ -92,8 +95,10 @@ defmodule Fablebook.RenderTest.Book.Template do
   @moduledoc false
   use Phoenix.Component
 
+  alias Fablebook.RenderTest.Components
+
   use Fablebook.Story,
-    subject: &Fablebook.RenderTest.Components.render/1,
+    subject: &Components.render/1,
     tier: :primitive
 
   @scenario desc: "An arity-one Scenario returns detached compiled HEEx."
@@ -116,8 +121,11 @@ end
 
 defmodule Fablebook.RenderTest.Book.Crashes do
   @moduledoc false
+
+  alias Fablebook.RenderTest.Components
+
   use Fablebook.Story,
-    subject: &Fablebook.RenderTest.Components.render/1,
+    subject: &Components.render/1,
     tier: :primitive
 
   @scenario desc: "A Scenario crash becomes a typed render failure."
@@ -149,6 +157,8 @@ defmodule Fablebook.RenderTest do
   use ExUnit.Case, async: true
 
   alias Fablebook.{Catalog, Render}
+  alias Fablebook.RenderTest.Book
+  alias Phoenix.HTML.Safe
 
   test "resolved failed shipment uses the compiled render entry like the operator data caller" do
     assert {:ok, catalog} = Catalog.build(Fablebook.RenderTest.Book)
@@ -156,7 +166,8 @@ defmodule Fablebook.RenderTest do
     assert {:ok, entry} =
              Catalog.resolve(catalog, "render_test", "dispatcher_recovery", "failed_shipment")
 
-    data = apply(entry.module, entry.function, [])
+    scenario = Function.capture(entry.module, entry.function, entry.arity)
+    data = scenario.()
     assert {:ok, legacy_markup} = Render.render(data, %{}, :canvas)
     assert {:ok, compiled_markup} = Render.render(entry, %{}, :canvas)
     assert compiled_markup == legacy_markup
@@ -188,13 +199,12 @@ defmodule Fablebook.RenderTest do
     assert html =~ "data-reference=\"/cases/9\""
     assert html =~ "data-date=\"2026-12-03\""
     assert html =~ "Résumé &lt;safe&gt;"
-    assert Phoenix.HTML.Safe.to_iodata(rendered) != []
+    assert Safe.to_iodata(rendered) != []
   end
 
   test "render modes identify supported forms and unsupported socket subjects" do
     mode = fn entry ->
-      Code.ensure_loaded!(Render)
-      if function_exported?(Render, :mode, 1), do: apply(Render, :mode, [entry]), else: :missing
+      Render.mode(entry)
     end
 
     assert mode.(resolve!("attrs_slots", "show")) == :attrs_slots
@@ -332,7 +342,7 @@ defmodule Fablebook.RenderTest do
     {:ok, socket} =
       Fablebook.BookLive.mount(
         %{},
-        %{"book" => Fablebook.RenderTest.Book},
+        %{"book" => Book},
         %Phoenix.LiveView.Socket{}
       )
 
@@ -349,7 +359,7 @@ defmodule Fablebook.RenderTest do
     html =
       canvas_socket.assigns
       |> Fablebook.BookLive.render()
-      |> Phoenix.HTML.Safe.to_iodata()
+      |> Safe.to_iodata()
       |> IO.iodata_to_binary()
 
     {html, canvas_socket}
@@ -371,10 +381,6 @@ defmodule Fablebook.RenderTest do
   end
 
   defp digest(markup, metadata) do
-    Code.ensure_loaded!(Render)
-
-    if function_exported?(Render, :content_digest, 2),
-      do: apply(Render, :content_digest, [markup, metadata]),
-      else: {:error, :not_implemented}
+    Render.content_digest(markup, metadata)
   end
 end
