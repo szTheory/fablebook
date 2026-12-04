@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.10
-milestone_name: Render Seam, Rules and Generated Tests
-status: complete
-stopped_at: milestone closeout complete
-last_updated: "2026-12-04T04:07:03Z"
+milestone: v0.11
+milestone_name: Controls and URL State
+status: planning
+last_updated: "2026-12-04T13:58:38.807Z"
 last_activity: 2026-12-04
-last_activity_desc: v0.10 closeout PR #118 merged, main CI passed, and the local milestone tag was created
-state_head: d4b5487e6315f81eef614db7989d6605366d75f6
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
-  percent: 100
-current_phase: null
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -45,21 +41,22 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-04), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Planning the next milestone after owner selection; none is active.
+**Current focus:** v0.11 Controls and URL State is selected. Its four requirements and Phase 12 roadmap are drafted and await the required owner approval before phase discussion or planning.
 
 ## Current Position
 
-Phase: —
+Phase: 12 — roadmap awaiting owner approval
 Plan: —
-Status: v0.10 complete; no next milestone selected
-Last activity: 2026-12-04 — Delivery, archive, and closeout evidence reconciled
+Status: Milestone roadmap drafted; awaiting approval
+Last activity: 2026-12-04 — v0.11 Controls and URL State selected and scoped
+
 
 ## Active Handoff
 
-- Checkout: `/Users/jon/projects/fablebook`; canonical `main` contains closeout PR #118 at `d4b5487e6315f81eef614db7989d6605366d75f6`. This final receipt is recorded on branch `gsd/v0.10-final-closeout-receipt-20261204`. Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
+- Checkout: `~/projects/fablebook` on canonical `main`, synchronized with `origin/main` at `d87fd5b1769fa1b4fb672cab9fd3e3a73f8b4208`. v0.10 closeout PR #118 and final receipt PR #119 are merged. Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
 - Delivered prerequisite: `story-model@v0.9:10` selects the merged Phase 10 delivery. PR #116 fixed source-version matching and passed hosted CI before merge.
 - Delivered milestone: v0.10 Phase 11, **Render Seam, Rules and Generated Tests**, completed all five reviewed plans and six requirements. Verification passed 29/29 truths, Nyquist is compliant, owner UAT passed 16/16, code and security reviews are clear, and Playwright inspected both authored Scenario states inside the real Canvas iframe. The scoped audit has 6/6 requirements, 1/1 phase, 6/6 wired paths, 4/4 flows, and zero blockers; nine older acknowledgements are carried forward. PR #117 exact-head CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305) passed and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`; full CI on that exact main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). Archive PR #118 reviewed head `3b5f0093ffa4346bc7b92e9113701442d25e5f41` passed exact-head CI [47258759428](https://github.com/szTheory/fablebook/actions/runs/47258759428) after a targeted floor-job rerun within the existing 15-minute limit, then merged as `d4b5487e6315f81eef614db7989d6605366d75f6`; merged-main CI [47262430599](https://github.com/szTheory/fablebook/actions/runs/47262430599) passed. [Closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [delivery registry](references/PHASE-DELIVERIES.json)
-- Current position: v0.10 is fully delivered and archived. The annotated `v0.10` tag points to `d4b5487e6315f81eef614db7989d6605366d75f6` locally and was not pushed. No package release or deployment occurred, and no next milestone is selected. Next actor: the owner selects any future bounded scope after its typed prerequisites pass; no owner action is needed now.
+- Current position: v0.10 is fully delivered and archived. The annotated `v0.10` tag points to `d4b5487e6315f81eef614db7989d6605366d75f6` locally and was not pushed. No package release or deployment occurred. The owner selected Controls and URL State for v0.11, activating `controls-bundle:12` after delivered `story-model:11`. CTRL-01, CTRL-03, CTRL-06 and SEC-01 are the four scoped requirements. The Phase 12 roadmap is drafted and awaits owner approval; do not start phase discussion or planning until that gate is resolved. See [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md), [selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md), and [milestone-start research](research/2026-12-03-next-milestone-recommendation.md).
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
@@ -99,7 +96,7 @@ Last activity: 2026-12-04 — Delivery, archive, and closeout evidence reconcile
 - v0.3 owns only `asn1ct_rtt:assert_defined/1`, `code/0` and `dependencies/1` on both pinned lanes under GRC-04–06. Independently revalidate the complete EX-107 sets, exact selection/complement and lane source identities in reviewed context before planning; a mismatch stops for rescoping (INT-20261111-13).
 - Preserve the standard 100,000-token bound for other work, at most five exact source files per task, 2–3 tasks per plan, at most five plans per phase, and roughly three working days per plan. Recovery budgets ENV-03 and ENV-04 are one-time, scoped envelopes; ENV-04 is recorded in the active renewal receipt with a protected 31,000-token reserve. Count re-read source; do not truncate source/caller evidence to fit. The large `code/0` literal table uses its bounded byte-only check outside the prompt (INT-20261110-01, INT-20261111-13).
 - GRC-04–06 are complete for the bounded Phase 2 slice; the complete EX-107 row, guard aggregate, installed-wide remainder and unfinished source/caller coverage remain open. Walking Skeleton remains blocked.
-- SEC-01 remains Pending with Controls and first bundle / its first local slot; allocate the global integer when that milestone activates. Callback implementations, dynamic callers and native internals remain outside static proof.
+- SEC-01 remains Pending with Controls and URL State / v0.11 Phase 12. Callback implementations, dynamic callers and native internals remain outside static proof.
 - Preserve original source/context/effort limits, actual-library-collision stops, Macro caller-AST and explanation checkpoints. Do not resume the halted old five-slot decomposition.
 - Five older artifacts are acknowledged and unresolved. Three legacy deferrals retain immutable original bytes and statuses; the new closeout receipt owns their acknowledgement. No quality threshold, requirement or safety stop is waived.
 - Scheduled UAT/observations, clearance C1–C10 and visual acceptance retain their existing owners. Missing scheduled history remains not-run. See [CARRY-FORWARD.md](migrations/2026-11-11-milestone-reset/CARRY-FORWARD.md).
@@ -241,5 +238,5 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-
-- No next milestone is selected. After this closeout, the owner chooses a bounded future scope whose typed prerequisites pass, then starts it with `$gsd-new-milestone`.
+- The owner selected v0.11 Controls and URL State. Its Phase 12 requirements and roadmap are drafted; the owner acts next to approve or adjust the roadmap. After approval, run `$gsd-discuss-phase 12` to clarify the implementation approach before planning. Until that approval, do not start phase discussion or planning.
+- Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01/SEC-04 Pending until verified, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.

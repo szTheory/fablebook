@@ -16,6 +16,16 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
+## Current Milestone: v0.11 Controls and URL State
+
+**Goal:** Let an author safely edit a Scenario's declared attributes, reproduce the selected view through its URL, and copy a Draft Scenario without evaluating code, creating atoms from input, or writing files.
+
+**Target features:**
+- Typed controls from declared attribute metadata, using compiled presets for complex values.
+- URL state that round-trips on reload, supports browser history, and enforces the override size limit.
+- “Copy as scenario” generates safe Draft Elixir text without writing it to disk.
+- No-eval and no-input-atoms proof for hostile control and URL input.
+
 ## Last Completed Milestone: v0.10 Render Seam, Rules and Generated Tests
 
 Phase 11 delivered shared compiled-Scenario rendering for the host Canvas and detached consumers, generated ExUnit cases and isolated mounting, the bounded strict-rule registry, deterministic local Manifest output, and Dispatcher/Bundle continuity. PR #117 passed exact-head hosted checks and merged; the merged main commit passed the full hosted CI workflow. The scoped audit covers six requirements, one verified phase, six wired requirement paths, and four end-to-end flows. No blocking gap was found. [v0.10 closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [archive roadmap](milestones/v0.10-ROADMAP.md) · [requirements](milestones/v0.10-REQUIREMENTS.md) · [phase delivery receipt](references/PHASE-DELIVERIES.json)
@@ -33,7 +43,7 @@ Phase 11 delivered shared compiled-Scenario rendering for the host Canvas and de
 
 PR #117 reviewed head b4f108fc8b9a9c8eef251325a631d76fd5029790 passed [exact-head hosted CI](https://github.com/szTheory/fablebook/actions/runs/47251706305) and merged as 1b4386219d4639b983770eac4851b27afa6fa31a. Full CI passed on the merged main commit in [run 47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). The milestone audit is tech_debt only for a historical pre-ship report statement and nine previously acknowledged artifacts; it found no new open items or blockers.
 
-The slice added no dependencies and remains in development/test. Broader rule coverage, general Journey authoring, full Manifest routing, and broader Bundle selection remain future scope. The guard aggregate stays open, Walking Skeleton remains blocked, candidate remains null, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local act no-retry stop remains in force. No next milestone is selected. See the [approved direction](intent/sources/2026-12-03-04-approve-render-seam-successor.md) and [scope research](research/2026-12-03-render-seam-successor.md).
+The slice added no dependencies and remains in development/test. Broader rule coverage, general Journey authoring, full Manifest routing, and broader Bundle selection remain future scope. The guard aggregate stays open, Walking Skeleton remains blocked, candidate remains null, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local act no-retry stop remains in force. At v0.10 closeout no next milestone had been selected; the owner later selected Controls and URL State for v0.11. See the [approved v0.10 direction](intent/sources/2026-12-03-04-approve-render-seam-successor.md), [scope research](research/2026-12-03-render-seam-successor.md), and [v0.11 selection](intent/sources/2026-12-04-01-approve-controls-and-url-state.md).
 
 ## Previous Milestone: v0.9 Story Model and Catalog
 
@@ -57,11 +67,11 @@ v0.5 closed locally on 2026-11-19 as a bounded evidence milestone. Phase 6 deliv
 
 ## Milestone State
 
-v0.10 closed as a bounded development milestone on 2026-12-04. Phase 11 and the Phase 10 typed prerequisite are delivered; PR #117 exact-head CI and full merged-main CI passed. PR #118 completed the archive with green exact-head and merged-main CI, and the local `v0.10` tag remains unpushed. The audit records 6/6 requirements, 1/1 phase, 6/6 wired requirement paths, and 4/4 end-to-end flows, with zero blockers and nine previously acknowledged artifacts carried forward. No next milestone is selected. [v0.10 closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [rolling product roadmap](references/PRODUCT-ROADMAP.md)
+v0.10 closed as a bounded development milestone on 2026-12-04. Phase 11 and the Phase 10 typed prerequisite are delivered; PR #117 exact-head CI and full merged-main CI passed. PR #118 completed the archive with green exact-head and merged-main CI, and the local `v0.10` tag remains unpushed. The audit records 6/6 requirements, 1/1 phase, 6/6 wired requirement paths, and 4/4 end-to-end flows, with zero blockers and nine previously acknowledged artifacts carried forward. The owner selected v0.11 Controls and URL State after closeout; Phase 12's roadmap awaits approval. [v0.10 closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [v0.11 selection](intent/sources/2026-12-04-01-approve-controls-and-url-state.md) · [rolling product roadmap](references/PRODUCT-ROADMAP.md)
 
 ## Current State
 
-No next milestone is selected. v0.10 completed through merged PR #117 and successful CI on the exact merged main commit; no package release, tag publication, or deployment occurred. The guard aggregate remains open, Walking Skeleton remains blocked, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` stop remains in force.
+v0.11 Controls and URL State is selected and its Phase 12 roadmap is awaiting owner approval. v0.10 completed through merged PR #117 and successful CI on the exact merged main commit; no package release, tag publication, or deployment occurred. The guard aggregate remains open, Walking Skeleton remains blocked, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending until verified, and the local `act` stop remains in force.
 
 v0.8 delivered the fixed operator Scenario bundle from the compiled catalog. Its Markdown and JSON artifacts include the situation, Contract, sanitized markup and pinned citations; both Canvas and bundle use the shared renderer. Generation is local to development/test, deterministic for identical inputs, and excluded from production. No browser check, publication, package release or deployment was part of the scope. The audit records all five requirements, the phase, integration and three expected flows as satisfied, with non-blocking traceability, UI and floor dependency debt; see the [v0.8 closeout receipt](milestones/v0.8-CLOSEOUT.md).
 
@@ -79,8 +89,8 @@ v0.3 is archived locally as a bounded development milestone. Its audit confirms
 The closeout is `override_closeout` for two newly acknowledged artifacts and five
 items carried from v0.2. The frozen v0.1 source and all wider owners remain intact.
 The complete guard aggregate and installed-wide remainder stay open; Walking
-Skeleton remains blocked; SEC-01 remains Pending with Controls and first bundle /
-its first local slot. See the [v0.3
+Skeleton remains blocked; SEC-01 remains Pending with Controls and URL State /
+global Phase 12. See the [v0.3
 requirements](milestones/v0.3-REQUIREMENTS.md), [audit](milestones/v0.3-MILESTONE-AUDIT.md),
 [phase evidence](milestones/v0.3-phases/), [closeout receipt](milestones/v0.3-CLOSEOUT.md),
 [full product register](references/PRODUCT-REQUIREMENTS.md), and [future product
@@ -153,7 +163,7 @@ The lists below summarize the wider v1 product vision; they are not a live progr
 
 ### Active
 
-The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. v0.10 bounded acceptance is complete and archived in [v0.10 requirements](milestones/v0.10-REQUIREMENTS.md); use [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md) for carried product status and citations. Earlier milestone acceptance remains in its corresponding archive.
+The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. The active milestone is v0.11 **Controls and URL State**. Its scoped acceptance is in [REQUIREMENTS.md](REQUIREMENTS.md): CTRL-01, CTRL-03, CTRL-06 and SEC-01, with original wording and citations retained from [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md). v0.10 bounded acceptance is complete and archived in [v0.10 requirements](milestones/v0.10-REQUIREMENTS.md); earlier milestone acceptance remains in its corresponding archive.
 
 **CORE: story model and catalog**
 - [ ] **CORE-01** Authors declare stories as compiled `.ex` modules in `storybook/` (dev/test `elixirc_paths` only) with `use Fablebook.Story, subject:, tier:`. The macro injects at most 20 lines. (ADR 0001, INT-20261028-01)
@@ -585,4 +595,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-04 after v0.10 delivery and closeout; no next milestone is selected.*
+*Last updated: 2026-12-04 after owner selection of v0.11 Controls and URL State.*

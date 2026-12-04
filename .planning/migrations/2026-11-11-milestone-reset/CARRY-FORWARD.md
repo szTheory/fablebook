@@ -8,7 +8,7 @@ The old cycle is superseded and incomplete. This register preserves obligations 
 | Historical parent five-plan decomposition | v0.1 archive; never resume its halted/superseded tasks | Blocked |
 | Source/context/effort limits and actual lib caller collision | Every new guard increment; owner decision remains required for a real collision remedy | Preserved safety stops |
 | Installed-wide acceptance and debugger inherited remainder | Guard recovery; keep original owner IDs as evidence identities | Open where existing records say pending; merged bounded slices are reused |
-| SEC-01 atom/eval properties and mutation proof | Controls and first bundle milestone / Phase 1 (legacy Phase 5) | Pending; no completion claim |
+| SEC-01 atom/eval properties and mutation proof | Controls and URL State / v0.11 Phase 12 (legacy Phase 5) | Pending; no completion claim |
 | Walking-skeleton start dependency | Walking skeleton milestone / Phase 1 (legacy Phase 2) | Blocked until the complete guard aggregate passes |
 | Smoke-consumer positive prod-route control | Walking skeleton milestone / Phase 1 | Open UAT group |
 | Adopter story/canon exclusion | Walking skeleton host and Canvas fidelity and installer core / Phase 4 (legacy Phases 2/10) | Open UAT group; existing fixture evidence stays scoped |
