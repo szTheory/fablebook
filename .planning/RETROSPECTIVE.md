@@ -212,6 +212,49 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 - Exact-head CI reached the gate in 10m22s; post-merge main CI reached it in 10m15s. The test lanes dominated, and both runs support keeping the current gate structure.
 - Local isolated root CI passed 468 tests with 10 configured exclusions. No tests were rerun during this documentation-only closeout.
 
+## Milestone: v0.10 — Render Seam, Rules and Generated Tests
+
+**Shipped:** 2026-12-04 (bounded development milestone)
+**Phases:** 1 | **Plans:** 5 | **Implementation tasks:** 14
+
+### What Was Built
+
+- Compiled Scenario identity now flows through the host Canvas, detached renderer, generated tests, strict rules, deterministic local Manifest, and fixed Bundle.
+- An independent Phoenix fixture covers both supported Scenario forms; unavailable rendering and source evidence remain typed, visible non-passing outcomes.
+- The Dispatcher Screen and Journey remain inspectable, with both real Canvas states checked inside the iframe and unauthored Journey states kept explicit.
+
+### What Worked
+
+- Fixing the typed Phase 10 prerequisite before activating the render work made the dependency edge traceable to a merged receipt.
+- Focused tests, production-boundary checks, plan reviews, phase verification, security review, and owner UAT supplied distinct evidence without weakening the wider gates.
+- Playwright checked the actual Canvas iframe, while the Bundle's browser-only result stayed honestly `not-run`.
+- Exact-head PR CI and full CI on the merged main commit were reconciled and reused during closeout; no duplicate phase suite was needed.
+
+### What Was Inefficient
+
+- The initial PR CI run found two unreachable wildcard branches in `testing.ex`; the narrow correction passed focused tests and Dialyzer before the exact-head retry.
+- The squash commit's `[ci skip]` marker suppressed automatic main CI, so the required merged-main receipt needed a manual workflow dispatch. The existing CI structure and measured timings did not justify a pipeline change.
+- The archive CLI moved phase evidence but retained the old active phase pointer in `STATE.md`. The lifecycle preflight exposed the mismatch; the canonical state and projection are being repaired before delivery.
+
+### Patterns Established
+
+- Keep consumer evidence joined by compiled identity and relative provenance while preserving each consumer's distinct evidence type.
+- Make every strict-rule exception visible and scoped; missing proof and unsupported rendering never pass.
+- Treat a milestone archive as one lifecycle transition: move evidence, compact the active roadmap, reconcile canonical state, refresh its projection, then validate the between-milestone route.
+
+### Key Lessons
+
+1. Bind cross-version prerequisites to immutable delivery receipts before planning the dependent phase.
+2. Fix the exact static-analysis failure before retrying hosted checks; a timeout or failed lane alone does not justify changing the CI pipeline.
+3. Preserve historical verification text and add later delivery receipts instead of rewriting point-in-time reports.
+4. Close a bounded milestone against its own acceptance while leaving broader gates, denied requests, and pending security decisions unchanged.
+
+### Cost Observations
+
+- Model mix, session count, and billed token cost were not recorded.
+- Exact-head CI took 12m48s with the floor lane at 12m37s on the critical path. Full merged-main CI took 12m45s with the floor lane at 12m34s. These single-run timings do not justify a coverage or pipeline change.
+- `act` was not retried. Existing test and CI receipts were sufficient; no tests were rerun during this documentation-only closeout.
+
 ## Cross-Milestone Trends
 
 | Cycle | Outcome | Process change |
@@ -222,5 +265,6 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 | v0.4 | Aggregate rejoin and three bounded evidence phases delivered; wider gate remains open | Measure the true bottleneck, run exact consistency checks before long suites, preserve stale reports, and transition explicitly to between-milestone state |
 | v0.5 | Four-key EX-177 supplement delivered and archived; caller closure and wider guard gate remain open | Keep observed provenance machine-readable, separate test compatibility from phase evidence, and close the bounded milestone without advancing scope |
 | v0.8 | Fixed Scenario bundle delivered with 5/5 requirements and green exact-head/main CI; wider guard and product gates remain open | Reuse one renderer across Canvas and bundle; use the documented Phoenix attr Contract; keep the output and production boundary local and explicit |
+| v0.10 | Shared render seam, rules, generated tests and local Manifest delivered with 6/6 requirements and green exact-head/main CI; wider gates remain open | Tie consumers to compiled Scenario identity, preserve typed evidence gaps, and validate canonical state after archive movement |
 
 The shared lesson is to keep scope, delivery evidence and unresolved gates explicit. The available CI timings are useful for per-run bottleneck decisions but do not establish a statistically meaningful performance trend.
