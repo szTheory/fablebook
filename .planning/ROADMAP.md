@@ -1,8 +1,14 @@
 # Roadmap: Fablebook
 
+## v0.11 — Controls and URL State
+
+**Milestone key:** controls-bundle
+
+The owner approved the selected v0.11 scope on 2026-12-04. Phase 12 clarifies implementation decisions before planning.
+
 ## Milestones
 
-- ◐ **v0.11 Controls and URL State** — selected and approved on 2026-12-04; Phase 12 discussion is underway. Scope: typed Scenario controls, URL state round-tripping, safe Draft text and SEC-01 proof. [Selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md) · [requirements](REQUIREMENTS.md)
+- ◐ **v0.11 Controls and URL State** — selected and approved on 2026-12-04; Phase 12 discussion is next. Scope: typed Scenario controls, URL state round-tripping, safe Draft text and SEC-01 proof. [Selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md) · [requirements](REQUIREMENTS.md)
 - ✅ **v0.10 Render Seam, Rules and Generated Tests** — one bounded phase, shipped 2026-12-04. [Closeout](milestones/v0.10-CLOSEOUT.md) · [archive](milestones/v0.10-ROADMAP.md) · [requirements](milestones/v0.10-REQUIREMENTS.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md)
 - ✅ **v0.9 Story Model and Catalog** — Phase 10, completed 2026-12-03. [Closeout](milestones/v0.9-CLOSEOUT.md) · [archive](milestones/v0.9-ROADMAP.md) · [requirements](milestones/v0.9-REQUIREMENTS.md) · [audit](milestones/v0.9-MILESTONE-AUDIT.md)
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
@@ -16,9 +22,15 @@
 
 ## Current Direction
 
-The owner approved v0.11 Controls and URL State. The Phase 12 roadmap below is canonical; discussion is clarifying implementation decisions before planning. The wider product sequence remains directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
+The owner approved v0.11 Controls and URL State. The Phase 12 roadmap below is canonical; discussion will clarify implementation decisions before planning. The wider product sequence remains directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
 
-## Phase 12: Controls and URL State
+## Phases
+
+- [ ] **Phase 12: Controls and URL State** - An author can safely edit a Scenario's declared attributes, reproduce the selected view through its URL, and copy Draft Scenario text without evaluating code, creating atoms from input, or writing files.
+
+## Phase Details
+
+### Phase 12: Controls and URL State
 
 Legacy Phase 5, activated as `controls-bundle:12` for v0.11 after the delivered `story-model:11` prerequisite.
 

@@ -41,13 +41,13 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-04), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.11 Controls and URL State is approved. Phase 12 discussion is underway; no phase plan or implementation has started.
+**Current focus:** v0.11 Controls and URL State is approved. Phase 12 discussion is ready to start; no phase context, plan or implementation has been recorded.
 
 ## Current Position
 
-Phase: 12 — gathering implementation context
+Phase: Not started (gathering implementation context)
 Plan: —
-Status: Phase discussion in progress
+Status: Milestone approved; phase discussion ready
 Last activity: 2026-12-04 — owner approved the v0.11 Phase 12 roadmap
 
 
@@ -56,7 +56,7 @@ Last activity: 2026-12-04 — owner approved the v0.11 Phase 12 roadmap
 - Checkout: `~/projects/fablebook` on canonical `main`, synchronized with `origin/main` at `d87fd5b1769fa1b4fb672cab9fd3e3a73f8b4208`. v0.10 closeout PR #118 and final receipt PR #119 are merged. Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
 - Delivered prerequisite: `story-model@v0.9:10` selects the merged Phase 10 delivery. PR #116 fixed source-version matching and passed hosted CI before merge.
 - Delivered milestone: v0.10 Phase 11, **Render Seam, Rules and Generated Tests**, completed all five reviewed plans and six requirements. Verification passed 29/29 truths, Nyquist is compliant, owner UAT passed 16/16, code and security reviews are clear, and Playwright inspected both authored Scenario states inside the real Canvas iframe. The scoped audit has 6/6 requirements, 1/1 phase, 6/6 wired paths, 4/4 flows, and zero blockers; nine older acknowledgements are carried forward. PR #117 exact-head CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305) passed and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`; full CI on that exact main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). Archive PR #118 reviewed head `3b5f0093ffa4346bc7b92e9113701442d25e5f41` passed exact-head CI [47258759428](https://github.com/szTheory/fablebook/actions/runs/47258759428) after a targeted floor-job rerun within the existing 15-minute limit, then merged as `d4b5487e6315f81eef614db7989d6605366d75f6`; merged-main CI [47262430599](https://github.com/szTheory/fablebook/actions/runs/47262430599) passed. [Closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [delivery registry](references/PHASE-DELIVERIES.json)
-- Current position: v0.10 is fully delivered and archived. The annotated `v0.10` tag points to `d4b5487e6315f81eef614db7989d6605366d75f6` locally and was not pushed. No package release or deployment occurred. The owner selected and approved Controls and URL State for v0.11, activating `controls-bundle:12` after delivered `story-model:11`. CTRL-01, CTRL-03, CTRL-06 and SEC-01 are the four scoped requirements. The Phase 12 roadmap is approved; implementation context is being gathered before planning. See [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md), [selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md), and [milestone-start research](research/2026-12-03-next-milestone-recommendation.md).
+- Current position: v0.10 is fully delivered and archived. The annotated `v0.10` tag points to `d4b5487e6315f81eef614db7989d6605366d75f6` locally and was not pushed. No package release or deployment occurred. The owner selected and approved Controls and URL State for v0.11, activating `controls-bundle:12` after delivered `story-model:11`. CTRL-01, CTRL-03, CTRL-06 and SEC-01 are the four scoped requirements. The Phase 12 roadmap is approved and discussion is the next workflow step. See [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md), [selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md), and [milestone-start research](research/2026-12-03-next-milestone-recommendation.md).
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
@@ -238,5 +238,5 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-- The owner approved v0.11 Controls and URL State. Phase 12 discussion is underway; after its context is captured, plan with `$gsd-plan-phase 12`. Do not begin implementation until the phase plan is complete and reviewed under its normal gates.
+- The owner approved v0.11 Controls and URL State. Start discussion with `$gsd-discuss-phase 12`; after its context is captured, plan with `$gsd-plan-phase 12`. Do not begin implementation until the phase plan is complete and reviewed under its normal gates.
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01/SEC-04 Pending until verified, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.

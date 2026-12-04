@@ -71,7 +71,7 @@ v0.10 closed as a bounded development milestone on 2026-12-04. Phase 11 and the 
 
 ## Current State
 
-v0.11 Controls and URL State is selected and its Phase 12 roadmap is approved; phase discussion is underway. v0.10 completed through merged PR #117 and successful CI on the exact merged main commit; no package release, tag publication, or deployment occurred. The guard aggregate remains open, Walking Skeleton remains blocked, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending until verified, and the local `act` stop remains in force.
+v0.11 Controls and URL State is selected and its Phase 12 roadmap is approved; phase discussion is next. v0.10 completed through merged PR #117 and successful CI on the exact merged main commit; no package release, tag publication, or deployment occurred. The guard aggregate remains open, Walking Skeleton remains blocked, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending until verified, and the local `act` stop remains in force.
 
 v0.8 delivered the fixed operator Scenario bundle from the compiled catalog. Its Markdown and JSON artifacts include the situation, Contract, sanitized markup and pinned citations; both Canvas and bundle use the shared renderer. Generation is local to development/test, deterministic for identical inputs, and excluded from production. No browser check, publication, package release or deployment was part of the scope. The audit records all five requirements, the phase, integration and three expected flows as satisfied, with non-blocking traceability, UI and floor dependency debt; see the [v0.8 closeout receipt](milestones/v0.8-CLOSEOUT.md).
 
