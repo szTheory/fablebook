@@ -50,6 +50,8 @@ Keep the current UI catalog, Story and Scenario model, and shared Canvas render 
 - `docs/adr/0004-no-eval-no-new-atoms.md` — no runtime evaluation or atoms from input.
 - `docs/adr/0014-testing-strategy.md` — property, LiveView, mutation and boundary-test expectations.
 - `docs/adr/0016-telemetry-and-errors.md` — closed error set and safe error/telemetry behavior.
+- `docs/domain/DOMAIN-MODEL.md` — closed error catalogue and Controls/Cast/URLState module boundaries.
+- `docs/adr/0021-delivery-rules.md` — phase size, delivery gates and contract-test separation.
 - `.planning/VERIFICATION.md` — automation-first evidence and delivery requirements.
 - `.planning/intent/sources/2026-10-28-01-founding-brief.md` — original SEC-01 security boundary.
 - `.planning/intent/sources/2026-10-28-04-north-star-llm-design-system.md` — original URL-state direction.
