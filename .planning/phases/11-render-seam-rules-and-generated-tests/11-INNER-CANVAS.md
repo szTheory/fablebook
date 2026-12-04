@@ -19,6 +19,17 @@ The Dispatcher Screen and direct Canvas routes returned HTTP 200 after the devel
 
 These requests confirm the server-rendered route, frame source, selected-state URL, Canvas root, and static asset availability. They do not establish that a browser loaded the iframe, executed LiveView, or completed the in-page selection interaction.
 
+## Local verification on the current candidate
+
+The reviewed implementation is committed as `eac66e4`. Local checks completed on that candidate:
+
+- Core CI passed: 545 tests, 0 failures, 10 excluded. The check ran in a clean tracked clone because ignored `.DS_Store` metadata in the primary checkout makes the repository's clean-worktree gate reject it.
+- Floor suite passed: 555 tests, 0 failures, 7 excluded.
+- Focused Rules suites passed on core and floor; the host Bundle suite passed on both lanes (53 tests each).
+- `bin/verify_operator_host_prod`, formatting, strict Credo and `git diff --check` passed.
+
+These results cover local checks only. Required hosted CI for the reviewed PR revision has not run because shipping is blocked on the browser task and phase verification.
+
 ## Browser limitation
 
 - The CUA browser access host reported that it was unavailable; selecting the existing Chrome app returned `cgWindowNotFound`.
