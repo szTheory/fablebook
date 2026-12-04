@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- 🚧 **v0.10 Render Seam, Rules and Generated Tests** — Phase 11, active. [Selected scope](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md)
 - ✅ **v0.9 Story Model and Catalog** — Phase 10, completed 2026-12-03 with the accepted Screen and Journey presentation and passing exact-head hosted checks. [Closeout](milestones/v0.9-CLOSEOUT.md) · [archive](milestones/v0.9-ROADMAP.md) · [requirements](milestones/v0.9-REQUIREMENTS.md) · [audit](milestones/v0.9-MILESTONE-AUDIT.md)
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01 as a bounded development milestone. No package release, deployment, or remote publishing. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
 - ✅ **v0.7 First Inspectable Book** — Phase 8, completed 2026-11-26. [Closeout](milestones/v0.7-CLOSEOUT.md) · [archive](milestones/v0.7-ROADMAP.md)
@@ -12,7 +13,15 @@
 - ✅ **v0.2 Guard coverage recovery** — Phase 1, completed 2026-11-11. [Closeout](milestones/v0.2-CLOSEOUT.md) · [archive](milestones/v0.2-ROADMAP.md)
 - ⚠️ **v0.1 Legacy planning cycle** — superseded and incomplete; not a whole-product ship claim. [Historical archive](milestones/v0.1-ROADMAP.md)
 
+## v0.10 — Render Seam, Rules and Generated Tests
+
+**Milestone key:** story-model
+
+Phase 11 activates legacy Phase 4 as `story-model:11`. Its prerequisite `story-model@v0.9:10` selects the merged Phase 10 receipt from v0.9. PR #116 fixed the version binding and passed hosted CI. Controls and URL state, the thin Bundle slice, and Canon core depend on Phase 11 under their existing owners. [Deliveries](references/PHASE-DELIVERIES.json) · [Phase map](migrations/2026-11-11-milestone-reset/PHASE-MAP.json) · [Prerequisite fix](https://github.com/szTheory/fablebook/pull/116)
+
 ## Phases
+
+- [x] **Phase 11: Render Seam, Rules and Generated Tests** - Developers can render, check, and export evidence for the same compiled Scenario through the Canvas, generated tests, and local Manifest. (completed 2026-12-03)
 
 <details>
 <summary>✅ v0.8 Fixed Logistify Scenario Bundle (Phase 9) — COMPLETE 2026-12-01</summary>
@@ -44,6 +53,43 @@
 
 </details>
 
-## Current Selection
+## Phase Details
 
-No milestone is active or selected. The next recommendation is the render seam, rules engine and generated tests, using Dispatcher recovery for continuity. Future work remains directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md) until its prerequisites pass and the owner chooses the next bounded scope.
+### Phase 11: Render Seam, Rules and Generated Tests
+
+**Goal**: Developers can use compiled Scenarios as a shared input for the host Canvas, generated tests, strict rules, and deterministic Manifest output. Each consumer identifies the Scenario and exposes the limits of its evidence.
+
+**Depends on**: Phase 10
+
+**Requirements**: RENDER-01, TEST-01, TEST-02, RULE-01, MANIFEST-01, REG-01
+
+**Success Criteria** (what must be TRUE):
+  1. A developer can render the same compiled arity-0 data or arity-1 HEEx Scenario through the host Canvas and outside LiveView, using the same Scenario identity and render mode. Comparable digests stay stable across known request-only changes and change with authored attrs or content. Authored IDs, references, dates, and meaningful values retain their meaning. Socket-dependent subjects return a typed error and show an evidence gap. (RENDER-01)
+  2. A developer can generate one discoverable ExUnit test per authored Scenario in a resolved Book and mount a selected Scenario separately with `mount_scenario/2` via `live_isolated`. An independent Phoenix component and endpoint exercise both authored forms. An absent situation, invalid declared attr or slot, and unresolved fixture citation fail at their earliest checked boundaries. (TEST-01, TEST-02)
+  3. A developer sees stable rule IDs for situation, declared component input, citation resolution against authoritative fixture records, and visible placeholder copy. The same copy violation reports an error by default, a warning in Draft, and a visible and counted Waiver when its rule and Story or Scenario match. The valid independent fixture has zero Waivers. Crashes, missing evidence, and unsupported rendering produce non-passing outcomes. (RULE-01)
+  4. A developer can produce the local `index.json` and `components.json` with stable Scenario identities, render mode or evidence type, and relative source provenance. Repeated and permuted inputs produce byte-identical files, and the drift check rejects stale committed output. The fixed Bundle retains its deterministic redacted output and matches the failed shipment's Manifest and test identity, provenance, and equivalent content after existing sanitization. Browser-only Bundle evidence remains `not-run`. (MANIFEST-01, REG-01)
+  5. A developer can open the Dispatcher Screen directly, switch between both Scenarios in the real host Canvas, and inspect a separate five-step recovery Journey with two rendered states and three explicit gaps. A focused browser check verifies the inner Canvas. Development and test retain their local paths, production route and Story exclusion pass, and the required hosted CI lanes pass on the reviewed PR head before merge. (REG-01)
+
+**Plans**: 5 reviewed plans / 14 tasks across 4 waves.
+**Wave 1**
+- [x] 11-01-PLAN.md
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 11-02-PLAN.md
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 11-03-PLAN.md
+- [x] 11-04-PLAN.md
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [x] 11-05-PLAN.md
+
+**UI hint**: yes
+
+**Scope boundary:** Use the existing dependencies, host layout, fixed Bundle, and production exclusion. The wider rule inventory, production Canon, general Journey authoring, full Manifest routes, Controls, general Bundle selection, adopter migrations, visual baselines, tag publication, release, and deployment stay outside this phase. The guard aggregate stays open, Walking Skeleton stays blocked, candidate stays null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` no-retry stop stays in force. [Selected scope and boundaries](research/2026-12-03-render-seam-successor.md#evidence-and-boundaries)
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 11. Render Seam, Rules and Generated Tests | 5/5 | Complete    | 2026-12-03 |

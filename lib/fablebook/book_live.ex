@@ -5,8 +5,6 @@ defmodule Fablebook.BookLive do
   @unavailable "This screen is unavailable in this Book. Choose an available Scenario from the sidebar."
 
   alias Fablebook.{CatalogComponents, Error, Render}
-  alias Fablebook.Render.Slots
-  alias Phoenix.LiveView.Rendered
 
   @impl Phoenix.LiveView
   def mount(params, %{"book" => book} = session, socket) when is_atom(book) do
@@ -421,18 +419,14 @@ defmodule Fablebook.BookLive do
         id="canvas-screen"
         phx-hook="FablebookCanvas"
         data-screen={@scenario_id}
+        data-render-mode={Render.mode(@selected_entry)}
       >
-        <%= if @selected_entry && @selected_entry.arity == 1 &&
-              match?(%Rendered{}, @scenario_result) do %>
-          {@scenario_result}
-        <% else %>
-          <%= case render_scenario_content(@selected_entry, @scenario_result) do %>
-            <% {:ok, markup} -> %>
-              {markup}
+        <%= case render_canvas(@selected_entry, @scenario_result) do %>
+          <% {:ok, rendered} -> %>
+            {rendered}
 
-            <% {:error, _error} -> %>
-              <.unavailable_state book_info={@book_info} />
-          <% end %>
+          <% {:error, _error} -> %>
+            <.unavailable_state book_info={@book_info} />
         <% end %>
       </div>
       <main :if={@unavailable} class="unavailable-page">
@@ -715,7 +709,7 @@ defmodule Fablebook.BookLive do
         stories: catalog.stories,
         scenarios: scenario_entries(catalog),
         selected_entry: entry,
-        scenario_result: invoke_scenario(entry),
+        scenario_result: prepare_canvas(entry),
         scenario_id: entry.id,
         unavailable: false,
         page_title: "#{info.title} — #{entry.title}"
@@ -829,24 +823,6 @@ defmodule Fablebook.BookLive do
 
   defp select_entry(_scenarios, _requested_id), do: nil
 
-  defp invoke_scenario(%{module: module, function: function, arity: 0}) do
-    apply(module, function, [])
-    |> reject_nil_scenario()
-  rescue
-    _ -> Error.new(:render_failed, "Scenario execution failed")
-  catch
-    _kind, _reason -> Error.new(:render_failed, "Scenario execution failed")
-  end
-
-  defp invoke_scenario(%{module: module, function: function, arity: 1}) do
-    apply(module, function, [%{}])
-    |> reject_nil_scenario()
-  rescue
-    _ -> Error.new(:render_failed, "Scenario execution failed")
-  catch
-    _kind, _reason -> Error.new(:render_failed, "Scenario execution failed")
-  end
-
   defp book_path(info), do: "#{info.path}/book/#{info.id}"
 
   defp book_overview_path(info), do: "#{book_path(info)}?view=overview"
@@ -934,52 +910,24 @@ defmodule Fablebook.BookLive do
     """
   end
 
-  defp render_scenario_content(_entry, %Error{} = error), do: {:error, error}
+  defp prepare_canvas(entry) do
+    case Render.prepare(entry, %{}) do
+      {:error, %Error{} = error} -> error
+      prepared -> prepared
+    end
+  end
 
-  defp render_scenario_content(nil, scenario) do
+  defp render_canvas(nil, scenario) do
     case Render.render(scenario, %{}, :canvas) do
       {:ok, markup} -> {:ok, Phoenix.HTML.raw(IO.iodata_to_binary(markup))}
       {:error, %Error{} = error} -> {:error, error}
     end
   end
 
-  defp render_scenario_content(%{arity: 1}, _result),
-    do: invalid_scenario()
-
-  defp render_scenario_content(
-         %{arity: 0, subject: %{module: Render, function: :operator_content, arity: 1}},
-         scenario
-       ) do
-    case Render.render(scenario, %{}, :canvas) do
-      {:ok, markup} -> {:ok, Phoenix.HTML.raw(IO.iodata_to_binary(markup))}
-      {:error, %Error{} = error} -> {:error, error}
-    end
-  end
-
-  defp render_scenario_content(
-         %{arity: 0, subject: %{kind: :component, module: module, function: function, arity: 1}},
-         data
-       ) do
-    with {:ok, assigns} <- Slots.build(data),
-         %Rendered{} = template <- apply(module, function, [assigns]) do
-      {:ok, template}
-    else
-      {:error, %Error{} = error} -> {:error, error}
-      _ -> invalid_scenario()
-    end
-  rescue
-    _ -> {:error, Error.new(:render_failed, "Scenario component rendering failed")}
-  catch
-    _kind, _reason -> {:error, Error.new(:render_failed, "Scenario component rendering failed")}
-  end
-
-  defp render_scenario_content(_entry, _scenario),
-    do:
-      {:error,
-       Error.new(:unsupported_subject, "This subject is not supported by the Canvas renderer")}
-
-  defp reject_nil_scenario(nil), do: Error.new(:invalid_scenario, "Scenario data is invalid")
-  defp reject_nil_scenario(result), do: result
+  defp render_canvas(_entry, %Error{} = error), do: {:error, error}
+  defp render_canvas(_entry, {:ok, prepared}), do: Render.render_prepared(prepared)
+  defp render_canvas(_entry, {:error, %Error{} = error}), do: {:error, error}
+  defp render_canvas(_entry, _result), do: invalid_scenario()
 
   defp invalid_scenario,
     do: {:error, Error.new(:invalid_scenario, "Scenario template is invalid")}

@@ -1,6 +1,15 @@
+defmodule OperatorHost.BundleGeneratedCases do
+  use ExUnit.Case, async: false, register: false
+  require Fablebook.Testing
+
+  Fablebook.Testing.generate_tests(OperatorHost.Book)
+end
+
 defmodule OperatorHost.BundleTest do
   use ExUnit.Case, async: false
   import Phoenix.ConnTest
+
+  alias Fablebook.{Catalog, Testing}
 
   @endpoint OperatorHost.Endpoint
   @selector "operator/dispatcher_recovery/failed_shipment"
@@ -8,6 +17,7 @@ defmodule OperatorHost.BundleTest do
   @repo_root Path.expand("../../..", __DIR__)
   @approved_root Path.expand("../../../_build/operator_host/bundles", __DIR__)
   @bundle_golden Path.expand("fixtures/bundles/failed_shipment.md", __DIR__)
+  @manifest_directory Path.expand("fixtures/manifest", __DIR__)
   @source_manifest Path.expand(
                      "../../../.planning/milestones/v0.7-phases/08-first-inspectable-book-and-local-host-path/08-LOGISTIFY-SOURCE.json",
                      __DIR__
@@ -70,8 +80,10 @@ defmodule OperatorHost.BundleTest do
     assert markdown =~ "**Status: present.**"
     assert markdown =~ "`Fablebook.Render.operator_content/1`"
     assert markdown =~ "`:scenario` (`:map`, required)"
+
     assert markdown =~
              "Compiled operator Scenario data used by the shared presentational fragment."
+
     assert markdown =~ "Declared slots: none."
     refute markdown =~ "BND-02 remains pending"
   end
@@ -104,6 +116,7 @@ defmodule OperatorHost.BundleTest do
     assert bundle["contract"] == Fablebook.Render.operator_contract()
     assert bundle["render_digest"] == digest(bundle["markup"])
     assert bundle["files"] == %{"markdown" => "BUNDLE.md", "json" => "bundle.json"}
+
     assert bundle["checks"] == %{
              "source_verification" => "pass",
              "uncaptured_evidence" => "not-run",
@@ -111,6 +124,7 @@ defmodule OperatorHost.BundleTest do
              "browser" => "not-run",
              "reproducibility" => "not-run"
            }
+
     assert bundle["est_tokens"] == div(byte_size(first_markdown) + 3, 4)
     assert bundle["est_tokens"] <= 3_000
     assert String.ends_with?(first_markdown, "\n")
@@ -270,7 +284,11 @@ defmodule OperatorHost.BundleTest do
     dangling_parent = Path.join(root, "dangling-parent")
     assert :ok = File.ln_s(Path.join(outside, "missing-target"), dangling_parent)
 
-    for denied <- [linked_output, Path.join(dangling_parent, "child"), Path.join(linked_output, "child")] do
+    for denied <- [
+          linked_output,
+          Path.join(dangling_parent, "child"),
+          Path.join(linked_output, "child")
+        ] do
       assert_raise Mix.Error, ~r/Output destination/, fn ->
         invoke_task([@selector, "--out", denied])
       end
@@ -458,12 +476,68 @@ defmodule OperatorHost.BundleTest do
     bundle = Path.join(output, "bundle.json") |> File.read!() |> :json.decode()
     body = get(build_conn(), @canvas_path) |> html_response(200)
     canvas_markup = canvas_fragment(body)
+    {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+    {:ok, entry} =
+      Catalog.resolve(catalog, "operator", "dispatcher_recovery", "failed_shipment")
+
+    scenario = apply(entry.module, entry.function, [])
+    {:ok, detached_markup} = Fablebook.Render.render(scenario, %{}, :bundle)
+
+    {:ok, normalized_detached} =
+      OperatorHost.Bundle.sanitize_markup(IO.iodata_to_binary(detached_markup))
 
     assert {:ok, normalized_canvas} = OperatorHost.Bundle.sanitize_markup(canvas_markup)
     assert normalized_canvas == bundle["markup"]
-    assert canvas_markup =~ "The Logistify name is a fictional demo name and is not cleared for real-world use."
+    assert normalized_detached == bundle["markup"]
+
+    assert canvas_markup =~
+             "The Logistify name is a fictional demo name and is not cleared for real-world use."
+
     refute body =~ "JSON Pointer"
     refute body =~ "source_sha"
+  end
+
+  test "generated case, Manifest and fixed Bundle share failed-shipment identity and provenance" do
+    output = output_dir()
+    invoke_bundle(output)
+
+    generated = generated_failed_shipment_test()
+    tags = generated.tags
+    bundle = Path.join(output, "bundle.json") |> File.read!() |> :json.decode()
+
+    manifest =
+      @manifest_directory
+      |> Path.join("index.json")
+      |> File.read!()
+      |> :json.decode()
+
+    [manifest_row] =
+      Enum.filter(manifest["scenarios"], &(&1["scenario_id"] == "failed_shipment"))
+
+    assert {tags.book_id, tags.story_id, tags.scenario_id} ==
+             {"operator", "dispatcher_recovery", "failed_shipment"}
+
+    assert manifest_row["book_id"] == tags.book_id
+    assert manifest_row["story_id"] == tags.story_id
+    assert manifest_row["source"]["file"] == Path.join("hosts/operator", tags.source_file)
+    assert manifest_row["source"]["line"] == tags.source_line
+    assert bundle["ids"]["scenario"] == tags.scenario_id
+    assert bundle["scenario_source"] == manifest_row["source"]
+
+    assert :ok ==
+             Testing.assert_manifest_current(OperatorHost.Book,
+               root: @repo_root,
+               output_dir: @manifest_directory
+             )
+  end
+
+  test "the generated failed-shipment case reports missing authoritative records as a gap" do
+    generated = generated_failed_shipment_test()
+
+    assert_raise ExUnit.AssertionError, fn ->
+      apply(OperatorHost.BundleGeneratedCases, generated.name, [%{}])
+    end
   end
 
   defp invoke_bundle(output), do: invoke_task([@selector, "--out", output])
@@ -498,14 +572,28 @@ defmodule OperatorHost.BundleTest do
 
   defp selected_scenario do
     {:ok, catalog} = Fablebook.Catalog.build(OperatorHost.Book)
-    {:ok, entry} = Fablebook.Catalog.resolve(catalog, "operator", "dispatcher_recovery", "failed_shipment")
+
+    {:ok, entry} =
+      Fablebook.Catalog.resolve(catalog, "operator", "dispatcher_recovery", "failed_shipment")
+
     apply(entry.module, entry.function, [])
   end
 
   defp selected_entry do
     {:ok, catalog} = Fablebook.Catalog.build(OperatorHost.Book)
-    {:ok, entry} = Fablebook.Catalog.resolve(catalog, "operator", "dispatcher_recovery", "failed_shipment")
+
+    {:ok, entry} =
+      Fablebook.Catalog.resolve(catalog, "operator", "dispatcher_recovery", "failed_shipment")
+
     entry
+  end
+
+  defp generated_failed_shipment_test do
+    [generated] =
+      OperatorHost.BundleGeneratedCases.__ex_unit__().tests
+      |> Enum.filter(&(&1.tags.scenario_id == "failed_shipment"))
+
+    generated
   end
 
   defp render_evidence(scenario) do
@@ -528,7 +616,14 @@ defmodule OperatorHost.BundleTest do
   defp digest(markup), do: :crypto.hash(:sha256, markup) |> Base.encode16(case: :lower)
 
   defp section_positions(markdown) do
-    ["## Task", "## Situation", "## Contract", "## Rendered markup", "## Source evidence", "## Checks"]
+    [
+      "## Task",
+      "## Situation",
+      "## Contract",
+      "## Rendered markup",
+      "## Source evidence",
+      "## Checks"
+    ]
     |> Enum.map(fn section -> :binary.match(markdown, section) |> elem(0) end)
   end
 

@@ -1,19 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.9
-milestone_name: Story Model and Catalog
-status: complete
-stopped_at: Phase 10 merged and v0.9 archived. The closeout PR is the final delivery step.
-last_updated: "2026-12-03T17:23:03.592Z"
+milestone: v0.10
+milestone_name: Render Seam, Rules and Generated Tests
+current_phase: 11
+status: completed
+stopped_at: PR #117 Dialyzer failure fixed locally; corrected exact-head hosted checks are pending
+last_updated: "2026-12-04T02:26:14Z"
 last_activity: 2026-12-03
-last_activity_desc: Milestone v0.9 completed and archived
-state_head: 980e364f15a88bbcaa2acb7ecb5b00bacd410e15
+last_activity_desc: PR #117 run 47250021544 passed core, floor, and security; Dialyzer failure was fixed and verified locally
+state_head: 3e853c31d240d2c4dec4da79ed651e687b9835b5
 progress:
   total_phases: 1
   completed_phases: 1
   total_plans: 5
   completed_plans: 5
-current_phase: null
+  percent: 100
 ---
 
 # Project State
@@ -43,20 +44,24 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-03), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.9 archive delivery, then scope the next milestone
+**Current focus:** Phase 11 — Render Seam, Rules and Generated Tests
 
 ## Current Position
 
-Phase: None active
-Plan: None active
-Status: v0.9 verified, delivered and archived. Phase 10 merged through PR #114. The archive is tracked on `milestone/v0.9-closeout` through its hosted review.
+Phase: 11
+Plan: Not started
+Status: Phase 11 is complete; PR #117 core, floor, and security passed, and a Dialyzer fix is ready for corrected exact-head CI
+Last activity: 2026-12-03 — Dialyzer failure fixed and locally verified after PR #117 run 47250021544
+
 
 ## Active Handoff
 
-- Review the [v0.9 closeout](milestones/v0.9-CLOSEOUT.md), [audit](milestones/v0.9-MILESTONE-AUDIT.md), and [delivery receipt](references/PHASE-DELIVERIES.json) for the accepted Screen and Journey, exact-head CI and scope limits.
-- The [Accrue recommendations and refund pilot](research/2026-12-03-accrue-ui-review-handoff.md#smallest-workflow-to-try-in-accrue) and [rolling roadmap](references/PRODUCT-ROADMAP.md#recommended-quality-loop-for-ui-slices) carry forward the Journey brief, shared fixtures and Patterns, layered evidence, and owner feedback loop.
-- The guard aggregate remains open and Walking Skeleton stays blocked. Candidate remains null, guard implementation remains unauthorized, R9 is denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` no-retry stop remains in force. No tag publication, release or deployment is authorized.
-- Codex completes the archive delivery and reconciles the canonical main checkout. Then run `$gsd-new-milestone` in a fresh context to review the recommended render seam, rules and generated tests. The owner selects a bounded scope before new requirements or execution.
+- Checkout: `/Users/jon/projects/fablebook`, branch `gsd/phase-11-render-seam-rules-and-generated-tests`, PR #117 hosted head `3e853c31d240d2c4dec4da79ed651e687b9835b5`; the local worktree has the Dialyzer correction plus review/verification updates awaiting commit. The approved plan history is retained, including Phase 10 prerequisite merge `32fc982`.
+- Delivered prerequisite: The `story-model@v0.9:10` edge selects the merged v0.9 Phase 10 receipt. PR #116 fixed source-version matching and merged after its hosted checks passed.
+- Current milestone: v0.10, Phase 11, **Render Seam, Rules and Generated Tests**. All five reviewed plans and six scoped requirements are complete. Local core/floor suites, production boundary, code review, security review, validation audit, phase verification, and owner UAT (16/16) pass. Playwright inspected both authored Scenario states inside the actual Canvas iframe; the task host is stopped and port 44130 is closed. [Owner selection](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md) · [Phase plans](phases/11-render-seam-rules-and-generated-tests/)
+- Latest hosted result: PR #117 run 47250021544 passed core, floor, and security; Dialyzer failed on two unreachable wildcard branches in `testing.ex`. The correction removes only those unreachable branches; focused Testing (7/7), local Dialyzer (zero errors), formatting, and diff checks pass. The saved report records the failure and fix; its corrected exact-head hosted recheck remains required.
+- Next: Codex commits and pushes the verified fix, tracks the new exact-head CI, resolves any further check or review finding, and merges only after required checks pass. Then append the immutable delivery receipt and run the bounded v0.10 milestone audit/closeout. No owner action is needed for these already-authorized steps.
+- Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
 
@@ -81,6 +86,10 @@ Status: v0.9 verified, delivered and archived. Phase 10 merged through PR #114. 
 | Phase 09 P01 | 43min | 2 tasks | 6 files |
 | Phase 09 P02 | 24min | 3 tasks | 4 files |
 | Phase 09 P03 | 12min | 2 tasks | 4 files |
+| Phase 11 P11-01 | 31 | 3 tasks | 4 files |
+| Phase 11 P11-02 | 23 | 3 tasks | 4 files |
+| Phase 11 P03 | 33min | 3 tasks | 6 files |
+| Phase 11 P04 | 28min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -99,7 +108,7 @@ Status: v0.9 verified, delivered and archived. Phase 10 merged through PR #114. 
 
 ### Pending Todos
 
-Phase 9 is delivered and BND-01–05 are complete. The [milestone audit](milestones/v0.8-MILESTONE-AUDIT.md) records non-blocking traceability, UI, and floor dependency follow-ups. Future product work remains in the [rolling roadmap](references/PRODUCT-ROADMAP.md) and requires its own scope review and delivery prerequisites. Preserve the guard aggregate, Walking Skeleton, denied/unconsumed R9, Pending SEC-01/SEC-04, and the local `act` stop.
+Phase 10 is delivered and the [v0.9 audit](milestones/v0.9-MILESTONE-AUDIT.md) records its remaining traceability and floor dependency notes. Earlier v0.8 follow-ups stay in the [v0.8 audit](milestones/v0.8-MILESTONE-AUDIT.md). Future product work remains in the [rolling roadmap](references/PRODUCT-ROADMAP.md) and requires scope selection and verified delivery prerequisites.
 
 ### Blockers and concerns
 
@@ -179,8 +188,10 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Stopped at:** Phase 10 delivered, verified milestone archived. No next scope has been activated.
-**Resume file:** .planning/milestones/v0.9-CLOSEOUT.md
+**Reached:** Phase 11 verification and owner UAT passed; PR #117 opened. Hosted run 47250021544 passed core, floor, and security but failed Dialyzer. The unreachable-branch fix passed local focused tests and Dialyzer; corrected exact-head hosted CI, merge, delivery receipt, and milestone closeout remain.
+**Last session:** 2026-12-04T02:26:14Z
+**Stopped at:** Committing and pushing the verified Dialyzer correction; Codex continues.
+**Resume file:** None
 
 Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
 
@@ -210,6 +221,13 @@ Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash l
 - [Phase 09]: Keep BND-01 through BND-05 pending until Phase 09 criteria resolve; Plan 09-02 verifies BND-02 and BND-04 coverage.
 - [Phase 09]: Restrict the operator host Storybook compile path to dev/test and prove the bundle task and helper are absent from production.
 - [Phase 09]: Keep BND-01 through BND-05 pending until Phase 09 criteria resolve; Plan 09-03 contributes local command, host-suite and production-boundary evidence.
+- [Phase 11]: The visible placeholder rule uses a bounded, purpose-specific scan of rendered text and treats markup over 256 KiB as missing evidence. — This four-rule local registry does not need a parser dependency. The scanner strips attributes, comments, and script/style blocks, and treats oversized markup as unproven rather than passing it.
+- [Phase 11]: Keep generated-case metadata tied to sorted compiled Catalog identities and relative source provenance. — Plan 11-03 provides stable ExUnit names and traceable evidence without deriving identifiers from request data.
+- [Phase 11]: Mount selected Scenarios only from trusted compiled Books and exact binary IDs through the pinned host LiveView test client. — This preserves the isolated Phoenix test boundary and unchanged raw live_isolated results.
+- [Phase 11]: Bootstrap floor test tools inside a task-owned Mix home. — The floor fixture needs Hex/rebar3 without changing shared project caches.
+- [Phase 11]: Keep the Manifest local to the operator host behind a fixed development/test task, with no web route or public API.
+- [Phase 11]: Represent unavailable source and documentation evidence explicitly, and never serialize absolute paths or request/session values.
+- [Phase 11]: Concurrent Manifest projections use independent destinations; shared-destination writers are outside the command guarantee and differing partial pairs fail drift checks.
 
 ### Blockers
 
@@ -224,4 +242,4 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-After the closeout merges, `$gsd-new-milestone` starts recommendation-first research for the render seam, rules and generated tests. Check the landed Phase 10 receipt and the [milestone start guidance](references/MILESTONE-START-RESEARCH.md) before activating any scope.
+Next command: Resume Plan 11-05 Task 2 after browser access is restored; start the documented operator host, inspect the Dispatcher iframe in both states, then complete summary and verification.

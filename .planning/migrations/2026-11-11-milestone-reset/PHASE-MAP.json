@@ -20,7 +20,7 @@
       "milestone_name": "Story model and render seam",
       "phase": 10,
       "name": "Story model and catalog",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "first-inspectable-book:8"
       ]
@@ -29,11 +29,11 @@
       "legacy_phase": "4",
       "milestone_key": "story-model",
       "milestone_name": "Story model and render seam",
-      "phase": 2,
-      "name": "Render seam, rules engine and generated tests",
-      "status": "future-pending",
+      "phase": 11,
+      "name": "Render Seam, Rules and Generated Tests",
+      "status": "active",
       "depends_on": [
-        "story-model:10"
+        "story-model@v0.9:10"
       ]
     },
     {
@@ -44,7 +44,7 @@
       "name": "Controls and URL state",
       "status": "future-pending",
       "depends_on": [
-        "story-model:2"
+        "story-model:11"
       ]
     },
     {
@@ -55,7 +55,7 @@
       "name": "Thin bundle slice",
       "status": "future-pending",
       "depends_on": [
-        "story-model:2",
+        "story-model:11",
         "controls-bundle:1"
       ]
     },
@@ -145,7 +145,7 @@
       "name": "Canon core",
       "status": "future-pending",
       "depends_on": [
-        "story-model:2"
+        "story-model:11"
       ]
     },
     {

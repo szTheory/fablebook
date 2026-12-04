@@ -113,6 +113,7 @@ defmodule OperatorHost.Bundle do
          render_digest
        ) do
     with :ok <- validate_fixed_scenario(scenario, entry),
+         {:ok, scenario_source} <- Catalog.relative_source(entry, @repo_root),
          {:ok, source} <- verified_source(source_manifest, source_lock),
          {:ok, citations, values} <- citation_projection(scenario, source),
          :ok <- validate_claims(scenario, entry, values),
@@ -132,6 +133,10 @@ defmodule OperatorHost.Bundle do
           "book" => "operator",
           "story" => "dispatcher_recovery",
           "scenario" => "failed_shipment"
+        },
+        "scenario_source" => %{
+          "file" => scenario_source.file,
+          "line" => scenario_source.line
         },
         "task" =>
           "Review the rendered failed-shipment Scenario and trace its source-backed facts.",
