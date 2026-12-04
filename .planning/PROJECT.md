@@ -18,7 +18,7 @@ If everything else fails, a scenario must still render with production fidelity 
 
 ## Last Completed Milestone: v0.10 Render Seam, Rules and Generated Tests
 
-Phase 11 delivered shared compiled-Scenario rendering for the host Canvas and detached consumers, generated ExUnit cases and isolated mounting, the bounded strict-rule registry, deterministic local Manifest output, and Dispatcher/Bundle continuity. PR #117 passed exact-head hosted checks and merged; the merged main commit passed the full hosted CI workflow. The scoped audit covers six requirements, one verified phase, six wired requirement paths, and four end-to-end flows. No blocking gap was found. [v0.10 audit](milestones/v0.10-MILESTONE-AUDIT.md) · [archive roadmap](milestones/v0.10-ROADMAP.md) · [requirements](milestones/v0.10-REQUIREMENTS.md) · [phase delivery receipt](references/PHASE-DELIVERIES.json)
+Phase 11 delivered shared compiled-Scenario rendering for the host Canvas and detached consumers, generated ExUnit cases and isolated mounting, the bounded strict-rule registry, deterministic local Manifest output, and Dispatcher/Bundle continuity. PR #117 passed exact-head hosted checks and merged; the merged main commit passed the full hosted CI workflow. The scoped audit covers six requirements, one verified phase, six wired requirement paths, and four end-to-end flows. No blocking gap was found. [v0.10 closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [archive roadmap](milestones/v0.10-ROADMAP.md) · [requirements](milestones/v0.10-REQUIREMENTS.md) · [phase delivery receipt](references/PHASE-DELIVERIES.json)
 
 ## Delivered Scope: v0.10 Render Seam, Rules and Generated Tests
 
@@ -57,7 +57,7 @@ v0.5 closed locally on 2026-11-19 as a bounded evidence milestone. Phase 6 deliv
 
 ## Milestone State
 
-v0.10 closed as a bounded development milestone on 2026-12-04. Phase 11 and the Phase 10 typed prerequisite are delivered; PR #117 exact-head CI and full merged-main CI passed. The audit records 6/6 requirements, 1/1 phase, 6/6 wired requirement paths, and 4/4 end-to-end flows, with zero blockers and nine previously acknowledged artifacts carried forward. No next milestone is selected. [v0.10 audit](milestones/v0.10-MILESTONE-AUDIT.md) · [rolling product roadmap](references/PRODUCT-ROADMAP.md)
+v0.10 closed as a bounded development milestone on 2026-12-04. Phase 11 and the Phase 10 typed prerequisite are delivered; PR #117 exact-head CI and full merged-main CI passed. PR #118 completed the archive with green exact-head and merged-main CI, and the local `v0.10` tag remains unpushed. The audit records 6/6 requirements, 1/1 phase, 6/6 wired requirement paths, and 4/4 end-to-end flows, with zero blockers and nine previously acknowledged artifacts carried forward. No next milestone is selected. [v0.10 closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [rolling product roadmap](references/PRODUCT-ROADMAP.md)
 
 ## Current State
 

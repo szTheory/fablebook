@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- ✅ **v0.10 Render Seam, Rules and Generated Tests** — one bounded phase, shipped 2026-12-04. Shared Scenario rendering, strict rules, generated tests, and deterministic local Manifest delivered; no next milestone is selected. [Archive](milestones/v0.10-ROADMAP.md) · [requirements](milestones/v0.10-REQUIREMENTS.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md)
+- ✅ **v0.10 Render Seam, Rules and Generated Tests** — one bounded phase, shipped 2026-12-04. Shared Scenario rendering, strict rules, generated tests, and deterministic local Manifest delivered; no next milestone is selected. [Closeout](milestones/v0.10-CLOSEOUT.md) · [archive](milestones/v0.10-ROADMAP.md) · [requirements](milestones/v0.10-REQUIREMENTS.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md)
 - ✅ **v0.9 Story Model and Catalog** — Phase 10, completed 2026-12-03. [Closeout](milestones/v0.9-CLOSEOUT.md) · [archive](milestones/v0.9-ROADMAP.md) · [requirements](milestones/v0.9-REQUIREMENTS.md) · [audit](milestones/v0.9-MILESTONE-AUDIT.md)
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
 - ✅ **v0.7 First Inspectable Book** — Phase 8, completed 2026-11-26. [Archive](milestones/v0.7-ROADMAP.md) · [requirements](milestones/v0.7-REQUIREMENTS.md) · [audit](milestones/v0.7-MILESTONE-AUDIT.md)

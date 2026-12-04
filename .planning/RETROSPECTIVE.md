@@ -253,7 +253,7 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 
 - Model mix, session count, and billed token cost were not recorded.
 - Exact-head CI took 12m48s with the floor lane at 12m37s on the critical path. Full merged-main CI took 12m45s with the floor lane at 12m34s. These single-run timings do not justify a coverage or pipeline change.
-- `act` was not retried. Existing test and CI receipts were sufficient; no tests were rerun during this documentation-only closeout.
+- `act` was not retried. No local suite was rerun during this documentation-only closeout; the required closeout PR CI ran on its exact head. Its floor job initially reached the existing 15-minute cap, then the cancelled job alone was rerun successfully without widening that limit. Full merged-main CI also passed.
 
 ## Cross-Milestone Trends
 
