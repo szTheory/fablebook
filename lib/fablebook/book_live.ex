@@ -131,7 +131,13 @@ defmodule Fablebook.BookLive do
   end
 
   def handle_event("restore_scenario", _params, socket) do
-    case URLState.clear_overrides(socket.assigns.current_uri) do
+    clear_state =
+      case socket.assigns.scenario_state_error do
+        %Error{details: %{kind: :view}} -> URLState.clear_state(socket.assigns.current_uri)
+        _ -> URLState.clear_overrides(socket.assigns.current_uri)
+      end
+
+    case clear_state do
       {:ok, uri} ->
         pending_edit = %{
           entry_id: socket.assigns.selected_entry && socket.assigns.selected_entry.id,
@@ -529,6 +535,7 @@ defmodule Fablebook.BookLive do
                 canvas_path(
                   @book_info,
                   @selected_entry,
+                  @scenario_view_state,
                   @scenario_overrides,
                   @scenario_controls
                 )
@@ -758,6 +765,7 @@ defmodule Fablebook.BookLive do
       scenario_base_result: nil,
       scenario_controls: [],
       scenario_render_controls: [],
+      scenario_view_state: %{},
       scenario_overrides: %{},
       scenario_drafts: %{},
       scenario_errors: %{},
@@ -971,6 +979,7 @@ defmodule Fablebook.BookLive do
         scenario_base_result: base_result,
         scenario_controls: controls,
         scenario_render_controls: render_controls(controls, %{}, %{}),
+        scenario_view_state: %{},
         scenario_overrides: %{},
         scenario_drafts: %{},
         scenario_errors: %{},
@@ -1055,6 +1064,7 @@ defmodule Fablebook.BookLive do
       scenario_base_result: base_result,
       scenario_controls: controls,
       scenario_render_controls: render_controls(controls, %{}, %{}),
+      scenario_view_state: %{},
       scenario_overrides: %{},
       scenario_drafts: %{},
       scenario_errors: %{},
@@ -1136,10 +1146,10 @@ defmodule Fablebook.BookLive do
     "#{info.path}/canvas/#{info.id}/#{URI.encode_www_form(entry.story_id)}/#{URI.encode_www_form(entry.id)}"
   end
 
-  defp canvas_path(info, entry, overrides, controls) do
+  defp canvas_path(info, entry, view_state, overrides, controls) do
     path = canvas_path(info, entry)
 
-    case URLState.patch(path, overrides, controls) do
+    case URLState.patch_state(path, view_state, overrides, controls) do
       {:ok, uri} -> uri
       {:error, _error} -> path
     end
@@ -1184,7 +1194,7 @@ defmodule Fablebook.BookLive do
   end
 
   defp canonical_query?(query, expected) do
-    URLState.without_overrides?(query, expected)
+    URLState.without_state?(query, expected)
   end
 
   defp assign_scenario_url_state(%{assigns: %{selected_entry: nil}} = socket, _pending_edit) do
@@ -1193,6 +1203,7 @@ defmodule Fablebook.BookLive do
       scenario_result: nil,
       scenario_controls: [],
       scenario_render_controls: [],
+      scenario_view_state: %{},
       scenario_overrides: %{},
       scenario_drafts: %{},
       scenario_errors: %{},
@@ -1213,10 +1224,14 @@ defmodule Fablebook.BookLive do
     errors = if pending_edit, do: pending_edit.errors, else: %{}
     history_burst = if pending_edit, do: pending_edit.history_burst, else: nil
 
-    case URLState.decode_overrides_from_uri(socket.assigns.current_uri, controls) do
-      {:ok, overrides} ->
+    view_state_result = URLState.decode_view_state(socket.assigns.current_uri)
+    overrides_result = URLState.decode_overrides_from_uri(socket.assigns.current_uri, controls)
+
+    case {view_state_result, overrides_result} do
+      {{:ok, %{view: view_state}}, {:ok, overrides}} ->
         assign(socket,
           scenario_result: apply_overrides(socket.assigns.scenario_base_result, overrides),
+          scenario_view_state: view_state,
           scenario_overrides: overrides,
           scenario_drafts: drafts,
           scenario_errors: errors,
@@ -1226,9 +1241,23 @@ defmodule Fablebook.BookLive do
           scenario_history_burst: history_burst
         )
 
-      {:error, %Error{} = error} ->
+      {{:ok, %{view: view_state}}, {:error, %Error{} = error}} ->
         assign(socket,
           scenario_result: socket.assigns.scenario_base_result,
+          scenario_view_state: view_state,
+          scenario_overrides: %{},
+          scenario_drafts: drafts,
+          scenario_errors: errors,
+          scenario_state_error: error,
+          scenario_render_controls: render_controls(controls, %{}, drafts),
+          scenario_pending_edit: nil,
+          scenario_history_burst: history_burst
+        )
+
+      {{:error, %Error{} = error}, _overrides_result} ->
+        assign(socket,
+          scenario_result: socket.assigns.scenario_base_result,
+          scenario_view_state: %{},
           scenario_overrides: %{},
           scenario_drafts: drafts,
           scenario_errors: errors,
