@@ -50,7 +50,7 @@ v0.5 closed locally on 2026-11-19 as a bounded evidence milestone. Phase 6 deliv
 
 ## Milestone State
 
-v0.10 is active with Phase 11, Render Seam, Rules and Generated Tests. The v0.9 Phase 10 prerequisite was verified through the explicit `story-model@v0.9:10` binding; its fix merged in PR #116 after exact-head hosted CI passed. [Phase 11 requirements](REQUIREMENTS.md) · [Rolling product roadmap](references/PRODUCT-ROADMAP.md) · [Accrue workflow findings](research/2026-12-03-accrue-ui-review-handoff.md#smallest-workflow-to-try-in-accrue)
+v0.10 remains open for delivery closeout. Phase 11, Render Seam, Rules and Generated Tests, is complete: all six scoped requirements, local gates, focused Canvas browser inspection, and owner UAT passed. The v0.9 Phase 10 prerequisite was verified through the explicit `story-model@v0.9:10` binding; its fix merged in PR #116 after exact-head hosted CI passed. Phase 11 still needs exact-head hosted checks and merge before the bounded milestone audit and archive. [Phase 11 requirements](REQUIREMENTS.md) · [Rolling product roadmap](references/PRODUCT-ROADMAP.md) · [Accrue workflow findings](research/2026-12-03-accrue-ui-review-handoff.md#smallest-workflow-to-try-in-accrue)
 
 ## Current State
 
@@ -447,6 +447,7 @@ The v0.8 BND-01–05 requirements are validated and archived in [v0.8 requiremen
 
 | Decision | Rationale | Outcome |
 |---|---|---|
+| Reuse one compiled Scenario identity and render seam across Canvas, generated tests, and local Manifest (v0.10 / Phase 11, INT-20261203-04) | Keep one authored subject and its evidence aligned while making unsupported rendering and missing source evidence explicit | All six Phase 11 requirements passed local verification and owner UAT (16/16); browser inspection confirmed both Canvas states. Exact-head hosted CI and PR merge remain before milestone closeout. |
 | Deliver v0.8 as one fixed local Scenario bundle with no broader selection, publication, or production surface (INT-20261126-02, INT-20261126-03) | Exercise the minimum shared render seam while keeping source, output, and runtime boundaries reviewable | BND-01–05 passed; PR #110 and exact-head/main CI passed. The bundle is local development/test output, and the Book and task remain excluded from production. |
 | Declare the documented required `:scenario` map attr on `Fablebook.Render.operator_content/1`, with no slots (INT-20261126-03, ADR 0003, ADR 0022) | Make the presentational component Contract explicit and use Phoenix's declared attrs as the bundle Contract source | The Owner-approved declaration and projected Contract are verified in Phase 9; Canvas and bundle share the renderer. |
 | Keep floor dependency pins unchanged and review CI changes only when measured evidence supports them (INT-20261126-03, INT-20261125-08) | Dependency changes and CI restructuring were outside this bounded scope | Existing floor advisories are recorded as follow-up debt; exact-head and main timing did not justify changing gates or coverage. |
@@ -573,4 +574,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-03 after activating v0.10 Render Seam, Rules and Generated Tests and verifying the Phase 10 prerequisite.*
+*Last updated: 2026-12-03 after Phase 11 verification and owner UAT; delivery and v0.10 closeout remain.*

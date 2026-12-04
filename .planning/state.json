@@ -6,13 +6,13 @@
     {
       "number": "11",
       "name": "Render Seam, Rules and Generated Tests",
-      "status": "in_progress"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "$gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 1 of 1 · 0% · ready to verify"
+    "command": "$gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-12-04T01:49:14.930Z"
+  "updated_at": "2026-12-04T02:08:36.607Z"
 }

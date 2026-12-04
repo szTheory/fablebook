@@ -10,21 +10,21 @@ Scope follows the owner's approval in [INT-20261203-04](intent/sources/2026-12-0
 
 ### Shared detached rendering
 
-- [ ] **RENDER-01**: The same Scenario identity and presentational rendering logic can be used by the host Canvas, generated tests and existing fixed Bundle. Detached rendering supports both arity-0 attrs/slots data and arity-1 HEEx Scenarios outside LiveView, retains the host Canvas layout, and carries render-mode metadata. Socket-dependent or otherwise unsupported detached subjects return the existing typed error and remain an explicit evidence gap. Request-only nonce, CSRF, generated-ID and timestamp changes leave comparable content digests stable; meaningful authored content or attr changes alter the digest without erasing authored IDs, references, dates or values. (ADR 0003, ADR 0010, ADR 0022; INT-20261203-04)
+- [x] **RENDER-01**: The same Scenario identity and presentational rendering logic can be used by the host Canvas, generated tests and existing fixed Bundle. Detached rendering supports both arity-0 attrs/slots data and arity-1 HEEx Scenarios outside LiveView, retains the host Canvas layout, and carries render-mode metadata. Socket-dependent or otherwise unsupported detached subjects return the existing typed error and remain an explicit evidence gap. Request-only nonce, CSRF, generated-ID and timestamp changes leave comparable content digests stable; meaningful authored content or attr changes alter the digest without erasing authored IDs, references, dates or values. (ADR 0003, ADR 0010, ADR 0022; INT-20261203-04)
 
 ### Generated tests and mounted fixture
 
-- [ ] **TEST-01**: The resolved compiled Book produces one discoverable ExUnit test per authored Scenario without per-Scenario test code. Generated tests identify the Scenario they exercise and fail at the earliest checked boundary for an absent situation, an invalid declared input/slot, or a broken citation. A test-only citation source exercises actual citation resolution. (ADR 0014; INT-20261203-04)
-- [ ] **TEST-02**: A separate `mount_scenario/2` helper mounts the selected Scenario with Phoenix LiveView's isolated mounting path. A small independently authored Phoenix function component and endpoint fixture use both supported Scenario forms, proving the helper and detached renderer outside the Dispatcher implementation. (ADR 0014, ADR 0022; INT-20261203-04)
+- [x] **TEST-01**: The resolved compiled Book produces one discoverable ExUnit test per authored Scenario without per-Scenario test code. Generated tests identify the Scenario they exercise and fail at the earliest checked boundary for an absent situation, an invalid declared input/slot, or a broken citation. A test-only citation source exercises actual citation resolution. (ADR 0014; INT-20261203-04)
+- [x] **TEST-02**: A separate `mount_scenario/2` helper mounts the selected Scenario with Phoenix LiveView's isolated mounting path. A small independently authored Phoenix function component and endpoint fixture use both supported Scenario forms, proving the helper and detached renderer outside the Dispatcher implementation. (ADR 0014, ADR 0022; INT-20261203-04)
 
 ### Strict rules and scoped Waivers
 
-- [ ] **RULE-01**: A stable-ID rule registry evaluates the required situation, declared component inputs, citation resolution when authoritative fixture records exist, and visible placeholder copy. Errors are strict by default; Draft converts eligible rule errors to warnings; a Waiver names the rule, applies only to its declared Story or Scenario scope, carries a written reason, and is visible and counted. No global bypass exists, and crashes, unsupported rendering or missing evidence cannot produce a pass. A valid independent fixture has zero Waivers. (ADR 0024; INT-20261203-04)
+- [x] **RULE-01**: A stable-ID rule registry evaluates the required situation, declared component inputs, citation resolution when authoritative fixture records exist, and visible placeholder copy. Errors are strict by default; Draft converts eligible rule errors to warnings; a Waiver names the rule, applies only to its declared Story or Scenario scope, carries a written reason, and is visible and counted. No global bypass exists, and crashes, unsupported rendering or missing evidence cannot produce a pass. A valid independent fixture has zero Waivers. (ADR 0024; INT-20261203-04)
 
 ### Deterministic local Manifest and continuity
 
-- [ ] **MANIFEST-01**: The compiled Catalog projects to the existing ADR 0009 `index.json` and `components.json` Manifest shapes with stable identity, render mode or evidence type, and relative source provenance. Repeated and permuted inputs produce byte-identical files; stale committed output fails drift checking. Output is local to development/test and does not add general Manifest routes or an API. (ADR 0009, ADR 0004; INT-20261203-04)
-- [ ] **REG-01**: The delivered Dispatcher Screen remains on its own URL with both authored Scenarios selectable in the real host Canvas. Its five-step recovery Journey keeps its two rendered states and three unauthored steps explicit. The fixed “A failed shipment” Bundle matches the Manifest and generated test by Scenario ID and source provenance, comparing content only after the existing Bundle sanitization; browser-only Bundle evidence remains `not-run`. A focused browser check verifies the inner Canvas, while production route and Story exclusion and both required CI lanes stay green. (ADR 0003, ADR 0010, ADR 0027; INT-20261203-04)
+- [x] **MANIFEST-01**: The compiled Catalog projects to the existing ADR 0009 `index.json` and `components.json` Manifest shapes with stable identity, render mode or evidence type, and relative source provenance. Repeated and permuted inputs produce byte-identical files; stale committed output fails drift checking. Output is local to development/test and does not add general Manifest routes or an API. (ADR 0009, ADR 0004; INT-20261203-04)
+- [x] **REG-01**: The delivered Dispatcher Screen remains on its own URL with both authored Scenarios selectable in the real host Canvas. Its five-step recovery Journey keeps its two rendered states and three unauthored steps explicit. The fixed “A failed shipment” Bundle matches the Manifest and generated test by Scenario ID and source provenance, comparing content only after the existing Bundle sanitization; browser-only Bundle evidence remains `not-run`. A focused browser check verifies the inner Canvas, while production route and Story exclusion and both required CI lanes stay green. (ADR 0003, ADR 0010, ADR 0027; INT-20261203-04)
 
 ## Future Requirements
 
@@ -46,9 +46,9 @@ Phase 11 owns all six selected requirements. The [roadmap](ROADMAP.md#phase-11-r
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| RENDER-01 | Phase 11 | Pending |
-| TEST-01 | Phase 11 | Pending |
-| TEST-02 | Phase 11 | Pending |
-| RULE-01 | Phase 11 | Pending |
-| MANIFEST-01 | Phase 11 | Pending |
-| REG-01 | Phase 11 | Pending |
+| RENDER-01 | Phase 11 | Complete |
+| TEST-01 | Phase 11 | Complete |
+| TEST-02 | Phase 11 | Complete |
+| RULE-01 | Phase 11 | Complete |
+| MANIFEST-01 | Phase 11 | Complete |
+| REG-01 | Phase 11 | Complete |

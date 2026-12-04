@@ -3,19 +3,18 @@ gsd_state_version: "1.0"
 milestone: v0.10
 milestone_name: Render Seam, Rules and Generated Tests
 current_phase: 11
-current_phase_name: Render Seam, Rules and Generated Tests
-status: verifying
-stopped_at: Phase 11 verification passed; end-of-phase UAT confirmation is pending
-last_updated: "2026-12-04T01:45:12Z"
+status: completed
+stopped_at: Phase 11 complete — all phases complete
+last_updated: "2026-12-04T02:02:39.390Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 11 local and Playwright evidence verified; awaiting the end-of-phase UAT response
-state_head: 5258b06
+last_activity_desc: Phase 11 complete
+state_head: f2e91a5da34f50c4f3754d09494d411d0fbefc82
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 5
   completed_plans: 5
-  percent: 0
+  percent: 100
 ---
 
 # Project State
@@ -49,18 +48,18 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-03), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: 11 (Render Seam, Rules and Generated Tests) — VERIFYING
-Plan: 5 of 5
-Status: All five plans, local gates, browser check, security review, and phase verification pass; end-of-phase UAT confirmation is pending
-Last activity: 2026-12-03 — Playwright verified both Canvas states and phase verification passed
+Phase: 11
+Plan: Not started
+Status: Phase 11 is complete; exact-head hosted CI and merge remain before v0.10 closeout
+Last activity: 2026-12-03 — owner UAT passed 16/16 and Phase 11 transition completed
 
 
 ## Active Handoff
 
-- Checkout: `/Users/jon/projects/fablebook`, branch `gsd/phase-11-render-seam-rules-and-generated-tests`, current head `5258b06`; the reviewed implementation is `eac66e4` and later commits record browser evidence and handoff state. The approved plan history is retained, including Phase 10 prerequisite merge `32fc982`.
+- Checkout: `/Users/jon/projects/fablebook`, branch `gsd/phase-11-render-seam-rules-and-generated-tests`, phase-transition bookkeeping started from `f2e91a5`; the reviewed implementation is `eac66e4` and later commits record browser evidence and UAT. The approved plan history is retained, including Phase 10 prerequisite merge `32fc982`.
 - Delivered prerequisite: The `story-model@v0.9:10` edge selects the merged v0.9 Phase 10 receipt. PR #116 fixed source-version matching and merged after its hosted checks passed.
-- Current milestone: v0.10, Phase 11, **Render Seam, Rules and Generated Tests**. All five reviewed plans are implemented and summarized. Local core/floor suites, production boundary, clean code review, security review, validation audit, and phase verification pass. Playwright inspected both authored Scenario states inside the actual Canvas iframe; the task host is stopped and port 44130 is closed. [Owner selection](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md) · [Phase plans](phases/11-render-seam-rules-and-generated-tests/)
-- Next: Owner responds to the single end-of-phase UAT summary. All 15 structured deliverables are auto-covered by passing evidence; the UAT workflow asks the owner to confirm the expected outcome or report a discrepancy. After that response, Codex completes the phase transition and proceeds through the ship gate: push the reviewed branch, open/update the PR, obtain exact-head hosted checks, resolve any review findings, and merge only after required checks pass. No session restart or browser restoration is needed.
+- Current milestone: v0.10, Phase 11, **Render Seam, Rules and Generated Tests**. All five reviewed plans and six scoped requirements are complete. Local core/floor suites, production boundary, code review, security review, validation audit, phase verification, and owner UAT (16/16) pass. Playwright inspected both authored Scenario states inside the actual Canvas iframe; the task host is stopped and port 44130 is closed. [Owner selection](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md) · [Phase plans](phases/11-render-seam-rules-and-generated-tests/)
+- Next: Codex completes the ship gate: commit the canonical phase transition and handoff, push the reviewed branch, open/update its PR, obtain exact-head hosted checks, resolve any review findings, and merge only after required checks pass. Then append the immutable delivery receipt and run the bounded v0.10 milestone audit/closeout. No owner action is needed for these already-authorized steps.
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
@@ -188,9 +187,9 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Reached:** Plan 11-05 browser check and phase verification pass; waiting for owner UAT confirmation before phase transition and shipping.
-**Last session:** 2026-12-04T01:45:12Z
-**Stopped at:** End-of-phase UAT summary; owner response is the next action.
+**Reached:** Phase 11 verification and owner UAT passed; canonical phase transition completed. Exact-head hosted CI, merge, delivery receipt, and milestone closeout remain.
+**Last session:** 2026-12-04T02:06:34Z
+**Stopped at:** Preparing the reviewed Phase 11 branch for the hosted ship gate; Codex continues.
 **Resume file:** None
 
 Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.

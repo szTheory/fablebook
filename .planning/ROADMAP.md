@@ -21,7 +21,7 @@ Phase 11 activates legacy Phase 4 as `story-model:11`. Its prerequisite `story-m
 
 ## Phases
 
-- [ ] **Phase 11: Render Seam, Rules and Generated Tests** - Developers can render, check, and export evidence for the same compiled Scenario through the Canvas, generated tests, and local Manifest.
+- [x] **Phase 11: Render Seam, Rules and Generated Tests** - Developers can render, check, and export evidence for the same compiled Scenario through the Canvas, generated tests, and local Manifest. (completed 2026-12-03)
 
 <details>
 <summary>✅ v0.8 Fixed Logistify Scenario Bundle (Phase 9) — COMPLETE 2026-12-01</summary>
@@ -82,7 +82,7 @@ Phase 11 activates legacy Phase 4 as `story-model:11`. Its prerequisite `story-m
 - [x] 11-04-PLAN.md
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 11-05-PLAN.md
+- [x] 11-05-PLAN.md
 
 **UI hint**: yes
 
@@ -92,4 +92,4 @@ Phase 11 activates legacy Phase 4 as `story-model:11`. Its prerequisite `story-m
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 11. Render Seam, Rules and Generated Tests | 4/5 | In Progress | — |
+| 11. Render Seam, Rules and Generated Tests | 5/5 | Complete    | 2026-12-03 |
