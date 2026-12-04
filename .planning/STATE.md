@@ -2,11 +2,15 @@
 gsd_state_version: "1.0"
 milestone: v0.11
 milestone_name: Controls and URL State
+current_phase_name: global Phase 12
 status: planning
-last_updated: "2026-12-04T13:58:38.807Z"
+stopped_at: Phase 12 context gathered
+last_updated: "2026-12-04T15:26:26.441Z"
 last_activity: 2026-12-04
+last_activity_desc: owner completed the three selected Phase 12 behavior areas
+state_head: 31491839aeb6dda55704d6c8d7b2410895d68d5b
 progress:
-  total_phases: 0
+  total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -41,22 +45,22 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-04), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.11 Controls and URL State is approved. Phase 12 discussion is ready to start; no phase context, plan or implementation has been recorded.
+**Current focus:** v0.11 Controls and URL State is approved. Phase 12 discussion and context are complete. The next step is to create and review the Phase 12 implementation plan; implementation has not started.
 
 ## Current Position
 
-Phase: Not started (gathering implementation context)
+Phase: Context gathered (global Phase 12)
 Plan: —
-Status: Milestone approved; phase discussion ready
-Last activity: 2026-12-04 — owner approved the v0.11 Phase 12 roadmap
+Status: Ready for planning
+Last activity: 2026-12-04 — Phase 12 context and discussion log committed
 
 
 ## Active Handoff
 
-- Checkout: `~/projects/fablebook` on canonical `main`, synchronized with `origin/main` at `d87fd5b1769fa1b4fb672cab9fd3e3a73f8b4208`. v0.10 closeout PR #118 and final receipt PR #119 are merged. Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
+- Checkout: `~/projects/fablebook` on canonical `main` at `3149183`, four authorized planning commits ahead of `origin/main` at `d87fd5b`. Phase 12 context and discussion decisions are committed; no implementation changes have started. v0.10 closeout PR #118 and final receipt PR #119 are merged. Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
 - Delivered prerequisite: `story-model@v0.9:10` selects the merged Phase 10 delivery. PR #116 fixed source-version matching and passed hosted CI before merge.
 - Delivered milestone: v0.10 Phase 11, **Render Seam, Rules and Generated Tests**, completed all five reviewed plans and six requirements. Verification passed 29/29 truths, Nyquist is compliant, owner UAT passed 16/16, code and security reviews are clear, and Playwright inspected both authored Scenario states inside the real Canvas iframe. The scoped audit has 6/6 requirements, 1/1 phase, 6/6 wired paths, 4/4 flows, and zero blockers; nine older acknowledgements are carried forward. PR #117 exact-head CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305) passed and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`; full CI on that exact main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). Archive PR #118 reviewed head `3b5f0093ffa4346bc7b92e9113701442d25e5f41` passed exact-head CI [47258759428](https://github.com/szTheory/fablebook/actions/runs/47258759428) after a targeted floor-job rerun within the existing 15-minute limit, then merged as `d4b5487e6315f81eef614db7989d6605366d75f6`; merged-main CI [47262430599](https://github.com/szTheory/fablebook/actions/runs/47262430599) passed. [Closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [delivery registry](references/PHASE-DELIVERIES.json)
-- Current position: v0.10 is fully delivered and archived. The annotated `v0.10` tag points to `d4b5487e6315f81eef614db7989d6605366d75f6` locally and was not pushed. No package release or deployment occurred. The owner selected and approved Controls and URL State for v0.11, activating `controls-bundle:12` after delivered `story-model:11`. CTRL-01, CTRL-03, CTRL-06 and SEC-01 are the four scoped requirements. The Phase 12 roadmap is approved and discussion is the next workflow step. See [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md), [selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md), and [milestone-start research](research/2026-12-03-next-milestone-recommendation.md).
+- Current position: v0.10 is fully delivered and archived. The annotated `v0.10` tag points to `d4b5487e6315f81eef614db7989d6605366d75f6` locally and was not pushed. No package release or deployment occurred. The owner selected and approved Controls and URL State for v0.11, activating `controls-bundle:12` after delivered `story-model:11`. CTRL-01, CTRL-03, CTRL-06 and SEC-01 are the four scoped requirements. Phase 12 context and discussion log are committed in `3149183`. The decisions cover live URL/Canvas updates with grouped typing history, Restore scenario history, visible invalid typed values while preserving the last valid view, and atomic rejection of malformed or oversized `o` with the base Scenario left visible. No plan or implementation exists yet. See [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md), [selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md), [phase context](phases/12-controls-and-url-state/12-CONTEXT.md), and [discussion log](phases/12-controls-and-url-state/12-DISCUSSION-LOG.md).
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
@@ -185,9 +189,9 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 11 verification and owner UAT passed; PR #117 opened. Hosted run 47250021544 passed core, floor, and security but failed Dialyzer. The unreachable-branch fix passed local focused tests and Dialyzer; corrected exact-head hosted CI, merge, delivery receipt, and milestone closeout remain.
-**Last session:** 2026-12-04T02:26:14Z
-**Stopped at:** Committing and pushing the verified Dialyzer correction; Codex continues.
-**Resume file:** None
+**Last session:** 2026-12-04T15:26:26.425Z
+**Stopped at:** Phase 12 context gathered
+**Resume file:** .planning/phases/12-controls-and-url-state/12-CONTEXT.md
 
 Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
 
@@ -238,5 +242,5 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-- The owner approved v0.11 Controls and URL State. Start discussion with `$gsd-discuss-phase 12`; after its context is captured, plan with `$gsd-plan-phase 12`. Do not begin implementation until the phase plan is complete and reviewed under its normal gates.
+- Phase 12 discussion is complete. Continue with `$gsd-plan-phase 12` to research, create, and review the executable plan. Begin implementation only after the plan passes its normal review gates.
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01/SEC-04 Pending until verified, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.

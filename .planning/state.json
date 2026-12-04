@@ -10,9 +10,9 @@
     }
   ],
   "next": {
-    "command": "$gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "$gsd-progress --next",
+    "label": "Advance to the next step (plan phase 1)",
+    "reason": "Phase ? of 1 — needs a plan"
   },
-  "updated_at": "2026-12-04T14:41:51.068Z"
+  "updated_at": "2026-12-04T15:27:25.244Z"
 }
