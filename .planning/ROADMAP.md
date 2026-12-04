@@ -4,11 +4,11 @@
 
 **Milestone key:** controls-bundle
 
-The owner approved the selected v0.11 scope on 2026-12-04. Phase 12 clarifies implementation decisions before planning.
+The owner approved the selected v0.11 scope on 2026-12-04. Phase 12's context, research, UI contract, and four reviewed plans are ready for execution.
 
 ## Milestones
 
-- ◐ **v0.11 Controls and URL State** — selected and approved on 2026-12-04; Phase 12 discussion is next. Scope: typed Scenario controls, URL state round-tripping, safe Draft text and SEC-01 proof. [Selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md) · [requirements](REQUIREMENTS.md)
+- ◐ **v0.11 Controls and URL State** — selected and approved on 2026-12-04; Phase 12 plans are reviewed and ready to execute. Scope: typed Scenario controls, URL state round-tripping, safe Draft text and SEC-01 proof. [Selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md) · [requirements](REQUIREMENTS.md)
 - ✅ **v0.10 Render Seam, Rules and Generated Tests** — one bounded phase, shipped 2026-12-04. [Closeout](milestones/v0.10-CLOSEOUT.md) · [archive](milestones/v0.10-ROADMAP.md) · [requirements](milestones/v0.10-REQUIREMENTS.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md)
 - ✅ **v0.9 Story Model and Catalog** — Phase 10, completed 2026-12-03. [Closeout](milestones/v0.9-CLOSEOUT.md) · [archive](milestones/v0.9-ROADMAP.md) · [requirements](milestones/v0.9-REQUIREMENTS.md) · [audit](milestones/v0.9-MILESTONE-AUDIT.md)
 - ✅ **v0.8 Fixed Logistify Scenario Bundle** — Phase 9, completed 2026-12-01. [Closeout](milestones/v0.8-CLOSEOUT.md) · [archive](milestones/v0.8-ROADMAP.md) · [requirements](milestones/v0.8-REQUIREMENTS.md) · [audit](milestones/v0.8-MILESTONE-AUDIT.md)
@@ -22,7 +22,7 @@ The owner approved the selected v0.11 scope on 2026-12-04. Phase 12 clarifies im
 
 ## Current Direction
 
-The owner approved v0.11 Controls and URL State. The Phase 12 roadmap below is canonical; discussion will clarify implementation decisions before planning. The wider product sequence remains directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
+The owner approved v0.11 Controls and URL State. Phase 12 context, research, UI contract and plans are complete; execute the four reviewed waves below. The wider product sequence remains directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
 
 ## Phases
 
@@ -48,6 +48,19 @@ Legacy Phase 5, activated as `controls-bundle:12` for v0.11 after the delivered 
 **Dependencies:** Delivered v0.10 Phase 11 (`story-model:11`).
 
 **Plan estimate:** 4 plans.
+
+**Plans**: 4 reviewed plans / 9 tasks across 4 waves.
+**Wave 1**
+- [ ] 12-01-PLAN.md — Typed Cast and Inspector controls
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 12-02-PLAN.md — Canonical URL state and history
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 12-03-PLAN.md — Safe Draft Scenario copy
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 12-04-PLAN.md — SEC-01 security proofs and mutation floors
 
 **Out of scope:** Thin Bundle and SEC-04, general Journey authoring, adopter dogfood, applied brand canon, arbitrary code input, persistence, external writes, publication, release, deployment, and closure of the wider guard aggregate.
 

@@ -250,14 +250,31 @@ The keys are exactly: “`o`, `vw`, `frame`, `scheme`, `theme`, `direction`, `di
 | A2 | Cap should be enforced on both raw encoded and decoded payload; exact 2 KiB accounting is not specified. | Pitfalls | Boundary tests could differ from intended byte definition. |
 | A3 | Typing burst needs an explicit idle/blur boundary. | History | Incorrect grouping merges separate edits or creates too many Back steps. |
 | A4 | Float parsing needs full-consumption and finite/range rules. | Cast | Malformed or non-finite values may enter state. |
-| A5 | No runtime package addition is needed. | Stack | If Muex is unavailable in target lane, resolve package gate before adding it. |
-| A6 | Authentication/session/access/cryptography do not change in scope. | Security | New behavior could change applicable ASVS areas. |
+| A5 | Authentication/session/access/cryptography do not change in scope. | Security | New behavior could change applicable ASVS areas. |
 
 ## Open Questions
 
 1. **What is the canonical `o` grammar and size accounting?** UX research says “encoded overrides” and ≤2 KiB, but does not define raw/decoded accounting or duplicate behavior. Recommendation: deterministic bounded string-key encoding, reject duplicates/unknown names, validate all items before commit. [CITED: `docs/research/UX-DESIGN.md:177-193`; recommendation ASSUMED]
 2. **What ends a rapid typing burst?** D-02 does not state idle or blur policy. Recommendation: start with the existing debounce cadence and explicitly verify blur/idle plus a later edit. [VERIFIED: CONTEXT D-02; CITED: https://phoenix-live-view.hexdocs.pm/bindings.html]
-3. **Are StreamData and Muex available in the target CI lane?** ADR 0014 requires their behavior, but this research did not run dependency probes or tests. Recommendation: check target lanes during planning and run package legitimacy checks before adding any dependency. [CITED: ADR 0014; environment availability not verified]
+
+## Package Legitimacy Audit
+
+**Audit date:** 2026-12-04. Muex is the existing ADR-approved mutation-testing tool; this audit verifies the current Hex release and the repository's test-lane fit. No package was installed and no tests or mutation runs were executed.
+
+| Package | Registry | Age | Downloads | Source Repo | Verdict | Disposition |
+|---------|----------|-----|-----------|-------------|---------|-------------|
+| `muex` 0.13.1 | Hex | About 10 months since 0.1.0 was published on 2026-01-18 | 3,549 in the previous week; 38,238 total at the audit snapshot | [Oeditus/muex](https://github.com/Oeditus/muex) | `[CITED: official Hex metadata and Hex-linked upstream; no automated Hex verdict]` | Suitable to plan as the exact-pinned test-only dependency `{:muex, "== 0.13.1", only: :test, runtime: false}` under ADR 0018. |
+
+The official [Hex package metadata](https://hex.pm/api/packages/muex) links the package to `Oeditus/muex`, lists MIT, reports 0.13.1 published on 2026-11-09, and shows 38,238 total downloads including 3,549 in the previous week at the audit snapshot. The [0.13.1 release metadata](https://hex.pm/api/packages/muex/releases/0.13.1) declares Elixir `~> 1.14` and one required dependency, Jason `~> 1.4`; the [Hex activity log](https://hex.pm/packages/muex/audit-logs) records the first 0.1.0 release on 2026-01-18. The upstream repository is MIT-licensed, not archived, and was pushed on 2026-11-09 ([repository](https://github.com/Oeditus/muex), [latest commit](https://github.com/Oeditus/muex/commit/1d04088dfa7859b11bf95a9e6bc42f43d1806bf6)). These sources establish package identity, current version, license and recent maintenance; they do not claim an independent security audit.
+
+The GSD `package-legitimacy` seam accepts only npm, PyPI and crates, so it cannot return an automated Hex verdict. The attempted `--ecosystem hex` check rejected Hex as unsupported. A crates lookup is not relevant to a Hex package and is not used as evidence. This audit therefore records cited primary-source evidence rather than presenting an automated `OK`.
+
+The exact pin is compatible with the accepted dependency policy: ADR 0018 allows Muex exactly pinned in test, and its Jason requirement remains a test-only transitive dependency when Muex is declared `only: :test, runtime: false`; it does not justify a direct Jason dependency or any production/runtime dependency. Muex's [official usage guide](https://muex.hexdocs.pm/usage.html) documents the `mix muex` task, scoped file selection, JSON reports and `--fail-at` threshold. The project-owned `test/mutation_floor.exs` and invocation still need to be added; Muex does not supply that project-specific floor contract.
+
+**Target CI fit and Q3 resolution:** The checked-in core lane in `.github/workflows/ci.yml` uses `MIX_ENV=test`; `.github/actions/setup/action.yml` restores dependencies and runs `mix deps.get --check-locked`; the core lane then runs `mix ci`. The floor lane sets `FABLEBOOK_FLOOR=1`, installs the floor lock in test environment, and runs ExUnit. These workflows can resolve a `:test` dependency and run a mutation task once explicitly wired, but they currently contain no Muex invocation and no mutation-floor file. StreamData is already present in the project lock; its availability was not re-probed here. The package is suitable to plan at exact pin 0.13.1, while actual dependency resolution, mutation scoring and hosted CI evidence remain execution checks.
+
+**Packages removed due to [SLOP] verdict:** none.
+**Packages flagged as suspicious [SUS]:** none returned; the automated seam has no Hex support, so it provides no Hex classification.
 
 ## Sources
 
@@ -276,6 +293,7 @@ The keys are exactly: “`o`, `vw`, `frame`, `scheme`, `theme`, `direction`, `di
 - [Elixir URI](https://hexdocs.pm/elixir/URI.html), [Integer](https://hexdocs.pm/elixir/Integer.html), [Kernel.inspect](https://hexdocs.pm/elixir/Kernel.html#inspect/2), [Inspect](https://hexdocs.pm/elixir/Inspect.html) — codecs, strict parsing, Inspect limits.
 - [Phoenix Components/HEEx](https://hexdocs.pm/phoenix/components.html) — escaping.
 - `docs/research/UX-DESIGN.md` — canonical URL key values and clipboard feedback.
+- [Hex Muex 0.13.1 package metadata](https://hex.pm/api/packages/muex), [release metadata](https://hex.pm/api/packages/muex/releases/0.13.1), [official usage guide](https://muex.hexdocs.pm/usage.html), and [linked upstream repository](https://github.com/Oeditus/muex) — current package identity, version, requirements, license and supported mutation-task options.
 
 ## Metadata
 
@@ -293,5 +311,6 @@ The keys are exactly: “`o`, `vw`, `frame`, `scheme`, `theme`, `direction`, `di
 |------------|-------------|-----------|---------|----------|
 | Elixir / Mix | Cast, URLState and ExUnit implementation | yes | Elixir 1.20.4 / Mix 1.20.4 (observed with version commands) | none needed for research |
 | Phoenix LiveView | URL patch and event path | locked in project files | 1.2.14 in `mix.lock` | use the existing project dependency |
+| Muex | ADR 0014 Cast/URLState mutation floors | suitable for `MIX_ENV=test` in the core/floor workflows; no dependency or invocation exists yet | exact pin 0.13.1 proposed | no fallback; the accepted phase criterion requires the floors |
 
 No application or test process was started. [Observed version-command output; `mix.lock:18`]

@@ -121,7 +121,7 @@ Show `Edited` in the existing outlined chip style whenever accepted overrides di
 
 ## UI Considerations
 
-The state probe classified E1 as `form`; E2 as `nav`, `interactive-control` and `static-content`; E3 as `interactive-control` and `static-content`; and E4 as `list-collection`, `nav`, `static-content` and `media`. The owner confirmed the Canvas `media` classification. All 21 applicable considerations are resolved or dismissed with a reason.
+The state probe classified E1 as `form`; E2 as `nav`, `interactive-control` and `static-content`; E3 as `interactive-control` and `static-content`; and E4 as `list-collection`, `nav`, `static-content` and `media`. The owner confirmed the Canvas `media` classification ([INT-20261204-05](../../intent/sources/2026-12-04-05-phase-12-canvas-media.md)). All 21 applicable considerations are resolved or dismissed with a reason.
 
 | Surface | State | Resolution |
 |---------|-------|------------|
