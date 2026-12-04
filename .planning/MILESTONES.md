@@ -12,6 +12,8 @@ Known verification overrides: 0 newly acknowledged, 9 carried forward from earli
 
 **Delivery:** Phase 11 shipped through PR #117, reviewed head `b4f108fc8b9a9c8eef251325a631d76fd5029790`, after exact-head hosted CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305), and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`. Full CI on the merged main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). The Phase 10 prerequisite binding was repaired through PR #116 before this phase.
 
+**Archive closeout:** PR #118 reviewed head `3b5f0093ffa4346bc7b92e9113701442d25e5f41` passed exact-head CI [47258759428](https://github.com/szTheory/fablebook/actions/runs/47258759428) after the cancelled floor job alone was rerun within the existing 15-minute limit, then merged as `d4b5487e6315f81eef614db7989d6605366d75f6`. Post-merge main CI [47262430599](https://github.com/szTheory/fablebook/actions/runs/47262430599) passed. The annotated `v0.10` tag points to that merge locally and was not pushed. Release-please's publish job was skipped; its existing PR #21 was left untouched. See the [closeout receipt](milestones/v0.10-CLOSEOUT.md).
+
 **Key accomplishments:**
 - Compiled Scenarios now render through one Canvas and detached path, with typed evidence boundaries and stable content comparison.
 - Compiled declaration evidence now feeds bounded rules whose strictness and Waivers cannot hide missing render proof.

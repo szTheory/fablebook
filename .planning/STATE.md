@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 milestone: v0.10
 milestone_name: Render Seam, Rules and Generated Tests
 status: complete
-stopped_at: milestone closeout
-last_updated: "2026-12-04T03:15:00Z"
+stopped_at: milestone closeout complete
+last_updated: "2026-12-04T04:07:03Z"
 last_activity: 2026-12-04
-last_activity_desc: v0.10 delivery verified, archived, and entering final closeout review
-state_head: 1b4386219d4639b983770eac4851b27afa6fa31a
+last_activity_desc: v0.10 closeout PR #118 merged, main CI passed, and the local milestone tag was created
+state_head: d4b5487e6315f81eef614db7989d6605366d75f6
 progress:
   total_phases: 1
   completed_phases: 1
@@ -22,6 +22,7 @@ current_phase: null
 ## Project Reference
 
 See [PROJECT.md](PROJECT.md) (updated 2026-12-04), [ROADMAP.md](ROADMAP.md), the
+[v0.10 closeout](milestones/v0.10-CLOSEOUT.md), [v0.10 audit](milestones/v0.10-MILESTONE-AUDIT.md),
 [v0.9 closeout](milestones/v0.9-CLOSEOUT.md),
 [v0.9 audit](milestones/v0.9-MILESTONE-AUDIT.md),
 [v0.8 closeout](milestones/v0.8-CLOSEOUT.md),
@@ -55,10 +56,10 @@ Last activity: 2026-12-04 — Delivery, archive, and closeout evidence reconcile
 
 ## Active Handoff
 
-- Checkout: `/Users/jon/projects/fablebook`, branch `gsd/v0.10-milestone-closeout-20261204`, based on canonical `main` at `1b4386219d4639b983770eac4851b27afa6fa31a`. The closeout docs are being prepared for the authorized archive PR; Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
+- Checkout: `/Users/jon/projects/fablebook`; canonical `main` contains closeout PR #118 at `d4b5487e6315f81eef614db7989d6605366d75f6`. This final receipt is recorded on branch `gsd/v0.10-final-closeout-receipt-20261204`. Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
 - Delivered prerequisite: `story-model@v0.9:10` selects the merged Phase 10 delivery. PR #116 fixed source-version matching and passed hosted CI before merge.
-- Delivered milestone: v0.10 Phase 11, **Render Seam, Rules and Generated Tests**, completed all five reviewed plans and six requirements. Verification passed 29/29 truths, Nyquist is compliant, owner UAT passed 16/16, code and security reviews are clear, and Playwright inspected both authored Scenario states inside the real Canvas iframe. The scoped audit has 6/6 requirements, 1/1 phase, 6/6 wired paths, 4/4 flows, and zero blockers; nine older acknowledgements are carried forward. PR #117 exact-head CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305) passed and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`; full CI on that exact main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). [Audit](milestones/v0.10-MILESTONE-AUDIT.md) · [delivery registry](references/PHASE-DELIVERIES.json)
-- Next: Codex completes the closeout PR, waits for its required hosted checks, merges the reviewed head, reconciles local `main`, and creates the configured local-only v0.10 tag. No tag push, release, deployment, or next milestone is authorized. After closeout, the owner selects any future bounded scope; no owner action is needed while this authorized closeout proceeds.
+- Delivered milestone: v0.10 Phase 11, **Render Seam, Rules and Generated Tests**, completed all five reviewed plans and six requirements. Verification passed 29/29 truths, Nyquist is compliant, owner UAT passed 16/16, code and security reviews are clear, and Playwright inspected both authored Scenario states inside the real Canvas iframe. The scoped audit has 6/6 requirements, 1/1 phase, 6/6 wired paths, 4/4 flows, and zero blockers; nine older acknowledgements are carried forward. PR #117 exact-head CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305) passed and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`; full CI on that exact main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). Archive PR #118 reviewed head `3b5f0093ffa4346bc7b92e9113701442d25e5f41` passed exact-head CI [47258759428](https://github.com/szTheory/fablebook/actions/runs/47258759428) after a targeted floor-job rerun within the existing 15-minute limit, then merged as `d4b5487e6315f81eef614db7989d6605366d75f6`; merged-main CI [47262430599](https://github.com/szTheory/fablebook/actions/runs/47262430599) passed. [Closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [delivery registry](references/PHASE-DELIVERIES.json)
+- Current position: v0.10 is fully delivered and archived. The annotated `v0.10` tag points to `d4b5487e6315f81eef614db7989d6605366d75f6` locally and was not pushed. No package release or deployment occurred, and no next milestone is selected. Next actor: the owner selects any future bounded scope after its typed prerequisites pass; no owner action is needed now.
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
