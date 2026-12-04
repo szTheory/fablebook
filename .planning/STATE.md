@@ -4,11 +4,11 @@ milestone: v0.10
 milestone_name: Render Seam, Rules and Generated Tests
 current_phase: 11
 status: completed
-stopped_at: Phase 11 complete — all phases complete
-last_updated: "2026-12-04T02:02:39.390Z"
+stopped_at: Phase 11 complete — PR #117 exact-head hosted checks in progress
+last_updated: "2026-12-04T02:13:10Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 11 complete
-state_head: f2e91a5da34f50c4f3754d09494d411d0fbefc82
+last_activity_desc: Phase 11 PR #117 opened; exact-head hosted CI run 47249762316 is in progress
+state_head: 2b1b8a17c695fd1bbb85587a6034128bab685d18
 progress:
   total_phases: 1
   completed_phases: 1
@@ -50,16 +50,16 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-03), [ROADMAP.md](ROADMAP.md), the
 
 Phase: 11
 Plan: Not started
-Status: Phase 11 is complete; exact-head hosted CI and merge remain before v0.10 closeout
-Last activity: 2026-12-03 — owner UAT passed 16/16 and Phase 11 transition completed
+Status: Phase 11 is complete; PR #117 is open and exact-head hosted CI is in progress before v0.10 closeout
+Last activity: 2026-12-03 — owner UAT passed 16/16, Phase 11 transitioned, PR #117 opened
 
 
 ## Active Handoff
 
-- Checkout: `/Users/jon/projects/fablebook`, branch `gsd/phase-11-render-seam-rules-and-generated-tests`, phase-transition bookkeeping started from `f2e91a5`; the reviewed implementation is `eac66e4` and later commits record browser evidence and UAT. The approved plan history is retained, including Phase 10 prerequisite merge `32fc982`.
+- Checkout: `/Users/jon/projects/fablebook`, branch `gsd/phase-11-render-seam-rules-and-generated-tests`, PR #117 reviewed head `2b1b8a17c695fd1bbb85587a6034128bab685d18`; the reviewed implementation is `eac66e4` and later commits record browser evidence, UAT, and the phase handoff. The approved plan history is retained, including Phase 10 prerequisite merge `32fc982`.
 - Delivered prerequisite: The `story-model@v0.9:10` edge selects the merged v0.9 Phase 10 receipt. PR #116 fixed source-version matching and merged after its hosted checks passed.
 - Current milestone: v0.10, Phase 11, **Render Seam, Rules and Generated Tests**. All five reviewed plans and six scoped requirements are complete. Local core/floor suites, production boundary, code review, security review, validation audit, phase verification, and owner UAT (16/16) pass. Playwright inspected both authored Scenario states inside the actual Canvas iframe; the task host is stopped and port 44130 is closed. [Owner selection](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md) · [Phase plans](phases/11-render-seam-rules-and-generated-tests/)
-- Next: Codex completes the ship gate: commit the canonical phase transition and handoff, push the reviewed branch, open/update its PR, obtain exact-head hosted checks, resolve any review findings, and merge only after required checks pass. Then append the immutable delivery receipt and run the bounded v0.10 milestone audit/closeout. No owner action is needed for these already-authorized steps.
+- Next: Codex tracks PR #117 hosted run 47249762316 on the reviewed head, resolves any failed check or review finding, and merges only after required checks pass. Then append the immutable delivery receipt and run the bounded v0.10 milestone audit/closeout. No owner action is needed for these already-authorized steps.
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
@@ -187,9 +187,9 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Reached:** Phase 11 verification and owner UAT passed; canonical phase transition completed. Exact-head hosted CI, merge, delivery receipt, and milestone closeout remain.
-**Last session:** 2026-12-04T02:06:34Z
-**Stopped at:** Preparing the reviewed Phase 11 branch for the hosted ship gate; Codex continues.
+**Reached:** Phase 11 verification and owner UAT passed; canonical phase transition completed, and PR #117 opened. Exact-head hosted CI run 47249762316 is in progress; merge, delivery receipt, and milestone closeout remain.
+**Last session:** 2026-12-04T02:13:10Z
+**Stopped at:** Tracking the required exact-head hosted checks; Codex continues.
 **Resume file:** None
 
 Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
