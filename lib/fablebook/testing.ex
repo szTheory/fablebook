@@ -26,7 +26,6 @@ defmodule Fablebook.Testing do
       else
         false -> {:error, missing_case_evidence()}
         {:error, %Error{} = error} -> {:error, error}
-        _ -> {:error, missing_case_evidence()}
       end
     else
       {:error, invalid_case_options()}
@@ -107,7 +106,6 @@ defmodule Fablebook.Testing do
       else
         false -> {:error, invalid_manifest_assertion_options()}
         {:error, %Error{} = error} -> {:error, error}
-        _ -> {:error, manifest_assertion_evidence_missing()}
       end
     else
       {:error, invalid_manifest_assertion_options()}

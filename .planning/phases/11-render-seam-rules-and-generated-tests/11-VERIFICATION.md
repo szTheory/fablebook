@@ -1,6 +1,6 @@
 ---
 phase: 11-render-seam-rules-and-generated-tests
-verified: 2026-12-04T01:41:02Z
+verified: 2026-12-04T02:25:22Z
 status: passed
 score: 29/29 roadmap and plan truths verified
 covered_files:
@@ -38,16 +38,23 @@ covered_files:
   - test/fablebook/render_test.exs
   - test/fablebook/rules_test.exs
   - test/fablebook/testing_test.exs
-covered_digest: "v4:sha256:2b736051bf1aa5a72ad7244107318fc83bfd6f80bca322d1eabe6ab07797f114"
+covered_digest: "v4:sha256:387a951d7696b6fe1244b0c37a783a346f0f63c66bdbd4b11edbd491a95d7d46"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: passed
+  previous_score: 29/29 truths verified
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 11: Render Seam, Rules and Generated Tests Verification Report
 
 **Phase Goal:** Developers can use compiled Scenarios as a shared input for the host Canvas, generated tests, strict rules, and deterministic Manifest output. Each consumer identifies the Scenario and exposes the limits of its evidence.
-**Verified:** 2026-12-04T01:41:02Z
+**Verified:** 2026-12-04T02:25:22Z
 **Status:** passed
+**Re-verification:** Yes — after the exact-head Dialyzer follow-up fix.
 
 ## Goal Achievement
 
@@ -59,7 +66,7 @@ overrides_applied: 0
 | 2 | Generated tests cover each resolved Scenario; isolated mounting and the independent component/endpoint fixture exercise both forms and fail at the earliest invalid boundary. | VERIFIED | `testing.ex`, `scenario_live.ex`, and `scenario_fixture_test.exs` are wired through Rules and Render. Generated identity, negative boundaries, fixture mount, and both pinned host lanes passed (11-03 and 11-05 summaries). |
 | 3 | Stable rules check situations, declared inputs, authoritative citations, and visible placeholder copy; Draft and scoped Waivers remain observable, while unsupported or missing evidence stays non-passing. | VERIFIED | `rules.ex` and `rules_test.exs` cover strict, Draft, scoped Waiver, citation authority, hidden content, and non-passing evidence. Focused Rules suites passed on core and floor (11-02 and 11-05 summaries). |
 | 4 | Local Manifest output is deterministic and traceable, drift checks reject stale bytes, and the fixed Bundle matches the same Scenario identity/provenance and sanitized content while browser-only Bundle evidence stays not-run. | VERIFIED | The Manifest task and fixtures check stable bytes and provenance; Bundle integration tests verify test/Manifest/Bundle identity, source pins, sanitization, and drift. Focused Bundle suites passed 53 tests per lane. Browser-only Bundle evidence remains explicitly `not-run`. |
-| 5 | The Dispatcher Screen and five-step Journey retain their authored states and gaps; the real Canvas iframe works, production excludes operator/Story modules, and exact-head hosted CI remains a pre-merge delivery gate. | VERIFIED for local phase behavior | Existing Screen/Journey tests cover two states and three gaps. Playwright verified both real iframe states, assets, LiveView connections, and zero console errors; `bin/verify_operator_host_prod` passed. Hosted core, floor, security, Dialyzer, aggregate, and applicable canary receipts have not run yet and remain required before merge. |
+| 5 | The Dispatcher Screen and five-step Journey retain their authored states and gaps; the real Canvas iframe works, production excludes operator/Story modules, and exact-head hosted CI remains a pre-merge delivery gate. | VERIFIED for local phase behavior | Existing Screen/Journey tests cover two states and three gaps. Playwright verified both real iframe states, assets, LiveView connections, and zero console errors; `bin/verify_operator_host_prod` passed. Hosted run 47250021544 passed security but failed Dialyzer on two unreachable wildcard branches; those branches are removed, local Dialyzer passes, and a corrected exact-head hosted run remains required before merge. |
 
 **Score:** 29/29 truths verified (5 roadmap criteria and 24 plan must-haves). The exact-head hosted checks are tracked as the remaining shipping condition, not claimed as completed CI evidence.
 
@@ -119,8 +126,9 @@ overrides_applied: 0
 - Focused Rules suites passed on both lanes (11 tests each); focused host Bundle suites passed on both lanes (53 tests each).
 - `bin/verify_operator_host_prod`, formatting, strict Credo, and `git diff --check` passed. Code review is clean with no findings; the security report closes all 16 plan threat entries with no blocking open threats; validation audit found zero gaps.
 - Playwright loaded the actual same-origin Canvas iframe in `failed_shipment`, selected `bulk_reassignment`, and verified both selected contents, assets, LiveView connections, and zero console errors. Full observations are in `11-INNER-CANVAS.md`.
+- Re-verification after hosted run 47250021544: Dialyzer identified unreachable fallback branches in `testing.ex` lines 29 and 110. Removing those branches preserves the explicit false and typed-error results; existing rescue/catch paths remain. The focused Testing suite passes 7 tests, local Dialyzer reports zero errors, and formatting plus `git diff --check` pass. A fresh hosted run on the corrected PR head is still required.
 
-These local checks predate only planning/evidence commits; no implementation source or dependency changed after `eac66e4`. Hosted CI has not run and is not represented as passed.
+The phase-wide core/floor totals above are from implementation commit `eac66e4`; the targeted tests and Dialyzer result above include the follow-up fix. Hosted CI run 47250021544 is not a passing receipt, and no hosted result is claimed for the corrected head yet.
 
 ## Anti-Patterns Found
 

@@ -53,3 +53,10 @@ No open findings. The previous CSS delimiter finding and test-isolation warning 
 _Reviewed: 2026-12-04T00:37:33Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
+
+## Follow-up Review
+
+After exact-head CI identified two unreachable wildcard branches in `lib/fablebook/testing.ex`, I re-reviewed the two `with/else` clauses. The declared return contracts cover the remaining `false` and typed `%Error{}` branches; existing `rescue` and `catch` handling still turns unexpected failures into non-passing evidence. Removing the unreachable branches introduces no behavior or security regression. The focused Testing suite and local Dialyzer both pass. No new finding.
+
+_Follow-up reviewed: 2026-12-04T02:25:22Z_
+_Reviewer: Codex inline follow-up_
