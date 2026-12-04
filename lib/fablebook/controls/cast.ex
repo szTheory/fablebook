@@ -50,6 +50,20 @@ defmodule Fablebook.Controls.Cast do
   def cast(_controls, _name, _value), do: cast_error()
 
   @doc false
+  @spec decode_value([control()], binary(), binary()) ::
+          {:ok, %{name: atom(), value: term()}} | {:error, Error.t()}
+  def decode_value(controls, name, value) when is_binary(name) and is_binary(value) do
+    with {:ok, %{name: control_name, value: decoded}} <- cast(controls, name, value),
+         {:ok, ^value} <- encode_value(controls, control_name, decoded) do
+      {:ok, %{name: control_name, value: decoded}}
+    else
+      _ -> cast_error()
+    end
+  end
+
+  def decode_value(_controls, _name, _value), do: cast_error()
+
+  @doc false
   @spec encode_value([control()], atom(), term()) :: {:ok, binary()} | {:error, Error.t()}
   def encode_value(controls, name, value) when is_list(controls) and is_atom(name) do
     case Enum.find(controls, &(&1.name === name)) do
