@@ -48,7 +48,8 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-iframe:focus-visible {
+iframe:focus-visible,
+.scenario-copy-source:focus-visible {
   outline: 2px solid #17181c;
   outline-offset: 4px;
 }
@@ -919,6 +920,83 @@ a.component-name {
   color: #8d1d18;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.scenario-copy-panel {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #d9d6ce;
+  overflow-wrap: anywhere;
+}
+
+.scenario-copy-action {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #17181c;
+  border-radius: 4px;
+  background: #17181c;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.scenario-copy-action:disabled {
+  background: #f6f4ef;
+  color: #37393f;
+  cursor: not-allowed;
+}
+
+.scenario-copy-hint,
+.scenario-copy-success,
+.scenario-copy-failure p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.scenario-copy-hint,
+.scenario-copy-failure p {
+  color: #8d1d18;
+  font-weight: 600;
+}
+
+.scenario-copy-success {
+  color: #245c36;
+  font-weight: 600;
+}
+
+.scenario-copy-failure {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.scenario-copy-failure h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.scenario-copy-source {
+  width: 100%;
+  max-width: 100%;
+  max-height: 24rem;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid #d9d6ce;
+  background: #f6f4ef;
+  color: #17181c;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
 }
 
 .scenario-state-error {

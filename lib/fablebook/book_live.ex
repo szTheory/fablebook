@@ -5,7 +5,7 @@ defmodule Fablebook.BookLive do
   @unavailable "This screen is unavailable in this Book. Choose an available Scenario from the sidebar."
 
   alias Fablebook.{CatalogComponents, Error, Render, URLState}
-  alias Fablebook.Controls.Cast
+  alias Fablebook.Controls.{Cast, DraftScenario}
 
   @impl Phoenix.LiveView
   def mount(params, %{"book" => book} = session, socket) when is_atom(book) do
@@ -130,6 +130,50 @@ defmodule Fablebook.BookLive do
     {:noreply, assign(socket, :scenario_history_burst, nil)}
   end
 
+  def handle_event("copy_scenario", _params, socket) do
+    source = socket.assigns.scenario_copy_source
+
+    if is_binary(source) and map_size(socket.assigns.scenario_errors) == 0 and
+         is_nil(socket.assigns.scenario_copy_pending) do
+      {:noreply,
+       assign(socket,
+         scenario_copy_pending: source,
+         scenario_copy_status: nil,
+         scenario_copy_failure_source: nil
+       )}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("scenario_copy_result", %{"status" => "copied"}, socket) do
+    if is_binary(socket.assigns.scenario_copy_pending) do
+      {:noreply,
+       assign(socket,
+         scenario_copy_pending: nil,
+         scenario_copy_status: :copied,
+         scenario_copy_failure_source: nil
+       )}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("scenario_copy_result", %{"status" => "failed"}, socket) do
+    case socket.assigns.scenario_copy_pending do
+      source when is_binary(source) ->
+        {:noreply,
+         assign(socket,
+           scenario_copy_pending: nil,
+           scenario_copy_status: :failed,
+           scenario_copy_failure_source: source
+         )}
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
   def handle_event("restore_scenario", _params, socket) do
     clear_state =
       case socket.assigns.scenario_state_error do
@@ -173,6 +217,9 @@ defmodule Fablebook.BookLive do
          scenario_drafts: drafts,
          scenario_errors: errors,
          scenario_state_error: nil,
+         scenario_copy_pending: nil,
+         scenario_copy_status: nil,
+         scenario_copy_failure_source: nil,
          scenario_render_controls:
            render_controls(socket.assigns.scenario_controls, overrides, drafts)
        )}
@@ -190,7 +237,14 @@ defmodule Fablebook.BookLive do
             history_burst: history_burst
           }
 
-          socket = assign(socket, :scenario_pending_edit, pending_edit)
+          socket =
+            assign(socket,
+              scenario_pending_edit: pending_edit,
+              scenario_copy_pending: nil,
+              scenario_copy_status: nil,
+              scenario_copy_failure_source: nil
+            )
+
           {:noreply, push_patch(socket, to: uri, replace: replace?)}
 
         {:error, %Error{} = error} ->
@@ -211,6 +265,9 @@ defmodule Fablebook.BookLive do
      assign(socket,
        scenario_drafts: drafts,
        scenario_errors: errors,
+       scenario_copy_pending: nil,
+       scenario_copy_status: nil,
+       scenario_copy_failure_source: nil,
        scenario_render_controls:
          render_controls(controls, socket.assigns.scenario_overrides, drafts)
      )}
@@ -655,6 +712,52 @@ defmodule Fablebook.BookLive do
                 {error.message}
               </p>
             </form>
+            <section class="scenario-copy-panel" aria-label="Draft Scenario copy">
+              <button
+                id="scenario-copy-action"
+                class="scenario-copy-action"
+                type="button"
+                phx-click="copy_scenario"
+                phx-hook="FablebookCopyScenario"
+                data-copy-source={@scenario_copy_source}
+                disabled={
+                  !is_binary(@scenario_copy_source) || map_size(@scenario_errors) > 0 ||
+                    !is_nil(@scenario_copy_pending)
+                }
+                aria-busy={if(is_nil(@scenario_copy_pending), do: "false", else: "true")}
+                aria-describedby={
+                  if map_size(@scenario_errors) > 0, do: "scenario-copy-hint"
+                }
+              >
+                Copy as scenario
+              </button>
+              <p
+                :if={map_size(@scenario_errors) > 0}
+                id="scenario-copy-hint"
+                class="scenario-copy-hint"
+              >
+                Correct the invalid attr before copying the Scenario.
+              </p>
+              <p :if={@scenario_copy_status == :copied} class="scenario-copy-success" role="status">
+                Copied
+              </p>
+              <div
+                :if={@scenario_copy_status == :failed}
+                class="scenario-copy-failure"
+                aria-labelledby="scenario-copy-source-heading"
+              >
+                <p role="alert">
+                  Could not copy the Scenario text. Select and copy it from the displayed code.
+                </p>
+                <h3 id="scenario-copy-source-heading">Scenario source</h3>
+                <pre
+                  class="scenario-copy-source"
+                  role="region"
+                  aria-labelledby="scenario-copy-source-heading"
+                  tabindex="0"
+                ><code>{@scenario_copy_failure_source}</code></pre>
+              </div>
+            </section>
           </section>
         </section>
 
@@ -770,6 +873,10 @@ defmodule Fablebook.BookLive do
       scenario_drafts: %{},
       scenario_errors: %{},
       scenario_state_error: nil,
+      scenario_copy_source: nil,
+      scenario_copy_pending: nil,
+      scenario_copy_status: nil,
+      scenario_copy_failure_source: nil,
       scenario_pending_edit: nil,
       scenario_history_burst: nil,
       scenario_id: nil,
@@ -984,6 +1091,10 @@ defmodule Fablebook.BookLive do
         scenario_drafts: %{},
         scenario_errors: %{},
         scenario_state_error: nil,
+        scenario_copy_source: draft_scenario_source(entry, controls, %{}),
+        scenario_copy_pending: nil,
+        scenario_copy_status: nil,
+        scenario_copy_failure_source: nil,
         scenario_result: base_result,
         scenario_id: entry.id,
         unavailable: false,
@@ -1069,6 +1180,10 @@ defmodule Fablebook.BookLive do
       scenario_drafts: %{},
       scenario_errors: %{},
       scenario_state_error: nil,
+      scenario_copy_source: draft_scenario_source(selected_entry, controls, %{}),
+      scenario_copy_pending: nil,
+      scenario_copy_status: nil,
+      scenario_copy_failure_source: nil,
       scenario_result: base_result,
       book_view: nil,
       journey_overview: false,
@@ -1208,6 +1323,10 @@ defmodule Fablebook.BookLive do
       scenario_drafts: %{},
       scenario_errors: %{},
       scenario_state_error: nil,
+      scenario_copy_source: nil,
+      scenario_copy_pending: nil,
+      scenario_copy_status: nil,
+      scenario_copy_failure_source: nil,
       scenario_pending_edit: nil,
       scenario_history_burst: nil
     )
@@ -1236,6 +1355,11 @@ defmodule Fablebook.BookLive do
           scenario_drafts: drafts,
           scenario_errors: errors,
           scenario_state_error: nil,
+          scenario_copy_source:
+            draft_scenario_source(socket.assigns.selected_entry, controls, overrides),
+          scenario_copy_pending: nil,
+          scenario_copy_status: nil,
+          scenario_copy_failure_source: nil,
           scenario_render_controls: render_controls(controls, overrides, drafts),
           scenario_pending_edit: nil,
           scenario_history_burst: history_burst
@@ -1249,6 +1373,11 @@ defmodule Fablebook.BookLive do
           scenario_drafts: drafts,
           scenario_errors: errors,
           scenario_state_error: error,
+          scenario_copy_source:
+            draft_scenario_source(socket.assigns.selected_entry, controls, %{}),
+          scenario_copy_pending: nil,
+          scenario_copy_status: nil,
+          scenario_copy_failure_source: nil,
           scenario_render_controls: render_controls(controls, %{}, drafts),
           scenario_pending_edit: nil,
           scenario_history_burst: history_burst
@@ -1262,6 +1391,11 @@ defmodule Fablebook.BookLive do
           scenario_drafts: drafts,
           scenario_errors: errors,
           scenario_state_error: error,
+          scenario_copy_source:
+            draft_scenario_source(socket.assigns.selected_entry, controls, %{}),
+          scenario_copy_pending: nil,
+          scenario_copy_status: nil,
+          scenario_copy_failure_source: nil,
           scenario_render_controls: render_controls(controls, %{}, drafts),
           scenario_pending_edit: nil,
           scenario_history_burst: history_burst
@@ -1300,6 +1434,15 @@ defmodule Fablebook.BookLive do
       Map.put(control, :input_value, input_value)
     end)
   end
+
+  defp draft_scenario_source(%{title: title}, controls, overrides) do
+    case DraftScenario.generate(title, controls, overrides) do
+      {:ok, source} -> source
+      {:error, %Error{}} -> nil
+    end
+  end
+
+  defp draft_scenario_source(_entry, _controls, _overrides), do: nil
 
   defp input_mode(:integer), do: "numeric"
   defp input_mode(:float), do: "decimal"

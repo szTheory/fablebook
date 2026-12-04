@@ -228,6 +228,28 @@
         const screen = this.el.dataset.screen;
         announceCanvasState("ready", screen);
       }
+    },
+    FablebookCopyScenario: {
+      mounted() {
+        this.copyScenario = async () => {
+          try {
+            const source = this.el.dataset.copySource;
+            if (typeof source !== "string" || !window.navigator.clipboard?.writeText) {
+              throw new Error("Clipboard access is unavailable");
+            }
+
+            await window.navigator.clipboard.writeText(source);
+            this.pushEvent("scenario_copy_result", { status: "copied" });
+          } catch (_error) {
+            this.pushEvent("scenario_copy_result", { status: "failed" });
+          }
+        };
+
+        this.el.addEventListener("click", this.copyScenario);
+      },
+      destroyed() {
+        this.el.removeEventListener("click", this.copyScenario);
+      }
     }
   };
 
