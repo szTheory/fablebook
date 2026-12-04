@@ -859,10 +859,10 @@ a.component-name {
 }
 
 .scenario-edited {
-  padding: 2px 8px;
+  padding: 4px 8px;
   border: 1px solid #17181c;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -883,7 +883,7 @@ a.component-name {
 .scenario-control-form {
   display: grid;
   min-width: 0;
-  gap: 6px;
+  gap: 4px;
   margin: 0 0 16px;
 }
 

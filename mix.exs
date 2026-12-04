@@ -48,6 +48,8 @@ defmodule Fablebook.MixProject do
       {:nimble_options, "~> 1.1"},
       {:ex_doc, "~> 0.40", only: [:dev, :test], runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:stream_data, "~> 1.4", only: :test, runtime: false},
+      {:muex, "== 0.13.1", only: :test, runtime: false},
       {:dialyxir, "~> 1.4", only: :dev, runtime: false}
     ]
   end

@@ -96,11 +96,13 @@ defmodule Fablebook.URLState do
   def encode_view_state(view, choices \\ %{})
 
   def encode_view_state(view, choices) when is_map(view) and is_map(choices) do
-    with {:ok, view} <- validate_view_state(view, choices) do
-      pairs = Enum.sort_by(view, fn {key, _value} -> key end)
-      {:ok, if(pairs == [], do: nil, else: URI.encode_query(pairs))}
-    else
-      _ -> view_error()
+    case validate_view_state(view, choices) do
+      {:ok, validated_view} ->
+        pairs = Enum.sort_by(validated_view, fn {key, _value} -> key end)
+        {:ok, if(pairs == [], do: nil, else: URI.encode_query(pairs))}
+
+      _ ->
+        view_error()
     end
   rescue
     _ -> view_error()
@@ -114,19 +116,7 @@ defmodule Fablebook.URLState do
     with %URI{query: query} <- URI.parse(uri),
          {:ok, raw_value} <- raw_override(query),
          :ok <- bounded_raw_value(raw_value) do
-      case raw_value do
-        nil ->
-          {:ok, %{}}
-
-        raw ->
-          with true <- valid_percent_encoding?(raw),
-               payload <- URI.decode_www_form(raw),
-               true <- String.valid?(payload) and byte_size(payload) <= @max_overrides_bytes do
-            decode_overrides(payload, controls)
-          else
-            _ -> override_error()
-          end
-      end
+      decode_raw_override(raw_value, controls)
     else
       _ -> override_error()
     end
@@ -135,6 +125,20 @@ defmodule Fablebook.URLState do
   end
 
   def decode_overrides_from_uri(_uri, _controls), do: override_error()
+
+  defp decode_raw_override(nil, _controls), do: {:ok, %{}}
+
+  defp decode_raw_override(raw, controls) do
+    with true <- valid_percent_encoding?(raw),
+         payload <- URI.decode_www_form(raw),
+         true <- String.valid?(payload) and byte_size(payload) <= @max_overrides_bytes do
+      decode_overrides(payload, controls)
+    else
+      _ -> override_error()
+    end
+  rescue
+    _ -> override_error()
+  end
 
   @doc false
   @spec clear_overrides(binary()) :: {:ok, binary()} | {:error, Error.t()}
@@ -154,9 +158,8 @@ defmodule Fablebook.URLState do
   @spec patch(binary(), map(), [map()] | nil) :: {:ok, binary()} | {:error, Error.t()}
   def patch(uri, overrides, controls)
       when is_binary(uri) and is_map(overrides) and (is_list(controls) or is_nil(controls)) do
-    with {:ok, %{view: view}} <- decode_view_state(uri) do
-      patch_state(uri, view, overrides, controls)
-    else
+    case decode_view_state(uri) do
+      {:ok, %{view: view}} -> patch_state(uri, view, overrides, controls)
       _ -> override_error()
     end
   end
@@ -201,17 +204,15 @@ defmodule Fablebook.URLState do
   @doc false
   def without_state?(query, expected) do
     expected_params = decode_expected_query(expected)
+    expected_query = canonical_query(expected_params)
+
+    route_pairs = query |> query_pairs() |> Enum.reject(&state_pair?/1)
 
     params =
-      query
-      |> query_pairs()
-      |> Enum.reject(&state_pair?/1)
-      |> case do
-        [] -> {:ok, %{}}
-        pairs -> decode_query(Enum.join(pairs, "&"), [])
-      end
+      if route_pairs == [], do: {:ok, %{}}, else: decode_query(Enum.join(route_pairs, "&"), [])
 
-    match?({:ok, ^expected_params}, params)
+    expected_params != :invalid and match?({:ok, ^expected_params}, params) and
+      Enum.join(route_pairs, "&") == expected_query
   rescue
     _ -> false
   end
@@ -225,116 +226,135 @@ defmodule Fablebook.URLState do
 
     overrides
     |> Enum.sort_by(fn {name, _value} -> if is_atom(name), do: Atom.to_string(name), else: "" end)
-    |> Enum.reduce_while({:ok, []}, fn
-      {name, value}, {:ok, acc} when is_atom(name) and not is_nil(name) ->
-        encoded =
-          if legacy_string_encoding? do
-            if is_binary(value) and String.valid?(value), do: {:ok, value}, else: :error
-          else
-            case Cast.encode_value(controls, name, value) do
-              {:ok, encoded_value} -> {:ok, encoded_value}
-              _ -> :error
-            end
-          end
-
-        case encoded do
-          {:ok, encoded_value} -> {:cont, {:ok, [{Atom.to_string(name), encoded_value} | acc]}}
-          _ -> {:halt, override_error()}
-        end
-
-      _invalid, _acc ->
-        {:halt, override_error()}
+    |> Enum.reduce_while({:ok, []}, fn pair, result ->
+      encode_override_pair(pair, result, controls, legacy_string_encoding?)
     end)
-    |> case do
-      {:ok, pairs} -> {:ok, Enum.reverse(pairs)}
-      error -> error
+    |> finish_encoded_pairs()
+  end
+
+  defp encode_override_pair({name, value}, {:ok, acc}, controls, legacy?)
+       when is_atom(name) and not is_nil(name) do
+    case encode_override_value(name, value, controls, legacy?) do
+      {:ok, encoded_value} -> {:cont, {:ok, [{Atom.to_string(name), encoded_value} | acc]}}
+      :error -> {:halt, override_error()}
     end
   end
+
+  defp encode_override_pair(_invalid, _result, _controls, _legacy?),
+    do: {:halt, override_error()}
+
+  defp encode_override_value(_name, value, _controls, true) when is_binary(value) do
+    if String.valid?(value), do: {:ok, value}, else: :error
+  end
+
+  defp encode_override_value(_name, _value, _controls, true), do: :error
+
+  defp encode_override_value(name, value, controls, false) do
+    case Cast.encode_value(controls, name, value) do
+      {:ok, encoded_value} -> {:ok, encoded_value}
+      _ -> :error
+    end
+  end
+
+  defp finish_encoded_pairs({:ok, pairs}), do: {:ok, Enum.reverse(pairs)}
+  defp finish_encoded_pairs(error), do: error
 
   defp decode_query(nil, _excluded), do: {:ok, %{}}
   defp decode_query("", _excluded), do: {:ok, %{}}
 
   defp decode_query(query, excluded) when is_binary(query) do
-    query
-    |> query_pairs()
-    |> Enum.reduce_while({:ok, %{}}, fn pair, {:ok, acc} ->
-      case String.split(pair, "=", parts: 2) do
-        [raw_key, raw_value] ->
-          with true <- valid_percent_encoding?(raw_key),
-               key <- URI.decode_www_form(raw_key),
-               true <- String.valid?(key) do
-            if key in excluded do
-              {:cont, {:ok, acc}}
-            else
-              with true <- valid_percent_encoding?(raw_value),
-                   value <- URI.decode_www_form(raw_value),
-                   true <- String.valid?(value),
-                   false <- Map.has_key?(acc, key) do
-                {:cont, {:ok, Map.put(acc, key, value)}}
-              else
-                _ -> {:halt, override_error()}
-              end
-            end
-          else
-            _ -> {:halt, override_error()}
-          end
-
-        [raw_key] ->
-          with true <- valid_percent_encoding?(raw_key),
-               key <- URI.decode_www_form(raw_key),
-               true <- String.valid?(key) do
-            if key in excluded do
-              {:cont, {:ok, acc}}
-            else
-              if Map.has_key?(acc, key),
-                do: {:halt, override_error()},
-                else: {:cont, {:ok, Map.put(acc, key, "")}}
-            end
-          else
-            _ -> {:halt, override_error()}
-          end
-      end
+    Enum.reduce_while(query_pairs(query), {:ok, %{}}, fn pair, result ->
+      decode_query_pair(pair, excluded, result)
     end)
   rescue
     _ -> override_error()
   end
 
+  defp decode_query_pair(pair, excluded, {:ok, acc}) do
+    case String.split(pair, "=", parts: 2) do
+      [raw_key, raw_value] -> decode_query_pair(raw_key, raw_value, excluded, acc)
+      [raw_key] -> decode_query_pair(raw_key, nil, excluded, acc)
+    end
+  end
+
+  defp decode_query_pair(raw_key, raw_value, excluded, acc) do
+    case decode_query_key(raw_key) do
+      {:ok, key} ->
+        decode_query_value_pair(key, raw_value, excluded, acc)
+
+      :error ->
+        {:halt, override_error()}
+    end
+  end
+
+  defp decode_query_value_pair(key, raw_value, excluded, acc) do
+    if key in excluded do
+      {:cont, {:ok, acc}}
+    else
+      insert_query_value(key, raw_value, acc)
+    end
+  end
+
+  defp insert_query_value(key, raw_value, acc) do
+    case decode_query_value(raw_value) do
+      {:ok, value} when not is_map_key(acc, key) ->
+        {:cont, {:ok, Map.put(acc, key, value)}}
+
+      _ ->
+        {:halt, override_error()}
+    end
+  end
+
+  defp decode_query_key(raw_key) do
+    with true <- valid_percent_encoding?(raw_key),
+         key <- URI.decode_www_form(raw_key),
+         true <- String.valid?(key) do
+      {:ok, key}
+    else
+      _ -> :error
+    end
+  rescue
+    _ -> :error
+  end
+
+  defp decode_query_value(nil), do: {:ok, ""}
+
+  defp decode_query_value(raw_value) do
+    with true <- valid_percent_encoding?(raw_value),
+         value <- URI.decode_www_form(raw_value),
+         true <- String.valid?(value) do
+      {:ok, value}
+    else
+      _ -> :error
+    end
+  rescue
+    _ -> :error
+  end
+
   defp raw_override(nil), do: {:ok, nil}
 
   defp raw_override(query) do
-    query
-    |> query_pairs()
-    |> Enum.reduce_while({:ok, nil}, fn pair, {:ok, found} ->
-      case String.split(pair, "=", parts: 2) do
-        [raw_key, raw_value] ->
-          with true <- valid_percent_encoding?(raw_key),
-               key <- URI.decode_www_form(raw_key),
-               true <- String.valid?(key) do
-            if key == "o" do
-              if is_nil(found), do: {:cont, {:ok, raw_value}}, else: {:halt, override_error()}
-            else
-              {:cont, {:ok, found}}
-            end
-          else
-            _ -> {:halt, override_error()}
-          end
-
-        [raw_key] ->
-          with true <- valid_percent_encoding?(raw_key),
-               key <- URI.decode_www_form(raw_key),
-               true <- String.valid?(key) do
-            if key == "o" do
-              if is_nil(found), do: {:cont, {:ok, ""}}, else: {:halt, override_error()}
-            else
-              {:cont, {:ok, found}}
-            end
-          else
-            _ -> {:halt, override_error()}
-          end
-      end
+    Enum.reduce_while(query_pairs(query), {:ok, nil}, fn pair, {:ok, found} ->
+      raw_override_pair(pair, found)
     end)
   rescue
     _ -> override_error()
+  end
+
+  defp raw_override_pair(pair, found) do
+    case String.split(pair, "=", parts: 2) do
+      [raw_key, raw_value] -> take_raw_override(raw_key, raw_value, found)
+      [raw_key] -> take_raw_override(raw_key, "", found)
+    end
+  end
+
+  defp take_raw_override(raw_key, raw_value, found) do
+    case decode_query_key(raw_key) do
+      {:ok, "o"} when is_nil(found) -> {:cont, {:ok, raw_value}}
+      {:ok, "o"} -> {:halt, override_error()}
+      {:ok, _key} -> {:cont, {:ok, found}}
+      :error -> {:halt, override_error()}
+    end
   end
 
   defp bounded_raw_value(nil), do: :ok
@@ -485,6 +505,14 @@ defmodule Fablebook.URLState do
   end
 
   defp decode_expected_query(_expected), do: :invalid
+
+  defp canonical_query(:invalid), do: nil
+
+  defp canonical_query(params) do
+    params
+    |> Enum.sort_by(fn {key, _value} -> key end)
+    |> URI.encode_query()
+  end
 
   defp state_pair?(pair), do: state_pair?(pair, @state_keys)
 

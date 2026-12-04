@@ -119,35 +119,37 @@ defmodule Fablebook.Controls.Cast do
 
   defp normalize_definition(%{type: type} = definition)
        when is_map(definition) and not is_struct(definition) do
-    label = Map.get(definition, :label)
-
-    case type do
-      type when type in [:string, :text] ->
-        if exact_keys?(definition, [:type, :label]),
-          do: {:ok, %{type: :string, label: label}},
-          else: :error
-
-      type when type in [:integer, :float, :boolean] ->
-        if exact_keys?(definition, [:type, :label]),
-          do: {:ok, %{type: type, label: label}},
-          else: :error
-
-      :select ->
-        if exact_keys?(definition, [:type, :label, :values]),
-          do: normalize_select(Map.get(definition, :values), label),
-          else: :error
-
-      :preset ->
-        if exact_keys?(definition, [:type, :label, :presets]),
-          do: normalize_presets(Map.get(definition, :presets), label),
-          else: :error
-
-      _ ->
-        :error
-    end
+    normalize_definition_type(type, definition, Map.get(definition, :label))
   end
 
   defp normalize_definition(_definition), do: :error
+
+  defp normalize_definition_type(type, definition, label) when type in [:string, :text] do
+    normalize_simple_definition(definition, [:type, :label], %{type: :string, label: label})
+  end
+
+  defp normalize_definition_type(type, definition, label)
+       when type in [:integer, :float, :boolean] do
+    normalize_simple_definition(definition, [:type, :label], %{type: type, label: label})
+  end
+
+  defp normalize_definition_type(:select, definition, label) do
+    if exact_keys?(definition, [:type, :label, :values]),
+      do: normalize_select(Map.get(definition, :values), label),
+      else: :error
+  end
+
+  defp normalize_definition_type(:preset, definition, label) do
+    if exact_keys?(definition, [:type, :label, :presets]),
+      do: normalize_presets(Map.get(definition, :presets), label),
+      else: :error
+  end
+
+  defp normalize_definition_type(_type, _definition, _label), do: :error
+
+  defp normalize_simple_definition(definition, allowed_keys, normalized) do
+    if exact_keys?(definition, allowed_keys), do: {:ok, normalized}, else: :error
+  end
 
   defp normalize_select(values, label)
        when is_list(values) and length(values) in 1..@max_options do
@@ -224,16 +226,12 @@ defmodule Fablebook.Controls.Cast do
 
   defp cast_value(:float, _control, value)
        when is_binary(value) and byte_size(value) <= @max_numeric_bytes do
-    if String.valid?(value) do
-      case Float.parse(value) do
-        {number, ""} when is_float(number) ->
-          if finite_float?(number), do: {:ok, number}, else: :error
-
-        _ ->
-          :error
-      end
+    with true <- String.valid?(value),
+         {number, ""} when is_float(number) <- Float.parse(value),
+         true <- finite_float?(number) do
+      {:ok, number}
     else
-      :error
+      _ -> :error
     end
   rescue
     _ -> :error
@@ -323,7 +321,12 @@ defmodule Fablebook.Controls.Cast do
   defp safe_preset_value?(_value), do: false
 
   defp finite_float?(value) do
-    value == value and value <= 1.7976931348623157e308 and value >= -1.7976931348623157e308
+    case Float.parse(Float.to_string(value)) do
+      {parsed, ""} -> parsed === value
+      _ -> false
+    end
+  rescue
+    _ -> false
   end
 
   defp exact_keys?(map, allowed),

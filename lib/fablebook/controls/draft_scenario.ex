@@ -181,7 +181,12 @@ defmodule Fablebook.Controls.DraftScenario do
   defp escape_character(character), do: <<character::utf8>>
 
   defp finite_float?(value) do
-    value == value and value <= 1.7976931348623157e308 and value >= -1.7976931348623157e308
+    case Float.parse(Float.to_string(value)) do
+      {parsed, ""} -> parsed === value
+      _ -> false
+    end
+  rescue
+    _ -> false
   end
 
   defp draft_error do

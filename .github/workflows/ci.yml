@@ -8,17 +8,13 @@ on:
     - cron: '17 3 * * *'
     - cron: '23 5 * * 1'
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}-${{ github.event.schedule }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 env:
   EVENT_BEFORE: ${{ github.event.before }}
-
 jobs:
   core:
     runs-on: ubuntu-24.04
@@ -45,7 +41,7 @@ jobs:
         run: env MIX_ENV=dev mix deps.get --check-locked && env MIX_ENV=dev mix hex.audit
       - name: Check the operator host routes and Canvas
         working-directory: hosts/operator
-        run: env MIX_ENV=test mix test test/bundle_test.exs test/operator_host_test.exs --warnings-as-errors
+        run: mix test test/{bundle_test,operator_host_test,controls_security_test}.exs --warnings-as-errors
       - name: Check the operator catalog UI and live reload
         working-directory: hosts/operator
         run: |
@@ -87,7 +83,7 @@ jobs:
         run: env MIX_ENV=test mix deps.get --check-locked
       - name: Check the operator host against floor pins
         working-directory: hosts/operator
-        run: env MIX_ENV=test mix test test/bundle_test.exs test/operator_host_test.exs --warnings-as-errors
+        run: mix test test/{bundle_test,operator_host_test,controls_security_test}.exs --warnings-as-errors
       - name: Check the operator catalog UI and live reload on floor pins
         working-directory: hosts/operator
         run: |
@@ -162,9 +158,8 @@ jobs:
 
   nightly:
     if: >-
-      github.event.schedule == '17 3 * * *' ||
-      github.event_name == 'workflow_dispatch' ||
-      startsWith(github.head_ref, 'release-please--')
+      github.event.schedule == '17 3 * * *' || github.event.schedule == '23 5 * * 1' ||
+      github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please--')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -189,6 +184,11 @@ jobs:
         uses: ./.github/actions/setup
         with:
           mix-env: dev
+      - name: Run the Cast and URLState mutation floors
+        if: github.event.schedule != '17 3 * * *'
+        env:
+          MIX_ENV: test
+        run: mix deps.get --check-locked && mix deps.compile muex && elixir test/mutation_floor.exs
       - run: bin/smoke_consumer --path .
       - name: Check component reflection against upstream LiveView
         run: bin/verify_component_info_canary
