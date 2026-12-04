@@ -116,7 +116,7 @@ source: owner_confirmation
 ## Summary
 
 total: 16
-passed: 15
+passed: 16
 issues: 0
 pending: 0
 skipped: 0
