@@ -2,26 +2,26 @@
 gsd_state_version: "1.0"
 milestone: v0.10
 milestone_name: Render Seam, Rules and Generated Tests
-current_phase: 11
-status: completed
-stopped_at: PR #117 Dialyzer failure fixed locally; corrected exact-head hosted checks are pending
-last_updated: "2026-12-04T02:26:14Z"
-last_activity: 2026-12-03
-last_activity_desc: PR #117 run 47250021544 passed core, floor, and security; Dialyzer failure was fixed and verified locally
-state_head: 3e853c31d240d2c4dec4da79ed651e687b9835b5
+status: complete
+stopped_at: milestone closeout
+last_updated: "2026-12-04T03:15:00Z"
+last_activity: 2026-12-04
+last_activity_desc: v0.10 delivery verified, archived, and entering final closeout review
+state_head: 1b4386219d4639b983770eac4851b27afa6fa31a
 progress:
   total_phases: 1
   completed_phases: 1
   total_plans: 5
   completed_plans: 5
   percent: 100
+current_phase: null
 ---
 
 # Project State
 
 ## Project Reference
 
-See [PROJECT.md](PROJECT.md) (updated 2026-12-03), [ROADMAP.md](ROADMAP.md), the
+See [PROJECT.md](PROJECT.md) (updated 2026-12-04), [ROADMAP.md](ROADMAP.md), the
 [v0.9 closeout](milestones/v0.9-CLOSEOUT.md),
 [v0.9 audit](milestones/v0.9-MILESTONE-AUDIT.md),
 [v0.8 closeout](milestones/v0.8-CLOSEOUT.md),
@@ -44,23 +44,21 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-03), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 11 — Render Seam, Rules and Generated Tests
+**Current focus:** Planning the next milestone after owner selection; none is active.
 
 ## Current Position
 
-Phase: 11
-Plan: Not started
-Status: Phase 11 is complete; PR #117 core, floor, and security passed, and a Dialyzer fix is ready for corrected exact-head CI
-Last activity: 2026-12-03 — Dialyzer failure fixed and locally verified after PR #117 run 47250021544
-
+Phase: —
+Plan: —
+Status: v0.10 complete; no next milestone selected
+Last activity: 2026-12-04 — Delivery, archive, and closeout evidence reconciled
 
 ## Active Handoff
 
-- Checkout: `/Users/jon/projects/fablebook`, branch `gsd/phase-11-render-seam-rules-and-generated-tests`, PR #117 hosted head `3e853c31d240d2c4dec4da79ed651e687b9835b5`; the local worktree has the Dialyzer correction plus review/verification updates awaiting commit. The approved plan history is retained, including Phase 10 prerequisite merge `32fc982`.
-- Delivered prerequisite: The `story-model@v0.9:10` edge selects the merged v0.9 Phase 10 receipt. PR #116 fixed source-version matching and merged after its hosted checks passed.
-- Current milestone: v0.10, Phase 11, **Render Seam, Rules and Generated Tests**. All five reviewed plans and six scoped requirements are complete. Local core/floor suites, production boundary, code review, security review, validation audit, phase verification, and owner UAT (16/16) pass. Playwright inspected both authored Scenario states inside the actual Canvas iframe; the task host is stopped and port 44130 is closed. [Owner selection](intent/sources/2026-12-03-04-approve-render-seam-successor.md) · [Requirements](REQUIREMENTS.md) · [Phase plans](phases/11-render-seam-rules-and-generated-tests/)
-- Latest hosted result: PR #117 run 47250021544 passed core, floor, and security; Dialyzer failed on two unreachable wildcard branches in `testing.ex`. The correction removes only those unreachable branches; focused Testing (7/7), local Dialyzer (zero errors), formatting, and diff checks pass. The saved report records the failure and fix; its corrected exact-head hosted recheck remains required.
-- Next: Codex commits and pushes the verified fix, tracks the new exact-head CI, resolves any further check or review finding, and merges only after required checks pass. Then append the immutable delivery receipt and run the bounded v0.10 milestone audit/closeout. No owner action is needed for these already-authorized steps.
+- Checkout: `/Users/jon/projects/fablebook`, branch `gsd/v0.10-milestone-closeout-20261204`, based on canonical `main` at `1b4386219d4639b983770eac4851b27afa6fa31a`. The closeout docs are being prepared for the authorized archive PR; Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
+- Delivered prerequisite: `story-model@v0.9:10` selects the merged Phase 10 delivery. PR #116 fixed source-version matching and passed hosted CI before merge.
+- Delivered milestone: v0.10 Phase 11, **Render Seam, Rules and Generated Tests**, completed all five reviewed plans and six requirements. Verification passed 29/29 truths, Nyquist is compliant, owner UAT passed 16/16, code and security reviews are clear, and Playwright inspected both authored Scenario states inside the real Canvas iframe. The scoped audit has 6/6 requirements, 1/1 phase, 6/6 wired paths, 4/4 flows, and zero blockers; nine older acknowledgements are carried forward. PR #117 exact-head CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305) passed and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`; full CI on that exact main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). [Audit](milestones/v0.10-MILESTONE-AUDIT.md) · [delivery registry](references/PHASE-DELIVERIES.json)
+- Next: Codex completes the closeout PR, waits for its required hosted checks, merges the reviewed head, reconciles local `main`, and creates the configured local-only v0.10 tag. No tag push, release, deployment, or next milestone is authorized. After closeout, the owner selects any future bounded scope; no owner action is needed while this authorized closeout proceeds.
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
@@ -242,4 +240,5 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-Next command: Resume Plan 11-05 Task 2 after browser access is restored; start the documented operator host, inspect the Dispatcher iframe in both states, then complete summary and verification.
+
+- No next milestone is selected. After this closeout, the owner chooses a bounded future scope whose typed prerequisites pass, then starts it with `$gsd-new-milestone`.

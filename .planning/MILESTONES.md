@@ -1,5 +1,32 @@
 # Milestone history
 
+## v0.10 Render Seam, Rules and Generated Tests (Shipped: 2026-12-04)
+
+**Delivered:** The host Canvas, generated tests, strict rules and deterministic local Manifest now share compiled Scenario identity and preserve explicit evidence limits.
+
+**Phases completed:** 1 phases, 5 plans, 14 tasks
+
+**Closeout:** `verified_closeout`; the scoped audit records 6/6 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows, with zero blockers. Its `tech_debt` status preserves historical evidence and carried acknowledgements without reopening implementation.
+
+Known verification overrides: 0 newly acknowledged, 9 carried forward from earlier closes (see STATE.md Deferred Items).
+
+**Delivery:** Phase 11 shipped through PR #117, reviewed head `b4f108fc8b9a9c8eef251325a631d76fd5029790`, after exact-head hosted CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305), and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`. Full CI on the merged main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). The Phase 10 prerequisite binding was repaired through PR #116 before this phase.
+
+**Key accomplishments:**
+- Compiled Scenarios now render through one Canvas and detached path, with typed evidence boundaries and stable content comparison.
+- Compiled declaration evidence now feeds bounded rules whose strictness and Waivers cannot hide missing render proof.
+- Compiled Scenarios now produce named ExUnit cases and mount through an independent LiveView fixture on both pinned host lanes.
+- A compiled Catalog now produces stable local Manifest files, and the operator Mix task detects stale output without rewriting it.
+- The failed-shipment Scenario now carries matching provenance through generated tests, Manifest, and Bundle, and both Dispatcher states are verified in the live Canvas iframe.
+
+**Stats:** 49 files changed, 7,591 insertions and 129 deletions from the delivered Phase 10 prerequisite baseline to the Phase 11 merge; 1 phase, 5 plans, and 14 tasks. The bounded scope ran from approval on 2026-12-03 to merged delivery on 2026-12-04.
+
+**Git range:** `32fc982` → `1b43862` (Phase 10 prerequisite fix through Phase 11 delivery).
+
+**What's next:** No next milestone is selected. Future work remains directional until typed prerequisites pass and the owner chooses a bounded scope.
+
+---
+
 ## v0.9 Story Model and Catalog (Shipped: 2026-12-03)
 
 **Phases completed:** Phase 10, five plans and 15 tasks. All scoped requirements passed. No new verification override was needed.
