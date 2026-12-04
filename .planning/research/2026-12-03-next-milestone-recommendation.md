@@ -1,7 +1,7 @@
 # Next milestone recommendation after v0.10
 
 **Date:** 2026-12-03  
-**Status:** Selected by the owner for v0.11; Phase 12 roadmap approval is pending.  
+**Status:** Selected and approved by the owner for v0.11 on 2026-12-04.
 **Checkout:** `~/projects/fablebook` on `main`, synchronized with `origin/main` at `d87fd5b1769fa1b4fb672cab9fd3e3a73f8b4208`.
 
 ## Recommendation
@@ -31,7 +31,7 @@ Use the existing roadmap contract for the Controls and URL State slot:
 
 ## Rolling direction
 
-- **Active:** Controls and URL State (`controls-bundle:12`, v0.11 Phase 12), selected by the owner; roadmap approval is the remaining milestone-start gate.
+- **Active:** Controls and URL State (`controls-bundle:12`, v0.11 Phase 12), selected and approved by the owner. Phase discussion is the next workflow step.
 - **Then:** Thin Bundle (`controls-bundle:2`) after Phase 12; preserve its separate redaction and output-containment acceptance.
 - **Later:** Canvas fidelity and installer, the operator workbench, design canon and adopter Books, Checks/visual regression, motion, broader LLM/Journey bundles, hardening and dogfood remain in their existing dependency order. Journey authoring and complete evidence exports stay with their current owners. For Accrue, trial the short review brief and cited receipt before using the result to justify new Fablebook tooling.
 
