@@ -16,23 +16,30 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
-## Last Completed Milestone: v0.9 Story Model and Catalog
+## Last Completed Milestone: v0.10 Render Seam, Rules and Generated Tests
 
-Phase 10 delivered typed Story declarations and a deterministic Catalog with tier navigation, reload, honest Unstoried entries, scoped fallback controls, typed errors and telemetry. The accepted Dispatcher Screen previews its states individually. The Dispatcher recovery Journey follows the sourced job and identifies the three steps whose Screen previews remain unauthored. All scoped requirements and hosted checks passed. [Closeout](milestones/v0.9-CLOSEOUT.md) · [audit](milestones/v0.9-MILESTONE-AUDIT.md)
+Phase 11 delivered shared compiled-Scenario rendering for the host Canvas and detached consumers, generated ExUnit cases and isolated mounting, the bounded strict-rule registry, deterministic local Manifest output, and Dispatcher/Bundle continuity. PR #117 passed exact-head hosted checks and merged; the merged main commit passed the full hosted CI workflow. The scoped audit covers six requirements, one verified phase, six wired requirement paths, and four end-to-end flows. No blocking gap was found. [v0.10 audit](milestones/v0.10-MILESTONE-AUDIT.md) · [archive roadmap](milestones/v0.10-ROADMAP.md) · [requirements](milestones/v0.10-REQUIREMENTS.md) · [phase delivery receipt](references/PHASE-DELIVERIES.json)
 
-## Current Milestone: v0.10 Render Seam, Rules and Generated Tests
+## Delivered Scope: v0.10 Render Seam, Rules and Generated Tests
 
 **Goal:** Make authored Scenarios reusable and checkable across the host Canvas, generated tests, strict rules and a deterministic local Manifest, while keeping unsupported behavior and missing evidence explicit.
 
-**Target features:**
-- Generalize detached rendering for the existing arity-0 data and arity-1 HEEx Scenario forms, retain the host Canvas layout, and preserve the locked renderer result shape and fixed Bundle contract.
-- Generate one ExUnit test per compiled Scenario, provide the separate `live_isolated` mounting helper, and cover an independent Phoenix component and test-only citation source.
-- Add the bounded initial strict rule registry, observable rule/Story-or-Scenario-scoped Waivers and Draft warnings, plus stable local Manifest files with source provenance.
-- Keep Dispatcher Screen/Journey continuity and the fixed Bundle comparison in the phase verification; preserve explicit gaps for unsupported subjects and unauthored Journey steps.
+**Delivered:**
+- Shared detached rendering for arity-0 attrs/slots and arity-1 HEEx Scenarios, while retaining the host Canvas layout and existing operator-data compatibility.
+- One generated ExUnit test per compiled Scenario, a separate isolated mounting helper, and an independent Phoenix component/endpoint fixture.
+- A bounded strict-rule registry with observable Story/Scenario-scoped Waivers, Draft warnings, and explicit gaps for missing authority or unsupported rendering.
+- Stable local Manifest files with relative source provenance and drift checking.
+- Dispatcher Screen/Journey continuity, fixed Bundle identity/provenance checks, and Playwright verification of both actual Canvas states.
 
-The slice follows the existing render, testing, manifest and dependency ADRs, adds no dependency, and remains in development/test. Wider rule coverage, general Journey authoring, full Manifest routing, broader Bundle selection, release and deployment stay deferred. The guard aggregate remains open, Walking Skeleton remains blocked, candidate stays null, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` no-retry stop remains in force. See [v0.10 requirements](REQUIREMENTS.md), [Phase 11 roadmap](ROADMAP.md), [approved direction](intent/sources/2026-12-03-04-approve-render-seam-successor.md), and [scope research](research/2026-12-03-render-seam-successor.md).
+PR #117 reviewed head b4f108fc8b9a9c8eef251325a631d76fd5029790 passed [exact-head hosted CI](https://github.com/szTheory/fablebook/actions/runs/47251706305) and merged as 1b4386219d4639b983770eac4851b27afa6fa31a. Full CI passed on the merged main commit in [run 47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). The milestone audit is tech_debt only for a historical pre-ship report statement and nine previously acknowledged artifacts; it found no new open items or blockers.
 
-## Previous Milestone: v0.8 Fixed Logistify Scenario Bundle
+The slice added no dependencies and remains in development/test. Broader rule coverage, general Journey authoring, full Manifest routing, and broader Bundle selection remain future scope. The guard aggregate stays open, Walking Skeleton remains blocked, candidate remains null, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local act no-retry stop remains in force. No next milestone is selected. See the [approved direction](intent/sources/2026-12-03-04-approve-render-seam-successor.md) and [scope research](research/2026-12-03-render-seam-successor.md).
+
+## Previous Milestone: v0.9 Story Model and Catalog
+
+Phase 10 delivered typed Story declarations and a deterministic Catalog with tier navigation, reload, honest Unstoried entries, scoped fallback controls, typed errors and telemetry. The accepted Dispatcher Screen previews its states individually. The Dispatcher recovery Journey follows the sourced job and identifies the three steps whose Screen previews remain unauthored. All scoped requirements and hosted checks passed. [Closeout](milestones/v0.9-CLOSEOUT.md) · [audit](milestones/v0.9-MILESTONE-AUDIT.md)
+
+## Earlier Milestone: v0.8 Fixed Logistify Scenario Bundle
 
 v0.8 closed on 2026-12-01 as a bounded development milestone. Phase 9 delivered one deterministic, source-cited bundle for “A failed shipment,” sharing the renderer with the host Canvas and keeping its command and Book out of production. All five scoped requirements passed; phase verification passed 8/8 must-haves, Nyquist validation is compliant, and the audit records 1/1 phase, 1/1 integration and 3/3 end-to-end flows. The audit remains `tech_debt` for plan-summary traceability metadata, three source-only UI advisories, and medium advisories on the existing floor pins. PR #110 reviewed head `d7968d5ebd74d2ab8e82c4bfca9b977c32636ac2` passed exact-head hosted CI [46686867353](https://github.com/szTheory/fablebook/actions/runs/46686867353) and merged as `941e670c60bfcffbd084e2ecc228b37e159365b1`; post-merge main CI [46689183116](https://github.com/szTheory/fablebook/actions/runs/46689183116) passed. Archive closeout PR [#112](https://github.com/szTheory/fablebook/pull/112), final head `f5c586597a87bdfb81a156d89008808fa59b1c7a`, passed exact-head CI [46702713146](https://github.com/szTheory/fablebook/actions/runs/46702713146), merged as `1d2916f64089636d0ad190796443d0ee4382a1d6`, and passed post-merge main CI [46705515722](https://github.com/szTheory/fablebook/actions/runs/46705515722). The annotated `v0.8` tag points to the closeout merge locally and was not pushed. No dependency pins, package release, deployment, or remote artifact publishing were included. See the [v0.8 archive](milestones/v0.8-ROADMAP.md), [requirements](milestones/v0.8-REQUIREMENTS.md), [audit](milestones/v0.8-MILESTONE-AUDIT.md), [phase evidence](milestones/v0.8-phases/), and [closeout receipt](milestones/v0.8-CLOSEOUT.md).
 
@@ -50,11 +57,11 @@ v0.5 closed locally on 2026-11-19 as a bounded evidence milestone. Phase 6 deliv
 
 ## Milestone State
 
-v0.10 remains open for delivery closeout. Phase 11, Render Seam, Rules and Generated Tests, is complete: all six scoped requirements, local gates, focused Canvas browser inspection, and owner UAT passed. The v0.9 Phase 10 prerequisite was verified through the explicit `story-model@v0.9:10` binding; its fix merged in PR #116 after exact-head hosted CI passed. Phase 11 still needs exact-head hosted checks and merge before the bounded milestone audit and archive. [Phase 11 requirements](REQUIREMENTS.md) · [Rolling product roadmap](references/PRODUCT-ROADMAP.md) · [Accrue workflow findings](research/2026-12-03-accrue-ui-review-handoff.md#smallest-workflow-to-try-in-accrue)
+v0.10 closed as a bounded development milestone on 2026-12-04. Phase 11 and the Phase 10 typed prerequisite are delivered; PR #117 exact-head CI and full merged-main CI passed. The audit records 6/6 requirements, 1/1 phase, 6/6 wired requirement paths, and 4/4 end-to-end flows, with zero blockers and nine previously acknowledged artifacts carried forward. No next milestone is selected. [v0.10 audit](milestones/v0.10-MILESTONE-AUDIT.md) · [rolling product roadmap](references/PRODUCT-ROADMAP.md)
 
 ## Current State
 
-The guard aggregate remains open, Walking Skeleton remains blocked, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` stop remains in force.
+No next milestone is selected. v0.10 completed through merged PR #117 and successful CI on the exact merged main commit; no package release, tag publication, or deployment occurred. The guard aggregate remains open, Walking Skeleton remains blocked, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending, and the local `act` stop remains in force.
 
 v0.8 delivered the fixed operator Scenario bundle from the compiled catalog. Its Markdown and JSON artifacts include the situation, Contract, sanitized markup and pinned citations; both Canvas and bundle use the shared renderer. Generation is local to development/test, deterministic for identical inputs, and excluded from production. No browser check, publication, package release or deployment was part of the scope. The audit records all five requirements, the phase, integration and three expected flows as satisfied, with non-blocking traceability, UI and floor dependency debt; see the [v0.8 closeout receipt](milestones/v0.8-CLOSEOUT.md).
 
@@ -97,7 +104,7 @@ satisfied GSR-07 with no critical gaps. Three inherited v0.1 deferred records
 remain unresolved, and all wider stops remain unchanged. No next milestone is
 selected; see the [v0.5 closeout receipt](milestones/v0.5-CLOSEOUT.md).
 
-## Most Recent Milestone Scope: v0.8 Phase 9
+## Earlier Milestone Scope: v0.8 Phase 9
 
 The approved scope delivered one fixed, source-cited Scenario bundle through the existing compiled Logistify operator Book. It shares the host Canvas renderer, writes deterministic sanitized `BUNDLE.md` and `bundle.json` files only under the local development/test project, and keeps the operator Book and bundle task out of production. Browser verification, broader Scenario selection, remote publishing, package release, deployment, the guard aggregate, and the wider product roadmap were not included. See the [v0.8 requirements](milestones/v0.8-REQUIREMENTS.md), [phase evidence](milestones/v0.8-phases/), and [owner-approved scope](intent/sources/2026-11-26-02-select-fixed-logistify-scenario-bundle.md).
 
@@ -146,7 +153,7 @@ The lists below summarize the wider v1 product vision; they are not a live progr
 
 ### Active
 
-The v0.8 BND-01–05 requirements are validated and archived in [v0.8 requirements](milestones/v0.8-REQUIREMENTS.md). The remaining entries below record the wider v1.0 commitments. The owner selected the v0.10 render seam, rules and generated tests increment; its bounded acceptance is recorded in the active [v0.10 requirements](REQUIREMENTS.md), with broader product commitments and owners unchanged.
+The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. v0.10 bounded acceptance is complete and archived in [v0.10 requirements](milestones/v0.10-REQUIREMENTS.md); use [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md) for carried product status and citations. Earlier milestone acceptance remains in its corresponding archive.
 
 **CORE: story model and catalog**
 - [ ] **CORE-01** Authors declare stories as compiled `.ex` modules in `storybook/` (dev/test `elixirc_paths` only) with `use Fablebook.Story, subject:, tier:`. The macro injects at most 20 lines. (ADR 0001, INT-20261028-01)
@@ -447,7 +454,11 @@ The v0.8 BND-01–05 requirements are validated and archived in [v0.8 requiremen
 
 | Decision | Rationale | Outcome |
 |---|---|---|
-| Reuse one compiled Scenario identity and render seam across Canvas, generated tests, and local Manifest (v0.10 / Phase 11, INT-20261203-04) | Keep one authored subject and its evidence aligned while making unsupported rendering and missing source evidence explicit | All six Phase 11 requirements passed local verification and owner UAT (16/16); browser inspection confirmed both Canvas states. Exact-head hosted CI and PR merge remain before milestone closeout. |
+| Reuse one compiled Scenario identity and render seam across Canvas, generated tests, Bundle, and local Manifest (v0.10 / Phase 11, INT-20261203-04) | Keep one authored subject and its evidence aligned while making unsupported rendering and missing source evidence explicit | All six scoped requirements passed verification and 16/16 owner UAT; PR #117 exact-head CI and merged-main CI passed. The v0.10 audit found no blockers; wider stops remain unchanged. |
+| Preserve operator-data and direct BookLive compatibility while keeping authored markup separate from request-only metadata (v0.10 / Phase 11, ADR 0022) | Avoid changing existing callers or rewriting authored identity to normalize host-owned request values | Both supported Scenario forms use the shared render path; digest checks ignore only allowlisted request metadata and remain sensitive to authored IDs, references, dates, and values. |
+| Resolve rule citations only against explicit local authority records; missing or unrun evidence never passes (v0.10 / Phase 11, ADR 0024) | Keep evaluation deterministic and prevent network lookup or input-derived atoms | Strict, Draft, scoped Waiver, citation, and non-passing evidence behaviors passed the Phase 11 checks. |
+| Keep generated tests and Manifest generation within existing development/test paths, with no new dependency or public route (v0.10 / Phase 11, ADR 0009, ADR 0014) | Preserve the adopter and production boundary while making local evidence repeatable | Generated cases, isolated fixture mounting, deterministic Manifest bytes, drift checking, and production exclusions passed. |
+| Keep Bundle browser evidence not-run when the browser check covers the actual Canvas instead (v0.10 / Phase 11, INT-20261203-04) | Keep separate evidence types honest | Playwright verified both real Canvas states; Bundle browser-only evidence remains explicitly not-run. |
 | Deliver v0.8 as one fixed local Scenario bundle with no broader selection, publication, or production surface (INT-20261126-02, INT-20261126-03) | Exercise the minimum shared render seam while keeping source, output, and runtime boundaries reviewable | BND-01–05 passed; PR #110 and exact-head/main CI passed. The bundle is local development/test output, and the Book and task remain excluded from production. |
 | Declare the documented required `:scenario` map attr on `Fablebook.Render.operator_content/1`, with no slots (INT-20261126-03, ADR 0003, ADR 0022) | Make the presentational component Contract explicit and use Phoenix's declared attrs as the bundle Contract source | The Owner-approved declaration and projected Contract are verified in Phase 9; Canvas and bundle share the renderer. |
 | Keep floor dependency pins unchanged and review CI changes only when measured evidence supports them (INT-20261126-03, INT-20261125-08) | Dependency changes and CI restructuring were outside this bounded scope | Existing floor advisories are recorded as follow-up debt; exact-head and main timing did not justify changing gates or coverage. |
@@ -574,4 +585,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-03 after Phase 11 verification and owner UAT; delivery and v0.10 closeout remain.*
+*Last updated: 2026-12-04 after v0.10 delivery and closeout; no next milestone is selected.*
