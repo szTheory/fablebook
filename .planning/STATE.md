@@ -5,17 +5,17 @@ milestone_name: Controls and URL State
 current_phase: 12
 current_phase_name: Controls and URL State
 status: executing
-stopped_at: Plan 12-01 complete; Plan 12-02 URL and history integration next
-last_updated: "2026-12-04T18:23:24.000Z"
+stopped_at: Plan 12-02 complete; Plan 12-03 safe Draft Scenario and clipboard integration next
+last_updated: "2026-12-04T18:47:46.000Z"
 last_activity: 2026-12-04
-last_activity_desc: Plan 12-01 delivered in two task commits; focused controls checks passed
-state_head: 1b2db8228a9f33353486542298e7f1747e442ee5
+last_activity_desc: Plan 12-02 URL codec and history delivered; core and operator regression checks passed
+state_head: 8813b3f
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
-  percent: 25
+  completed_plans: 2
+  percent: 50
 ---
 
 # Project State
@@ -46,19 +46,19 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-04), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 12 — Controls and URL State; Plan 12-02 completes URL state and browser history
+**Current focus:** Phase 12 — Controls and URL State; Plan 12-03 adds safe Draft Scenario copying
 
 ## Current Position
 
 Phase: 12 (Controls and URL State) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Executing Phase 12
-Last activity: 2026-12-04 — Plan 12-01 delivered; starting the URL and history plan
+Last activity: 2026-12-04 — Plan 12-02 delivered; starting safe Draft Scenario copying
 
 
 ## Active Handoff
 
-- Checkout: `~/projects/fablebook` on canonical `main`. Phase 12 Plan 12-01 completed in task commits `3acd779` and `1b2db82`; focused Cast, controls, tracer, and catalog checks passed. Plan 12-02 is next. The responsive CSS matches the approved breakpoints; screenshot review remains pending because both browser automation surfaces were unavailable. v0.10 closeout PR #118 and final receipt PR #119 are merged. Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
+- Checkout: `~/projects/fablebook` on canonical `main`. Phase 12 Plans 12-01 and 12-02 are complete; Plan 12-02 is recorded in [12-02-SUMMARY.md](phases/12-controls-and-url-state/12-02-SUMMARY.md), with feature commits `7c2c182` and `8813b3f`. The URL codec, exact 2 KiB boundaries, connected history/restore behavior, and escaped Canvas text passed 14 core tests and 29 operator tests. Plan 12-03 is next. Responsive browser viewport review remains pending because the earlier browser automation surfaces were unavailable. v0.10 closeout PR #118 and final receipt PR #119 are merged. Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
 - Delivered prerequisite: `story-model@v0.9:10` selects the merged Phase 10 delivery. PR #116 fixed source-version matching and passed hosted CI before merge.
 - Delivered milestone: v0.10 Phase 11, **Render Seam, Rules and Generated Tests**, completed all five reviewed plans and six requirements. Verification passed 29/29 truths, Nyquist is compliant, owner UAT passed 16/16, code and security reviews are clear, and Playwright inspected both authored Scenario states inside the real Canvas iframe. The scoped audit has 6/6 requirements, 1/1 phase, 6/6 wired paths, 4/4 flows, and zero blockers; nine older acknowledgements are carried forward. PR #117 exact-head CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305) passed and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`; full CI on that exact main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). Archive PR #118 reviewed head `3b5f0093ffa4346bc7b92e9113701442d25e5f41` passed exact-head CI [47258759428](https://github.com/szTheory/fablebook/actions/runs/47258759428) after a targeted floor-job rerun within the existing 15-minute limit, then merged as `d4b5487e6315f81eef614db7989d6605366d75f6`; merged-main CI [47262430599](https://github.com/szTheory/fablebook/actions/runs/47262430599) passed. [Closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [delivery registry](references/PHASE-DELIVERIES.json)
 - Current position: v0.10 is fully delivered and archived. The annotated `v0.10` tag points to `d4b5487e6315f81eef614db7989d6605366d75f6` locally and was not pushed. No package release or deployment occurred. The owner selected and approved Controls and URL State for v0.11, activating `controls-bundle:12` after delivered `story-model:11`. CTRL-01, CTRL-03, CTRL-06 and SEC-01 are the four scoped requirements. Phase 12 has four reviewed plans and nine tasks across four dependency waves. Plan 12-01 now provides the typed Cast path, all six controls, invalid draft handling, and responsive Inspector markup; Plan 12-02 must complete canonical URL state, exact history behavior, and atomic recovery. The approved UI contract includes media in the selected Scenario Canvas; absent media does not hide the selected Scenario, Inspector, or Canvas. See [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md), [selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md), [phase context](phases/12-controls-and-url-state/12-CONTEXT.md), [discussion log](phases/12-controls-and-url-state/12-DISCUSSION-LOG.md), [UI contract](phases/12-controls-and-url-state/12-UI-SPEC.md), and [plan set](phases/12-controls-and-url-state/).
