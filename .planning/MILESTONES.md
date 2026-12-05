@@ -1,5 +1,25 @@
 # Milestone history
 
+## v0.11 Controls and URL State (Shipped: 2026-12-04)
+
+**Phases completed:** 1 phases, 4 plans, 9 tasks
+
+**Closeout:** `verified_closeout`; the scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows, with zero scoped blockers. Its `tech_debt` status preserves the accepted unobserved viewport check and nine earlier acknowledgements.
+
+**Delivery:** Phase 12 shipped through PR #120, reviewed head `695f738fe716ec09c8a73f23b7484f5aa6abb8d1`, after exact-head hosted CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093), and squash-merged as `de4492fe19618bd8d7c14580dc7d88a8c686c2f1`. The merge tree matches the reviewed tree; no redundant full main workflow was dispatched.
+
+**Archive closeout:** Phase 12 evidence, the audit, roadmap and requirements are archived under `milestones/`. The accepted responsive Inspector/Canvas/media and long-content check remains unobserved; no visual pass is claimed and no further UAT action is pending. Closeout CI and PR receipts will be added after the archive PR passes.
+
+**What's next:** No next milestone is selected. Preserve the wider guard, Walking Skeleton, candidate, implementation, R9, SEC-04, `act`, release and deployment stops.
+
+**Key accomplishments:**
+- Compiled Scenario declarations now drive safe typed controls that update the selected Canvas while preserving invalid drafts.
+- Canonical URL state now restores the selected Scenario, typed overrides, and validated view settings through reload and LiveView navigation.
+- The Inspector now copies safe Draft Scenario source from accepted values and gives clear clipboard success or failure feedback.
+- Hostile URL and control input now has real-boundary property coverage, fail-first Credo-ban checks, and independent Cast and URLState mutation floors.
+
+---
+
 ## v0.10 Render Seam, Rules and Generated Tests (Shipped: 2026-12-04)
 
 **Delivered:** The host Canvas, generated tests, strict rules and deterministic local Manifest now share compiled Scenario identity and preserve explicit evidence limits.

@@ -16,21 +16,25 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
-## Current Milestone: v0.11 Controls and URL State
+## Last Completed Milestone: v0.11 Controls and URL State
 
-**Goal:** Let an author safely edit a Scenario's declared attributes, reproduce the selected view through its URL, and copy a Draft Scenario without evaluating code, creating atoms from input, or writing files.
+Phase 12 delivered typed Scenario controls, canonical URL state with reload and browser history, safe Draft Scenario copy, and hostile-input security proofs. PR #120 reviewed head `695f738fe716ec09c8a73f23b7484f5aa6abb8d1` passed exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093) and merged as `de4492fe19618bd8d7c14580dc7d88a8c686c2f1`. The merged tree matches the tested tree. The scoped audit reports 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. Seven responsive/long-content backstops remain unobserved under the Owner's accepted risk; no visual pass is claimed. [v0.11 closeout](milestones/v0.11-CLOSEOUT.md) · [audit](milestones/v0.11-MILESTONE-AUDIT.md) · [archive roadmap](milestones/v0.11-ROADMAP.md) · [requirements](milestones/v0.11-REQUIREMENTS.md) · [phase delivery receipt](references/PHASE-DELIVERIES.json)
 
-**Target features:**
-- Typed controls from declared attribute metadata, using compiled presets for complex values.
-- URL state that round-trips on reload, supports browser history, and enforces the override size limit.
-- “Copy as scenario” generates safe Draft Elixir text without writing it to disk.
-- No-eval and no-input-atoms proof for hostile control and URL input.
+## Delivered Scope: v0.11 Controls and URL State
 
-## Last Completed Milestone: v0.10 Render Seam, Rules and Generated Tests
+**Delivered:**
+- Typed Inspector controls derive from compiled Scenario declarations; invalid typed input retains its text and error while the Canvas and URL hold the last valid value.
+- Canonical URL state restores the selected Scenario and settings through reload and Back/Forward, while malformed or oversized overrides are rejected atomically.
+- “Copy as scenario” generates safe Draft Elixir from accepted values through a fixed serializer and click-bound clipboard feedback; it does not write to disk.
+- Real callback security properties, Credo negative controls, and independent Cast/URLState mutation floors protect the no-eval and no-input-atoms boundary.
+
+The Phase 12 UAT has 12 automated passes and one accepted skipped viewport check. Responsive Inspector/Canvas/media and long-content behavior remains unobserved, as recorded in [INT-20261204-07](intent/sources/2026-12-04-07-accept-phase12-responsive-uat-risk.md). The scoped audit is `tech_debt` only for that accepted residual and nine previously acknowledged artifacts; it found no blocking gaps. No separate merged-main CI dispatch was started because the merge tree is identical to the green reviewed tree. No package release, tag publication, or deployment occurred.
+
+## Previous Milestone: v0.10 Render Seam, Rules and Generated Tests
 
 Phase 11 delivered shared compiled-Scenario rendering for the host Canvas and detached consumers, generated ExUnit cases and isolated mounting, the bounded strict-rule registry, deterministic local Manifest output, and Dispatcher/Bundle continuity. PR #117 passed exact-head hosted checks and merged; the merged main commit passed the full hosted CI workflow. The scoped audit covers six requirements, one verified phase, six wired requirement paths, and four end-to-end flows. No blocking gap was found. [v0.10 closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [archive roadmap](milestones/v0.10-ROADMAP.md) · [requirements](milestones/v0.10-REQUIREMENTS.md) · [phase delivery receipt](references/PHASE-DELIVERIES.json)
 
-## Delivered Scope: v0.10 Render Seam, Rules and Generated Tests
+## Previous Delivered Scope: v0.10 Render Seam, Rules and Generated Tests
 
 **Goal:** Make authored Scenarios reusable and checkable across the host Canvas, generated tests, strict rules and a deterministic local Manifest, while keeping unsupported behavior and missing evidence explicit.
 
@@ -67,11 +71,11 @@ v0.5 closed locally on 2026-11-19 as a bounded evidence milestone. Phase 6 deliv
 
 ## Milestone State
 
-v0.10 closed as a bounded development milestone on 2026-12-04. Phase 11 and the Phase 10 typed prerequisite are delivered; PR #117 exact-head CI and full merged-main CI passed. PR #118 completed the archive with green exact-head and merged-main CI, and the local `v0.10` tag remains unpushed. The audit records 6/6 requirements, 1/1 phase, 6/6 wired requirement paths, and 4/4 end-to-end flows, with zero blockers and nine previously acknowledged artifacts carried forward. The owner selected and approved v0.11 Controls and URL State after closeout; Phase 12 discussion is underway. [v0.10 closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [v0.11 selection](intent/sources/2026-12-04-01-approve-controls-and-url-state.md) · [rolling product roadmap](references/PRODUCT-ROADMAP.md)
+v0.11 closed as a bounded development milestone on 2026-12-04. Phase 12 and all four scoped requirements are delivered through PR #120 with green exact-head CI. The audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 end-to-end flows, with no blockers. The seven responsive/long-content backstops remain unobserved under explicit Owner acceptance, and nine previously acknowledged artifacts are carried forward. The prior `v0.10` local tag remains unpushed; no v0.11 tag was published, and no package release or deployment occurred. No next milestone is selected. [v0.11 closeout](milestones/v0.11-CLOSEOUT.md) · [audit](milestones/v0.11-MILESTONE-AUDIT.md) · [rolling product roadmap](references/PRODUCT-ROADMAP.md)
 
 ## Current State
 
-v0.11 Controls and URL State is selected and its Phase 12 roadmap is approved; phase discussion is next. v0.10 completed through merged PR #117 and successful CI on the exact merged main commit; no package release, tag publication, or deployment occurred. The guard aggregate remains open, Walking Skeleton remains blocked, guard implementation remains unauthorized, R9 remains denied and unconsumed, SEC-01 and SEC-04 remain Pending until verified, and the local `act` stop remains in force.
+v0.11 Controls and URL State is complete and archived. There is no active milestone or phase; future work remains directional until the Owner selects a bounded scope whose typed prerequisites pass. The v0.11-scoped SEC-01 requirement is satisfied; SEC-04 remains Pending. The wider guard aggregate remains open, Walking Skeleton remains blocked, candidate remains null, guard implementation remains unauthorized, R9 remains denied and unconsumed, and the local `act` no-retry stop remains in force. No tag was published, package release or deployment occurred, and no next milestone was started.
 
 v0.8 delivered the fixed operator Scenario bundle from the compiled catalog. Its Markdown and JSON artifacts include the situation, Contract, sanitized markup and pinned citations; both Canvas and bundle use the shared renderer. Generation is local to development/test, deterministic for identical inputs, and excluded from production. No browser check, publication, package release or deployment was part of the scope. The audit records all five requirements, the phase, integration and three expected flows as satisfied, with non-blocking traceability, UI and floor dependency debt; see the [v0.8 closeout receipt](milestones/v0.8-CLOSEOUT.md).
 
@@ -133,7 +137,7 @@ and [the research synthesis](research/2026-11-19-v0.6-guard-scope-reconciliation
 
 ## Requirements
 
-The lists below summarize the wider v1 product vision; they are not a live progress ledger. Use the archived [v0.8 requirements](milestones/v0.8-REQUIREMENTS.md), [v0.7 requirements](milestones/v0.7-REQUIREMENTS.md), [v0.6 requirements](milestones/v0.6-REQUIREMENTS.md), [v0.5 requirements](milestones/v0.5-REQUIREMENTS.md), [v0.4 requirements](milestones/v0.4-REQUIREMENTS.md), [v0.3 requirements](milestones/v0.3-REQUIREMENTS.md), and [v0.2 requirements](milestones/v0.2-REQUIREMENTS.md) for bounded milestone acceptance; use references/PRODUCT-REQUIREMENTS.md for carried product status and citations. Historical phase numbers in decision rows refer to milestones/v0.1-phases; PHASE-MAP.json and CARRY-FORWARD.md own their current addresses.
+The lists below summarize the wider v1 product vision; they are not a live progress ledger. Use the archived [v0.11 requirements](milestones/v0.11-REQUIREMENTS.md), [v0.10 requirements](milestones/v0.10-REQUIREMENTS.md), [v0.9 requirements](milestones/v0.9-REQUIREMENTS.md), [v0.8 requirements](milestones/v0.8-REQUIREMENTS.md), [v0.7 requirements](milestones/v0.7-REQUIREMENTS.md), [v0.6 requirements](milestones/v0.6-REQUIREMENTS.md), [v0.5 requirements](milestones/v0.5-REQUIREMENTS.md), [v0.4 requirements](milestones/v0.4-REQUIREMENTS.md), [v0.3 requirements](milestones/v0.3-REQUIREMENTS.md), and [v0.2 requirements](milestones/v0.2-REQUIREMENTS.md) for bounded milestone acceptance; use references/PRODUCT-REQUIREMENTS.md for carried product status and citations. Historical phase numbers in decision rows refer to milestones/v0.1-phases; PHASE-MAP.json and CARRY-FORWARD.md own their current addresses.
 
 ### Validated
 
@@ -160,10 +164,14 @@ The lists below summarize the wider v1 product vision; they are not a live progr
 
 - ✓ **SEC-02** In prod the router macro raises a `CompileError`, with no override in 1.0. Stories and canon never compile in prod. The CI prod build asserts there are no Fablebook routes and no story beams. — Phase 01.1 (ADR 0006)
 - ✓ **REL-01** release-please publishes to Hex via the bootstrap skill. Phase 1 publishes 0.1.0 to reserve the name. Includes a post-publish smoke test, a recovery workflow and an SBOM. — Phase 01.1 (ADR 0017, INT-20261028-01)
+- ✓ **CTRL-01** Scenario controls derive from compiled attr metadata and return typed errors for invalid input — v0.11 Phase 12; exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093).
+- ✓ **CTRL-03** Selected Scenario and view state round-trip through canonical URLs, reload, and browser history, with atomic 2 KiB override rejection — v0.11 Phase 12; exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093).
+- ✓ **CTRL-06** Accepted typed values generate safe Draft Scenario Elixir for user-initiated copy without file writes — v0.11 Phase 12; exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093).
+- ✓ **SEC-01** No runtime eval or compilation from input; no input-derived atoms across the tested control/URL boundaries — v0.11 Phase 12 scoped acceptance; wider guard aggregate remains open.
 
 ### Active
 
-The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. The active milestone is v0.11 **Controls and URL State**. Its scoped acceptance is in [REQUIREMENTS.md](REQUIREMENTS.md): CTRL-01, CTRL-03, CTRL-06 and SEC-01, with original wording and citations retained from [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md). v0.10 bounded acceptance is complete and archived in [v0.10 requirements](milestones/v0.10-REQUIREMENTS.md); earlier milestone acceptance remains in its corresponding archive.
+The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. No milestone is currently active. v0.11 bounded acceptance is complete and archived in [v0.11 requirements](milestones/v0.11-REQUIREMENTS.md); earlier milestone acceptance remains in its corresponding archive. The original product wording and citations remain in [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md).
 
 **CORE: story model and catalog**
 - [ ] **CORE-01** Authors declare stories as compiled `.ex` modules in `storybook/` (dev/test `elixirc_paths` only) with `use Fablebook.Story, subject:, tier:`. The macro injects at most 20 lines. (ADR 0001, INT-20261028-01)
@@ -182,11 +190,8 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 - [ ] **CORE-11** Pages can embed live scenarios, so guides stay accurate. (ADR 0013, INT-20261028-04)
 
 **CTRL: controls and URL state**
-- [ ] **CTRL-01** Typed controls are generated from attr metadata: boolean, integer, float, string, and a select for `values:`. Complex attrs use compiled **presets**. (ADR 0004)
 - [ ] **CTRL-02** An override shows an "Edited" chip and offers **Restore scenario**. Attrs that can't be edited say "Set in the story file" and offer Open in editor. (ADR 0013)
-- [ ] **CTRL-03** All view state lives in the URL (scenario, `o` overrides ≤2 KB, `vw`, `frame`, `scheme`, `theme`, `direction`, `dir`, `locale`, `motion`, `zoom`, `twin` (filter), `check`), so a reload reproduces it exactly. See the parameter table in UX-DESIGN. (ADR 0013, INT-20261028-04)
 - [ ] **CTRL-04** Globals are a closed set: theme, design direction (a candidate look), color scheme (light/dark/system), locale (Gettext), text direction, viewport, device frame and motion (full/reduce/off). (ADR 0002, INT-20261028-13)
-- [ ] **CTRL-06** Editing a Control offers "Copy as scenario": Elixir text for a new Draft scenario with the overridden attrs and a TODO situation. Values print from typed controls only, no atoms are created, and nothing is written to disk. (ADR 0004, ADR 0013, INT-20261028-16)
 
 **CANVAS: fidelity and isolation**
 - [ ] **CANVAS-01** Scenarios always render in an iframe that goes through the host's own pipeline and root layout, so they get the real `app.css`, `app.js`, colocated hooks, fonts and CSP. (ADR 0003, INT-20261028-01)
@@ -299,7 +304,6 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 - [ ] **SKILL-02** Rules live in checks with stable ids, and bundles carry a short, credited digest for each focus. Upstream skills (impeccable, ux-writing, review-animations, emil-design-eng) are named when installed and suggested as optional otherwise. They are never installed silently. (ADR 0010, INT-20261028-13)
 
 **SEC: security**
-- [ ] **SEC-01** No `Code.eval*`, no runtime EEx/HEEx compilation, and no `String.to_atom` on input. Credo bans these, and properties plus mutation-proven tests confirm it. (ADR 0004, INT-20261028-01)
 - [ ] **SEC-03** CSP nonces everywhere (`csp_nonce_assign_key`). No `eval` or `new Function`. Iframe sandbox attributes and `frame-ancestors 'self'`. (ADR 0005)
 - [ ] **SEC-04** Bundle redaction strips paths, env values, hosts, secret-shaped strings and session/CSRF tokens. A `redact:` hook is available. (ADR 0010)
 - [ ] **SEC-05** Size caps per control type (`:state_too_large`), path containment for `--out` and the editor (`:path_rejected`), and descriptions/Markdown escaped by default. (ADR 0004)
@@ -390,6 +394,7 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 
 ## Context
 
+- **Delivered v0.11:** Phase 12 added typed Scenario controls, canonical URL state and history, safe Draft Scenario copy, and hostile-input security coverage. PR #120 and exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093) delivered the scope. The audit records four requirements and four flows complete, with no blockers; seven responsive/long-content viewport checks remain explicitly unobserved under Owner acceptance. No new dependency enters production. See the [v0.11 closeout](milestones/v0.11-CLOSEOUT.md).
 - **Delivered v0.8:** One fixed, source-pinned operator Scenario now generates a deterministic Markdown/JSON context bundle through the shared Canvas renderer. The implementation was delivered in PR #110 with green exact-head and post-merge main CI; the [milestone audit](milestones/v0.8-MILESTONE-AUDIT.md) records full scoped coverage and its non-blocking debt. Existing floor pins `phoenix_live_view` 1.2.9 and `plug` 1.20.3 have medium advisories recorded for a separate follow-up. No dependency pins changed, and no browser run, release, deployment or remote publishing occurred. See the [v0.8 closeout](milestones/v0.8-CLOSEOUT.md).
 - **Delivered v0.7:** The first local Fablebook catalog and compiled Logistify operator Book are delivered through the real Phoenix host Canvas in development/test only. PR #106 and its exact-head receipt are in the delivery registry; post-merge main and release-workflow receipts are in the v0.7 closeout. No backend, persistence, external writes, release, or deployment was included. The audit's accepted debt and preserved limits are in [v0.7-CLOSEOUT.md](milestones/v0.7-CLOSEOUT.md).
 - **Delivered v0.2:** Contract/static evidence only; no production code, workflow or dependency changes. Independent exact-lane findings and symmetric selection feed the existing Elixir/Phoenix core/floor test lanes. Full delivery and diff measurements are in milestones/v0.2-CLOSEOUT.md.
@@ -397,7 +402,7 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 - **Delivered v0.4:** Planning and evidence artifacts only; no application source, dependencies, or runtime behavior changed. Three phases, nine plans and 14 tasks delivered through PRs #90–#92. The aggregate gate, candidate-null decision, actual-library collision stop, Macro checkpoints, SEC-01 owner and Walking Skeleton block remain unchanged.
 - **Delivered v0.6:** Evidence and one existing dependency lock patch only; no application behavior, product UI, Book, or runnable demo was added. Phase 7 passed 4/4 goal verification, Nyquist validation, and its declared security review. PR #96 and post-merge main CI passed; the exact receipts and all bounded limits are in the v0.6 archive. Three inherited deferred records remain unresolved and acknowledged for carry-forward.
 - **Delivered v0.5:** Planning and test-support evidence only; no application source, dependencies, or runtime behavior changed. Phase 6 delivered the exact four-key supplement and checker through PR #93; PR #94 separately fixed the archived-evidence test path. The 9,712-row complement and every prior safety stop remain unchanged.
-- **Milestone review:** Product description and Core Value remain applicable; the description now distinguishes the intended authored-Scenario bundle capability from the single fixed Scenario delivered in v0.8. Out of Scope decisions and constraints remain applicable. No Business Context section exists. The wider v1 commitments remain active; v0.9 Story Model and Catalog is selected for requirements/roadmap definition. The dormant CLI/API seed preserves the owner's operator-UI-first sequencing and the distinction between coding-agent and operations-agent jobs. v0.8 did not close the guard aggregate or unblock `walking-skeleton`.
+- **Milestone review:** Product description and Core Value remain applicable; the description distinguishes the intended authored-Scenario bundle capability from the single fixed Scenario delivered in v0.8. Out of Scope decisions and constraints remain applicable. No Business Context section exists. The wider v1 commitments remain directional; no next milestone is selected. The dormant CLI/API seed preserves the owner's operator-UI-first sequencing and the distinction between coding-agent and operations-agent jobs. v0.11 did not close the guard aggregate or unblock `walking-skeleton`.
 
 - **Ecosystem (verified 2026-10-28):**
   - Phoenix 1.8.16 and LiveView 1.2.13 are current; there is no Phoenix 1.9.
@@ -464,6 +469,11 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 
 | Decision | Rationale | Outcome |
 |---|---|---|
+| Derive Controls from compiled declarations and keep invalid drafts apart from accepted Scenario values (v0.11 / Phase 12, ADR 0004, [discussion log](milestones/v0.11-phases/12-controls-and-url-state/12-DISCUSSION-LOG.md)) | Preserve a reviewable typed boundary and keep the last valid Canvas/URL stable while an author corrects input | CTRL-01 passed; connected tests cover all declared types, invalid draft retention, and recovery. PR #120 exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093) passed. |
+| Use canonical URL state for reload and browser history; reject malformed override sets atomically (v0.11 / Phase 12, ADR 0013) | Make the selected Scenario reproducible while retaining a bounded, typed parser boundary | CTRL-03 passed; the selected state, 2 KiB limits, invalid recovery, and Back/Forward path are covered. |
+| Generate Draft Scenario text only from accepted values through a fixed serializer and user-initiated copy (v0.11 / Phase 12, ADR 0004, ADR 0013) | Keep runtime evaluation, input-derived atoms, file writes, and unrequested side effects out of the author flow | CTRL-06 passed; serializer, clipboard feedback, and scoped side-effect checks are covered. |
+| Keep the responsive/long-content viewport gap explicit under the Owner's acceptance (v0.11 / Phase 12, INT-20261204-07) | Distinguish verified behavior from visual evidence that the available browser surface could not capture | The seven viewport backstops remain unobserved; no visual pass is claimed and no further UAT action is pending. |
+| Keep test-only Muex/StreamData and run mutation floors only on approved triggers; retain both full CI lanes (v0.11 / Phase 12, ADR 0029) | Protect security guards while avoiding extra ordinary-PR work | Final CI passed. The fast boundary check took one second per lane; full suites remain the critical path, and this sample supports no safe coverage reduction. |
 | Reuse one compiled Scenario identity and render seam across Canvas, generated tests, Bundle, and local Manifest (v0.10 / Phase 11, INT-20261203-04) | Keep one authored subject and its evidence aligned while making unsupported rendering and missing source evidence explicit | All six scoped requirements passed verification and 16/16 owner UAT; PR #117 exact-head CI and merged-main CI passed. The v0.10 audit found no blockers; wider stops remain unchanged. |
 | Preserve operator-data and direct BookLive compatibility while keeping authored markup separate from request-only metadata (v0.10 / Phase 11, ADR 0022) | Avoid changing existing callers or rewriting authored identity to normalize host-owned request values | Both supported Scenario forms use the shared render path; digest checks ignore only allowlisted request metadata and remain sensitive to authored IDs, references, dates, and values. |
 | Resolve rule citations only against explicit local authority records; missing or unrun evidence never passes (v0.10 / Phase 11, ADR 0024) | Keep evaluation deterministic and prevent network lookup or input-derived atoms | Strict, Draft, scoped Waiver, citation, and non-passing evidence behaviors passed the Phase 11 checks. |
@@ -595,4 +605,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-04 after owner selection of v0.11 Controls and URL State.*
+*Last updated: 2026-12-04 after v0.11 Controls and URL State closeout.*

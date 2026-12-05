@@ -255,6 +255,50 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 - Exact-head CI took 12m48s with the floor lane at 12m37s on the critical path. Full merged-main CI took 12m45s with the floor lane at 12m34s. These single-run timings do not justify a coverage or pipeline change.
 - `act` was not retried. No local suite was rerun during this documentation-only closeout; the required closeout PR CI ran on its exact head. Its floor job initially reached the existing 15-minute cap, then the cancelled job alone was rerun successfully without widening that limit. Full merged-main CI also passed.
 
+## Milestone: v0.11 — Controls and URL State
+
+**Shipped:** 2026-12-04 (bounded development milestone)
+**Phases:** 1 | **Plans:** 4 | **Implementation tasks:** 9
+
+### What Was Built
+
+- Typed Inspector controls derive from compiled Scenario declarations and keep invalid drafts separate from the last valid Canvas and URL values.
+- Canonical URL state restores the selected Scenario and view through reload and browser history; malformed or oversized override sets are rejected atomically.
+- The fixed Draft Scenario serializer produces copyable Elixir from accepted values without evaluating input or writing files.
+- Real callback security properties, escaped-output coverage, Credo negative controls, and Cast/URLState mutation floors protect the bounded input boundary.
+
+### What Worked
+
+- Four reviewed plans covered all four scoped requirements, and the connected integration audit found all six expected wiring paths and four end-to-end flows.
+- Twelve UAT checks ran automatically. The responsive Inspector/Canvas/media and long-content check remained unobserved after the available browser launch paths failed; the Owner accepted that precise residual. No visual pass is claimed and no repeat human check is pending.
+- Exact-head hosted CI for PR #120 was reused after merge because the merge tree is identical to the reviewed tree; no duplicate full workflow was dispatched.
+- The scoped verification and security evidence closed v0.11 acceptance while leaving the wider guard aggregate and other safety stops unchanged.
+
+### What Was Inefficient
+
+- The available browser automation could not capture the responsive viewport. Retrying the same unavailable browser paths would not produce useful evidence; the residual and accepted risk are explicit in UAT and the audit.
+- No safe CI reduction was supported by this run: core and floor were already concurrent, full suites dominated the 11m39s workflow, and the new dependency-boundary check completed in one second per lane.
+
+### Patterns Established
+
+- Keep invalid user drafts visible while applying only typed, accepted values to the URL and rendered Scenario.
+- Reject malformed override sets as a unit and preserve the selected Scenario's base values.
+- Record browser evidence according to what the runner actually observed; rendered source or route responses do not establish responsive layout.
+- Reconcile the exact reviewed tree with the merged tree before deciding whether another full CI run adds evidence.
+
+### Key Lessons
+
+1. Shift repeatable behavior checks into existing local and CI boundaries; keep one-off visual observations in UAT when no compatible renderer is available.
+2. An Owner-accepted visual gap remains unobserved evidence, not a visual pass, and does not require another handoff after acceptance.
+3. Review measured CI critical paths after each run. A single sample with concurrent lanes and full suites does not justify removing coverage or adding pipeline machinery.
+4. Close a bounded milestone against its own acceptance while carrying wider gates and prior acknowledgements forward unchanged.
+
+### Cost Observations
+
+- Model mix, session count, and billed-token cost were not recorded.
+- Exact-head hosted CI took 11m39s; floor was the 11m30s critical path, core took 10m25s, Dialyzer 2m49s, and security 1m04s. The one-second early boundary check provides fast failure feedback but does not shorten successful full-suite runs. No safe recurring CI optimization was established.
+- No local `act` retry or extra suite was run during closeout. The existing no-retry stop remains in force; exact-head hosted CI supplies the required delivery receipt.
+
 ## Cross-Milestone Trends
 
 | Cycle | Outcome | Process change |
@@ -266,5 +310,6 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 | v0.5 | Four-key EX-177 supplement delivered and archived; caller closure and wider guard gate remain open | Keep observed provenance machine-readable, separate test compatibility from phase evidence, and close the bounded milestone without advancing scope |
 | v0.8 | Fixed Scenario bundle delivered with 5/5 requirements and green exact-head/main CI; wider guard and product gates remain open | Reuse one renderer across Canvas and bundle; use the documented Phoenix attr Contract; keep the output and production boundary local and explicit |
 | v0.10 | Shared render seam, rules, generated tests and local Manifest delivered with 6/6 requirements and green exact-head/main CI; wider gates remain open | Tie consumers to compiled Scenario identity, preserve typed evidence gaps, and validate canonical state after archive movement |
+| v0.11 | Typed controls and canonical URL state delivered with 4/4 requirements and green exact-head CI; accepted responsive viewport evidence remains unobserved | Automate observable behavior, state visual evidence limits plainly, and reuse exact-tree CI receipts |
 
 The shared lesson is to keep scope, delivery evidence and unresolved gates explicit. The available CI timings are useful for per-run bottleneck decisions but do not establish a statistically meaningful performance trend.

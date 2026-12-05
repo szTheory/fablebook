@@ -1,18 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.11 — Controls and URL State",
-  "phases": [
-    {
-      "number": "12",
-      "name": "Controls and URL State",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v0.11",
+  "phases": [],
   "next": {
-    "command": "$gsd-new-milestone",
-    "label": "Start a new milestone",
-    "reason": "All phases complete — start a new milestone"
+    "command": "$gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-05T01:19:16.247Z"
+  "updated_at": "2026-12-05T02:04:37.681Z"
 }
