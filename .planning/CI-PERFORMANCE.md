@@ -13,6 +13,41 @@ Owner direction: INT-20261029-08, INT-20261029-09, INT-20261118-01, [INT-2026112
 7. Before hosted CI, run as much of the exact affected workflow locally as the environment supports. Prefer the native pinned lane commands; use `act` when architecture, toolchain, services, and required inputs match. Record any part that cannot be reproduced. Local results supplement and never replace required hosted receipts. An existing `act` no-retry stop remains until its cause changes.
 8. Give task-owned Docker resources distinctive names such as `fablebook-<task>-<purpose>`, track what the task creates, and remove only those exact resources afterward. Never use broad prune commands. When resource-intensive work ends, confirm its processes have exited, close task-owned database/network connections, and remove temporary artifacts without disturbing unrelated owner resources.
 
+## Hosted v0.14 Phase 15 baseline and tier-sweep memoization — 2026-12-05
+
+Exact-head `core` and `floor` job durations (job start to completion, queue excluded) from existing hosted runs of #131, #133 to #137 and their `main` push runs. Both jobs concluded `success` in every row.
+
+| Head | Source | Run | core | floor |
+|------|--------|-----|------|-------|
+| `6df2bbf9` (#131) | PR | [47538762020](https://github.com/szTheory/fablebook/actions/runs/47538762020) | 9:40 | 13:52 |
+| `53f61854` (#133) | PR | [47557316300](https://github.com/szTheory/fablebook/actions/runs/47557316300) | 10:25 | 11:23 |
+| `26b10e73` (#134) | PR | [47559711502](https://github.com/szTheory/fablebook/actions/runs/47559711502) | 10:19 | 12:57 |
+| `63d85098` (#135) | PR | [47562589739](https://github.com/szTheory/fablebook/actions/runs/47562589739) | 11:31 | 10:58 |
+| `0748c83b` (#136) | PR | [47566124897](https://github.com/szTheory/fablebook/actions/runs/47566124897) | 11:00 | 14:55 |
+| `26e8ae5b` (#137) | PR | [47568871792](https://github.com/szTheory/fablebook/actions/runs/47568871792) | 13:28 | 11:21 |
+| `0a40930e` (#131 merge) | main push | [47540157731](https://github.com/szTheory/fablebook/actions/runs/47540157731) | 13:34 | 11:01 |
+| `7549ae9b` (#133 merge) | main push | [47559457952](https://github.com/szTheory/fablebook/actions/runs/47559457952) | 12:30 | 11:04 |
+| `bd5c577c` (#134 merge) | main push | [47561062261](https://github.com/szTheory/fablebook/actions/runs/47561062261) | 10:30 | 14:05 |
+| `c88d2b01` (#135 merge) | main push | [47564600340](https://github.com/szTheory/fablebook/actions/runs/47564600340) | 10:28 | 11:21 |
+| `18ed5d86` (#137 merge) | main push | [47570229488](https://github.com/szTheory/fablebook/actions/runs/47570229488) | 10:52 | 10:57 |
+
+| Job | n | min | median | max | mean | `timeout-minutes` | headroom at max | headroom at median |
+|-----|---|-----|--------|-----|------|-------------------|-----------------|--------------------|
+| core | 11 | 9:40 | 10:52 | 13:34 | 11:18 | 20 | 6:26 | 9:08 |
+| floor | 11 | 10:57 | 11:21 | 14:55 | 12:10 | 15 | 0:05 | 3:39 |
+
+Verdict: the 15-minute `floor` timeout (`.github/workflows/ci.yml`, `floor` job) does not have enough headroom. The maximum, PR #136 at 14:55, left 5 seconds (15:00 minus 14:55); two further runs exceeded 13:50 (13:52 and 14:05); the run-to-run spread is 3:58 (14:55 minus 10:57) against 3:39 of median headroom. One slower runner would cancel a green job. The `core` literal of 20 minutes leaves 6:26 at its 13:34 maximum, which is sufficient. The #136 change was docs-only, so the spread is runner variance, not content. This phase changes no `.github/**` literal; Phase 17 sets the timeout from these samples and the post-memoization measurement.
+
+Excluded or extra, not in the statistics: same-head dispatch runs [47557318178](https://github.com/szTheory/fablebook/actions/runs/47557318178) (`53f61854`, core 13:10, floor 10:51) and [47562588960](https://github.com/szTheory/fablebook/actions/runs/47562588960) (`63d85098`, core 10:35, floor 11:06), which repeat a head already sampled; the failed `6df2bbf9` re-run [47550116157](https://github.com/szTheory/fablebook/actions/runs/47550116157); and the `12f60957` main push run [47567626195](https://github.com/szTheory/fablebook/actions/runs/47567626195), whose `core` failed (floor passed in 13:45 by the earlier research query; the recompute from run history gives 13:45 as well).
+
+Recompute with `gh run view <id> --json event,conclusion,headSha,jobs -q '. as $r | .jobs[] | select(.name=="core" or .name=="floor") | [$r.event, ($r.headSha[0:8]), .name, .conclusion, .startedAt, .completedAt] | @tsv'` for each run id above; durations are `completedAt` minus `startedAt`. The statistics were recomputed from those timestamps for this entry; the ten-run values from the research pass matched except that the eleventh row (`18ed5d86`, completed after the research pass) moved the core median from 10:45 to 10:52, the core mean from 11:20 to 11:18, the floor minimum from 10:58 to 10:57, the floor median from 11:22 to 11:21 and the floor mean from 12:17 to 12:10.
+
+Flake observation (recorded, not acted on): the `core` job of the `main` run 47567626195 failed `Fablebook.Bundle.RedactTest` ("128 KB ... finishes in bounded time", `test/fablebook/bundle/redact_test.exs`) on `assert micros < 3_000_000` at 3_090_429. A wall-clock bound is not a deterministic proxy: ADR 0015 gates on deterministic proxies and tracks tail latency in `bench/` only. Recommendation for a later owner-approved change: replace it with a deterministic proxy such as a scaling ratio between two input sizes. This phase edits no test and does not weaken the bound.
+
+Local memoization profile (`test/contract/tier_sweep_test.exs --trace --slowest 30`, ratios only, one before and one after on a loaded machine, so these are not hosted figures): core whole-file wall time after over before 242.9 s over 313.3 s = 0.775; top-30 sum 133.6 s over 196.8 s = 0.679; inventory computations on real inputs 14 to 1. Floor: no before profile was taken, ratio `not-run`; a single after run took 294.0 s.
+
+Hosted after sample: `not-run` at write time. The PR's own exact-head `core` and `floor` durations are recorded in the phase closeout after the required checks are green (a note commit here would make those checks stale); the measured critical-path comparison is Phase 17. No hosted after figure is estimated.
+
 ## Hosted Phase 12 dependency-boundary fast-fail — 2026-12-05
 
 PR #120 runs [47454465521](https://github.com/szTheory/fablebook/actions/runs/47454465521) and [47454876761](https://github.com/szTheory/fablebook/actions/runs/47454876761) both stopped in core and floor at the operator-host production-boundary check, before the full suites. The check used to reject every root dependency or lock-file difference from `origin/main`, including the exact test-only StreamData 1.4.0 and Muex 0.13.1 additions approved by Phase 12. Security passed in both attempts; Dialyzer was canceled after the failures were confirmed and before finishing PLT setup.
