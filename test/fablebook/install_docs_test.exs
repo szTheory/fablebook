@@ -5,6 +5,8 @@ defmodule Fablebook.InstallDocsTest do
   @documents ["README.md", "usage-rules.md"]
   @cited ~r/^`(hosts\/vanilla\/[^`]+)`[^\n]*\n\n```elixir\n(.*?)\n```/ms
   @fence ~r/^```elixir$/m
+  @elision "# ..."
+  @definition ~r/^(defmodule|def|defp) /
 
   test "every elixir fence is cited with the host file it quotes" do
     for document <- @documents do
@@ -17,7 +19,7 @@ defmodule Fablebook.InstallDocsTest do
     end
   end
 
-  test "every cited fence is an ordered excerpt of the host file it cites" do
+  test "every cited fence is a faithful excerpt of the host file it cites" do
     for document <- @documents, {path, snippet} <- citations(document) do
       assert {:ok, _} = excerpt(snippet, host_lines(path)),
              "#{document} fence citing #{path} no longer matches the host"
@@ -54,6 +56,20 @@ defmodule Fablebook.InstallDocsTest do
     [first, second | rest] = lines
     refute first == second
     assert {:error, _} = excerpt(Enum.join([second, first | rest], "\n"), host)
+  end
+
+  test "the checker rejects a line moved out of its enclosing function" do
+    {path, snippet} = Enum.find(citations("README.md"), &match?({_, "def project do" <> _}, &1))
+    moved = "compilers: compilers(Mix.env()),"
+    host = host_lines(path)
+
+    assert {:ok, _} = excerpt(snippet, host)
+
+    {before, [_ | rest]} = Enum.split_while(host, &(&1 != moved))
+    {head, [deps | tail]} = Enum.split_while(rest, &(&1 != "defp deps do"))
+    relocated = before ++ head ++ [deps, moved | tail]
+
+    assert {:error, _} = excerpt(snippet, relocated)
   end
 
   test "the README and usage rules keep their release wording" do
@@ -97,16 +113,37 @@ defmodule Fablebook.InstallDocsTest do
   defp excerpt(snippet, host) do
     lines = snippet |> normalise() |> split()
 
-    case subsequence(lines, host) do
+    segments =
+      lines |> Enum.chunk_by(&(&1 == @elision)) |> Enum.reject(&(&1 == [@elision]))
+
+    case place(segments, host, :anywhere) do
       :ok -> {:ok, lines}
       {:missing, line} -> {:error, line}
     end
   end
 
-  defp subsequence([], _host), do: :ok
-  defp subsequence([line | _], []), do: {:missing, line}
-  defp subsequence([line | rest], [line | host]), do: subsequence(rest, host)
-  defp subsequence(lines, [_ | host]), do: subsequence(lines, host)
+  defp place([], _host, _gap), do: :ok
+
+  defp place([[first | _] = segment | rest], host, gap) do
+    size = length(segment)
+
+    host
+    |> Enum.with_index()
+    |> Enum.filter(fn {_, at} -> Enum.slice(host, at, size) == segment end)
+    |> Enum.map(fn {_, at} -> at end)
+    |> Enum.filter(&gap_allowed?(host, &1, gap))
+    |> Enum.reduce_while({:missing, first}, fn at, missing ->
+      case place(rest, Enum.drop(host, at + size), :bounded) do
+        :ok -> {:halt, :ok}
+        _ -> {:cont, missing}
+      end
+    end)
+  end
+
+  defp gap_allowed?(_host, _at, :anywhere), do: true
+
+  defp gap_allowed?(host, at, :bounded),
+    do: host |> Enum.take(at) |> Enum.all?(&(not Regex.match?(@definition, &1)))
 
   defp with_unmatched(message, snippet, path) do
     case excerpt(snippet, host_lines(path)) do

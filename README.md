@@ -6,16 +6,18 @@ Fablebook is a Storybook-style UI catalog for Phoenix LiveView. This release res
 
 Mount Fablebook inside the `dev_routes` block that `phx.new` generates in your router:
 
-`hosts/vanilla/lib/vanilla_web/router.ex` shows this mount in a generated host app. The host is not format-checked, so its `fablebook` line is unparenthesised; do not reformat it with parentheses, or the drift test stops matching.
+`hosts/vanilla/lib/vanilla_web/router.ex` shows this mount in a generated host app. The host is not format-checked, so its `fablebook` line is unparenthesised; do not reformat it with parentheses, or the drift test stops matching. A `# ...` line in a fence stands for host lines left out; the drift test checks everything between those lines as one unbroken run, and an omission cannot span a function definition.
 
 ```elixir
 if Application.compile_env(:my_app, :dev_routes) do
+  # ...
   import Fablebook.Router
 
   scope "/dev" do
     pipe_through :browser
 
     fablebook "/fablebook", MyAppWeb.Storybook
+    # ...
   end
 end
 ```
@@ -30,6 +32,7 @@ end
 defp deps do
   [
     {:fablebook, path: "../.."},
+    # ...
   ]
 end
 ```
@@ -41,7 +44,9 @@ end
 ```elixir
 def project do
   [
+    # ...
     compilers: compilers(Mix.env()),
+    # ...
   ]
 end
 ```
