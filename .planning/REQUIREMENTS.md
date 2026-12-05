@@ -10,8 +10,8 @@ The Owner selected this bounded scope in [INT-20261205-02](intent/sources/2026-1
 
 ### Fresh host
 
-- [ ] **QA-04**: `hosts/vanilla` exists as literal `phx.new --no-ecto --no-mailer` output at the version pinned by ADR 0020, hand-wired with the Fablebook mount, the `compilers` entry with `:fablebook` appended to the generated list (`[:phoenix_live_view] ++ Mix.compilers() ++ [:fablebook]`), `storybook/` in dev and test `elixirc_paths`, one small Book and a small set of Stories (`header` and `icon`) built from simple function components. It depends on Fablebook through `{:fablebook, path: "../.."}`, has its own lockfile and compiles warning-free in development and test, and the production build contains no Fablebook route. This delivers the `hosts/vanilla` half of QA-04 only; the adversarial `hosts/operator` fidelity receipt stays with Canvas fidelity. ([ADR 0020](../docs/adr/0020-host-apps-dogfood.md), [INT-20261028-01](intent/sources/2026-10-28-01-founding-brief.md), [INT-20261205-02](intent/sources/2026-12-05-02-approve-fresh-host-consumer-proof.md))
-- [ ] **LLM-01**: `bin/smoke_consumer` creates a fresh `phx.new` host, defines a Book and Story, renders its Scenario through the library, and runs `mix fablebook.bundle <book>/<story>/<scenario>`, asserting a non-empty `bundle.json` labelled "no-browser" and a clean exit. The same check runs against `hosts/vanilla`. A failing render or bundle fails the smoke run; a step that cannot run reports `not-run`, never `pass`. This is fresh-host evidence for the existing one-Scenario selector; other selectors stay out. ([ADR 0010](../docs/adr/0010-llm-context-bundle.md), [ADR 0020](../docs/adr/0020-host-apps-dogfood.md), [INT-20261205-02](intent/sources/2026-12-05-02-approve-fresh-host-consumer-proof.md))
+- [x] **QA-04**: `hosts/vanilla` exists as literal `phx.new --no-ecto --no-mailer` output at the version pinned by ADR 0020, hand-wired with the Fablebook mount, the `compilers` entry with `:fablebook` appended to the generated list (`[:phoenix_live_view] ++ Mix.compilers() ++ [:fablebook]`), `storybook/` in dev and test `elixirc_paths`, one small Book and a small set of Stories (`header` and `icon`) built from simple function components. It depends on Fablebook through `{:fablebook, path: "../.."}`, has its own lockfile and compiles warning-free in development and test, and the production build contains no Fablebook route. This delivers the `hosts/vanilla` half of QA-04 only; the adversarial `hosts/operator` fidelity receipt stays with Canvas fidelity. ([ADR 0020](../docs/adr/0020-host-apps-dogfood.md), [INT-20261028-01](intent/sources/2026-10-28-01-founding-brief.md), [INT-20261205-02](intent/sources/2026-12-05-02-approve-fresh-host-consumer-proof.md))
+- [x] **LLM-01**: `bin/smoke_consumer` creates a fresh `phx.new` host, defines a Book and Story, renders its Scenario through the library, and runs `mix fablebook.bundle <book>/<story>/<scenario>`, asserting a non-empty `bundle.json` labelled "no-browser" and a clean exit. The same check runs against `hosts/vanilla`. A failing render or bundle fails the smoke run; a step that cannot run reports `not-run`, never `pass`. This is fresh-host evidence for the existing one-Scenario selector; other selectors stay out. ([ADR 0010](../docs/adr/0010-llm-context-bundle.md), [ADR 0020](../docs/adr/0020-host-apps-dogfood.md), [INT-20261205-02](intent/sources/2026-12-05-02-approve-fresh-host-consumer-proof.md))
 
 ### Adopter documentation
 
@@ -46,8 +46,8 @@ Each selected requirement maps to exactly one roadmap phase.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| QA-04 | Phase 14 | Pending |
-| LLM-01 | Phase 14 | Pending |
+| QA-04 | Phase 14 | Complete |
+| LLM-01 | Phase 14 | Complete |
 | DOCS-01 | Phase 14 | Pending |
 | CI-01 | Phase 14 | Pending |
 
