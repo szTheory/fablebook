@@ -13,7 +13,8 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
 
     The command writes `BUNDLE.md` and `bundle.json` (schema `fablebook.bundle/1`)
     into `--out`. Without `--out` the destination is
-    `_build/fablebook/bundles/<scenario-id>` under the current directory. A Book
+    `_build/fablebook/bundles/<book-id>/<story-id>/<scenario-id>` under the current
+    directory, so Scenarios that share an id in different Stories never collide. A Book
     whose bundle module defines `c:Fablebook.Bundle.root/0` sets the approved
     root instead, and the destination must be a strict descendant of it. An
     identical existing destination is a successful no-op; a different one,
@@ -50,7 +51,7 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
       resolved = resolve!(selector)
       %{module: module, redact: hook} = resolved.book.bundle
       root = approved_root!(module, cwd)
-      destination = destination!(out, resolved.ids["scenario"], root, cwd)
+      destination = destination!(out, resolved.ids, root, cwd)
 
       ctx =
         Redact.new(
@@ -108,8 +109,8 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
       end
     end
 
-    defp destination!(out, scenario_id, root, cwd) do
-      out = out || Path.join(@default_out, scenario_id)
+    defp destination!(out, %{"book" => book, "story" => story, "scenario" => scenario}, root, cwd) do
+      out = out || Path.join([@default_out, book, story, scenario])
 
       case Publish.resolve(out, %{root: root, cwd: cwd}) do
         {:ok, destination} -> destination

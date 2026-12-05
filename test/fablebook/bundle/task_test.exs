@@ -13,6 +13,8 @@ defmodule Mix.Tasks.Fablebook.BundleTest do
   @hooked "bundle_fixture_hooked/badge/marked"
   @failing "bundle_fixture_failing_hook/badge/failing"
   @echo "bundle_fixture_secrets/card/echo"
+  @shared_alpha "bundle_fixture_shared/alpha/badge/ready"
+  @shared_beta "bundle_fixture_shared/beta/badge/ready"
 
   setup do
     previous = Mix.shell()
@@ -30,6 +32,9 @@ defmodule Mix.Tasks.Fablebook.BundleTest do
 
   defp read(dir),
     do: {File.read!(Path.join(dir, "BUNDLE.md")), File.read!(Path.join(dir, "bundle.json"))}
+
+  defp default_destination(path),
+    do: Path.join([File.cwd!(), "_build/fablebook/bundles", path])
 
   defp cwd_literal?(secret), do: secret in ["uniquespace", "buildspace"]
 
@@ -86,14 +91,37 @@ defmodule Mix.Tasks.Fablebook.BundleTest do
       assert File.read!(Path.join(other, "BUNDLE.md")) == "keep"
     end
 
-    test "the default destination lies under the working directory", _context do
-      destination = Path.join(File.cwd!(), "_build/fablebook/bundles/ready")
+    test "the default destination is keyed by Book, Story and Scenario", _context do
+      destination = default_destination("bundle_fixture/journeys/badge/ready")
       File.rm_rf!(destination)
       on_exit(fn -> File.rm_rf!(destination) end)
 
       run([@selector])
 
       assert File.ls!(destination) |> Enum.sort() == ["BUNDLE.md", "bundle.json"]
+      inode = File.stat!(Path.join(destination, "BUNDLE.md")).inode
+
+      run([@selector])
+
+      assert File.stat!(Path.join(destination, "BUNDLE.md")).inode == inode
+    end
+
+    test "Scenarios sharing an id in different Stories get separate default destinations",
+         _context do
+      [alpha, beta] = Enum.map([@shared_alpha, @shared_beta], &default_destination/1)
+      File.rm_rf!(default_destination("bundle_fixture_shared"))
+      on_exit(fn -> File.rm_rf!(default_destination("bundle_fixture_shared")) end)
+
+      run([@shared_alpha])
+      run([@shared_beta])
+
+      for {dir, label} <- [{alpha, "Alpha"}, {beta, "Beta"}] do
+        {markdown, _json} = read(dir)
+        assert markdown =~ label
+      end
+
+      assert_received {:mix_shell, :info, ["Bundle written"]}
+      assert_received {:mix_shell, :info, ["Bundle written"]}
     end
 
     test "two runs with the real process environment are byte-identical", context do

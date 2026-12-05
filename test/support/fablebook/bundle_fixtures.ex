@@ -272,3 +272,43 @@ defmodule Fablebook.BundleFixtures.MarkerProbe do
 
   def redact(value, _meta), do: String.replace(value, "[redacted:token]", "REVEALED")
 end
+
+defmodule Fablebook.BundleFixtures.SharedBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "bundle_fixture_shared",
+      title: "Bundle fixture with a shared Scenario id",
+      description: "A Book whose two Stories each have a Scenario called ready.",
+      path: "/admin/dev/fablebook",
+      otp_app: :fablebook,
+      namespace: __MODULE__,
+      story_modules: :discover
+    }
+  end
+end
+
+defmodule Fablebook.BundleFixtures.SharedBook.Alpha.Badge do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.Badge
+
+  use Fablebook.Story,
+    subject: &Badge.badge/1,
+    tier: :primitive
+
+  @scenario title: "Alpha ready", desc: "The alpha badge in its ready state."
+  def ready, do: %{attrs: %{label: "Alpha"}}
+end
+
+defmodule Fablebook.BundleFixtures.SharedBook.Beta.Badge do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.Badge
+
+  use Fablebook.Story,
+    subject: &Badge.badge/1,
+    tier: :primitive
+
+  @scenario title: "Beta ready", desc: "The beta badge in its ready state."
+  def ready, do: %{attrs: %{label: "Beta"}}
+end
