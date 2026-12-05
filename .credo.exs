@@ -11,7 +11,8 @@
       checks: %{
         extra: [
           {Credo.Check.Warning.UnsafeToAtom, []},
-          {Credo.Check.Warning.MixEnv, [files: %{excluded: ["lib/fablebook/router.ex"]}]},
+          {Credo.Check.Warning.MixEnv,
+           [files: %{excluded: ["lib/fablebook/router.ex", "lib/mix/tasks/fablebook.bundle.ex"]}]},
           {Credo.Check.Warning.ForbiddenModule,
            [
              modules: [EEx, Jason, Floki, MDEx, YamlElixir, Telemetry.Metrics],

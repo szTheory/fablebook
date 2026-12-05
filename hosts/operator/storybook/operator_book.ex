@@ -1,7 +1,6 @@
 defmodule OperatorHost.Book do
   @moduledoc false
 
-  @doc false
   def __fablebook_book__ do
     %{
       id: "operator",
@@ -19,7 +18,8 @@ defmodule OperatorHost.Book do
       ],
       otp_app: :operator_host,
       namespace: OperatorHost.Book,
-      story_modules: :discover
+      story_modules: :discover,
+      bundle: [module: OperatorHost.Bundle]
     }
   end
 end

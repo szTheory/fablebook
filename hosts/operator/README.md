@@ -90,22 +90,36 @@ The pinned Logistify source is cached at
 tag, commit, and source file. Missing shipment IDs, board membership, and the
 replacement driver's name remain labeled as unavailable in that source.
 
-## Generate the fixed bundle
+## Generate a Scenario bundle
 
-After checking the pinned source from the repository root, generate the fixed
-Scenario from `hosts/operator`:
+After checking the pinned source from the repository root, generate a bundle
+for any compiled Scenario from `hosts/operator`:
 
 ```sh
 cd hosts/operator
 MIX_ENV=dev mix fablebook.bundle operator/dispatcher_recovery/failed_shipment --out ../../_build/operator_host/bundles/failed-shipment
 ```
 
-The command writes `BUNDLE.md` and `bundle.json` under the ignored
-`_build/operator_host/bundles/` directory. The Markdown file is for a person or
-coding agent to read; the JSON file contains the same task, Scenario, Contract,
-rendered markup, citations, and check states for tools. Browser checks are
-`not-run` because this command does not launch a browser. A relative `--out`
-path is resolved from the current working directory.
+The selector is `book/story/scenario`, compared exactly against the compiled
+catalog. The command is Fablebook's own `mix fablebook.bundle`; it runs only in
+development and test and renders without starting this application, so a
+Scenario whose components need a running endpoint fails with a typed
+`:render_failed` error instead of a bundle.
+
+This host names `_build/operator_host/bundles/` as its approved root, so
+`--out` must name a directory below it. Without `--out` the default
+destination is under `hosts/operator`, outside that root, and the command
+refuses it; pass `--out` here. A relative `--out` path is resolved from the
+current working directory.
+
+The command writes `BUNDLE.md` and `bundle.json`. The Markdown file is for a
+person or coding agent to read; the JSON file contains the same task, Scenario,
+Contract, rendered markup, citations, and check states for tools. Both files
+are labelled `no-browser` and every browser check is `not-run` because the
+command does not launch a browser. Paths, environment values, secrets, and
+tokens are redacted before anything is written. The failed-shipment Scenario
+also carries its pinned source evidence; `bulk_reassignment` is a generic
+bundle with no provider evidence.
 
 An existing destination is accepted only when it contains the same two files
 with identical bytes. If the Scenario or its source-backed content changes,

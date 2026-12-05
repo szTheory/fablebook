@@ -340,7 +340,8 @@ defmodule Fablebook.Catalog do
     with :ok <- validate_story_source(modules, otp_app, namespace, module),
          {:ok, pages} <- normalize_pages(Map.get(metadata, :pages, [])),
          {:ok, components} <-
-           normalize_component_declarations(Map.get(metadata, :components, [])) do
+           normalize_component_declarations(Map.get(metadata, :components, [])),
+         {:ok, bundle} <- normalize_bundle(Map.get(metadata, :bundle, [])) do
       {:ok,
        %{
          id: id,
@@ -353,7 +354,8 @@ defmodule Fablebook.Catalog do
          story_modules: modules,
          discovery?: modules == :discover,
          pages: pages,
-         components: components
+         components: components,
+         bundle: bundle
        }}
     else
       {:error, :story_not_found} = error -> error
@@ -392,6 +394,30 @@ defmodule Fablebook.Catalog do
       _ -> false
     end
   end
+
+  defp normalize_bundle(options)
+       when is_list(options) or (is_map(options) and not is_struct(options)) do
+    pairs = Enum.to_list(options)
+
+    with true <- Enum.all?(pairs, &bundle_pair?/1),
+         keys = Enum.map(pairs, &elem(&1, 0)),
+         true <- keys == Enum.uniq(keys) do
+      {:ok, %{module: Keyword.get(pairs, :module), redact: Keyword.get(pairs, :redact)}}
+    else
+      _ -> :error
+    end
+  end
+
+  defp normalize_bundle(_options), do: :error
+
+  defp bundle_pair?({:module, module}), do: named_atom?(module)
+
+  defp bundle_pair?({:redact, {module, function}}),
+    do: named_atom?(module) and named_atom?(function)
+
+  defp bundle_pair?(_pair), do: false
+
+  defp named_atom?(value), do: is_atom(value) and value not in [nil, true, false]
 
   defp normalize_pages(pages) when is_list(pages) do
     normalized =

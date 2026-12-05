@@ -76,7 +76,11 @@ end
 
 floors = [
   {"Fablebook.Controls.Cast", "lib/fablebook/controls/cast.ex", 80},
-  {"Fablebook.URLState", "lib/fablebook/url_state.ex", 80}
+  {"Fablebook.URLState", "lib/fablebook/url_state.ex", 80},
+  {"Fablebook.HTML.Tokenizer", "lib/fablebook/html/tokenizer.ex", 100},
+  {"Fablebook.Bundle.Markup", "lib/fablebook/bundle/markup.ex", 100},
+  {"Fablebook.Bundle.Redact", "lib/fablebook/bundle/redact.ex", 100},
+  {"Fablebook.Bundle.Publish", "lib/fablebook/bundle/publish.ex", 82}
 ]
 
 root = File.cwd!()
