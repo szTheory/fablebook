@@ -114,9 +114,10 @@ blocked: 0
 ## Deferred Follow-Ups
 
 - test: 13
-  idea: "I just don't have time to do this right now."
+  idea: "Responsive Inspector/Canvas/media viewport evidence remains unobserved and is an Owner-accepted residual risk for Phase 12; do not reopen without a concrete regression or newly authorized scope."
   deferred_at: 2026-12-04
+  decision: [INT-20261204-07](../../intent/sources/2026-12-04-07-accept-phase12-responsive-uat-risk.md)
 
 ## Gaps
 
-[none yet]
+Accepted unverified risk: responsive Inspector/Canvas/media behavior at the listed widths and zoom remains unobserved. It was accepted for this phase under [INT-20261204-07](../../intent/sources/2026-12-04-07-accept-phase12-responsive-uat-risk.md); do not reopen absent a concrete regression or newly authorized scope.

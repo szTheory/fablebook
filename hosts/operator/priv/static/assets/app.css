@@ -869,8 +869,8 @@ a.component-name {
 .scenario-restore,
 .scenario-attrs-toggle {
   min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid #17181c;
+  padding: 8px;
+  border: 1px solid #d9d6ce;
   border-radius: 4px;
   background: #fff;
   color: #17181c;
@@ -898,7 +898,7 @@ a.component-name {
   min-width: 0;
   min-height: 44px;
   padding: 8px;
-  border: 1px solid #17181c;
+  border: 1px solid #d9d6ce;
   border-radius: 4px;
   background: #fff;
   color: #17181c;
@@ -917,8 +917,10 @@ a.component-name {
 .scenario-control-error,
 .scenario-state-error {
   margin: 0;
-  color: #8d1d18;
-  font-weight: 600;
+  color: #17181c;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
@@ -935,7 +937,7 @@ a.component-name {
   width: fit-content;
   max-width: 100%;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px;
   border: 1px solid #17181c;
   border-radius: 4px;
   background: #17181c;
@@ -948,7 +950,7 @@ a.component-name {
 
 .scenario-copy-action:disabled {
   background: #f6f4ef;
-  color: #37393f;
+  color: #17181c;
   cursor: not-allowed;
 }
 
@@ -961,12 +963,14 @@ a.component-name {
 
 .scenario-copy-hint,
 .scenario-copy-failure p {
-  color: #8d1d18;
-  font-weight: 600;
+  color: #17181c;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
 }
 
 .scenario-copy-success {
-  color: #245c36;
+  color: #17181c;
   font-weight: 600;
 }
 
@@ -988,12 +992,12 @@ a.component-name {
   max-width: 100%;
   max-height: 24rem;
   margin: 0;
-  padding: 12px;
+  padding: 16px;
   overflow: auto;
   border: 1px solid #d9d6ce;
   background: #f6f4ef;
   color: #17181c;
-  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;
@@ -1001,9 +1005,10 @@ a.component-name {
 
 .scenario-state-error {
   margin-bottom: 16px;
-  padding: 12px;
-  border: 1px solid #8d1d18;
-  background: #fff8f6;
+  padding: 16px;
+  border: 1px solid #d9d6ce;
+  background: #f6f4ef;
+  color: #17181c;
 }
 
 .scenario-attrs-empty p {
@@ -1013,7 +1018,7 @@ a.component-name {
 
 .scenario-attrs-empty p:last-child {
   margin-bottom: 0;
-  color: #37393f;
+  color: #17181c;
 }
 
 .canvas-shell {

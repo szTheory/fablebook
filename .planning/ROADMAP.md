@@ -26,7 +26,7 @@ The owner approved v0.11 Controls and URL State. Phase 12 context, research, UI 
 
 ## Phases
 
-- [ ] **Phase 12: Controls and URL State** - An author can safely edit a Scenario's declared attributes, reproduce the selected view through its URL, and copy Draft Scenario text without evaluating code, creating atoms from input, or writing files.
+- [x] **Phase 12: Controls and URL State** - An author can safely edit a Scenario's declared attributes, reproduce the selected view through its URL, and copy Draft Scenario text without evaluating code, creating atoms from input, or writing files. (completed 2026-12-04)
 
 ## Phase Details
 
@@ -51,16 +51,16 @@ Legacy Phase 5, activated as `controls-bundle:12` for v0.11 after the delivered 
 
 **Plans**: 4 reviewed plans / 9 tasks across 4 waves.
 **Wave 1**
-- [ ] 12-01-PLAN.md — Typed Cast and Inspector controls
+- [x] 12-01-PLAN.md — Typed Cast and Inspector controls
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 12-02-PLAN.md — Canonical URL state and history
+- [x] 12-02-PLAN.md — Canonical URL state and history
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 12-03-PLAN.md — Safe Draft Scenario copy
+- [x] 12-03-PLAN.md — Safe Draft Scenario copy
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 12-04-PLAN.md — SEC-01 security proofs and mutation floors
+- [x] 12-04-PLAN.md — SEC-01 security proofs and mutation floors
 
 **Out of scope:** Thin Bundle and SEC-04, general Journey authoring, adopter dogfood, applied brand canon, arbitrary code input, persistence, external writes, publication, release, deployment, and closure of the wider guard aggregate.
 

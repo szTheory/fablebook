@@ -68,10 +68,10 @@ Keep the approved neutral 60/30/10 allocation; the Canvas owns the rendered prod
 |------|-------|-------|
 | Dominant (60%) | `#FFFFFF` | Main panel, Canvas and Inspector surface |
 | Secondary (30%) | `#F6F4EF` | Catalog ground, hover and selected-row tint |
-| Accent (10%) | `#17181C` | Active outline, bookmark marker and visible keyboard focus |
+| Accent (10%) | `#17181C` | Active outline, bookmark marker, visible keyboard focus and the primary `Copy as scenario` action; keep quiet control borders Hairline and do not apply Ink to every control |
 | Destructive | `#B42318` | Destructive actions only; none are added in this phase |
 
-Keep Hairline `#D9D6CE` for quiet dividers and Ink `#17181C` for text. Accent reserved for the active selection and focus outline; do not apply it to every control. Invalid fields show explicit inline error text and `aria-invalid`; do not rely on color alone. Do not introduce gilt or adopter palette colors into catalog chrome.
+Keep Hairline `#D9D6CE` for quiet dividers and Ink `#17181C` for text. Accent is reserved for active selection, visible focus and the primary action; do not apply it to every control. Invalid fields show explicit inline error text and `aria-invalid`; do not rely on color alone. Do not introduce gilt or adopter palette colors into catalog chrome.
 
 ## Copywriting Contract
 

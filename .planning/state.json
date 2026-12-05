@@ -6,13 +6,13 @@
     {
       "number": "12",
       "name": "Controls and URL State",
-      "status": "in_progress"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "$gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 1 of 1 · 50% · executing"
+    "command": "$gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-12-04T19:15:44.235Z"
+  "updated_at": "2026-12-05T00:06:58.442Z"
 }

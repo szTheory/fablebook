@@ -705,11 +705,12 @@ defmodule Fablebook.BookLive do
                 }
               />
               <p
-                :if={error = @scenario_errors[control.name_string]}
                 id={"scenario-control-error-#{control.name_string}"}
                 class="scenario-control-error"
+                aria-live="polite"
+                aria-atomic="true"
               >
-                {error.message}
+                {if error = @scenario_errors[control.name_string], do: error.message}
               </p>
             </form>
             <section class="scenario-copy-panel" aria-label="Draft Scenario copy">

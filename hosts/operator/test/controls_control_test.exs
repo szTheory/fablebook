@@ -67,6 +67,13 @@ defmodule OperatorHost.ControlsControlTest do
       |> render_change(%{"name" => "attempts", "value" => "7items"})
 
     assert invalid_html =~ "aria-invalid=\"true\""
+
+    assert has_element?(
+             view,
+             "#scenario-control-error-attempts[aria-live=polite][aria-atomic=true]",
+             "Enter a valid value for this attr."
+           )
+
     assert invalid_html =~ "Enter a valid value for this attr."
     assert invalid_html =~ "value=\"7items\""
     refute_patched(view)

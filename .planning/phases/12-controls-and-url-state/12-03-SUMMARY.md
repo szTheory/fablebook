@@ -139,3 +139,9 @@ None.
 ---
 *Phase: 12-controls-and-url-state*
 *Completed: 2026-12-04*
+
+## Later Phase Follow-Up — 2026-12-04
+
+- Added a scoped negative contract to the existing copy selector. It parses `DraftScenario` and `BookLive` to reject direct or aliased calls to its listed File/Erlang file, Repo/Ecto/database driver, System/Port, HTTP client, socket, ETS/persistent-term, Agent/GenServer/Task modules, and every direct or aliased `Phoenix.PubSub` call except the existing `subscribe`. The browser check inspects only `FablebookCopyScenario` for named storage, network, cookie, Cache Storage, service worker, popup, and download APIs while retaining the approved clipboard write. This guards the listed APIs; it is not a general sandbox.
+- `cd hosts/operator && env MIX_ENV=test mix test test/controls_copy_test.exs` passed 6 tests after the new assertion.
+- This provides automated no-file/no-persistence regression evidence. Responsive rendering of the approved Canvas media remains a separate manual viewport check.

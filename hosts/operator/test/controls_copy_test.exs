@@ -112,6 +112,46 @@ defmodule OperatorHost.ControlsCopyTest do
     assert source =~ "this.el.addEventListener(\"click\", this.copyScenario)"
   end
 
+  test "copy code has no listed file, persistence, or external request calls" do
+    project_root = Path.expand("../../..", __DIR__)
+
+    for {name, relative_path} <- [
+          {"DraftScenario", "lib/fablebook/controls/draft_scenario.ex"},
+          {"BookLive", "lib/fablebook/book_live.ex"}
+        ] do
+      calls =
+        project_root
+        |> Path.join(relative_path)
+        |> File.read!()
+        |> remote_calls()
+        |> Enum.filter(&forbidden_side_effect_call?/1)
+
+      assert calls == [], "#{name} referenced a forbidden side-effect module: #{inspect(calls)}"
+    end
+
+    hook = File.read!(Path.expand("../priv/static/assets/app.js", __DIR__))
+    [_, copy_hook] = String.split(hook, "FablebookCopyScenario:", parts: 2)
+    [copy_hook, _] = String.split(copy_hook, "\n    }\n  };", parts: 2)
+
+    refute copy_hook =~
+             ~r/\b(?:localStorage|sessionStorage|indexedDB|caches|cookieStore|sendBeacon|XMLHttpRequest|fetch|WebSocket|EventSource|WebTransport|RTCPeerConnection)\b/
+
+    refute copy_hook =~
+             ~r/(?:document|window\.document)\.cookie|navigator\.(?:storage|serviceWorker)|window\.open/
+
+    refute copy_hook =~ ~r/\.download\s*=|setAttribute\(\s*["']download/
+
+    for alias_probe <- [
+          "alias Phoenix.PubSub\nPubSub.broadcast(\"topic\", :event)",
+          "alias Phoenix.PubSub, as: Bus\nBus.broadcast(\"topic\", :event)",
+          "alias File, as: FS\nFS.write!(\"draft.ex\", source)"
+        ] do
+      assert alias_probe
+             |> remote_calls()
+             |> Enum.any?(&forbidden_side_effect_call?/1)
+    end
+  end
+
   test "long generated source stays selectable inside its labelled code block" do
     {:ok, view, _html} = live(build_conn(), @controls_path)
     long_value = String.duplicate("wide-example-", 38)
@@ -144,11 +184,116 @@ defmodule OperatorHost.ControlsCopyTest do
     assert css =~ ".scenario-copy-action {"
     assert css =~ "min-height: 44px;"
     assert css =~ ".scenario-copy-source {"
+    assert css =~ "font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;"
     assert css =~ ".scenario-copy-source:focus-visible"
     assert css =~ "outline: 2px solid #17181c;"
     assert css =~ "outline-offset: 4px;"
     assert css =~ "max-width: 100%;"
     assert css =~ "overflow-wrap: anywhere;"
     assert css =~ "user-select: text;"
+
+    assert css =~
+             ~r/\.scenario-control-error,\s*\.scenario-state-error\s*\{[^}]*font-size: 13px;[^}]*font-weight: 400;[^}]*line-height: 1\.4;/s
+
+    assert css =~
+             ~r/\.scenario-copy-hint,\s*\.scenario-copy-failure p\s*\{[^}]*font-size: 13px;[^}]*font-weight: 400;[^}]*line-height: 1\.4;/s
+
+    assert css =~ ".scenario-copy-action:disabled {\n  background: #f6f4ef;\n  color: #17181c;"
+    assert css =~ ".scenario-attrs-empty p:last-child {\n  margin-bottom: 0;\n  color: #17181c;"
+
+    [_, inspector_and_controls_css] = String.split(css, ".scenario-inspector {", parts: 2)
+    [inspector_css, _] = String.split(inspector_and_controls_css, ".canvas-shell {", parts: 2)
+
+    refute inspector_css =~ "#8d1d18"
+    refute inspector_css =~ "#fff8f6"
+    refute inspector_css =~ "#245c36"
+  end
+
+  defp remote_calls(source) when is_binary(source) do
+    ast = Code.string_to_quoted!(source)
+    aliases = alias_map(ast)
+
+    {_ast, calls} =
+      Macro.prewalk(ast, [], fn
+        {{:., _, [module_ast, function]}, _, _} = node, calls when is_atom(function) ->
+          module = module_name(module_ast, aliases)
+
+          if is_binary(module),
+            do: {node, [{module, Atom.to_string(function)} | calls]},
+            else: {node, calls}
+
+        node, calls ->
+          {node, calls}
+      end)
+
+    calls
+  end
+
+  defp alias_map(ast) do
+    {_ast, aliases} =
+      Macro.prewalk(ast, %{}, fn
+        {:alias, _, [{:__aliases__, _, parts}]} = node, aliases ->
+          module = Enum.join(parts, ".")
+          alias_name = parts |> List.last() |> Atom.to_string()
+          {node, Map.put(aliases, alias_name, module)}
+
+        {:alias, _, [{:__aliases__, _, parts}, options]} = node, aliases when is_list(options) ->
+          module = Enum.join(parts, ".")
+
+          alias_name =
+            case Keyword.get(options, :as) do
+              {:__aliases__, _, alias_parts} -> Enum.join(alias_parts, ".")
+              _ -> parts |> List.last() |> Atom.to_string()
+            end
+
+          {node, Map.put(aliases, alias_name, module)}
+
+        node, aliases ->
+          {node, aliases}
+      end)
+
+    aliases
+  end
+
+  defp module_name({:__aliases__, _, parts}, aliases) do
+    name = Enum.join(parts, ".")
+    if length(parts) == 1, do: Map.get(aliases, name, name), else: name
+  end
+
+  defp module_name(module, _aliases) when is_atom(module), do: Atom.to_string(module)
+  defp module_name(_module, _aliases), do: nil
+
+  defp forbidden_side_effect_call?({module, function}) do
+    module in forbidden_side_effect_modules() or
+      (module == "Phoenix.PubSub" and function != "subscribe")
+  end
+
+  defp forbidden_side_effect_modules do
+    [
+      "File",
+      "file",
+      "prim_file",
+      "file_server",
+      "Repo",
+      "Ecto.Repo",
+      "DBConnection",
+      "Postgrex",
+      "System",
+      "Port",
+      "Req",
+      "Finch",
+      "HTTPoison",
+      "httpc",
+      "gen_tcp",
+      "gen_udp",
+      "ssl",
+      "socket",
+      "ets",
+      "persistent_term",
+      "Agent",
+      "GenServer",
+      "Task",
+      "Task.Supervisor"
+    ]
   end
 end
