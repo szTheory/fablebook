@@ -6,6 +6,7 @@ defmodule Mix.Tasks.Fablebook.BundleTest do
 
   alias Fablebook.Bundle.Redact
   alias Fablebook.BundleFixtures.Echo
+  alias Fablebook.Error
   alias Fablebook.Test.SecretSamples
   alias Mix.Tasks.Fablebook.Bundle
 
@@ -16,6 +17,7 @@ defmodule Mix.Tasks.Fablebook.BundleTest do
   @shared_alpha "bundle_fixture_shared/alpha/badge/ready"
   @shared_beta "bundle_fixture_shared/beta/badge/ready"
   @forms "bundle_fixture_forms/order_form/filled"
+  @clip "bundle_fixture_forms/clip/playing"
 
   setup do
     previous = Mix.shell()
@@ -324,6 +326,35 @@ defmodule Mix.Tasks.Fablebook.BundleTest do
       for file <- [markdown, json] do
         refute file =~ "qzcsrfsecret"
         refute file =~ "qzaction"
+      end
+    end
+  end
+
+  describe "refusal" do
+    test "a rejected tag is named without any markup content", context do
+      error = assert_raise Mix.Error, fn -> run([@clip, "--out", out(context)]) end
+
+      assert error.message ==
+               "bundle generation failed: Rendered markup contains unsupported content (tag: video)"
+
+      refute File.exists?(out(context))
+    end
+
+    test "only a plain tag name is ever appended (kills mutant rejected_tag_unchecked)" do
+      for {details, suffix} <- [
+            {%{reason: :tag_not_allowed, tag: "x-clip"}, " (tag: x-clip)"},
+            {%{reason: :tag_not_allowed, tag: "Video"}, ""},
+            {%{reason: :tag_not_allowed, tag: "video\n"}, ""},
+            {%{reason: :tag_not_allowed, tag: "1video"}, ""},
+            {%{reason: :tag_not_allowed, tag: ~s(video src="x")}, ""},
+            {%{reason: :tag_not_allowed, tag: :video}, ""},
+            {%{reason: :unbalanced, tag: "video"}, ""},
+            {%{reason: :tag_not_allowed}, ""}
+          ] do
+        error = Error.new(:render_failed, "Rendered markup contains unsupported content", details)
+
+        assert Bundle.failure_message(error) ==
+                 "Rendered markup contains unsupported content" <> suffix
       end
     end
   end

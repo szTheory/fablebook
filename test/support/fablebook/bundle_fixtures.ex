@@ -356,3 +356,27 @@ defmodule Fablebook.BundleFixtures.FormsBook.OrderForm do
   @scenario title: "Order form", desc: "An order form with a hidden token."
   def filled, do: %{attrs: %{}}
 end
+
+defmodule Fablebook.BundleFixtures.Clip do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  def clip(assigns) do
+    ~H"""
+    <figure><video src="/qzsource.mp4" title="qzattribute">qzfallback</video></figure>
+    """
+  end
+end
+
+defmodule Fablebook.BundleFixtures.FormsBook.Clip do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.Clip
+
+  use Fablebook.Story,
+    subject: &Clip.clip/1,
+    tier: :primitive
+
+  @scenario title: "Video clip", desc: "A clip whose video tag is outside the allowlist."
+  def playing, do: %{attrs: %{}}
+end
