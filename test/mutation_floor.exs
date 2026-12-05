@@ -114,6 +114,7 @@ try do
           "--output",
           report_path
         ],
+        env: [{"CI", ""}],
         stderr_to_stdout: true
       )
 
