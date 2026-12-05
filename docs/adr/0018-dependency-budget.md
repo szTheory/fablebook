@@ -18,7 +18,8 @@
   - axe-core (MPL-2.0, with a NOTICE);
   - a fuzzy scorer (about 80 lines);
   - a Markdown subset renderer (about 200 lines, escaping by default);
-  - the strict frontmatter parser (ADR 0012).
+  - the strict frontmatter parser (ADR 0012);
+  - `Fablebook.HTML.Tokenizer`, original code (`@moduledoc false`), checked against a test-only `lazy_html` oracle (ADR 0030).
 - Every new dependency needs a written justification in a new ADR. Optional dependencies go through `Code.ensure_loaded?` gateways, and the `--no-optional-deps` lane proves the library works without them.
 
 ## Amendments (release pipeline sign-off, 2026-10-28)
@@ -27,3 +28,4 @@
 - **Tool envs (D-26, Pitfall 3 reading):** credo and ex_doc are `only: [:dev, :test], runtime: false`; dialyxir, tailwind and esbuild are `only: :dev, runtime: false`. (INT-20261028-18)
 - **Banned, defined (D-26, Q34(a)):** not in the prod closure read from `hex_metadata.config`, not a direct dep in any env, not referenced from `lib/`. `mix deps.tree --only prod` is not the measure, because it includes optional deps' subtrees. (INT-20261028-18)
 - **SBOM (D-12, Q21(b)):** no `sbom` dep; the `erlef/mix_sbom` action generates the SBOM. (INT-20261028-18)
+- **Bundle tokenizer (Phase 13, Q20, 2026-12-04):** answered yes. `Fablebook.HTML.Tokenizer` is vendored original code, and `lazy_html` is a root `only: :test, runtime: false` oracle per ADR 0030. No runtime, optional or adopter dependency is added. (INT-20261204-09)

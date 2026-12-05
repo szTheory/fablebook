@@ -229,15 +229,7 @@ defmodule OperatorHost.BundleTest do
   end
 
   @tag :bundle_boundary
-  test "the compiled sibling Scenario and malformed argument lists are rejected before output" do
-    sibling_output = output_dir()
-
-    assert_raise Mix.Error, ~r/Unsupported Scenario selector/, fn ->
-      invoke_task(["operator/dispatcher_recovery/bulk_reassignment", "--out", sibling_output])
-    end
-
-    refute File.exists?(sibling_output)
-
+  test "malformed argument lists are rejected before output" do
     for args <- [
           [],
           [@selector],

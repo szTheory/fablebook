@@ -16,6 +16,17 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
+## Current Milestone: v0.12 Library Scenario Bundle
+
+**Goal:** Promote the host-private, fixed-Scenario bundle into a library feature: any compiled Scenario selected by id yields a redacted, deterministic, labelled "no-browser" context bundle through a host-agnostic `mix fablebook.bundle`.
+
+**Target features:**
+- Vendored `Fablebook.HTML.Tokenizer` (Q20 answered yes, ADR 0018 vendored-list amendment, `lazy_html` as test-only oracle) replacing v0.8's regex tag splitter.
+- Whole-bundle redaction of paths, env values, hosts, secret-shaped strings and session/CSRF tokens, plus a `redact:` hook, with output containment re-parameterized from the operator host (`:path_rejected`).
+- A generic Scenario bundle builder over the v0.10 render seam, with a scenario-id selector only, and a second golden alongside operator golden parity.
+
+Selected by the Owner in [INT-20261204-09](intent/sources/2026-12-04-09-approve-library-scenario-bundle.md) after the [milestone-start recommendation](research/2026-12-04-next-milestone-recommendation.md). The guard aggregate stays open, Walking Skeleton blocked, R9 denied and unconsumed, and SEC-01 is not claimed for bundles. No release, tag publication or deployment is authorized.
+
 ## Last Completed Milestone: v0.11 Controls and URL State
 
 Phase 12 delivered typed Scenario controls, canonical URL state with reload and browser history, safe Draft Scenario copy, and hostile-input security proofs. PR #120 reviewed head `695f738fe716ec09c8a73f23b7484f5aa6abb8d1` passed exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093) and merged as `de4492fe19618bd8d7c14580dc7d88a8c686c2f1`. The merged tree matches the tested tree. The scoped audit reports 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. Seven responsive/long-content backstops remain unobserved under the Owner's accepted risk; no visual pass is claimed. Archive PR #121 passed exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), merged as `3261cedeecfe5a332f9997f43cf6a47d50e9561d`, and passed main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211). The annotated `v0.11` tag points to the archive merge locally and is unpushed; release-please's publish job was skipped. [v0.11 closeout](milestones/v0.11-CLOSEOUT.md) · [audit](milestones/v0.11-MILESTONE-AUDIT.md) · [archive roadmap](milestones/v0.11-ROADMAP.md) · [requirements](milestones/v0.11-REQUIREMENTS.md) · [phase delivery receipt](references/PHASE-DELIVERIES.json)
@@ -605,4 +616,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 after v0.11 Controls and URL State closeout.*
+*Last updated: 2026-12-04 after v0.12 Library Scenario Bundle milestone start.*

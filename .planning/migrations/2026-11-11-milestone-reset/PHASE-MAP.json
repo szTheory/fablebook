@@ -51,9 +51,9 @@
       "legacy_phase": "6",
       "milestone_key": "controls-bundle",
       "milestone_name": "Controls and first bundle",
-      "phase": 2,
-      "name": "Thin bundle slice",
-      "status": "future-pending",
+      "phase": 13,
+      "name": "Library Scenario Bundle",
+      "status": "active",
       "depends_on": [
         "story-model:11",
         "controls-bundle@v0.11:12"
@@ -202,7 +202,7 @@
       "name": "Bundle core with canon",
       "status": "future-pending",
       "depends_on": [
-        "controls-bundle:2",
+        "controls-bundle:13",
         "design-canon:1",
         "design-canon:4",
         "design-canon:5"

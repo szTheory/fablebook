@@ -21,6 +21,10 @@ defmodule Fablebook.Test.SweepEvidence do
     "floor" => "78469c9caa87b05e16ddca8159822263165addc08b07ae8a5e06f76daeab5937"
   }
   @test_tool_lock_entries [
+    "  \"cc_precompiler\": {:hex, :cc_precompiler, \"0.1.11\", \"8c844d0b9fb98a3edea067f94f616b3f6b29b959b6b3bf25fee94ffe34364768\", [:mix], [{:elixir_make, \"~> 0.7\", [hex: :elixir_make, repo: \"hexpm\", optional: false]}], \"hexpm\", \"3427232caf0835f94680e5bcf082408a70b48ad68a5f5c0b02a3bea9f3a075b9\"},\n",
+    "  \"elixir_make\": {:hex, :elixir_make, \"0.10.1\", \"f5a44ab6b48421de1c4fd33c147e22cd2f82fd86e8a9a4d24809d466cad63c5e\", [:mix], [], \"hexpm\", \"ce1eaa234bc87f0279718e793fd6f8ad35b4e8ee8d412329e3879eee8d40adba\"},\n",
+    "  \"fine\": {:hex, :fine, \"0.2.0\", \"71d9ff9fa69a4167cff1f6e9fd3350ab8e45d26b52f484c6d6514194b594df02\", [:mix], [], \"hexpm\", \"6f69a9e8dadbfd017b27f611b000362870683ae65f28aec904f36ec4c5058db5\"},\n",
+    "  \"lazy_html\": {:hex, :lazy_html, \"0.1.16\", \"a171d455ff0e424167945882a6eda993b44a278c7cd5e67f5836b5d4d5e4233c\", [:make, :mix], [{:cc_precompiler, \"~> 0.1\", [hex: :cc_precompiler, repo: \"hexpm\", optional: false]}, {:elixir_make, \"~> 0.9\", [hex: :elixir_make, repo: \"hexpm\", optional: false]}, {:fine, \"~> 0.2.0\", [hex: :fine, repo: \"hexpm\", optional: false]}], \"hexpm\", \"bb0ee0376a94a7261032d8b8c74eca0248c39b3f3d21361b1814702c0e1caaa9\"},\n",
     "  \"muex\": {:hex, :muex, \"0.13.1\", \"41817312cb3caabae7cec0f05a471d3bb45f1f2ffba71169098bdcccc3c8dd03\", [:mix], [{:jason, \"~> 1.4\", [hex: :jason, repo: \"hexpm\", optional: false]}], \"hexpm\", \"5b6ad41226cf51c667f4dc3350aff0ad391941ed793377c93d7826fe465ba93b\"},\n",
     "  \"stream_data\": {:hex, :stream_data, \"1.4.0\", \"026f929db613aabea6208012ae9b8970d3fd5f88b3bdf26831bc536f98c42036\", [:mix], [], \"hexpm\", \"2b0ee3a340dcce1c8cf6302a763ee757d1e01c54d6e16d9069062509d68b1dc9\"},\n"
   ]
