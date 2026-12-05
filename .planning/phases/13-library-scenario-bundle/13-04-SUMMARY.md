@@ -11,7 +11,7 @@ provides:
   - Fablebook.Bundle.JSON (encode/1, sorted keys plus trailing newline)
   - Fablebook.Bundle.Selector (parse/1, resolve/2)
   - Fablebook.Bundle (public behaviour, optional enrich/1 and root/0)
-  - Catalog Book key bundle: [module:, redact:] validated in normalize_book/2
+  - "Catalog Book key bundle: [module:, redact:] validated in normalize_book/2"
 affects: [13-05]
 tech-stack:
   added: []
@@ -38,7 +38,7 @@ key-decisions:
   - "An enrichment checks entry may not claim a Browser run (browser must stay not-run), so the no-browser label cannot be contradicted"
   - "Contract function doc is the Code.fetch_docs text cut before the Phoenix-generated Attributes and Slots sections; an empty remainder is null; this is what makes operator parity exact"
   - "The generic Contract missing text drops the v0.8 BND-02 sentence (not in any golden)"
-requirements-completed: []
+requirements-completed: [LLM-01, LLM-02, LLM-04, SEC-04]
 duration: ~3 h (approximate, start time not recorded)
 completed: 2026-12-05
 status: complete

@@ -34,7 +34,7 @@ key-decisions:
   - "The task module is defined when Mix.env() is dev or test OR the build directory's basename is dev or test: a dependency compiles under Mix.env() == :prod whatever the host runs, so Mix.env() alone would have removed the task from every host"
   - "Mutation floors are the measured whole-number scores: Tokenizer 100, Markup 100, Redact 100, Publish 82 (after killing tests); no Builder floor"
   - "Every task failure, including every Selector error, is Mix.raise('bundle generation failed: ' <> message) with the message taken after Redact.error/2"
-requirements-completed: []
+requirements-completed: [LLM-01, LLM-02, LLM-04, SEC-04]
 duration: ~3 h (approximate, start time not recorded)
 completed: 2026-12-05
 status: complete

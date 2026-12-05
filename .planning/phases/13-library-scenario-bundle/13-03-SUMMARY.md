@@ -29,7 +29,7 @@ key-decisions:
   - "Value rules skip a value that is exactly a marker, so a custom or earlier marker is never re-marked"
   - "Hook key paths carry redacted map keys, never the original private key text"
   - "Publish.write/3 also runs verify on an identical existing destination before reporting the no-op"
-requirements-completed: []
+requirements-completed: [SEC-04, LLM-02]
 duration: ~80 min (approximate, start time not recorded)
 completed: 2026-12-05
 status: complete
