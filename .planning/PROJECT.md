@@ -16,6 +16,18 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
+## Current Milestone: v0.13 Fresh-Host Consumer Proof
+
+**Goal:** Prove, on a fresh `phx.new` host, that an adopter can install Fablebook by hand, author a Book and Story, render it and bundle it, and document that path.
+
+**Target features:**
+- `hosts/vanilla`, the literal `phx.new --no-ecto --no-mailer` host of ADR 0020, hand-wired with the mount, compilers entry, `storybook/` compile path, a small Book and a Story.
+- A `bin/smoke_consumer` that defines a Book and Story in the fresh host, renders it and runs `mix fablebook.bundle`, asserting `bundle.json` (closes v0.12 audit W4).
+- An Install and Authoring section in `README.md` and `usage-rules.md` (closes W8).
+- `ci.yml` headroom: the repeated operator-host steps become one `bin/` script, and the stale mutation label is fixed.
+
+The Owner selected this scope in [INT-20261205-02](intent/sources/2026-12-05-02-approve-fresh-host-consumer-proof.md), after the [milestone-start recommendation](research/2026-12-05-next-milestone-recommendation.md); it pulls `hosts/vanilla` ahead of the Canvas slots (OPEN-QUESTIONS Q40). Out of scope: Igniter and the installer, the doctor, Canvas containment, any browser lane, adopter dogfood, and any release, tag push, Hex publish or deployment.
+
 ## Last Completed Milestone: v0.12 Library Scenario Bundle
 
 Phase 13 promoted the host-private v0.8 bundle into a library feature: `mix fablebook.bundle <book>/<story>/<scenario> [--out DIR]` runs in any host app that mounts Fablebook (development and test only) and writes a redacted, deterministic `BUNDLE.md` and `bundle.json` (`fablebook.bundle/1`) labelled "no-browser", through a vendored pure-Elixir `Fablebook.HTML.Tokenizer` (ADR 0030, `lazy_html` is a test-only oracle). Whole-bundle redaction, a `redact:` hook and path containment (`:path_rejected`) ship with property tests and mutation floors (Tokenizer, Markup and Redact 100, Publish 82). The audit records 4/4 requirements, 1/1 phase, 12/16 wired connections (3 partial, none broken) and 7/9 flows, with no blockers; see the [v0.12 audit](v0.12-MILESTONE-AUDIT.md). A deep code review and a security audit inside the phase found and fixed two critical redaction bypasses and a family of character-reference decoding differentials before close. PRs #123 to #127 each merged on green exact-head CI. No release, tag publication or deployment occurred.
@@ -75,11 +87,11 @@ v0.5 closed locally on 2026-11-19 as a bounded evidence milestone. Phase 6 deliv
 
 ## Milestone State
 
-v0.12 closed as a bounded development milestone on 2026-12-05. Phase 13 and all four scoped requirements (LLM-01, LLM-02, LLM-04, SEC-04) are delivered through PRs #123 to #127 with green exact-head CI. The audit is `tech_debt` without blockers; the debt is listed in the [v0.12 audit](v0.12-MILESTONE-AUDIT.md), and two owner decisions are open (OPEN-QUESTIONS Q39 default destination layout, and whether to widen the generic markup allowlist for form-like tags). No next milestone is selected. [rolling product roadmap](references/PRODUCT-ROADMAP.md)
+v0.12 closed as a bounded development milestone on 2026-12-05. Phase 13 and all four scoped requirements (LLM-01, LLM-02, LLM-04, SEC-04) are delivered through PRs #123 to #127 with green exact-head CI. The audit is `tech_debt` without blockers; the debt is listed in the [v0.12 audit](v0.12-MILESTONE-AUDIT.md), and its two owner decisions (Q39 destination layout and the form-like allowlist) were resolved in [INT-20261205-01](intent/sources/2026-12-05-01-follow-recommendations-on-bundle-questions.md) and delivered in PRs #129 and #130. The Owner then selected v0.13 Fresh-Host Consumer Proof. [rolling product roadmap](references/PRODUCT-ROADMAP.md)
 
 ## Current State
 
-v0.12 Library Scenario Bundle is complete and archived. There is no active milestone or phase; future work remains directional until the Owner selects a bounded scope whose typed prerequisites pass. The wider guard aggregate remains open, Walking Skeleton remains blocked, candidate remains null, guard implementation remains unauthorized, R9 remains denied and unconsumed, and the local `act` no-retry stop remains in force. The annotated `v0.12` tag is local and unpushed; no package release or deployment occurred. The scoped SEC-04 requirement is satisfied for the one-Scenario bundle; selectors beyond one Scenario, `--browser` capture, the budget allocator and the workbench Copy for LLM button remain future scope.
+v0.12 Library Scenario Bundle is complete and archived. v0.13 Fresh-Host Consumer Proof (global Phase 14) is the active milestone; later work remains directional until the Owner selects a bounded scope whose typed prerequisites pass. The wider guard aggregate remains open, Walking Skeleton remains blocked, candidate remains null, guard implementation remains unauthorized, R9 remains denied and unconsumed, and the local `act` no-retry stop remains in force. The annotated `v0.12` tag is local and unpushed; no package release or deployment occurred. The scoped SEC-04 requirement is satisfied for the one-Scenario bundle; selectors beyond one Scenario, `--browser` capture, the budget allocator and the workbench Copy for LLM button remain future scope.
 
 v0.8 delivered the fixed operator Scenario bundle from the compiled catalog. Its Markdown and JSON artifacts include the situation, Contract, sanitized markup and pinned citations; both Canvas and bundle use the shared renderer. Generation is local to development/test, deterministic for identical inputs, and excluded from production. No browser check, publication, package release or deployment was part of the scope. The audit records all five requirements, the phase, integration and three expected flows as satisfied, with non-blocking traceability, UI and floor dependency debt; see the [v0.8 closeout receipt](milestones/v0.8-CLOSEOUT.md).
 
@@ -179,7 +191,7 @@ The lists below summarize the wider v1 product vision; they are not a live progr
 
 ### Active
 
-The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. No milestone is currently active. v0.11 bounded acceptance is complete and archived in [v0.11 requirements](milestones/v0.11-REQUIREMENTS.md); earlier milestone acceptance remains in its corresponding archive. The original product wording and citations remain in [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md).
+The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. v0.13 Fresh-Host Consumer Proof is the active milestone; its requirements are in `REQUIREMENTS.md`. v0.11 bounded acceptance is complete and archived in [v0.11 requirements](milestones/v0.11-REQUIREMENTS.md); earlier milestone acceptance remains in its corresponding archive. The original product wording and citations remain in [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md).
 
 **CORE: story model and catalog**
 - [ ] **CORE-01** Authors declare stories as compiled `.ex` modules in `storybook/` (dev/test `elixirc_paths` only) with `use Fablebook.Story, subject:, tier:`. The macro injects at most 20 lines. (ADR 0001, INT-20261028-01)
@@ -617,4 +629,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 after v0.12 Library Scenario Bundle milestone.*
+*Last updated: 2026-12-05 after v0.13 Fresh-Host Consumer Proof milestone start.*

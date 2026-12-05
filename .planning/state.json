@@ -1,12 +1,18 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.12",
-  "phases": [],
+  "milestone": "v0.13 — Fresh-Host Consumer Proof",
+  "phases": [
+    {
+      "number": "14",
+      "name": "Fresh-Host Consumer Proof",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state \u2014 showing progress"
+    "command": "/gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-05T11:23:11.971Z"
+  "updated_at": "2026-12-05T15:44:30.268Z"
 }

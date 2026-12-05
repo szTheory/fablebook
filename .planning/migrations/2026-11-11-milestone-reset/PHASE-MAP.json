@@ -53,7 +53,7 @@
       "milestone_name": "Controls and first bundle",
       "phase": 13,
       "name": "Library Scenario Bundle",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "story-model:11",
         "controls-bundle@v0.11:12"
@@ -415,6 +415,16 @@
       "status": "delivered",
       "depends_on": [
         "first-inspectable-book:8"
+      ]
+    },
+    {
+      "milestone_key": "fresh-host",
+      "milestone_name": "Fresh-Host Consumer Proof",
+      "phase": 14,
+      "name": "Fresh-Host Consumer Proof",
+      "status": "active",
+      "depends_on": [
+        "controls-bundle:13"
       ]
     }
   ],
