@@ -1,0 +1,256 @@
+defmodule Fablebook.Bundle.MarkupTest do
+  use ExUnit.Case, async: true
+
+  alias Fablebook.Bundle.Markup
+  alias Fablebook.Error
+  alias Fablebook.HTML.Tokenizer
+
+  @golden_path Path.expand(
+                 "../../../hosts/operator/test/fixtures/bundles/failed_shipment.md",
+                 __DIR__
+               )
+  @v08_tags ~w(div main article header p h1 dl dt dd section h2 span footer)
+  @v08_attributes ~w(aria-label class data-screen role)
+  @narrow %{tags: @v08_tags, attributes: @v08_attributes, unlisted_attributes: :reject}
+
+  setup_all do
+    [_, golden] = Regex.run(~r/```html\n(.*?)\n```\n/s, File.read!(@golden_path))
+    {:ok, golden: golden}
+  end
+
+  describe "tracer: raw render to golden bytes" do
+    test "noisy markup sanitizes to the golden bytes", %{golden: golden} do
+      noisy =
+        golden
+        |> String.replace(
+          ~s(<div class="operator-preview"),
+          ~s(<div id="x" data-phx-session="s" data-phx-csrf-token="t" class="operator-preview")
+        )
+        |> String.replace("><", ">\n \t <")
+        |> String.replace("\n", "\r\n")
+
+      assert {:ok, ^golden} = Markup.sanitize(noisy, policy: @narrow)
+    end
+
+    test "sanitizing the golden markup is the identity", %{golden: golden} do
+      assert {:ok, ^golden} = Markup.sanitize(golden, policy: @narrow)
+    end
+
+    test "a tag outside the narrow policy fails closed" do
+      assert {:error, %Error{type: :render_failed}} =
+               Markup.sanitize("<div><table></table></div>", policy: @narrow)
+    end
+
+    test "tokenize then serialize of the golden markup is the identity", %{golden: golden} do
+      assert {:ok, tokens} = Tokenizer.tokenize(golden)
+      assert Tokenizer.serialize(tokens) == golden
+    end
+  end
+
+  @generic_tags ~w(
+    div main article header footer section aside nav h1 h2 h3 h4 h5 h6 p span a ul ol li dl dt dd
+    table thead tbody tfoot tr th td caption figure figcaption img button label input select option
+    fieldset legend small strong em b i u code pre blockquote br hr svg g path circle rect line
+    polyline polygon
+  )
+  @generic_attributes ~w(
+    class role alt title type name value for lang dir colspan rowspan scope disabled checked
+    selected readonly required placeholder width height viewbox d fill stroke stroke-width cx cy r
+    x y x1 y1 x2 y2 points
+  )
+  @style "sty" <> "le"
+  @raw_text_like ~w(textarea title xmp plaintext noembed)
+
+  defp reason({:error, %Error{type: :render_failed, details: %{reason: reason}}}), do: reason
+
+  describe "generic policy" do
+    test "pins the tag and attribute lists" do
+      policy = Markup.generic_policy()
+      assert policy.tags == @generic_tags
+      assert policy.attributes == @generic_attributes
+      assert policy.attribute_prefixes == ["aria-", "data-"]
+      assert policy.url_attributes == ["href", "src"]
+      assert policy.unlisted_attributes == :drop
+    end
+
+    test "the v0.8 lists are a subset" do
+      policy = Markup.generic_policy()
+      assert @v08_tags -- policy.tags == []
+
+      for name <- @v08_attributes do
+        assert name in policy.attributes or
+                 Enum.any?(policy.attribute_prefixes, &String.starts_with?(name, &1))
+      end
+    end
+
+    test "leaves the golden markup unchanged", %{golden: golden} do
+      assert {:ok, ^golden} = Markup.sanitize(golden)
+    end
+
+    test "raw-text-like elements are not allowed (kills mutant raw_text_element_admitted)" do
+      refute Enum.any?(@raw_text_like, &(&1 in Markup.generic_policy().tags))
+
+      for tag <- @raw_text_like do
+        assert reason(Markup.sanitize("<#{tag}>x</#{tag}>")) == :tag_not_allowed
+      end
+
+      assert reason(Markup.sanitize("<script>x</script>")) == :tag_not_allowed
+      assert reason(Markup.sanitize("<#{@style}>x</#{@style}>")) == :tag_not_allowed
+    end
+  end
+
+  @dropped [
+    {"id_kept", ~s(<p id="a">x</p>)},
+    {"phx_prefix_kept", ~s(<p data-phx-ref="1">x</p>)},
+    {"csrf_kept", ~s(<p data-csrf-token="t" _csrf_token="t">x</p>)},
+    {"session_kept", ~s(<p phx-session="s" session-id="s" session-token="s" session="s">x</p>)},
+    {"phx_static_kept", ~s(<p phx-static="s" phx-sticky="s">x</p>)},
+    {"handler_kept", ~s|<p onclick="x()" onmouseover="y()">x</p>|},
+    {"inline_style_kept", ~s(<p #{@style}="color: red">x</p>)},
+    {"srcdoc_kept", ~s(<p srcdoc="x">x</p>)},
+    {"comment_kept", "<p>x<!-- secret --></p>"}
+  ]
+
+  for {mutant, input} <- @dropped, policy <- [:narrow, :generic] do
+    test "always dropped under the #{policy} policy (kills mutant #{mutant})" do
+      policy =
+        if unquote(policy) == :narrow, do: @narrow, else: Markup.generic_policy()
+
+      assert {:ok, "<p>x</p>"} = Markup.sanitize(unquote(input), policy: policy)
+    end
+  end
+
+  describe "attributes" do
+    test "the narrow policy rejects an unlisted attribute" do
+      assert reason(Markup.sanitize(~s(<p title="x">a</p>), policy: @narrow)) ==
+               :attribute_not_allowed
+    end
+
+    test "the generic policy drops an unlisted attribute" do
+      assert {:ok, "<p>a</p>"} = Markup.sanitize(~s(<p tabindex="1">a</p>))
+    end
+
+    test "prefixed attributes are kept" do
+      assert {:ok, ~s(<p aria-label="a" data-x="b">c</p>)} =
+               Markup.sanitize(~s(<p aria-label="a" data-x="b">c</p>))
+    end
+  end
+
+  @urls [
+    {"/orders/1", true},
+    {"#top", true},
+    {"?page=2", true},
+    {"./a", true},
+    {"orders/1", true},
+    {"https://example.test/a", true},
+    {"HTTP://example.test", true},
+    {"mailto:a@example.test", true},
+    {"tel:+100", true},
+    {"javascript:alert(1)", false},
+    {"JaVaScRiPt:alert(1)", false},
+    {" java\tscript:alert(1)", false},
+    {"&#106;avascript:alert(1)", false},
+    {"&#x6A;avascript:alert(1)", false},
+    {"javascript&colon;alert(1)", false},
+    {"jav&Tab;ascript:alert(1)", false},
+    {"data:text/html,x", false},
+    {"vbscript:x", false},
+    {":x", false}
+  ]
+
+  for {url, safe?} <- @urls do
+    test "href #{inspect(url)} is #{if safe?, do: "kept", else: "dropped"} (kills mutant url_scheme_unchecked)" do
+      assert {:ok, out} = Markup.sanitize(~s(<a href="#{unquote(url)}">x</a>))
+      assert String.contains?(out, "href=") == unquote(safe?)
+    end
+  end
+
+  test "a javascript URL spelled with numeric references is dropped from href" do
+    assert {:ok, "<a>x</a>"} =
+             Markup.sanitize(~s|<a href="&#106;&#97;&#118;&#97;script&#58;alert(1)">x</a>|)
+  end
+
+  describe "structure" do
+    test "unbalanced tags fail closed" do
+      for input <- ["<div>", "</div>", "<div></span>", "<div><p></div></p>"] do
+        assert reason(Markup.sanitize(input)) == :unbalanced
+      end
+    end
+
+    test "a closing void element and a self-closing container fail closed" do
+      assert reason(Markup.sanitize("<br></br>")) == :unbalanced
+      assert reason(Markup.sanitize("<div/>")) == :unbalanced
+    end
+
+    test "void elements and svg shapes may self-close" do
+      assert {:ok, "<p>a<br/>b</p><svg><path d=\"M0 0\"/></svg>"} =
+               Markup.sanitize("<p>a<br/>b</p><svg><path d=\"M0 0\"/></svg>")
+    end
+
+    test "depth 64 is accepted and 65 is rejected (kills mutant depth_off_by_one)" do
+      nest = fn depth -> String.duplicate("<div>", depth) <> String.duplicate("</div>", depth) end
+      assert {:ok, _} = Markup.sanitize(nest.(63))
+      assert {:ok, _} = Markup.sanitize(nest.(64))
+      assert reason(Markup.sanitize(nest.(65))) == :too_deep
+    end
+
+    test "tokenizer failures are typed" do
+      assert reason(Markup.sanitize("<p>a < b</p>")) == :tokenize
+    end
+
+    test "non-binary and oversized input are invalid" do
+      assert reason(Markup.sanitize(nil)) == :invalid_input
+      assert reason(Markup.sanitize(String.duplicate("a", 131_073))) == :too_large
+    end
+
+    test "errors never carry the input" do
+      assert {:error, %Error{message: message, details: details}} =
+               Markup.sanitize("<p>secret-value<form></form></p>")
+
+      refute inspect({message, details}) =~ "secret-value"
+    end
+  end
+
+  describe "transform" do
+    test "runs on kept text and attribute values after drops, in document order" do
+      send_to = self()
+
+      fun = fn value, context ->
+        send(send_to, {:seen, value, context})
+        {:ok, String.upcase(value)}
+      end
+
+      input = ~s(<p id="gone" class="c">a<!-- gone --> <b>b</b></p>)
+      assert {:ok, ~s(<p class="C">A<b>B</b></p>)} = Markup.sanitize(input, transform: fun)
+
+      assert_received {:seen, "c", %{kind: :attr, key: "class"}}
+      assert_received {:seen, "a", %{kind: :text, key: :text_node}}
+      refute_received {:seen, "gone", _}
+    end
+
+    test "an error is returned unchanged" do
+      error = Error.new(:invalid_scenario, "stop", %{stage: :redact_hook})
+
+      assert {:error, ^error} =
+               Markup.sanitize("<p>a</p>", transform: fn _, _ -> {:error, error} end)
+    end
+  end
+
+  test "adversarial 128 KB inputs stay linear" do
+    inputs = [
+      String.duplicate("<", 131_072),
+      String.duplicate("<a ", 43_000),
+      String.duplicate("&#", 65_000),
+      "<a href=\"" <> String.duplicate("&#x", 40_000) <> "\">x</a>",
+      String.duplicate("<p>", 43_000),
+      String.duplicate("<!--", 32_000),
+      "<p" <> Enum.map_join(1..20_000, &" a#{&1}") <> "></p>"
+    ]
+
+    for input <- inputs do
+      {micros, result} = :timer.tc(fn -> Markup.sanitize(input) end)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+      assert micros < 2_000_000
+    end
+  end
+end
