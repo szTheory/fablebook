@@ -154,9 +154,10 @@ defmodule Fablebook.Bundle.Markup do
   defp safe_url?(value) do
     cleaned = value |> Entities.decode() |> strip_controls()
 
-    case cleaned do
-      <<c, _::binary>> when c in [?/, ?#, ??, ?.] -> true
-      _ -> scheme_allowed?(cleaned, <<>>)
+    cond do
+      Entities.unknown_reference?(value) -> false
+      match?(<<c, _::binary>> when c in [?/, ?#, ??, ?.], cleaned) -> true
+      true -> scheme_allowed?(cleaned, <<>>)
     end
   end
 

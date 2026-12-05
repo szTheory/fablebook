@@ -773,6 +773,19 @@ defmodule Fablebook.Bundle.RedactTest do
       assert {:error, :path} = Redact.verify_artifact(ctx(), "BUNDLE.md", bytes)
     end
 
+    test "reports a rule hidden behind zero-padded numeric references" do
+      for bytes <- [
+            "<p>password&#0000000061;hunter2hunter2</p>",
+            "<p>password&#x00000003d;hunter2hunter2</p>"
+          ] do
+        assert {:error, :secret} = Redact.verify_artifact(ctx(), "BUNDLE.md", bytes)
+      end
+    end
+
+    test "refuses a numeric reference it cannot decode" do
+      assert {:error, :entity} = Redact.verify_artifact(ctx(), "BUNDLE.md", "x&#12345678901;y")
+    end
+
     test "reports a hit in a decoded JSON string value" do
       json = IO.iodata_to_binary(:json.encode(%{"a" => ["ok", %{"b" => "/" <> "tmp/a"}]}))
       assert {:error, :path} = Redact.verify_artifact(ctx(), "bundle.json", json)

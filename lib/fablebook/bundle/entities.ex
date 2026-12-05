@@ -100,9 +100,15 @@ defmodule Fablebook.Bundle.Entities do
 
   @spec unknown_reference?(binary()) :: boolean()
   def unknown_reference?(input) when is_binary(input) do
-    ~r/&([A-Za-z][A-Za-z0-9]*);/
-    |> Regex.scan(input, capture: :all_but_first)
-    |> Enum.any?(fn [name] -> name not in @names end)
+    named? =
+      ~r/&([A-Za-z][A-Za-z0-9]*);/
+      |> Regex.scan(input, capture: :all_but_first)
+      |> Enum.any?(fn [name] -> name not in @names end)
+
+    named? or
+      ~r/&(#(?:[xX][0-9A-Fa-f]+|[0-9]+))/
+      |> Regex.scan(input, capture: :all_but_first)
+      |> Enum.any?(fn [reference] -> reference(reference) == :error end)
   end
 
   @spec escape(binary(), :text | :attr) :: binary()
@@ -131,6 +137,7 @@ defmodule Fablebook.Bundle.Entities do
   defp reference(_rest), do: :error
 
   defp numeric(input, base) do
+    input = String.trim_leading(input, "0")
     len = digit_length(input, base, 0)
 
     with true <- len in 1..@max_digits,

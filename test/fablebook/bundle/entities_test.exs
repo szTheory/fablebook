@@ -52,6 +52,22 @@ defmodule Fablebook.Bundle.EntitiesTest do
     end
   end
 
+  test "leading zeros do not hide a numeric reference" do
+    assert Entities.decode("a&#000000058;b") == "a:b"
+    assert Entities.decode("a&#x00000003a;b") == "a:b"
+    assert Entities.decode("a&#0000000000000000000061;b") == "a=b"
+  end
+
+  test "a numeric reference that cannot be decoded is reported" do
+    assert Entities.unknown_reference?("x&#0;y")
+    assert Entities.unknown_reference?("x&#00000000;y")
+    assert Entities.unknown_reference?("x&#12345678901;y")
+    assert Entities.unknown_reference?("x&#xD800;y")
+    assert Entities.unknown_reference?("x&#x110000;y")
+    refute Entities.unknown_reference?("x&#000000058;y &#x00000003a;")
+    refute Entities.unknown_reference?("&#abc; &#x; &amp;#58;")
+  end
+
   test "an unknown named reference is reported and a known one is not" do
     assert Entities.unknown_reference?("pass&unknownref;word")
     assert Entities.unknown_reference?("&amp; &zz9;")
