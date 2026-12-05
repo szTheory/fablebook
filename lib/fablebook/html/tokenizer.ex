@@ -148,7 +148,7 @@ defmodule Fablebook.HTML.Tokenizer do
   defp open_tag(input) do
     with {:ok, name, rest} <- tag_name(input),
          :ok <- tag_boundary(rest),
-         {:ok, attrs, self_closing?, rest} <- attributes(rest, {[], MapSet.new()}, true) do
+         {:ok, attrs, self_closing?, rest} <- attributes(rest, {[], %{}}, true) do
       {:ok, name, attrs, self_closing?, rest}
     end
   end
@@ -189,7 +189,7 @@ defmodule Fablebook.HTML.Tokenizer do
     with {:ok, name, rest} <- attribute_name(input),
          :ok <- unique(name, seen),
          {:ok, value, rest} <- attribute_value(rest) do
-      attributes(rest, {[{name, value} | acc], MapSet.put(seen, name)}, false)
+      attributes(rest, {[{name, value} | acc], Map.put(seen, name, true)}, false)
     end
   end
 
@@ -207,7 +207,7 @@ defmodule Fablebook.HTML.Tokenizer do
   defp attribute_name_length(_rest, len), do: len
 
   defp unique(name, seen),
-    do: if(MapSet.member?(seen, name), do: {:error, :duplicate_attribute}, else: :ok)
+    do: if(is_map_key(seen, name), do: {:error, :duplicate_attribute}, else: :ok)
 
   defp attribute_value(input) do
     case skip_ws(input) do
