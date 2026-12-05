@@ -1,5 +1,20 @@
 # Milestone history
 
+## v0.13 Fresh-Host Consumer Proof (Shipped: 2026-12-05)
+
+**Phases completed:** 1 phases, 4 plans, 0 tasks
+
+**Closeout:** `verified_closeout` for the phase (verification passed 5/5, security SECURED 15/15, Nyquist compliant); the scoped audit is `tech_debt` with 4/4 requirements, 12/12 wired connections and no blockers, listed in the [v0.13 audit](milestones/v0.13-MILESTONE-AUDIT.md). No release, tag push, Hex publish or version bump.
+
+**Key accomplishments:**
+- `hosts/vanilla`: literal `phx.new 1.8.16 --no-ecto --no-mailer` output hand-wired with the Fablebook mount, `compilers` entry and `storybook/` path, a Book and `header` and `icon` Stories, its own lockfile, warning-free dev and test compile (QA-04).
+- `bin/smoke_consumer` generates a fresh host, renders and bundles a Scenario with `mix fablebook.bundle`, asserts a "no-browser" `bundle.json`, and reports `not-run` steps in its verdict (LLM-01).
+- Install and Authoring in `README.md` and `usage-rules.md`, drift-tested against `hosts/vanilla` (DOCS-01).
+- `ci.yml` back to 230 lines with every gate, lane and job kept: shared `bin/verify_operator_host`, a vanilla compile check in `core`, and a corrected mutation label (CI-01).
+- First hosted Muex run found and fixed two latent nightly defects; five-lens CI efficiency fan-out recorded for the next milestone.
+
+---
+
 ## v0.12 Library Scenario Bundle (Shipped: 2026-12-05)
 
 **Phases completed:** 1 phases, 5 plans, 0 tasks
