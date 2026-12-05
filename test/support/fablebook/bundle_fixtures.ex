@@ -116,3 +116,148 @@ defmodule Fablebook.BundleFixtures.FailingHookBook.Badge do
   @scenario title: "Failing badge", desc: "A badge built under a failing hook."
   def failing, do: %{attrs: %{label: "Failing"}}
 end
+
+defmodule Fablebook.BundleFixtures.Tilde do
+  @moduledoc false
+
+  def redact(value, %{key: key}) when key == :text_node or is_binary(key), do: value <> "~"
+  def redact(value, _meta), do: value
+end
+
+defmodule Fablebook.BundleFixtures.LeakyHook do
+  @moduledoc false
+
+  def redact(value, %{kind: :citation}),
+    do: value <> Application.fetch_env!(:fablebook, :bundle_leak)
+
+  def redact(value, _meta), do: value
+end
+
+defmodule Fablebook.BundleFixtures.Bare do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  def bare(assigns), do: ~H"<p>bare</p>"
+end
+
+defmodule Fablebook.BundleFixtures.Undocumented do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  attr :value, :string, required: true
+  def undocumented(assigns), do: ~H"<p>{@value}</p>"
+end
+
+defmodule Fablebook.BundleFixtures.Echo do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  alias Fablebook.Test.SecretSamples
+
+  @env_name "FABLEBOOK_BUNDLE_FIXTURE_SECRET"
+  @samples Enum.map(SecretSamples.rules(), fn rule ->
+             [{text, secret}] =
+               rule |> SecretSamples.sample() |> StreamData.resize(20) |> Enum.take(1)
+
+             {rule, text, secret}
+           end)
+  @sample_doc Enum.map_join(@samples, " ", fn {rule, text, _secret} ->
+                "Sample #{rule}: #{text}."
+              end)
+
+  def env_name, do: @env_name
+  def samples, do: @samples
+
+  @doc "Echoes text into the page. #{@sample_doc}"
+  attr :text, :string, required: true, doc: "Visible text. #{@sample_doc}"
+  attr :title, :string, default: "plain", doc: "Tooltip text. #{@sample_doc}"
+
+  def echo(assigns) do
+    assigns = Map.put(assigns, :env, System.get_env(@env_name))
+
+    ~H"""
+    <p title={@title}>{@text}<span :if={@env} title={@env}>{@env}</span></p>
+    """
+  end
+end
+
+defmodule Fablebook.BundleFixtures.SecretsBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "bundle_fixture_secrets",
+      title: "Bundle fixture with secret-bearing docs",
+      description: "A Book whose component docs and render output carry synthetic secrets.",
+      path: "/admin/dev/fablebook",
+      otp_app: :fablebook,
+      namespace: __MODULE__,
+      story_modules: :discover
+    }
+  end
+end
+
+defmodule Fablebook.BundleFixtures.SecretsBook.Card do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.Echo
+
+  use Fablebook.Story,
+    subject: &Echo.echo/1,
+    tier: :primitive
+
+  @scenario title: "Echo card", desc: "Echoes the configured text and tooltip."
+  def echo do
+    %{
+      attrs: %{
+        text: Application.get_env(:fablebook, :bundle_echo_text, "plain text"),
+        title: Application.get_env(:fablebook, :bundle_echo_title, "plain title")
+      }
+    }
+  end
+end
+
+defmodule Fablebook.BundleFixtures.Hostile do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  def hang(assigns) do
+    Process.sleep(:infinity)
+    ~H"<p>never</p>"
+  end
+
+  def explode(_assigns), do: raise("hostile subject")
+end
+
+defmodule Fablebook.BundleFixtures.HangStory do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.Hostile
+
+  use Fablebook.Story,
+    subject: &Hostile.hang/1,
+    tier: :primitive
+
+  @scenario title: "Hang", desc: "A subject that never returns."
+  def hang, do: %{attrs: %{}}
+end
+
+defmodule Fablebook.BundleFixtures.ExplodeStory do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.Hostile
+
+  use Fablebook.Story,
+    subject: &Hostile.explode/1,
+    tier: :primitive
+
+  @scenario title: "Explode", desc: "A subject that raises."
+  def explode, do: %{attrs: %{}}
+end
+
+defmodule Fablebook.BundleFixtures.MarkerProbe do
+  @moduledoc false
+
+  def redact(value, _meta), do: String.replace(value, "[redacted:token]", "REVEALED")
+end

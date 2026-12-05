@@ -60,7 +60,11 @@ defmodule Fablebook.Bundle.Contract do
            Code.fetch_docs(module),
          {_key, _line, _signatures, %{"en" => text}, _meta} when is_binary(text) <-
            Enum.find(entries, &function_entry?(&1, function)) do
-      String.trim(text)
+      text
+      |> String.split(~r/(?:\A|\n+)## (?:Attributes|Slots)\n/, parts: 2)
+      |> hd()
+      |> String.trim()
+      |> blank_to_null()
     else
       _ -> :null
     end
@@ -69,6 +73,9 @@ defmodule Fablebook.Bundle.Contract do
   catch
     _kind, _reason -> :null
   end
+
+  defp blank_to_null(""), do: :null
+  defp blank_to_null(text), do: text
 
   defp function_entry?({{:function, function, 1}, _line, _signatures, _doc, _meta}, function),
     do: true

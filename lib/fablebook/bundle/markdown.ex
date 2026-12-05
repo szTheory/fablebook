@@ -145,7 +145,7 @@ defmodule Fablebook.Bundle.Markdown do
   defp code_span(value) do
     value = String.replace(value, ~r/[\r\n]+/, " ")
     fence = String.duplicate("`", longest_backtick_run(value) + 1)
-    pad = if String.starts_with?(value, "`") or String.ends_with?(value, "`"), do: " ", else: ""
+    pad = if Regex.match?(~r/\A`|[`\]]\z/, value), do: " ", else: ""
     [fence, pad, value, pad, fence]
   end
 
