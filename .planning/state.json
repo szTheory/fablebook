@@ -6,13 +6,13 @@
     {
       "number": "14",
       "name": "Fresh-Host Consumer Proof",
-      "status": "in_progress"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 1 of 1 · 0% · ready to verify"
+    "command": "/gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-12-05T19:27:07.830Z"
+  "updated_at": "2026-12-05T19:56:54.108Z"
 }

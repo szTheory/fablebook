@@ -30,7 +30,7 @@ Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton 
 
 ## Phases
 
-- [ ] **Phase 14: Fresh-Host Consumer Proof** - A Phoenix developer can follow the documented hand-wired path in a fresh `phx.new` host to author a Book and Story, render its Scenario and run `mix fablebook.bundle`, and CI proves it without a browser lane.
+- [x] **Phase 14: Fresh-Host Consumer Proof** - A Phoenix developer can follow the documented hand-wired path in a fresh `phx.new` host to author a Book and Story, render its Scenario and run `mix fablebook.bundle`, and CI proves it without a browser lane. (completed 2026-12-05)
 
 ## Phase Details
 
@@ -49,7 +49,7 @@ Activated as `fresh-host:14`, ahead of the `canvas-fidelity` slots, by INT-20261
   4. `ci.yml` stays at or below 250 lines with more headroom than today, with every gate, lane and job still present; the operator-host steps are shared through one `bin/` script, the mutation step label is correct, and `test/contract/ci_shape_test.exs` passes unedited.
   5. No dependency, workflow, browser lane, release, tag push or Hex publish was added; the exact-head required hosted checks are green on every merged PR.
 
-**Plans**: 4/4 plans executed
+**Plans**: 4/4 plans complete
 
 Plans:
 - [x] 14-01-PLAN.md — Tracer and `hosts/vanilla` (generated host, hand wiring, Book, two Stories, lockfile, `bin/verify_vanilla_host`); PR A
@@ -81,4 +81,4 @@ Directional plan outline from the [recommendation](research/2026-12-05-next-mile
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 14. Fresh-Host Consumer Proof | 4/4 | In Progress | - |
+| 14. Fresh-Host Consumer Proof | 4/4 | Complete    | 2026-12-05 |
