@@ -29,7 +29,7 @@ Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton 
 
 ## Phases
 
-- [ ] **Phase 13: Library Scenario Bundle** - Any host app that mounts Fablebook can run one command to get a redacted, deterministic, "no-browser" context bundle for one compiled Scenario selected by id.
+- [x] **Phase 13: Library Scenario Bundle** - Any host app that mounts Fablebook can run one command to get a redacted, deterministic, "no-browser" context bundle for one compiled Scenario selected by id. (completed 2026-12-05)
 
 ## Phase Details
 
@@ -47,7 +47,7 @@ Legacy Phase 6 (Thin bundle slice), activated as `controls-bundle:13` for v0.12 
   3. The bundle labels itself "no-browser" and reports browser-only evidence as `not-run`. Rendered markup is parsed by the vendored `Fablebook.HTML.Tokenizer`, which agrees with the test-only `lazy_html` oracle across generated markup, including `>` inside attribute values. Q20 is answered and ADR 0018's vendored list is amended, with no new package in the prod closure.
   4. Synthetic paths, env values, hosts, secret-shaped strings and session/CSRF tokens embedded at random positions in text nodes, attributes, citations, Contract text and error details never appear in either output file. A `redact:` hook adds custom redaction, and mutation-proven tests fail when any redaction rule is removed.
   5. An `--out` outside the project root, a symlink escape or a non-identical existing destination is refused with `:path_rejected` and leaves no partial output; mutation-proven tests fail when a containment check is removed; the command and its Books are absent from a production build.
-**Plans**: 5/5 plans executed
+**Plans**: 5/5 plans complete
 
 Plans:
 - [x] 13-01-PLAN.md — PR-A definition: ADR 0030, ADR 0018 amendment, test-only `lazy_html` oracle with its lock and boundary guards, v0.8 sibling-rejection deletion, prod-absence refutation
@@ -80,4 +80,4 @@ Directional plan outline from the [recommendation](research/2026-12-04-next-mile
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 13. Library Scenario Bundle | 5/5 | In Progress | - |
+| 13. Library Scenario Bundle | 5/5 | Complete    | 2026-12-05 |

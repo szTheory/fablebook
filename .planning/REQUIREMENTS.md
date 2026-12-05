@@ -10,13 +10,13 @@ The Owner selected this bounded scope in [INT-20261204-09](intent/sources/2026-1
 
 ### Bundle output
 
-- [ ] **LLM-01**: `mix fablebook.bundle <scenario-id>` runs in any host app that mounts Fablebook and resolves one compiled Scenario by its string catalog id. Unknown, ambiguous or non-Scenario selectors return a typed error and write nothing. Other selectors (story, section, tier, tag, all), **Copy for LLM** and **Download context** are not part of this milestone. ([ADR 0010](../docs/adr/0010-llm-context-bundle.md), [INT-20261028-04](intent/sources/2026-10-28-04-north-star-llm-design-system.md))
-- [ ] **LLM-02**: The command writes `BUNDLE.md` and `bundle.json` (schema `fablebook.bundle/1`) holding the situation, a generic Contract for the Scenario, sanitized markup and citations as data. Only fields already emitted by the v0.8 bundle are frozen; the `context/` and `scenarios/<id>/` layouts are not. Two runs on unchanged input are byte-identical, and two committed goldens (the existing operator Scenario and a second Scenario) reproduce. ([ADR 0009](../docs/adr/0009-manifest-no-mcp-no-plugin-api.md), [ADR 0010](../docs/adr/0010-llm-context-bundle.md))
-- [ ] **LLM-04**: The no-browser capture level parses rendered markup in pure Elixir through a vendored `Fablebook.HTML.Tokenizer` (answering Q20 yes and amending the ADR 0018 vendored list), with `lazy_html` used only as a test oracle. The bundle labels itself "no-browser" and reports browser-only evidence as `not-run`. `--browser` capture is not part of this milestone. ([ADR 0010](../docs/adr/0010-llm-context-bundle.md), [ADR 0018](../docs/adr/0018-dependency-budget.md))
+- [x] **LLM-01**: `mix fablebook.bundle <book>/<story>/<scenario>` runs in any host app that mounts Fablebook and resolves one compiled Scenario by its Book, Story and Scenario ids (selector shape amended at planning, OPEN-QUESTIONS Q38). Unknown, ambiguous or non-Scenario selectors return a typed error and write nothing. Other selectors (story, section, tier, tag, all), **Copy for LLM** and **Download context** are not part of this milestone. ([ADR 0010](../docs/adr/0010-llm-context-bundle.md), [INT-20261028-04](intent/sources/2026-10-28-04-north-star-llm-design-system.md))
+- [x] **LLM-02**: The command writes `BUNDLE.md` and `bundle.json` (schema `fablebook.bundle/1`) holding the situation, a generic Contract for the Scenario, sanitized markup and citations as data. Only fields already emitted by the v0.8 bundle are frozen; the `context/` and `scenarios/<id>/` layouts are not. Two runs on unchanged input are byte-identical, and two committed goldens (the existing operator Scenario and a second Scenario) reproduce. ([ADR 0009](../docs/adr/0009-manifest-no-mcp-no-plugin-api.md), [ADR 0010](../docs/adr/0010-llm-context-bundle.md))
+- [x] **LLM-04**: The no-browser capture level parses rendered markup in pure Elixir through a vendored `Fablebook.HTML.Tokenizer` (answering Q20 yes and amending the ADR 0018 vendored list), with `lazy_html` used only as a test oracle. The bundle labels itself "no-browser" and reports browser-only evidence as `not-run`. `--browser` capture is not part of this milestone. ([ADR 0010](../docs/adr/0010-llm-context-bundle.md), [ADR 0018](../docs/adr/0018-dependency-budget.md))
 
 ### Redaction and containment
 
-- [ ] **SEC-04**: Bundle redaction strips paths, env values, hosts, secret-shaped strings and session/CSRF tokens from the whole bundle (text nodes, attributes, citations, Contract text and error details), and a `redact:` hook adds custom redaction. `--out` outside the project root, symlink escapes and non-identical existing destinations are refused with `:path_rejected` and no partial output (an identical existing destination is a successful no-op, which byte-identical reruns require). Property tests embed synthetic secrets at random positions, and mutation-proven tests fail when a redaction rule or containment check is removed. ([ADR 0010](../docs/adr/0010-llm-context-bundle.md), [ADR 0004](../docs/adr/0004-no-eval-no-new-atoms.md))
+- [x] **SEC-04**: Bundle redaction strips paths, env values, hosts, secret-shaped strings and session/CSRF tokens from the whole bundle (text nodes, attributes, citations, Contract text and error details), and a `redact:` hook adds custom redaction. `--out` outside the project root, symlink escapes and non-identical existing destinations are refused with `:path_rejected` and no partial output (an identical existing destination is a successful no-op, which byte-identical reruns require). Property tests embed synthetic secrets at random positions, and mutation-proven tests fail when a redaction rule or containment check is removed. ([ADR 0010](../docs/adr/0010-llm-context-bundle.md), [ADR 0004](../docs/adr/0004-no-eval-no-new-atoms.md))
 
 ## Future Requirements
 
@@ -42,10 +42,10 @@ Each selected requirement maps to exactly one roadmap phase.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| LLM-01 | Phase 13 | Pending |
-| LLM-02 | Phase 13 | Pending |
-| LLM-04 | Phase 13 | Pending |
-| SEC-04 | Phase 13 | Pending |
+| LLM-01 | Phase 13 | Complete |
+| LLM-02 | Phase 13 | Complete |
+| LLM-04 | Phase 13 | Complete |
+| SEC-04 | Phase 13 | Complete |
 
 **Coverage:** 4 requirements; 4 mapped; 0 unmapped.
 
