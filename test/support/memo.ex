@@ -4,7 +4,11 @@ defmodule Fablebook.Test.Memo do
   @table __MODULE__
 
   def create! do
-    :ets.new(@table, [:named_table, :public, :set, read_concurrency: true])
+    if :ets.whereis(@table) == :undefined do
+      :ets.new(@table, [:named_table, :public, :set, read_concurrency: true])
+    end
+
+    :ok
   end
 
   def fetch(key, fun) when is_function(fun, 0) do

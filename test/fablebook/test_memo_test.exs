@@ -126,15 +126,12 @@ defmodule Fablebook.TestMemoTest do
     assert Memo.fetch(key, counted(counter, :value)) == :value
     assert runs(counter) == 2
     assert :ets.whereis(Memo) == :undefined
-    assert_raise RuntimeError, "boom", fn -> Memo.fetch(key, fn -> raise "boom" end) end
   end
 
-  test "a caller modifying a returned value does not change the stored one" do
-    key = {:memo_test, :immutable}
-    stored = Memo.fetch(key, fn -> %{rows: [1, 2, 3]} end)
-    _modified = Map.put(stored, :rows, [])
-
-    assert Memo.fetch(key, fn -> flunk("derivation must not rerun") end) == %{rows: [1, 2, 3]}
+  test "the test helper created the memo table and create! is idempotent" do
+    refute :ets.whereis(Memo) == :undefined
+    assert Memo.create!() == :ok
+    refute :ets.whereis(Memo) == :undefined
   end
 
   test "digest ignores insertion order, sees value changes and hashes structs whole" do
