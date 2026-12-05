@@ -1,5 +1,14 @@
 # Milestone history
 
+## v0.12 Library Scenario Bundle (Shipped: 2026-12-05)
+
+**Phases completed:** 1 phases, 5 plans, 0 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v0.11 Controls and URL State (Shipped: 2026-12-04)
 
 **Phases completed:** 1 phases, 4 plans, 9 tasks

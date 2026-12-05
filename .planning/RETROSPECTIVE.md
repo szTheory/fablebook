@@ -299,6 +299,43 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 - Exact-head hosted CI took 11m39s; floor was the 11m30s critical path, core took 10m25s, Dialyzer 2m49s, and security 1m04s. The one-second early boundary check provides fast failure feedback but does not shorten successful full-suite runs. No safe recurring CI optimization was established.
 - No local `act` retry or extra suite was run during closeout. The existing no-retry stop remains in force; exact-head hosted CI supplies the required delivery receipt.
 
+## Milestone: v0.12 — Library Scenario Bundle
+
+**Shipped:** 2026-12-05
+**Phases:** 1 | **Plans:** 5
+
+### What Was Built
+
+- A host-agnostic `mix fablebook.bundle` over the shared render seam, a vendored pure-Elixir HTML tokenizer, whole-bundle redaction with a `redact:` hook, and staged, contained publishing.
+
+### What Worked
+
+- Splitting the work into three PRs by what ADR 0021 forbids (definitions, additive code, implementation) kept every PR green and every contract test untouched in the PR that changed the code it guards.
+- Running a deep code review and then a security audit before closing the phase found real bypasses that 1000 passing tests and 100% mutation scores on the rules had not.
+
+### What Was Inefficient
+
+- Property tests generated only the secret shapes the rules were written for, so the first review found common shapes (Basic auth, `secret_key_base`) the tests could not see. A random compile-time fixture draw also made one lane fail only sometimes.
+- The audit found the character-reference bypass in two rounds; a spec-driven list of what a browser decodes at the start would have found both at once.
+- Executors left `requirements-completed` empty and one summary's frontmatter was invalid YAML; both only surfaced at milestone close.
+
+### Patterns Established
+
+1. Treat every decoder in a sanitizer as security-critical: decode the way a browser does, and fail closed on anything it cannot resolve.
+2. Run the mutation floor script alone; concurrent load times out mutants.
+3. Re-run the narrow security audit after each fix until it finds nothing, and record unresolved owner decisions as open questions instead of changing locked layouts.
+
+### Key Lessons
+
+1. Derive redaction tests from an independent list of real-world secret shapes, not from the rules under test.
+2. A passing mutation floor measures the tests against the code, not the code against the threat.
+3. Validate summary frontmatter at plan close, not at milestone close.
+
+### Cost Observations
+
+- Model mix, session count and billed-token cost were not recorded.
+- Exact-head hosted CI stayed near 10 to 13 minutes per PR; floor was usually the critical path.
+
 ## Cross-Milestone Trends
 
 | Cycle | Outcome | Process change |
@@ -311,5 +348,6 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 | v0.8 | Fixed Scenario bundle delivered with 5/5 requirements and green exact-head/main CI; wider guard and product gates remain open | Reuse one renderer across Canvas and bundle; use the documented Phoenix attr Contract; keep the output and production boundary local and explicit |
 | v0.10 | Shared render seam, rules, generated tests and local Manifest delivered with 6/6 requirements and green exact-head/main CI; wider gates remain open | Tie consumers to compiled Scenario identity, preserve typed evidence gaps, and validate canonical state after archive movement |
 | v0.11 | Typed controls and canonical URL state delivered with 4/4 requirements and green exact-head CI; accepted responsive viewport evidence remains unobserved | Automate observable behavior, state visual evidence limits plainly, and reuse exact-tree CI receipts |
+| v0.12 | Library bundle task, tokenizer and redaction delivered with 4/4 requirements and green exact-head CI on five PRs; wider selectors and browser capture remain open | Review and security audit before close; fail closed on decoder differentials; measure mutation floors without concurrent load |
 
 The shared lesson is to keep scope, delivery evidence and unresolved gates explicit. The available CI timings are useful for per-run bottleneck decisions but do not establish a statistically meaningful performance trend.

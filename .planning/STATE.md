@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v0.12
 milestone_name: Library Scenario Bundle
-current_phase: 13
-status: completed
-stopped_at: Phase 13 complete — all phases complete
-last_updated: "2026-12-05T10:12:13.035Z"
+status: complete
+stopped_at: v0.12 closeout complete
+last_updated: "2026-12-05T11:23:11.963Z"
 last_activity: 2026-12-05
-last_activity_desc: Phase 13 complete
-state_head: e73d15e153746f43f0b5b9887652e83d7e900368
+last_activity_desc: Milestone v0.12 completed and archived
+state_head: e5db8e5b9913b16dcdd2b3430bc15ce5b1293eff
 progress:
   total_phases: 1
   completed_phases: 1
   total_plans: 5
   completed_plans: 5
   percent: 100
+current_phase: null
 ---
 
 # Project State
@@ -22,6 +22,8 @@ progress:
 ## Project Reference
 
 See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
+[v0.12 closeout](milestones/v0.12-CLOSEOUT.md), [v0.12 audit](milestones/v0.12-MILESTONE-AUDIT.md),
+[v0.12 archive roadmap](milestones/v0.12-ROADMAP.md), [v0.12 requirements](milestones/v0.12-REQUIREMENTS.md),
 [v0.11 closeout](milestones/v0.11-CLOSEOUT.md), [v0.11 audit](milestones/v0.11-MILESTONE-AUDIT.md),
 [v0.11 archive roadmap](milestones/v0.11-ROADMAP.md), [v0.11 requirements](milestones/v0.11-REQUIREMENTS.md),
 [v0.10 closeout](milestones/v0.10-CLOSEOUT.md), [v0.10 audit](milestones/v0.10-MILESTONE-AUDIT.md),
@@ -47,24 +49,24 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 13 — Library Scenario Bundle
+**Current focus:** Planning next milestone (none selected)
 
 ## Current Position
 
-Phase: 13
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-05 — Phase 13 complete
-
+Phase: Milestone v0.12 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-05 — Milestone v0.12 completed and archived
 
 ## Active Handoff
 
+- **v0.12 closed 2026-12-05.** Phase 13 Library Scenario Bundle is delivered through PRs #123 to #127 with green exact-head CI; the audit is `tech_debt` with no blockers. Open owner decisions: OPEN-QUESTIONS Q39 (default destination layout) and whether to widen the generic markup allowlist for form-like tags. SEC-04 is satisfied for the one-Scenario bundle only. The annotated `v0.12` tag is local and unpushed; no package release, tag publication or deployment occurred. See the [v0.12 closeout](milestones/v0.12-CLOSEOUT.md).
 - **v0.12 started 2026-12-04** on branch `gsd/v0.12-library-scenario-bundle`, stacked on the unpushed runtime-switch commit `6473a0f` (from `main` at `dd4a6eb`). The Owner selected Library Scenario Bundle in [INT-20261204-09](intent/sources/2026-12-04-09-approve-library-scenario-bundle.md) after the [milestone-start recommendation](research/2026-12-04-next-milestone-recommendation.md). Next: requirements, roadmap, then `/gsd-discuss-phase 13`. All inherited stops are unchanged: guard aggregate open, Walking Skeleton blocked, R9 denied, SEC-04 Pending until proven, local `act` no-retry stop, local `v0.10`/`v0.11` tags unpushed.
 - Closeout was prepared from canonical `main` reconciled to archive merge `3261cedeecfe5a332f9997f43cf6a47d50e9561d`; its final receipt commit was prepared on `gsd/v0.11-final-closeout-receipt-20261205`. Archive PR [#121](https://github.com/szTheory/fablebook/pull/121) reviewed head `2d98f64deed39128c0379b48e586105e9231adf2` and exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011) passed before merge; the merged tree matched. Main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) passed on the merge. Release-please [47467439241](https://github.com/szTheory/fablebook/actions/runs/47467439241) succeeded with publishing skipped. The annotated `v0.11` tag points to the archive merge locally and is unpushed. UAT has 12 automated passes and one accepted skipped responsive/long-content check; the Owner accepted this residual in [INT-20261204-07](intent/sources/2026-12-04-07-accept-phase12-responsive-uat-risk.md). No viewport evidence exists and no visual pass is claimed. No next milestone is selected and no Owner action is pending. Preserve the local `act` no-retry stop and all wider guard/R9/SEC-04 boundaries; do not push the tag, release, deploy, or start another milestone.
 - Delivered prerequisite: `story-model@v0.9:10` selects the merged Phase 10 delivery. PR #116 fixed source-version matching and passed hosted CI before merge.
 - Delivered milestone: v0.10 Phase 11, **Render Seam, Rules and Generated Tests**, completed all five reviewed plans and six requirements. Verification passed 29/29 truths, Nyquist is compliant, owner UAT passed 16/16, code and security reviews are clear, and Playwright inspected both authored Scenario states inside the real Canvas iframe. The scoped audit has 6/6 requirements, 1/1 phase, 6/6 wired paths, 4/4 flows, and zero blockers; nine older acknowledgements are carried forward. PR #117 exact-head CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305) passed and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`; full CI on that exact main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). Archive PR #118 reviewed head `3b5f0093ffa4346bc7b92e9113701442d25e5f41` passed exact-head CI [47258759428](https://github.com/szTheory/fablebook/actions/runs/47258759428) after a targeted floor-job rerun within the existing 15-minute limit, then merged as `d4b5487e6315f81eef614db7989d6605366d75f6`; merged-main CI [47262430599](https://github.com/szTheory/fablebook/actions/runs/47262430599) passed. [Closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [delivery registry](references/PHASE-DELIVERIES.json)
 - Current position: v0.11 Phase 12 and archive PR #121 are delivered; the final closeout state and CI performance review are recorded. The scoped SEC-01 acceptance is complete; the wider guard aggregate remains open and SEC-04 remains Pending. UAT has 12 automated passes and one Owner-accepted unobserved responsive/long-content check; no visual pass is claimed. The closeout receipt records this residual, nine carried acknowledgements, exact-head and main CI, and the measured CI efficiency review. No next milestone is selected. See the [v0.11 archive](milestones/v0.11-ROADMAP.md), [requirements](milestones/v0.11-REQUIREMENTS.md), [audit](milestones/v0.11-MILESTONE-AUDIT.md), and [phase evidence](milestones/v0.11-phases/).
-- Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
+- Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-04 limited to the one-Scenario bundle, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
 
@@ -256,6 +258,5 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-- No active work remains. Wait for the Owner to select a bounded next scope; then start with `$gsd-new-milestone` and verify typed prerequisites before activation.
-- Preserve the accepted responsive/long-content viewport residual without asking for another check; no visual pass is claimed.
-- Keep the wider guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-04 Pending, and the local `act` no-retry stop in force. The local `v0.11` tag remains unpushed; do not publish a release or deploy.
+
+- Start the next milestone with /gsd-new-milestone
