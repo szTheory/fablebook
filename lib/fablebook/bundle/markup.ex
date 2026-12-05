@@ -102,14 +102,14 @@ defmodule Fablebook.Bundle.Markup do
     do: if(blank?(raw), do: {:ok, []}, else: {:ok, [{:text, raw}]})
 
   defp admit({:close, name}, policy),
-    do: if(name in policy.tags, do: {:ok, [{:close, name}]}, else: unsupported(:tag_not_allowed))
+    do: if(name in policy.tags, do: {:ok, [{:close, name}]}, else: tag_not_allowed(name))
 
   defp admit({:open, name, attrs, self_closing?}, policy) do
     with true <- name in policy.tags,
          {:ok, kept} <- admit_attributes(attrs, policy) do
       {:ok, [{:open, name, kept, self_closing?}]}
     else
-      false -> unsupported(:tag_not_allowed)
+      false -> tag_not_allowed(name)
       {:error, _} = error -> error
     end
   end
@@ -212,18 +212,27 @@ defmodule Fablebook.Bundle.Markup do
   end
 
   defp transform_token({:open, name, attrs, self_closing?}, fun) do
-    with {:ok, attrs} <- reduce_ok(attrs, &transform_attribute(&1, fun)) do
+    field = field_name(attrs)
+
+    with {:ok, attrs} <- reduce_ok(attrs, &transform_attribute(&1, field, fun)) do
       {:ok, [{:open, name, attrs, self_closing?}]}
     end
   end
 
   defp transform_token(token, _fun), do: {:ok, [token]}
 
-  defp transform_attribute({name, nil}, _fun), do: {:ok, [{name, nil}]}
+  defp transform_attribute({name, nil}, _field, _fun), do: {:ok, [{name, nil}]}
 
-  defp transform_attribute({name, value}, fun) do
-    with {:ok, value} <- fun.(value, %{kind: :attr, key: name}), do: {:ok, [{name, value}]}
+  defp transform_attribute({name, value}, field, fun) do
+    with {:ok, value} <- fun.(value, %{kind: :attr, key: name, field: field}),
+         do: {:ok, [{name, value}]}
   end
+
+  defp field_name(attrs) do
+    with {"name", name} <- List.keyfind(attrs, "name", 0), do: name
+  end
+
+  defp tag_not_allowed(name), do: unsupported(:tag_not_allowed, %{tag: name})
 
   defp unsupported(reason, extra \\ %{}) do
     {:error,

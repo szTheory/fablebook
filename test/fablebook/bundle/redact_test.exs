@@ -36,7 +36,43 @@ defmodule Fablebook.Bundle.RedactTest do
     {"unspecified address", "0.0.0.0"},
     {"relative lookalike", "docs/usr/readme and a/tmp/b"},
     {"bearer prose", "Bearer authentication is described below"},
-    {"marker", "[redacted:path]"}
+    {"marker", "[redacted:path]"},
+    {"home route", "/home"},
+    {"root route", "/root"},
+    {"lib route", "/lib and /home/"},
+    {"token prose", "the token: primary"},
+    {"design token prose", "Design token: ink"},
+    {"token count", "est_tokens: 495 and tokens: 12"},
+    {"named entities", "a &amp; b &mdash; c &copy; AT&amp;T;"}
+  ]
+
+  @credentials [
+    {"basic authorization", "Authorization: Ba" <> "sic qzZm9vOmJhcg==",
+     "Authorization: Basic [redacted:secret]"},
+    {"bearer without a digit", "Authorization: Bea" <> "rer qzabcdefghijkl",
+     "Authorization: Bearer [redacted:secret]"},
+    {"digest", "authorization=Dig" <> "est qzresponse", "authorization=Digest [redacted:secret]"},
+    {"proxy negotiate", "Proxy-Authorization: Nego" <> "tiate qzticket",
+     "Proxy-Authorization: Negotiate [redacted:secret]"},
+    {"schemeless authorization", "Authorization: qzrawcredential",
+     "Authorization: [redacted:secret]"},
+    {"secret key base", "SECRET_KEY" <> "_BASE=qzbasevalue1",
+     "SECRET_KEY_BASE=[redacted:secret]"},
+    {"secret key", "secret" <> "_key: qzkeyvalue", "secret_key: [redacted:secret]"},
+    {"aws secret access key", "AWS_SECRET" <> "_ACCESS_KEY=qzaccessvalue",
+     "AWS_SECRET_ACCESS_KEY=[redacted:secret]"},
+    {"access key", "aws_access" <> "_key=qzaccesskey", "aws_access_key=[redacted:secret]"},
+    {"hyphenated api key header", "x-api" <> "-key: qzheader", "x-api-key: [redacted:secret]"},
+    {"hyphenated api key", "api" <> "-key=qzhyphen", "api-key=[redacted:secret]"},
+    {"json access token", ~s({"access) <> ~s(_token":"qzabc123"}),
+     ~s({"access_token":"[redacted:secret]"})},
+    {"refresh token", "refresh" <> "_token: qzrefresh", "refresh_token: [redacted:secret]"},
+    {"id token", "id" <> "_token=qzidtoken", "id_token=[redacted:secret]"},
+    {"csrf token header", "x-csrf" <> "-token: qzcsrf", "x-csrf-token: [redacted:secret]"},
+    {"bare token with a digit", "tok" <> "en: qzabc123", "token: [redacted:secret]"},
+    {"quoted token", ~s('tok) <> ~s(en'="qz1value"), ~s('token'="[redacted:secret]")},
+    {"private key", "private" <> "-key: qzprivate", "private-key: [redacted:secret]"},
+    {"cookie", "Cookie: qzcookie", "Cookie: [redacted:secret]"}
   ]
 
   @adversarial_prefixes [
@@ -55,6 +91,13 @@ defmodule Fablebook.Bundle.RedactTest do
     "xoxb-",
     "ghp_",
     "_csrf_token=",
+    "Authorization: Basic ",
+    "SECRET_KEY_BASE=",
+    "x-api-key=",
+    "token: 1",
+    "-----BEGIN A -----",
+    "-----BEGIN A -----<",
+    "/home/a",
     " ",
     "a"
   ]
@@ -92,6 +135,40 @@ defmodule Fablebook.Bundle.RedactTest do
     test "an env value that occurs inside a marker is ignored so markers stay stable" do
       ctx = Redact.new(env: %{"A_SECRET" => "redacted"})
       assert Redact.string(ctx, "redacted [redacted:path]") == "redacted [redacted:path]"
+    end
+
+    test "identity values match whole words and skip common account names" do
+      root = Redact.new(env: %{"USER" => "root", "HOSTNAME" => "Runner"})
+      text = "<div class=root>the root cause on Runner</div>"
+
+      assert Redact.string(root, text) == text
+
+      deploy = Redact.new(env: %{"LOGNAME" => "deploy"})
+
+      assert Redact.string(deploy, "deploy deployment redeploy deploy.") ==
+               "[redacted:env] deployment redeploy [redacted:env]."
+    end
+
+    test "identity values need four bytes and secret values need eight" do
+      ctx =
+        Redact.new(
+          env: %{
+            "USER" => "abc",
+            "LOGNAME" => "abcd",
+            "SHORT_TOKEN" => "qz34567",
+            "EXACT_TOKEN" => "qz345678"
+          }
+        )
+
+      assert Redact.string(ctx, "abc abcd qz34567 qz345678") ==
+               "abc [redacted:env] qz34567 [redacted:env]"
+    end
+
+    test "secret values still match inside longer words" do
+      ctx = Redact.new(env: %{"A_SECRET" => "longvalue-123456", "USER" => "deploybot"})
+
+      assert Redact.string(ctx, "xlongvalue-123456y deploybotx") ==
+               "x[redacted:env]y deploybotx"
     end
 
     test "a relative or one byte cwd is not a literal" do
@@ -164,12 +241,35 @@ defmodule Fablebook.Bundle.RedactTest do
                "password=[redacted:secret] tail"
     end
 
-    test "a bearer value is marked before the authorization assignment sees it" do
+    test "a bearer value is marked once and the authorization scheme word stays" do
       text = "Authorization: Bea" <> "rer abc12345def"
       out = Redact.string(ctx(), text)
 
-      assert out == "Authorization: [redacted:secret] [redacted:token]"
+      assert out == "Authorization: Bearer [redacted:token]"
+      assert Redact.string(ctx(), out) == out
       assert Redact.string(ctx(), "Bea" <> "rer abc12345def") == "Bearer [redacted:token]"
+    end
+
+    test "an encrypted PEM block loses its headers and body" do
+      text =
+        "before -----BEGIN " <>
+          "RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,0F1E\n\n" <>
+          "qzbodyline\n-----END RSA PRIVATE KEY----- after"
+
+      assert Redact.string(ctx(), text) == "before [redacted:secret] after"
+    end
+
+    test "an unterminated PEM block is removed up to the next markup boundary" do
+      text = "a -----BEGIN " <> "PRIVATE KEY-----\nProc-Type: 4\nqzbody\" tail"
+      assert Redact.string(ctx(), text) == "a [redacted:secret]\" tail"
+    end
+
+    test "real home, user and root paths are still removed" do
+      for path <- ["/" <> "home/qzuser/x", "/" <> "Users/qzname", "/" <> "root/.ssh/id"] do
+        assert Redact.string(ctx(), "see " <> path) == "see [redacted:path]"
+      end
+
+      assert Redact.string(ctx(), "/" <> "sys/settings") == "[redacted:path]"
     end
 
     test "a token inside an assignment is marked once and stays stable" do
@@ -197,6 +297,17 @@ defmodule Fablebook.Bundle.RedactTest do
       refute Enum.any?(SecretSamples.rules(), fn rule ->
                String.contains?("[redacted:#{rule}]", "<")
              end)
+    end
+  end
+
+  describe "credential shapes" do
+    for {name, input, expected} <- @credentials do
+      test "#{name} is redacted by Layer A and refused by Layer B" do
+        input = unquote(input)
+
+        assert Redact.string(ctx(), input) == unquote(expected)
+        assert {:error, :secret} = Redact.verify(ctx(), [input])
+      end
     end
   end
 
@@ -305,6 +416,39 @@ defmodule Fablebook.Bundle.RedactTest do
     end
   end
 
+  defp encode(:numeric, text), do: SecretSamples.numeric_reference(text)
+
+  defp encode(:named, text),
+    do: text |> Entities.escape(:attr) |> SecretSamples.named_reference()
+
+  defp carry_raw(:text_node, ctx, raw) do
+    {:ok, out} = Markup.sanitize("<p>" <> raw <> "</p>", transform: Redact.transform(ctx))
+    out
+  end
+
+  defp carry_raw(:attribute, ctx, raw) do
+    {:ok, out} =
+      Markup.sanitize(~s(<p title=") <> raw <> ~s(">x</p>), transform: Redact.transform(ctx))
+
+    out
+  end
+
+  for carrier <- [:text_node, :attribute],
+      encoding <- [:numeric, :named] do
+    property "carrier #{carrier}: a secret spelled with #{encoding} references is removed" do
+      carrier = unquote(carrier)
+      encoding = unquote(encoding)
+
+      check all({text, secret} <- SecretSamples.embedded_any(), max_runs: 100) do
+        out = carry_raw(carrier, ctx(), encode(encoding, text))
+
+        refute out =~ secret
+        refute Entities.decode(out) =~ secret
+        assert Redact.verify(ctx(), [out]) == :ok
+      end
+    end
+  end
+
   describe "data walker" do
     test "non-string values are left alone and non-string keys are not redacted" do
       term = %{
@@ -387,6 +531,117 @@ defmodule Fablebook.Bundle.RedactTest do
     test "a text node that only uses harmless entities keeps its bytes" do
       assert {:ok, "<p>a &amp; b</p>"} =
                Markup.sanitize("<p>a &amp; b</p>", transform: Redact.transform(ctx()))
+    end
+
+    test "named punctuation references are decoded before the rules run" do
+      for {raw, expected} <- [
+            {"pass" <> "word&equals;hunter2x", "password=[redacted:secret]"},
+            {"10&period;0&period;0&period;5", "[redacted:secret]"},
+            {"c:&bsol;Users&bsol;qzname", "[redacted:path]"},
+            {"sk&lowbar;live&lowbar;" <> String.duplicate("a1", 12), "[redacted:token]"}
+          ] do
+        assert {:ok, "<p>" <> ^expected <> "</p>"} =
+                 Markup.sanitize("<p>" <> raw <> "</p>", transform: Redact.transform(ctx()))
+      end
+    end
+
+    test "an unknown named reference fails closed in text and attributes" do
+      for markup <- ["<p>pass&unknownref;word</p>", ~s(<p title="a&zzz;b">x</p>)] do
+        assert {:error, %Error{type: :render_failed, details: %{reason: :unknown_entity}}} =
+                 Markup.sanitize(markup, transform: Redact.transform(ctx()))
+      end
+    end
+
+    test "a redacted node re-escapes only what it decoded" do
+      raw = "&amp;bsol; &copy; and pass" <> "word=hunter2x"
+
+      assert {:ok, out} =
+               Markup.sanitize("<p>" <> raw <> "</p>", transform: Redact.transform(ctx()))
+
+      assert out == "<p>&amp;bsol; \u00A9 and password=[redacted:secret]</p>"
+    end
+
+    test "the hook receives decoded text and its replacement is escaped" do
+      ctx = Redact.new(hook: {__MODULE__.Hooks, :customer})
+
+      assert {:ok, out} =
+               Markup.sanitize(~s(<p title="O&#39;Brien">Dear O&#39;Brien &amp; AT&amp;T</p>),
+                 transform: Redact.transform(ctx)
+               )
+
+      assert out == ~s(<p title="[redacted:custom]">Dear [redacted:custom] &amp; AT&amp;T</p>)
+    end
+
+    test "an unchanged value keeps its original encoding" do
+      ctx = Redact.new(hook: {__MODULE__.Hooks, :notify})
+
+      assert {:ok, ~s(<p title="O&#39;Brien">O&#39;Brien</p>)} =
+               Markup.sanitize(~s(<p title="O&#39;Brien">O&#39;Brien</p>),
+                 transform: Redact.transform(ctx)
+               )
+
+      assert_received {:hook, "O'Brien", %{kind: :text, key: :text_node}}
+      assert_received {:hook, "O'Brien", %{kind: :attr, key: "title"}}
+    end
+
+    test "route hrefs and sources keep OS-root segments while text and other attributes do not" do
+      markup =
+        ~s(<a href="/sys/settings" title="/sys/settings">/sys/settings</a>) <>
+          ~s(<a href="/home">x</a><img src="/lib/logo.png" alt="logo"/>)
+
+      assert {:ok, out} = Markup.sanitize(markup, transform: Redact.transform(ctx()))
+
+      assert out ==
+               ~s(<a href="/sys/settings" title="[redacted:path]">[redacted:path]</a>) <>
+                 ~s(<a href="/home">x</a><img src="/lib/logo.png" alt="logo"/>)
+
+      assert :ok = Redact.verify(ctx(), [out])
+    end
+
+    test "a cwd literal is still removed from a route href" do
+      href = SecretSamples.cwd() <> "/lib/x.ex"
+
+      assert {:ok, ~s(<a href="[redacted:path]/lib/x.ex">x</a>)} =
+               Markup.sanitize(~s(<a href=") <> href <> ~s(">x</a>),
+                 transform: Redact.transform(ctx())
+               )
+    end
+
+    test "a sensitive form field loses its value" do
+      for {name, marker} <- [
+            {"_csrf_token", "[redacted:token]"},
+            {"api_Token", "[redacted:token]"},
+            {"_csrf&lowbar;token", "[redacted:token]"},
+            {"user[Password]", "[redacted:secret]"},
+            {"client_secret", "[redacted:secret]"},
+            {"passwd", "[redacted:secret]"}
+          ] do
+        markup = ~s(<input type="hidden" name=") <> name <> ~s(" value="qzfieldvalue">)
+
+        assert {:ok, out} = Markup.sanitize(markup, transform: Redact.transform(ctx()))
+
+        assert out ==
+                 ~s(<input type="hidden" name=") <> name <> ~s(" value=") <> marker <> ~s(">)
+      end
+    end
+
+    test "an ordinary form field keeps its value and the hook sees the marker" do
+      ctx = Redact.new(hook: {__MODULE__.Hooks, :notify})
+
+      assert {:ok, ~s(<input name="email" value="qzvalue" placeholder="qzvalue">)} =
+               Markup.sanitize(~s(<input name="email" value="qzvalue" placeholder="qzvalue">),
+                 transform: Redact.transform(ctx)
+               )
+
+      assert {:ok, ~s(<input value="qzvalue">)} =
+               Markup.sanitize(~s(<input value="qzvalue">), transform: Redact.transform(ctx))
+
+      assert {:ok, ~s(<input name="token" placeholder="qzvalue" value="[redacted:token]">)} =
+               Markup.sanitize(~s(<input name="token" placeholder="qzvalue" value="qzvalue">),
+                 transform: Redact.transform(ctx)
+               )
+
+      assert_received {:hook, "[redacted:token]", %{kind: :attr, key: "value"}}
     end
   end
 
@@ -506,6 +761,25 @@ defmodule Fablebook.Bundle.RedactTest do
       assert {:error, :secret} = Redact.verify(ctx(), ["fine", "pass" <> "word=hunter2x"])
     end
 
+    test "secrets hidden behind named references are refused" do
+      assert {:error, :secret} = Redact.verify(ctx(), ["pass" <> "word&equals;hunter2hunter2"])
+      assert {:error, :secret} = Redact.verify(ctx(), ["10&period;0&period;0&period;5"])
+      assert {:error, :path} = Redact.verify(ctx(), ["c:&bsol;Users&bsol;qzname"])
+
+      assert {:error, :token} =
+               Redact.verify(ctx(), ["sk&lowbar;live&lowbar;" <> String.duplicate("a1", 12)])
+    end
+
+    test "an undecodable named reference fails closed" do
+      assert {:error, :entity} = Redact.verify(ctx(), ["pass&unknownref;word"])
+      assert {:error, :entity} = Redact.verify_artifact(ctx(), "BUNDLE.md", "a &zzz; b")
+      assert :ok = Redact.verify(ctx(), ["a &amp; b &mdash; c AT&amp;T; &#47;x"])
+    end
+
+    test "a rule hit wins over an undecodable reference" do
+      assert {:error, :path} = Redact.verify(ctx(), ["&zzz; /" <> "tmp/a"])
+    end
+
     test "rewrites nothing: the input binary is the same value afterwards" do
       bytes = "see " <> "/" <> "tmp/a"
       copy = :binary.copy(bytes)
@@ -537,6 +811,12 @@ defmodule Fablebook.Bundle.RedactTest do
     end
 
     def unredact(_value, _meta), do: "Bea" <> "rer abc12345def"
+
+    def customer(value, meta) do
+      send(self(), {:hook, value, meta})
+      String.replace(value, "O'Brien", Redact.custom_marker())
+    end
+
     def append_custom(value, _meta), do: value <> " " <> Redact.custom_marker()
   end
 end

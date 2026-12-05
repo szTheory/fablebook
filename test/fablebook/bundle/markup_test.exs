@@ -97,6 +97,14 @@ defmodule Fablebook.Bundle.MarkupTest do
       assert reason(Markup.sanitize("<script>x</script>")) == :tag_not_allowed
       assert reason(Markup.sanitize("<#{@style}>x</#{@style}>")) == :tag_not_allowed
     end
+
+    test "a disallowed tag is named in the details without its content" do
+      for markup <- ["<form>qzcontent</form>", "<p>qzcontent</p></form>"] do
+        assert {:error, %Error{details: details} = error} = Markup.sanitize(markup)
+        assert details == %{reason: :tag_not_allowed, tag: "form"}
+        refute inspect(error) =~ "qzcontent"
+      end
+    end
   end
 
   @dropped [
@@ -223,9 +231,26 @@ defmodule Fablebook.Bundle.MarkupTest do
       input = ~s(<p id="gone" class="c">a<!-- gone --> <b>b</b></p>)
       assert {:ok, ~s(<p class="C">A<b>B</b></p>)} = Markup.sanitize(input, transform: fun)
 
-      assert_received {:seen, "c", %{kind: :attr, key: "class"}}
+      assert_received {:seen, "c", %{kind: :attr, key: "class", field: nil}}
       assert_received {:seen, "a", %{kind: :text, key: :text_node}}
       refute_received {:seen, "gone", _}
+    end
+
+    test "each attribute carries its element's name attribute as the field" do
+      send_to = self()
+
+      fun = fn value, context ->
+        send(send_to, {:seen, value, context})
+        {:ok, value}
+      end
+
+      input = ~s(<input name="_csrf_token" value="v" disabled><input name value="w">)
+      assert {:ok, ^input} = Markup.sanitize(input, transform: fun)
+
+      assert_received {:seen, "_csrf_token", %{kind: :attr, key: "name", field: "_csrf_token"}}
+      assert_received {:seen, "v", %{kind: :attr, key: "value", field: "_csrf_token"}}
+      assert_received {:seen, "w", %{kind: :attr, key: "value", field: nil}}
+      refute_received {:seen, nil, _}
     end
 
     test "an error is returned unchanged" do

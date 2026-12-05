@@ -7,6 +7,16 @@ defmodule Fablebook.Test.SecretSamples do
   @alnum Enum.concat([?a..?z, ?A..?Z, ?0..?9])
   @upper_alnum Enum.concat(?A..?Z, ?0..?9)
   @jwt_chars Enum.concat([@alnum, [?_, ?-]])
+  @letters Enum.concat(?a..?z, ?A..?Z)
+  @base64 Enum.concat([@alnum, [?+]])
+  @named %{
+    ?= => "&equals;",
+    ?. => "&period;",
+    ?_ => "&lowbar;",
+    ?\\ => "&bsol;",
+    ?/ => "&sol;",
+    ?: => "&colon;"
+  }
 
   @rules [:path, :env, :"url-credentials", :secret, :token]
 
@@ -29,6 +39,8 @@ defmodule Fablebook.Test.SecretSamples do
     one_of([
       map(fragment(), &{"/" <> "Users" <> "/" <> &1 <> "/work/app.ex", &1}),
       map(fragment(), &{"/" <> "home" <> "/" <> &1 <> "/.config", &1}),
+      map(fragment(), &{"/" <> "root" <> "/.ssh/" <> &1, &1}),
+      map(fragment(), &{"/" <> "Users" <> "/" <> &1, &1}),
       map(fragment(), &{"file" <> ":///" <> "var/" <> &1 <> "/x", &1}),
       map(fragment(), &{"C:" <> "\\" <> "Users" <> "\\" <> &1 <> "\\app", &1}),
       map(fragment(), &{"\\\\" <> &1 <> "\\share\\x", &1}),
@@ -55,6 +67,23 @@ defmodule Fablebook.Test.SecretSamples do
       map(fragment(), &{"pass" <> "word=" <> &1, &1}),
       map(fragment(), &{"api" <> "_key: " <> &1, &1}),
       map(fragment(), &{"\"cookie\": \"" <> &1 <> "\"", &1}),
+      map(string(@base64, length: 18), &{"Authorization: Ba" <> "sic " <> &1 <> "==", &1}),
+      map(string(@letters, length: 16), &{"Authorization: Bea" <> "rer " <> &1, &1}),
+      map(fragment(), &{"SECRET_KEY" <> "_BASE=" <> &1, &1}),
+      map(fragment(), &{"AWS_SECRET" <> "_ACCESS_KEY=" <> &1, &1}),
+      map(fragment(), &{"aws_access" <> "_key: " <> &1, &1}),
+      map(fragment(), &{"x-api" <> "-key: " <> &1, &1}),
+      map(fragment(), &{"api" <> "-key=" <> &1, &1}),
+      map(fragment(), &{"{\"access" <> "_token\":\"" <> &1 <> "\"}", &1}),
+      map(fragment(), &{"refresh" <> "_token: " <> &1, &1}),
+      map(fragment(), &{"id" <> "_token=" <> &1, &1}),
+      map(fragment(), &{"tok" <> "en: " <> &1 <> "7", &1}),
+      map(fragment(), fn body ->
+        {"-----BEGIN " <>
+           "RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\n" <>
+           "DEK-Info: AES-128-CBC,0F1E2D3C\n\n" <> body <> "\n-----END RSA PRIVATE KEY-----",
+         body}
+      end),
       map(fragment(), fn body ->
         {"-----BEGIN " <> "PRIVATE KEY-----\n" <> body <> "\n-----END PRIVATE KEY-----", body}
       end),
@@ -100,6 +129,10 @@ defmodule Fablebook.Test.SecretSamples do
 
   def numeric_reference(text) do
     for <<char <- text>>, into: "", do: "&#" <> Integer.to_string(char) <> ";"
+  end
+
+  def named_reference(text) do
+    for <<char <- text>>, into: "", do: Map.get(@named, char, <<char>>)
   end
 
   defp fragment, do: map(string(@alnum, length: 12), &("qz" <> &1))
