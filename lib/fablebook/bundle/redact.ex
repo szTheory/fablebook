@@ -323,7 +323,7 @@ defmodule Fablebook.Bundle.Redact do
       redacted_key = redact_key(ctx, key)
 
       with false <- Map.has_key?(acc, redacted_key),
-           {:ok, value} <- walk(ctx, value, [key | path], leaf) do
+           {:ok, value} <- walk(ctx, value, [redacted_key | path], leaf) do
         {:cont, {:ok, Map.put(acc, redacted_key, value)}}
       else
         true ->
