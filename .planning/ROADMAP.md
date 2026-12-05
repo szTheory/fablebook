@@ -47,11 +47,11 @@ Legacy Phase 6 (Thin bundle slice), activated as `controls-bundle:13` for v0.12 
   3. The bundle labels itself "no-browser" and reports browser-only evidence as `not-run`. Rendered markup is parsed by the vendored `Fablebook.HTML.Tokenizer`, which agrees with the test-only `lazy_html` oracle across generated markup, including `>` inside attribute values. Q20 is answered and ADR 0018's vendored list is amended, with no new package in the prod closure.
   4. Synthetic paths, env values, hosts, secret-shaped strings and session/CSRF tokens embedded at random positions in text nodes, attributes, citations, Contract text and error details never appear in either output file. A `redact:` hook adds custom redaction, and mutation-proven tests fail when any redaction rule is removed.
   5. An `--out` outside the project root, a symlink escape or a non-identical existing destination is refused with `:path_rejected` and leaves no partial output; mutation-proven tests fail when a containment check is removed; the command and its Books are absent from a production build.
-**Plans**: 1/5 plans executed
+**Plans**: 2/5 plans executed
 
 Plans:
 - [x] 13-01-PLAN.md — PR-A definition: ADR 0030, ADR 0018 amendment, test-only `lazy_html` oracle with its lock and boundary guards, v0.8 sibling-rejection deletion, prod-absence refutation
-- [ ] 13-02-PLAN.md — PR-B: vendored `Fablebook.HTML.Tokenizer`, `Bundle.Markup` policy, `Bundle.Entities`, oracle property and golden-markup parity
+- [x] 13-02-PLAN.md — PR-B: vendored `Fablebook.HTML.Tokenizer`, `Bundle.Markup` policy, `Bundle.Entities`, oracle property and golden-markup parity
 - [ ] 13-03-PLAN.md — PR-B: `Bundle.Redact` (Layer A rules, hook, Layer B verify), `Bundle.Bounded`, `Bundle.Publish` containment, mutant-recording tests
 - [ ] 13-04-PLAN.md — PR-C: generic builder, Contract, Markdown and JSON, selector, `Fablebook.Bundle` behaviour, Book `bundle:` option
 - [ ] 13-05-PLAN.md — PR-C: `mix fablebook.bundle` task, operator host layering, second golden, CI list edits, mutation floors
@@ -80,4 +80,4 @@ Directional plan outline from the [recommendation](research/2026-12-04-next-mile
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 13. Library Scenario Bundle | 1/5 | In Progress | - |
+| 13. Library Scenario Bundle | 2/5 | In Progress | - |
