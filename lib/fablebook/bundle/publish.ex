@@ -8,6 +8,7 @@ defmodule Fablebook.Bundle.Publish do
   @outside "Output destination is outside the approved bundle directory"
   @conflict "Output destination conflicts with an existing bundle"
   @unsafe "Output destination already exists and is unsafe"
+  @symlink "Output destination contains a symlink"
 
   defguardp absolute?(path)
             when is_binary(path) and byte_size(path) > 0 and binary_part(path, 0, 1) == "/"
@@ -42,6 +43,7 @@ defmodule Fablebook.Bundle.Publish do
            :ok <- inspect_path_chain(project, destination) do
         {:ok, destination}
       else
+        :symlink -> error(:path_rejected, @symlink)
         _ -> error(:path_rejected, @outside)
       end
     end
@@ -63,6 +65,7 @@ defmodule Fablebook.Bundle.Publish do
          :ok <- inspect_path_chain(project, destination) do
       publish(project, destination, artifacts, verify)
     else
+      :symlink -> error(:path_rejected, @symlink)
       _ -> error(:path_rejected, @outside)
     end
   rescue
@@ -97,6 +100,7 @@ defmodule Fablebook.Bundle.Publish do
   defp chain_ok(project, destination) do
     case inspect_path_chain(project, destination) do
       :ok -> :ok
+      :symlink -> error(:path_rejected, @symlink)
       _ -> error(:path_rejected, @outside)
     end
   end
@@ -200,6 +204,7 @@ defmodule Fablebook.Bundle.Publish do
 
     case File.lstat(path) do
       {:ok, %{type: :directory}} -> inspect_components(path, rest)
+      {:ok, %{type: :symlink}} -> :symlink
       {:error, :enoent} -> :ok
       _ -> :error
     end

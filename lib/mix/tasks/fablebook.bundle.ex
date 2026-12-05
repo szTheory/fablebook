@@ -18,7 +18,9 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
     root instead, and the destination must be a strict descendant of it. An
     identical existing destination is a successful no-op; a different one,
     a symlink escape, a repeated `--out` or a blank value is refused and nothing
-    is written.
+    is written. A root that is not an absolute path, or is `/`, is refused.
+    These checks assume no other process rewrites the output tree while the
+    command runs.
 
     Both files are labelled `no-browser`: they carry the rendered markup and the
     Contract, never a browser capture. Private paths, environment values, secrets
@@ -47,7 +49,7 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
       cwd = File.cwd!()
       resolved = resolve!(selector)
       %{module: module, redact: hook} = resolved.book.bundle
-      root = module |> approved_root(cwd) |> Path.expand()
+      root = approved_root!(module, cwd)
       destination = destination!(out, resolved.ids["scenario"], root, cwd)
 
       ctx =
@@ -115,8 +117,12 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
       end
     end
 
-    defp approved_root(module, cwd) do
-      if exports?(module, :root, 0), do: module.root(), else: cwd
+    defp approved_root!(module, cwd) do
+      root = if exports?(module, :root, 0), do: module.root(), else: cwd
+
+      if is_binary(root) and Path.type(root) == :absolute and Path.expand(root) != "/",
+        do: Path.expand(root),
+        else: fail!("Book root is invalid")
     end
 
     defp enrich(module) do

@@ -168,6 +168,20 @@ defmodule Mix.Tasks.Fablebook.BundleTest do
       assert :erlang.system_info(:atom_count) == count
     end
 
+    test "a Book root that is not an absolute directory below / is refused", context do
+      on_exit(fn -> Application.delete_env(:fablebook, :bundle_fixture_root) end)
+
+      for root <- ["/", "relative/root", 42] do
+        Application.put_env(:fablebook, :bundle_fixture_root, root)
+
+        assert_raise Mix.Error, ~r/Book root is invalid/, fn ->
+          run([@failing, "--out", out(context)])
+        end
+      end
+
+      refute File.exists?(out(context))
+    end
+
     test "a destination outside the approved root is refused" do
       outside =
         Path.join(System.tmp_dir!(), "fablebook-task-test-#{System.unique_integer([:positive])}")
