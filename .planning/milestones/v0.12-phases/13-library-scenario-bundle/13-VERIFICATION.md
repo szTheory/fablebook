@@ -28,7 +28,7 @@ covered_files:
   - test/fablebook/bundle/markup_test.exs
   - test/fablebook/bundle/redact_test.exs
   - test/mutation_floor.exs
-covered_digest: "v4:sha256:6b530f8b88508e5b60e189bdcac4bbae7c0fc278d269f4137d34b66d191fbf01"
+covered_digest: "v4:sha256:0e2698cc7971a7cc4452771b04595561d78d79822cead1c71cc1908b29fc76af"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -108,3 +108,7 @@ None.
 
 _Verified: 2026-12-05_
 _Verifier: Claude (gsd-verifier)_
+
+## Metadata refresh (2026-12-05)
+
+The `requirements-completed` frontmatter of 13-03, 13-04 and 13-05 was filled in at milestone audit to match each plan's `requirements:` list (the executors had left it empty pending phase verification). No code, test or verdict changed; the covered digest was recomputed through `verification.fingerprint` over the same covered set.

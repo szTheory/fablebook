@@ -16,18 +16,11 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
-## Current Milestone: v0.12 Library Scenario Bundle
+## Last Completed Milestone: v0.12 Library Scenario Bundle
 
-**Goal:** Promote the host-private, fixed-Scenario bundle into a library feature: any compiled Scenario selected by id yields a redacted, deterministic, labelled "no-browser" context bundle through a host-agnostic `mix fablebook.bundle`.
+Phase 13 promoted the host-private v0.8 bundle into a library feature: `mix fablebook.bundle <book>/<story>/<scenario> [--out DIR]` runs in any host app that mounts Fablebook (development and test only) and writes a redacted, deterministic `BUNDLE.md` and `bundle.json` (`fablebook.bundle/1`) labelled "no-browser", through a vendored pure-Elixir `Fablebook.HTML.Tokenizer` (ADR 0030, `lazy_html` is a test-only oracle). Whole-bundle redaction, a `redact:` hook and path containment (`:path_rejected`) ship with property tests and mutation floors (Tokenizer, Markup and Redact 100, Publish 82). The audit records 4/4 requirements, 1/1 phase, 12/16 wired connections (3 partial, none broken) and 7/9 flows, with no blockers; see the [v0.12 audit](v0.12-MILESTONE-AUDIT.md). A deep code review and a security audit inside the phase found and fixed two critical redaction bypasses and a family of character-reference decoding differentials before close. PRs #123 to #127 each merged on green exact-head CI. No release, tag publication or deployment occurred.
 
-**Target features:**
-- Vendored `Fablebook.HTML.Tokenizer` (Q20 answered yes, ADR 0018 vendored-list amendment, `lazy_html` as test-only oracle) replacing v0.8's regex tag splitter.
-- Whole-bundle redaction of paths, env values, hosts, secret-shaped strings and session/CSRF tokens, plus a `redact:` hook, with output containment re-parameterized from the operator host (`:path_rejected`).
-- A generic Scenario bundle builder over the v0.10 render seam, with a scenario-id selector only, and a second golden alongside operator golden parity.
-
-Selected by the Owner in [INT-20261204-09](intent/sources/2026-12-04-09-approve-library-scenario-bundle.md) after the [milestone-start recommendation](research/2026-12-04-next-milestone-recommendation.md). The guard aggregate stays open, Walking Skeleton blocked, R9 denied and unconsumed, and SEC-01 is not claimed for bundles. No release, tag publication or deployment is authorized.
-
-## Last Completed Milestone: v0.11 Controls and URL State
+## Previous Milestone: v0.11 Controls and URL State
 
 Phase 12 delivered typed Scenario controls, canonical URL state with reload and browser history, safe Draft Scenario copy, and hostile-input security proofs. PR #120 reviewed head `695f738fe716ec09c8a73f23b7484f5aa6abb8d1` passed exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093) and merged as `de4492fe19618bd8d7c14580dc7d88a8c686c2f1`. The merged tree matches the tested tree. The scoped audit reports 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. Seven responsive/long-content backstops remain unobserved under the Owner's accepted risk; no visual pass is claimed. Archive PR #121 passed exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), merged as `3261cedeecfe5a332f9997f43cf6a47d50e9561d`, and passed main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211). The annotated `v0.11` tag points to the archive merge locally and is unpushed; release-please's publish job was skipped. [v0.11 closeout](milestones/v0.11-CLOSEOUT.md) · [audit](milestones/v0.11-MILESTONE-AUDIT.md) · [archive roadmap](milestones/v0.11-ROADMAP.md) · [requirements](milestones/v0.11-REQUIREMENTS.md) · [phase delivery receipt](references/PHASE-DELIVERIES.json)
 
@@ -82,11 +75,11 @@ v0.5 closed locally on 2026-11-19 as a bounded evidence milestone. Phase 6 deliv
 
 ## Milestone State
 
-v0.11 closed as a bounded development milestone on 2026-12-04. Phase 12 and all four scoped requirements are delivered through PR #120 with green exact-head CI. The audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 end-to-end flows, with no blockers. The seven responsive/long-content backstops remain unobserved under explicit Owner acceptance, and nine previously acknowledged artifacts are carried forward. Archive PR #121 and exact-head/main CI passed; the annotated `v0.11` tag points to its merge locally and is unpushed. Release-please publishing was skipped; no package release or deployment occurred. No next milestone is selected. [v0.11 closeout](milestones/v0.11-CLOSEOUT.md) · [audit](milestones/v0.11-MILESTONE-AUDIT.md) · [rolling product roadmap](references/PRODUCT-ROADMAP.md)
+v0.12 closed as a bounded development milestone on 2026-12-05. Phase 13 and all four scoped requirements (LLM-01, LLM-02, LLM-04, SEC-04) are delivered through PRs #123 to #127 with green exact-head CI. The audit is `tech_debt` without blockers; the debt is listed in the [v0.12 audit](v0.12-MILESTONE-AUDIT.md), and two owner decisions are open (OPEN-QUESTIONS Q39 default destination layout, and whether to widen the generic markup allowlist for form-like tags). No next milestone is selected. [rolling product roadmap](references/PRODUCT-ROADMAP.md)
 
 ## Current State
 
-v0.11 Controls and URL State is complete and archived. There is no active milestone or phase; future work remains directional until the Owner selects a bounded scope whose typed prerequisites pass. The v0.11-scoped SEC-01 requirement is satisfied; SEC-04 remains Pending. The wider guard aggregate remains open, Walking Skeleton remains blocked, candidate remains null, guard implementation remains unauthorized, R9 remains denied and unconsumed, and the local `act` no-retry stop remains in force. The annotated `v0.11` tag is local and unpushed; no package release or deployment occurred, and no next milestone was started.
+v0.12 Library Scenario Bundle is complete and archived. There is no active milestone or phase; future work remains directional until the Owner selects a bounded scope whose typed prerequisites pass. The wider guard aggregate remains open, Walking Skeleton remains blocked, candidate remains null, guard implementation remains unauthorized, R9 remains denied and unconsumed, and the local `act` no-retry stop remains in force. The annotated `v0.12` tag is local and unpushed; no package release or deployment occurred. The scoped SEC-04 requirement is satisfied for the one-Scenario bundle; selectors beyond one Scenario, `--browser` capture, the budget allocator and the workbench Copy for LLM button remain future scope.
 
 v0.8 delivered the fixed operator Scenario bundle from the compiled catalog. Its Markdown and JSON artifacts include the situation, Contract, sanitized markup and pinned citations; both Canvas and bundle use the shared renderer. Generation is local to development/test, deterministic for identical inputs, and excluded from production. No browser check, publication, package release or deployment was part of the scope. The audit records all five requirements, the phase, integration and three expected flows as satisfied, with non-blocking traceability, UI and floor dependency debt; see the [v0.8 closeout receipt](milestones/v0.8-CLOSEOUT.md).
 
@@ -179,6 +172,10 @@ The lists below summarize the wider v1 product vision; they are not a live progr
 - ✓ **CTRL-03** Selected Scenario and view state round-trip through canonical URLs, reload, and browser history, with atomic 2 KiB override rejection — v0.11 Phase 12; exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093).
 - ✓ **CTRL-06** Accepted typed values generate safe Draft Scenario Elixir for user-initiated copy without file writes — v0.11 Phase 12; exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093).
 - ✓ **SEC-01** No runtime eval or compilation from input; no input-derived atoms across the tested control/URL boundaries — v0.11 Phase 12 scoped acceptance; wider guard aggregate remains open.
+- ✓ **LLM-01** `mix fablebook.bundle <book>/<story>/<scenario>` resolves one compiled Scenario in any mounting host; unknown or non-Scenario selectors return typed errors and write nothing — v0.12 Phase 13; exact-head CI [47511992568](https://github.com/szTheory/fablebook/actions/runs/47511992568). Wider selectors and the workbench button remain open below.
+- ✓ **LLM-02** `BUNDLE.md` and `bundle.json` (`fablebook.bundle/1`) with situation, generic Contract, sanitized markup and citations; byte-identical reruns and two committed goldens — v0.12 Phase 13. `context/` and `scenarios/<id>/` layouts remain open below.
+- ✓ **LLM-04** No-browser capture through the vendored `Fablebook.HTML.Tokenizer`, labelled no-browser, browser evidence `not-run` — v0.12 Phase 13 (ADR 0030). `--browser` capture remains open below.
+- ✓ **SEC-04** Whole-bundle redaction, a `redact:` hook and output containment with property and mutation-proven tests — v0.12 Phase 13; security audit threats_open 0.
 
 ### Active
 
@@ -274,13 +271,13 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 - [ ] **VIS-03** PRs run visual-core (≤40 renditions). Nightly and release runs cover the full set (≤400). A determinism self-test (identical hashes) blocks release. (ADR 0017)
 
 **LLM: context bundles (core)**
-- [ ] **LLM-01** `mix fablebook.bundle <selector>`, plus **Copy for LLM** and **Download context** in the workbench. Selectors: scenario, story, section, tier, tag, all. (ADR 0010, INT-20261028-04)
-- [ ] **LLM-02** Bundle layout (ADR 0010):
+- [ ] **LLM-01** (scenario selector delivered in v0.12; remaining: story, section, tier, tag, all) `mix fablebook.bundle <selector>`, plus **Copy for LLM** and **Download context** in the workbench. Selectors: scenario, story, section, tier, tag, all. (ADR 0010, INT-20261028-04)
+- [ ] **LLM-02** (`BUNDLE.md` and `bundle.json` delivered in v0.12; remaining: `context/` and `scenarios/<id>/`) Bundle layout (ADR 0010):
   - `BUNDLE.md` and `bundle.json` (schema `fablebook.bundle/1`)
   - `context/`: DESIGN.md, the tokens used, glossary hits, voice, personas/jobs, a PRODUCT.md excerpt
   - `scenarios/<id>/`: PNG shots, `aria.yaml`, markup, styles, measurements, a11y, copy
 - [ ] **LLM-03** A token-budget allocator with summary/standard/full detail levels. It tiles tall views by viewport height, switches to grid contact sheets past 20 images, and reports what it dropped. (ADR 0010)
-- [ ] **LLM-04** Two capture levels: no-browser capture in pure Elixir, and opt-in `--browser` capture that shares the visual capture pipeline. (ADR 0010, ADR 0018)
+- [ ] **LLM-04** (no-browser level delivered in v0.12; remaining: `--browser`) Two capture levels: no-browser capture in pure Elixir, and opt-in `--browser` capture that shares the visual capture pipeline. (ADR 0010, ADR 0018)
 - [ ] **LLM-05** Evidence is keyed by render hash. Stale or missing evidence is labelled and never presented as current. (ADR 0010)
 - [ ] **LLM-06** The manifest (`index.json`, `components.json`) is served at the mount and written by `mix fablebook.manifest`, with drift checking. `llms.txt` and `llms-full.txt` are included. (ADR 0009)
 - [ ] **LLM-07** A committed JSON Schema with a `Fablebook.Bundle.validate/1` round-trip, three golden bundles, a determinism property, and size budgets (≤~7.5k text tokens and ≤1.5 MB per scenario). (ADR 0010)
@@ -316,7 +313,7 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 
 **SEC: security**
 - [ ] **SEC-03** CSP nonces everywhere (`csp_nonce_assign_key`). No `eval` or `new Function`. Iframe sandbox attributes and `frame-ancestors 'self'`. (ADR 0005)
-- [ ] **SEC-04** Bundle redaction strips paths, env values, hosts, secret-shaped strings and session/CSRF tokens. A `redact:` hook is available. (ADR 0010)
+- [ ] **SEC-04** (delivered for the one-Scenario bundle in v0.12; reaffirm for wider selectors) Bundle redaction strips paths, env values, hosts, secret-shaped strings and session/CSRF tokens. A `redact:` hook is available. (ADR 0010)
 - [ ] **SEC-05** Size caps per control type (`:state_too_large`), path containment for `--out` and the editor (`:path_rejected`), and descriptions/Markdown escaped by default. (ADR 0004)
 
 **PERF: deterministic gates**
@@ -405,6 +402,7 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 
 ## Context
 
+- **Delivered v0.12:** Phase 13 lifted the bundle into the library (`mix fablebook.bundle`), vendored the HTML tokenizer, and added whole-bundle redaction, the `redact:` hook and containment. Review and security audit found and fixed critical character-reference and redaction bypasses before close. PRs #123 to #127 merged on green exact-head CI; the audit is `tech_debt` with no blockers.
 - **Delivered v0.11:** Phase 12 added typed Scenario controls, canonical URL state and history, safe Draft Scenario copy, and hostile-input security coverage. PR #120 and exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093) delivered the scope. The audit records four requirements and four flows complete, with no blockers; seven responsive/long-content viewport checks remain explicitly unobserved under Owner acceptance. No new dependency enters production. See the [v0.11 closeout](milestones/v0.11-CLOSEOUT.md).
 - **Delivered v0.8:** One fixed, source-pinned operator Scenario now generates a deterministic Markdown/JSON context bundle through the shared Canvas renderer. The implementation was delivered in PR #110 with green exact-head and post-merge main CI; the [milestone audit](milestones/v0.8-MILESTONE-AUDIT.md) records full scoped coverage and its non-blocking debt. Existing floor pins `phoenix_live_view` 1.2.9 and `plug` 1.20.3 have medium advisories recorded for a separate follow-up. No dependency pins changed, and no browser run, release, deployment or remote publishing occurred. See the [v0.8 closeout](milestones/v0.8-CLOSEOUT.md).
 - **Delivered v0.7:** The first local Fablebook catalog and compiled Logistify operator Book are delivered through the real Phoenix host Canvas in development/test only. PR #106 and its exact-head receipt are in the delivery registry; post-merge main and release-workflow receipts are in the v0.7 closeout. No backend, persistence, external writes, release, or deployment was included. The audit's accepted debt and preserved limits are in [v0.7-CLOSEOUT.md](milestones/v0.7-CLOSEOUT.md).
@@ -480,6 +478,9 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 
 | Decision | Rationale | Outcome |
 |---|---|---|
+| Vendor a pure-Elixir HTML tokenizer and keep `lazy_html` test-only as an oracle (v0.12 / Phase 13, ADR 0030, ADR 0018) | Parse rendered markup in adopter dev environments without a new runtime dependency | Delivered; Tokenizer mutation floor 100 |
+| Fail closed on any character reference a browser decodes that the bundle decoder cannot (v0.12 / Phase 13, found by security audit) | Close parser differentials that hid `javascript:` URLs and secrets | Delivered in PR #127; keep as a standing rule for any new decoder |
+| Default bundle destination stays keyed by scenario id until the Owner signs off a Book and Story layout (v0.12 / Phase 13, Q39) | The path layout was a locked discuss decision | — Pending owner decision |
 | Derive Controls from compiled declarations and keep invalid drafts apart from accepted Scenario values (v0.11 / Phase 12, ADR 0004, [discussion log](milestones/v0.11-phases/12-controls-and-url-state/12-DISCUSSION-LOG.md)) | Preserve a reviewable typed boundary and keep the last valid Canvas/URL stable while an author corrects input | CTRL-01 passed; connected tests cover all declared types, invalid draft retention, and recovery. PR #120 exact-head CI [47460596093](https://github.com/szTheory/fablebook/actions/runs/47460596093) passed. |
 | Use canonical URL state for reload and browser history; reject malformed override sets atomically (v0.11 / Phase 12, ADR 0013) | Make the selected Scenario reproducible while retaining a bounded, typed parser boundary | CTRL-03 passed; the selected state, 2 KiB limits, invalid recovery, and Back/Forward path are covered. |
 | Generate Draft Scenario text only from accepted values through a fixed serializer and user-initiated copy (v0.11 / Phase 12, ADR 0004, ADR 0013) | Keep runtime evaluation, input-derived atoms, file writes, and unrequested side effects out of the author flow | CTRL-06 passed; serializer, clipboard feedback, and scoped side-effect checks are covered. |
@@ -616,4 +617,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-04 after v0.12 Library Scenario Bundle milestone start.*
+*Last updated: 2026-12-05 after v0.12 Library Scenario Bundle milestone.*
