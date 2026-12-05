@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-12-05T03:35:57.278Z"
 last_activity: 2026-12-04
 progress:
-  total_phases: 0
+  total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -43,14 +43,14 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.12 Library Scenario Bundle (global Phase 13) is selected and defining requirements. v0.11 remains delivered and archived.
+**Current focus:** v0.12 Library Scenario Bundle (global Phase 13) has requirements and a roadmap; Phase 13 discussion is next. v0.11 remains delivered and archived.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 13 of 13 (Library Scenario Bundle) — not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-04 — Milestone v0.12 started
+Status: Roadmap created; ready to discuss Phase 13
+Last activity: 2026-12-04 — v0.12 roadmap created (Phase 13; 4/4 requirements mapped)
 
 
 ## Active Handoff

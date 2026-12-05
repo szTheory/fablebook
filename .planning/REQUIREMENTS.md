@@ -51,4 +51,4 @@ Each selected requirement maps to exactly one roadmap phase.
 
 ---
 *Requirements defined: 2026-12-04*
-*Last updated: 2026-12-04 after v0.12 milestone start.*
+*Last updated: 2026-12-04 after v0.12 roadmap creation (Phase 13).*
