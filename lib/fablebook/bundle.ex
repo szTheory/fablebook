@@ -53,9 +53,9 @@ defmodule Fablebook.Bundle do
   `kind` and `key` say where the string came from and are read-only. Markup text
   and attribute values reach the hook as decoded text, so `O'Brien` arrives as
   written rather than as `O&#39;Brien`, and the replacement is escaped again before
-  it is written. `:detail` names the error-detail carrier and is an input value,
-  not an output channel, because the hook returns only the replacement string.
-  The built-in rules
+  it is written. `:detail` is the error carrier: the message and every detail
+  string of a failure pass through the hook before the task prints them, and when
+  the hook fails there the message is withheld. The built-in rules
   always run first and cannot be disabled. The hook sees their `[redacted:<rule>]`
   markers, and its output is checked by the built-in rules again. A hook that
   raises, exits, hangs or returns anything else fails closed with an

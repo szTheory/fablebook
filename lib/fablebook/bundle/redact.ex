@@ -23,7 +23,10 @@ defmodule Fablebook.Bundle.Redact do
   @token_fields ~w(csrf token)
   @secret_fields ~w(secret password passwd)
   @max_passes 4
+  @hook_timeout 10_000
+  @withheld "Error details were withheld because redaction failed"
   @unsupported "Rendered markup contains unsupported content"
+  @failed "Bundle generation failed"
 
   @os_roots ~w(
     usr etc var tmp home Users private opt root mnt Volumes proc sys bin sbin lib srv nix snap
@@ -95,7 +98,12 @@ defmodule Fablebook.Bundle.Redact do
   @rule_order [:path, :env, :"url-credentials", :token, :secret]
   @ipv4_allowed ["127.0.0.1", "0.0.0.0"]
 
-  @type ctx :: %{rules: [map()], url_rules: [map()], hook: nil | {module(), atom()}}
+  @type ctx :: %{
+          rules: [map()],
+          url_rules: [map()],
+          hook: nil | {module(), atom()},
+          timeout: pos_integer()
+        }
 
   @spec custom_marker() :: String.t()
   def custom_marker, do: Map.fetch!(@markers, :custom)
@@ -109,7 +117,8 @@ defmodule Fablebook.Bundle.Redact do
     %{
       rules: rules,
       url_rules: Enum.map(rules, &without_os_roots/1),
-      hook: hook!(Keyword.get(opts, :hook))
+      hook: hook!(Keyword.get(opts, :hook)),
+      timeout: Keyword.get(opts, :timeout, @hook_timeout)
     }
   end
 
@@ -175,14 +184,8 @@ defmodule Fablebook.Bundle.Redact do
   end
 
   @spec error(ctx(), Error.t()) :: Error.t()
-  def error(ctx, %Error{message: message, details: details} = error) do
-    details =
-      case walk(ctx, details, [], fn value, _key -> {:ok, string(ctx, value)} end) do
-        {:ok, redacted} -> redacted
-        {:error, _error} -> %{stage: :redact}
-      end
-
-    %{error | message: string(ctx, message), details: details}
+  def error(ctx, %Error{} = error) do
+    if error == hook_error(), do: error, else: bounded_error(ctx, error)
   end
 
   @spec guarded(ctx(), (-> result), pos_integer()) :: result | {:error, Error.t()}
@@ -192,7 +195,8 @@ defmodule Fablebook.Bundle.Redact do
   def guarded(_ctx, fun, timeout) do
     case Bounded.run(fun, timeout) do
       {:ok, result} -> result
-      {:error, _reason} -> {:error, hook_error()}
+      {:error, :timeout} -> {:error, hook_error()}
+      {:error, {:exit, _reason}} -> {:error, Error.new(:render_failed, @failed)}
     end
   end
 
@@ -203,6 +207,26 @@ defmodule Fablebook.Bundle.Redact do
       {:ok, if(redacted == decoded, do: value, else: Entities.escape(redacted, kind))}
     end
   end
+
+  defp bounded_error(ctx, error) do
+    case guarded(ctx, fn -> redact_error(ctx, error) end, ctx.timeout) do
+      {:error, %Error{} = failure} -> failure
+      %Error{} = redacted -> redacted
+    end
+  end
+
+  defp redact_error(ctx, %Error{message: message, details: details} = error) do
+    redact = fn value, key -> leaf(ctx, value, %{kind: :detail, key: key}) end
+
+    with {:ok, message} <- redact.(message, :message),
+         {:ok, details} <- walk(ctx, details, [], redact) do
+      %{error | message: message, details: details}
+    else
+      {:error, _error} -> withheld(error)
+    end
+  end
+
+  defp withheld(error), do: %{error | message: @withheld, details: %{stage: :redact}}
 
   defp rules(ctx, :attr, key) when key in @url_attributes, do: ctx.url_rules
   defp rules(ctx, _kind, _key), do: ctx.rules

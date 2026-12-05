@@ -499,6 +499,49 @@ defmodule Fablebook.Bundle.RedactTest do
                details: %{reason: :x, list: ["[redacted:path]"]}
              } = Redact.error(ctx(), error)
     end
+
+    test "error redaction passes the message and every detail string through the hook" do
+      ctx = Redact.new(hook: {__MODULE__.Hooks, :customer})
+      error = Error.new(:render_failed, "for O'Brien", %{reason: :x, who: ["O'Brien"]})
+
+      assert %Error{
+               type: :render_failed,
+               message: "for [redacted:custom]",
+               details: %{reason: :x, who: ["[redacted:custom]"]}
+             } = Redact.error(ctx, error)
+    end
+
+    test "the hook sees the detail kind and key of each error string" do
+      ctx = Redact.new(hook: {__MODULE__.Hooks, :describe})
+
+      assert %Error{message: "m {:detail, :message}", details: %{"a" => [~s(d {:detail, ["a"]})]}} =
+               Redact.error(ctx, Error.new(:render_failed, "m", %{"a" => ["d"]}))
+    end
+
+    test "a hook that fails on an error withholds the message" do
+      ctx = Redact.new(hook: {__MODULE__.Hooks, :crash})
+      error = Error.new(:render_failed, "for qzsecretname", %{who: "qzsecretname"})
+
+      assert %Error{type: :render_failed, message: message, details: %{stage: :redact}} =
+               Redact.error(ctx, error)
+
+      assert message == "Error details were withheld because redaction failed"
+    end
+
+    test "a hook failure error passes through without running the hook again" do
+      ctx = Redact.new(hook: {__MODULE__.Hooks, :crash})
+
+      {:error, failure} = Redact.leaf(ctx, "x", %{kind: :text, key: :text_node})
+
+      assert Redact.error(ctx, failure) == failure
+    end
+
+    test "a hook that hangs on an error is bounded by the context timeout" do
+      ctx = Redact.new(hook: {__MODULE__.Hooks, :sleepy}, timeout: 50)
+
+      assert %Error{type: :invalid_scenario, details: %{stage: :redact_hook}} =
+               Redact.error(ctx, Error.new(:render_failed, "m"))
+    end
   end
 
   describe "transform" do
@@ -679,10 +722,10 @@ defmodule Fablebook.Bundle.RedactTest do
                )
     end
 
-    test "a crash inside a guarded pass fails closed" do
-      ctx = Redact.new(hook: {__MODULE__.Hooks, :crash})
+    test "a crash outside the hook inside a guarded pass is a render failure" do
+      ctx = Redact.new(hook: {__MODULE__.Hooks, :notify})
 
-      assert {:error, %Error{details: %{stage: :redact_hook}}} =
+      assert {:error, %Error{type: :render_failed, message: "Bundle generation failed"}} =
                Redact.guarded(ctx, fn -> raise "boom" end, 500)
     end
 
@@ -811,6 +854,8 @@ defmodule Fablebook.Bundle.RedactTest do
     end
 
     def unredact(_value, _meta), do: "Bea" <> "rer abc12345def"
+
+    def describe(value, %{kind: kind, key: key}), do: value <> " " <> inspect({kind, key})
 
     def customer(value, meta) do
       send(self(), {:hook, value, meta})
