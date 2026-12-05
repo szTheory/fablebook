@@ -72,6 +72,16 @@ defmodule Fablebook.InstallDocsTest do
     assert {:error, _} = excerpt(snippet, relocated)
   end
 
+  test "the checker rejects a fence with no host line and an elision across a block edge" do
+    assert {:error, _} = excerpt("# ...\n# ...", ["a"])
+
+    snippet = "a do\n# ...\nb"
+
+    assert {:ok, _} = excerpt(snippet, ["a do", "x do", "y", "end", "b"])
+    assert {:error, _} = excerpt(snippet, ["a do", "x do", "b", "end"])
+    assert {:error, _} = excerpt(snippet, ["a do", "x", "end", "b"])
+  end
+
   test "the README and usage rules keep their release wording" do
     readme = read("README.md")
     rules = read("usage-rules.md")
@@ -114,8 +124,17 @@ defmodule Fablebook.InstallDocsTest do
     lines = snippet |> normalise() |> split()
 
     segments =
-      lines |> Enum.chunk_by(&(&1 == @elision)) |> Enum.reject(&(&1 == [@elision]))
+      lines
+      |> Enum.chunk_by(&(&1 == @elision))
+      |> Enum.reject(&Enum.all?(&1, fn line -> line == @elision end))
 
+    case segments do
+      [] -> {:error, "fence quotes no host line"}
+      _ -> place_all(segments, host, lines)
+    end
+  end
+
+  defp place_all(segments, host, lines) do
     case place(segments, host, :anywhere) do
       :ok -> {:ok, lines}
       {:missing, line} -> {:error, line}
@@ -142,8 +161,15 @@ defmodule Fablebook.InstallDocsTest do
 
   defp gap_allowed?(_host, _at, :anywhere), do: true
 
-  defp gap_allowed?(host, at, :bounded),
-    do: host |> Enum.take(at) |> Enum.all?(&(not Regex.match?(@definition, &1)))
+  defp gap_allowed?(host, at, :bounded) do
+    gap = Enum.take(host, at)
+    Enum.all?(gap, &(not Regex.match?(@definition, &1))) and balanced?(gap)
+  end
+
+  defp balanced?(gap) do
+    Enum.count(gap, &(&1 == "do" or String.ends_with?(&1, " do"))) ==
+      Enum.count(gap, &(&1 == "end"))
+  end
 
   defp with_unmatched(message, snippet, path) do
     case excerpt(snippet, host_lines(path)) do
