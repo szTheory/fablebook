@@ -1,11 +1,11 @@
 ---
 phase: 12-controls-and-url-state
-verified: 2026-12-04T23:22:02Z
+verified: 2026-12-05T00:23:19Z
 status: passed
 score: 44/51 must-haves verified
 covered_files:
+  - .credo.exs
   - .github/workflows/ci.yml
-  - .planning/CI-PERFORMANCE.md
   - .planning/phases/12-controls-and-url-state/12-01-PLAN.md
   - .planning/phases/12-controls-and-url-state/12-01-SUMMARY.md
   - .planning/phases/12-controls-and-url-state/12-02-PLAN.md
@@ -17,10 +17,11 @@ covered_files:
   - .planning/phases/12-controls-and-url-state/12-REVIEW-DISPOSITION.md
   - .planning/phases/12-controls-and-url-state/12-REVIEW.md
   - .planning/phases/12-controls-and-url-state/12-SECURITY.md
+  - .planning/phases/12-controls-and-url-state/12-UAT.md
   - .planning/phases/12-controls-and-url-state/12-UI-REVIEW.md
+  - .planning/phases/12-controls-and-url-state/12-UI-SPEC.md
   - .planning/phases/12-controls-and-url-state/12-VALIDATION.md
   - docs/adr/0029-security-property-and-mutation-test-dependencies.md
-  - docs/adr/README.md
   - hosts/operator/priv/static/assets/app.css
   - hosts/operator/priv/static/assets/app.js
   - hosts/operator/storybook/operator_book.ex
@@ -47,116 +48,131 @@ covered_files:
   - test/fablebook/url_state_test.exs
   - test/mutation_floor.exs
   - test/support/sweep_evidence.ex
-covered_digest: "v4:sha256:ec8ccee76b97a602320a5198b8a702f295d0566c54e7dce311b1181aac0e70fc"
+covered_digest: "v4:sha256:86395c461675de92f51feb589e84e333b9f708225eb56ba169690f8ad262c22a"
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
-  - test: "Check the selected Canvas, including its approved media, at 320px, 375px, 768px, 1279px, and 1280px, then at 200% zoom."
-    expected: "Scenario controls remain usable, the selected Canvas and its media remain reachable, and no unintended horizontal overflow obscures the view."
-    why_human: "Responsive layout and media overflow were not observed in a live browser; source and CSS contract checks cannot establish the rendered result."
+  - test: "Inspect Inspector controls, selected Canvas/media, long labels and values, and the copy-failure code region at 320px, 375px, 768px, 1279px, and 1280px, plus 200% text zoom."
+    expected: "Controls, Canvas/media, and the labelled selectable source remain reachable and readable; content wraps or scrolls inside its region without unintended page overflow."
+    why_human: "No viewport measurement, DOM inspection, or screenshot was captured. The Owner accepted this specific residual in 12-UAT test 13 and INT-20261204-07; it remains unobserved and is not a visual pass."
 ---
 
 # Phase 12: Controls and URL State Verification Report
 
 **Phase Goal:** An author can safely edit a Scenario's declared attributes, reproduce the selected view through its URL, and copy Draft Scenario text without evaluating code, creating atoms from input, or writing files.
-**Verified:** 2026-12-04T23:22:02Z
-**Status:** passed with accepted residual visual risk
-**Re-verification:** No — initial verification
+**Verified:** 2026-12-05T00:23:19Z
+**Status:** human_needed — seven UI backstop truths remain unobserved; the Owner accepted this specific residual risk, and it is not a visual pass.
+**Re-verification:** No — initial goal-backward mode (the prior report had no carried-forward `gaps:`).
 
 ## Goal Achievement
 
 ### Observable Truths
 
+The executable behavior below was checked against the committed checkout at `a7d913e`. The plan-level count is preserved: 44 of 51 truths are verified, with the seven UI backstops listed separately.
+
 | # | Truth | Status | Evidence |
 |---|---|---|---|
-| 1 | Authors can edit only declared Scenario attributes through type-appropriate controls, and invalid values produce an error without crashing. | ✓ VERIFIED | `lib/fablebook/controls/cast.ex` validates binary names against compiled declarations and casts supported types; `BookLive` renders those declarations and error state. Control and Cast test sources cover typed values and invalid input; the final focused control/copy suite was reported as 10 passing tests. |
-| 2 | URL state reproduces the selected view, rejects oversized overrides, and restores prior state through browser Back. | ✓ VERIFIED | `lib/fablebook/url_state.ex` owns the fixed query-key and canonical value grammar, duplicate checks, and 2,048-byte limit. `BookLive.handle_params/3` decodes and applies state and uses `push_patch`; URL and host tests recorded in phase evidence cover reload/history behavior. |
-| 3 | Copy as scenario emits deterministic Draft Scenario text from accepted typed values, with TODO text for the author. | ✓ VERIFIED | `lib/fablebook/controls/draft_scenario.ex` serializes only `Cast.encode_value/2` results with fixed escaping and ordering. `BookLive` exposes the generated source through the copy control; its browser hook calls `navigator.clipboard.writeText` on user action. Copy and serializer tests cover accepted values and invalid draft exclusion. |
-| 4 | Hostile input cannot evaluate code or create atoms, and security checks remain enforced. | ✓ VERIFIED | Cast and URL parsing use fixed declarations/keys and binary comparisons; source scan found no runtime eval/compile, `String.to_atom`, or file-write path in the controls flow. Security boundary and contract tests exercise bans and mutation-floor enforcement. |
-| 5 | The selected Canvas remains visible with its approved media and controls at narrow widths and 200% zoom. | ? ACCEPTED RISK | The approved selected Canvas includes media per `12-UI-SPEC.md`. Live responsive/media overflow remains unobserved; the Owner accepted this residual risk in UAT test 13. This is not a visual pass. |
-| 6 | Copy does not call the listed file, persistence, or external-effect APIs. | ✓ VERIFIED | The updated copy selector parses `DraftScenario` and `BookLive` ASTs, resolves default/custom aliases, and rejects calls to its explicit file/Erlang file, repository/database, process, network, socket, ETS/persistent-term, Agent/GenServer/Task, and PubSub denylist (allowing only the existing PubSub subscribe). It separately checks the copy hook for named storage, network, cookie, service-worker, popup, and download APIs while allowing clipboard writes. The guard is scoped to these listed APIs; it is not a general sandbox. The latest selector passed 6 tests. |
+| 1 | Declared Scenario attributes render as type-appropriate controls; accepted values update the selected Canvas and URL, while invalid drafts remain visible without changing the last accepted state. | ✓ VERIFIED | `Cast.declarations/2` and `Cast.cast/3` compare request binaries against compiled declarations; `BookLive` renders the controls and routes accepted values through `URLState.patch/3`. The named invalid-draft transition test passed during this verification. |
+| 2 | Canonical URL state restores the selected Scenario and view, refuses malformed or oversized overrides atomically, and restores prior values through browser history. | ✓ VERIFIED | `URLState` validates the fixed key/value grammar and 2 KiB encoded and decoded override boundaries; `BookLive.handle_params/3` applies valid state and retains the base Scenario on invalid overrides. The named Back/Forward LiveView test passed. UAT records the exact-limit, reload, recovery, and history selectors as passed. |
+| 3 | Copy as scenario produces deterministic Elixir Draft Scenario text from accepted typed values and compiled presets, with the TODO situation and clipboard feedback. | ✓ VERIFIED | `DraftScenario.generate/3` validates values through Cast and uses a fixed literal serializer. `BookLive` supplies accepted source; the browser hook writes it only after the user clicks and returns success/failure status. The current escaping and clipboard feedback tests passed. |
+| 4 | Hostile URL/control input cannot create atoms, evaluate source, crash the real callback path, or render XSS as markup. | ✓ VERIFIED | The control and URL paths use binary declaration lookup and fixed key parsing. Current source scan found no runtime eval/compile or input-derived atom calls in this flow. The phase UAT records connected atom-invariance/XSS tests and security properties as passing. |
+| 5 | Security guards and independent Cast/URLState mutation floors are enforced on the required CI triggers without adding Muex to ordinary pull requests. | ✓ VERIFIED | The active Credo contract and its removal negative control, mutation runner, locked test-only Muex dependency, and weekly/dispatch/release-please workflow conditions are present and wired. UAT/summary evidence records the selectors, actionlint, and both floors above 80% as passing. |
+| 6 | Draft generation does not include invalid drafts or invoke the explicitly prohibited file, persistence, or external-effect APIs. | ✓ VERIFIED | Copy is disabled while invalid drafts exist; the current host test confirms accepted source excludes the bad draft. The alias-aware contract scans the serializer and LiveView against its enumerated APIs and the copy hook against its named browser APIs. This proves the listed guard only, not a general sandbox. |
 
-**Score:** 44/51 truths verified (0 present, behavior-unverified; 7 non-inferable/layout truths routed to human verification)
+### Unobserved Plan Backstops
+
+These seven plan truths require rendered viewport evidence. Source/CSS contracts and connected LiveView tests do not establish their visual result.
+
+| # | Truth | Status | Evidence |
+|---|---|---|---|
+| 1 | Long attr labels and values remain readable without truncation at narrow widths and 200% text zoom. | ? UNCERTAIN | No viewport or zoom observation was captured. |
+| 2 | At 320px and 200% text zoom, Inspector controls and navigation remain reachable without horizontal page overflow. | ? UNCERTAIN | No viewport or zoom observation was captured. |
+| 3 | Long setting labels and values wrap without truncating attr names or accessible labels. | ? UNCERTAIN | No viewport or zoom observation was captured. |
+| 4 | At 320px, 375px, and 200% text zoom, the Inspector scrolls as needed and the page has no horizontal overflow. | ? UNCERTAIN | No viewport or zoom observation was captured. |
+| 5 | Long generated source remains selectable in its labelled code block and wraps or scrolls within the block without widening the page. | ? UNCERTAIN | Markup and CSS contracts exist, but no rendered viewport was observed. |
+| 6 | Long generated source and string values remain readable and selectable without truncating the copy result. | ? UNCERTAIN | Markup and CSS contracts exist, but no rendered viewport was observed. |
+| 7 | Long attr labels, values, and generated source remain readable and selectable without truncation or page overflow. | ? UNCERTAIN | Markup and CSS contracts exist, but no rendered viewport was observed. |
+
+**Score:** 44/51 truths verified (7 plan backstops unobserved; 0 present-but-behavior-unverified state-transition truths).
 
 ### Required Artifacts
 
-All declared artifacts passed the GSD artifact check across the four plans (25/25). Manual source inspection confirmed these central files are substantive and connected to the live flow.
+The official artifact checks pass for all 25 plan-declared artifacts (12-01: 7/7; 12-02: 4/4; 12-03: 6/6; 12-04: 8/8). Manual inspection confirmed these core files are substantive and connected.
 
 | Artifact | Expected | Status | Details |
 |---|---|---|---|
-| `lib/fablebook/controls/cast.ex` | Typed validation against compiled attribute declarations | ✓ VERIFIED | Handles declared types and safe value conversion; names remain binaries. |
-| `lib/fablebook/url_state.ex` | Bounded, canonical URL state parser/encoder | ✓ VERIFIED | Fixed query keys, duplicate rejection, canonical forms, and size limit are implemented. |
-| `lib/fablebook/controls/draft_scenario.ex` | Safe deterministic Draft Scenario serializer | ✓ VERIFIED | Emits fixed Elixir syntax from Cast-approved values; no dynamic evaluation or file operations. |
-| `lib/fablebook/book_live.ex` | Connect controls, URL state, rendering, and copy action | ✓ VERIFIED | `handle_params`, control handlers, declaration rendering, URL patching, selected Canvas and copy source are wired. |
-| `hosts/operator/priv/static/assets/app.js` | User-initiated clipboard behavior | ✓ VERIFIED | Clipboard hook writes the supplied source on click and reports success/failure. |
-| `hosts/operator/priv/static/assets/app.css` | Inspector and responsive layout styling | ✓ VERIFIED | Styles and breakpoint rules exist; live visual behavior is still human-needed. |
-| `test/fablebook/controls/*_test.exs`, `test/fablebook/url_state_test.exs`, `hosts/operator/test/controls_*_test.exs` | Focused control, URL, copy, and security coverage | ✓ VERIFIED | Test sources cover core behavior; no tests were run during this verification. The parent supplied the final focused control/copy result: 11 tests passed; the latest copy selector passed 6. |
-| `test/contract/controls_security_test.exs`, `test/mutation_floor.exs`, `.github/workflows/ci.yml` | Security guard and mutation floor enforcement | ✓ VERIFIED | Contract checks verify the guard and selector; mutation floors and scheduled Muex lane are wired. |
+| `lib/fablebook/controls/cast.ex` | Typed validation against compiled declarations | ✓ VERIFIED | Closed typed casts, byte bounds, declared choice lookup, and binary attribute-name matching. |
+| `lib/fablebook/url_state.ex` | Bounded canonical URL codec | ✓ VERIFIED | Fixed keys, duplicate rejection, canonical values, exact numeric handling, and 2 KiB limits. |
+| `lib/fablebook/controls/draft_scenario.ex` | Safe Draft Scenario serializer | ✓ VERIFIED | Fixed Elixir literal grammar, stable map order, and string escaping; rejects unsupported terms. |
+| `lib/fablebook/book_live.ex` | Connect controls, URL state, rendering, and copy action | ✓ VERIFIED | LiveView callbacks, selected Scenario state, Canvas assignments, and copy feedback are wired. |
+| `hosts/operator/priv/static/assets/app.js` | User-initiated clipboard behavior | ✓ VERIFIED | Clipboard call is click-bound and reports success/failure. |
+| `hosts/operator/priv/static/assets/app.css` | Inspector and copy-region styling | ✓ PRESENT | Rules and breakpoints exist; rendered responsive behavior remains unobserved. |
+| Phase security/review/CI artifacts | Enforce SEC-01 and quality gates | ✓ VERIFIED | Current security report has 0 open threats; code review is clean with all dispositions closed; CI and mutation contracts are present. |
 
 ### Key Link Verification
 
+The generic key-link matcher returned false negatives for Elixir aliases and cross-file links. Manual source and test tracing confirms these links.
+
 | From | To | Via | Status | Details |
 |---|---|---|---|---|
-| `BookLive.handle_params/3` | `URLState` | Decode route parameters and apply selected view/overrides | ✓ WIRED | Alias and call sites are present; URL values feed the rendered Scenario state. |
-| `BookLive` control handler | `Cast` | Validate submitted binary attribute name/value against compiled declarations | ✓ WIRED | Handler rejects unknown names and invalid values before URL state changes. |
-| `BookLive` copy control | `DraftScenario` | Serialize current accepted overrides and expose source to clipboard hook | ✓ WIRED | Generated source is placed in the copy control; JS performs the user-initiated clipboard call. |
-| `BookLive` selected view | `Render` and Canvas markup | Apply accepted overrides and render prepared result with selected Canvas URL | ✓ WIRED | Data flows from compiled Story declarations and URL state through rendering; the selected Canvas includes media. |
-
-The generic key-link matcher reported false negatives for some Elixir aliases/call patterns. The links above were checked manually against imports, calls, and value flow; no broken link was found.
+| `BookLive` | `Cast` | Resolve submitted name against compiled declarations, then cast | ✓ WIRED | Aliased module call is present in the Scenario control handler. |
+| `BookLive` | `URLState` | Decode current URI; patch accepted state; apply overrides to Canvas | ✓ WIRED | `handle_params/3`, accepted-value handler, restore handler, and Canvas path call URLState. |
+| `BookLive` | `DraftScenario` | Generate source from compiled control metadata and accepted overrides | ✓ WIRED | `draft_scenario_source/3` calls the aliased serializer. |
+| `BookLive` | Clipboard hook | Source to `data-copy-source`; user click; status event | ✓ WIRED | The hook writes the source and sends copied/failed result events handled by LiveView. |
+| Security property tests | `BookLive` | Exercise actual `handle_params/3` and `scenario_control` | ✓ WIRED | `SecurityBoundaryTest` aliases BookLive and directly invokes both callbacks after warm-up. |
+| Mutation runner | CI nightly job | Independent mutation thresholds on approved triggers | ✓ WIRED | CI runs `elixir test/mutation_floor.exs`; daily schedule skips the mutation step, weekly/dispatch/release-please run it. |
 
 ### Data-Flow Trace (Level 4)
 
-| Artifact | Data Variable | Source | Produces Real Data | Status |
+| Artifact | Data variable | Source | Produces real data | Status |
 |---|---|---|---|---|
-| `BookLive` attribute controls | Declared attributes and current values | Compiled Story/Scenario declarations plus decoded route state | Yes | ✓ FLOWING |
-| `URLState` | Selected view and override map | Actual route query parameters, restricted by fixed key/type grammar | Yes | ✓ FLOWING |
-| `DraftScenario` | Draft source text | Cast-approved current overrides and the compiled Scenario declaration | Yes | ✓ FLOWING |
-| Selected Canvas | Rendered output and iframe URL | Prepared Story result and current selected view/override state | Yes | ✓ FLOWING |
+| Inspector controls | Declarations/current values | Compiled Story metadata and selected Scenario attrs | Yes | ✓ FLOWING |
+| URL state | View and override map | Actual URI query parsed under fixed key/type grammar | Yes | ✓ FLOWING |
+| Draft Scenario | Generated source | Selected compiled declaration plus accepted Cast values | Yes | ✓ FLOWING |
+| Canvas | Rendered Scenario and iframe URL | Prepared selected Scenario, view state, and accepted overrides | Yes | ✓ FLOWING |
 
 ### Behavioral Spot-Checks
 
+Each named test completed in under 10 seconds. All four short test processes have exited.
+
 | Behavior | Command | Result | Status |
 |---|---|---|---|
-| Typed edit and copy controls | Not rerun in this verification, per instruction | Parent reports the final focused control/copy suite passed 11 tests; source and test wiring inspected | ✓ EXISTING EVIDENCE |
-| Copy side-effect denylist | Not rerun in this verification | Parent reports latest copy selector passed 6 tests, including alias-aware denylist and default/custom PubSub and File alias regression probes | ✓ EXISTING EVIDENCE |
-| URL reload/history behavior | Not rerun in this verification | Phase summaries record focused URL/host test results; route parser and `push_patch` flow inspected | ✓ EXISTING EVIDENCE |
-| Security guards and mutation floors | Not rerun in this verification | Phase summaries record security/contract/floor results; guard and CI wiring inspected | ✓ EXISTING EVIDENCE |
-| Live responsive layout and Canvas media overflow | Not run | Requires visual inspection at listed widths and zoom | ? HUMAN NEEDED |
+| Invalid draft keeps last accepted Canvas/URL until correction | `hosts/operator`: `env MIX_ENV=test mix test test/controls_control_test.exs:59` | 1 passed, 4 excluded | ✓ PASS |
+| Back/Forward restores exact Scenario and Canvas state | `hosts/operator`: `env MIX_ENV=test mix test test/controls_url_test.exs:35` | 1 passed, 5 excluded | ✓ PASS |
+| Serializer safely escapes interpolation, quotes, backslashes, newlines, and Unicode | repo root: `env MIX_ENV=test mix test test/fablebook/controls/draft_scenario_test.exs:76` | 1 passed, 3 excluded | ✓ PASS |
+| Clipboard result controls success/failure feedback and fallback text | `hosts/operator`: `env MIX_ENV=test mix test test/controls_copy_test.exs:11` | 1 passed, 5 excluded | ✓ PASS |
+| Real-boundary hostile-input, Credo, mutation-floor, and CI checks | Existing current phase UAT and security receipts; not rerun in this verification | All recorded as passing; see 12-UAT and 12-SECURITY | ✓ EXISTING EVIDENCE |
 
 ### Probe Execution
 
-No phase-declared probe was identified in the required plans; not applicable.
+No phase-declared or conventional `scripts/*/tests/probe-*.sh` probe was found. Not applicable.
 
 ### Requirements Coverage
 
-| Requirement | Source Plan | Description | Status | Evidence |
+| Requirement | Source plan | Description | Status | Evidence |
 |---|---|---|---|---|
-| CTRL-01 | 12-01, 12-02 | Safely edit declared Scenario attributes with typed controls | ✓ SATISFIED | Cast, BookLive wiring, and focused control tests. |
-| CTRL-03 | 12-02 | Reproduce selected view through URL state | ✓ SATISFIED | URLState parser/encoder, BookLive route application, and URL/history test evidence. |
-| CTRL-06 | 12-03 | Copy a Draft Scenario from accepted values | ✓ SATISFIED | Draft serializer, clipboard hook, accepted-value tests, and the scoped file/persistence/external-effect API denylist. |
-| SEC-01 | 12-01, 12-04 | Prevent unsafe evaluation/atom creation and enforce security guards | ✓ SATISFIED | Safe parsing/serialization source, security contract, mutation floor, and CI wiring. |
+| CTRL-01 | 12-01, 12-02 | Typed editing of declared Scenario attributes | ✓ SATISFIED locally | Cast/control implementation, connected LiveView tests, and current invalid-draft spot-check. |
+| CTRL-03 | 12-02 | Reproduce selected view and history through URL | ✓ SATISFIED locally | URLState codec, BookLive wiring, URL tests, and current Back/Forward spot-check. |
+| CTRL-06 | 12-03 | Copy safe Draft Scenario text | ✓ SATISFIED locally | Serializer, clipboard hook, accepted-value test, current escaping/copy spot-checks, and scoped side-effect guard. |
+| SEC-01 | 12-01, 12-04 | Prevent eval/input-derived atoms and guard hostile boundaries | ✓ SATISFIED locally | Security contracts/properties, connected host evidence, Credo negative control, mutation floors, and CI wiring. |
 
-No additional Phase 12 requirement IDs were orphaned in `REQUIREMENTS.md`.
+The canonical requirement rows in `.planning/REQUIREMENTS.md` remain Pending until required hosted delivery gates pass; this report does not change that canonical state. The roadmap has no later phase to which the unobserved backstops can be deferred.
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 |---|---:|---|---|---|
-| — | — | None found in scanned implementation files | — | No debt markers, placeholders, empty implementations, unsafe runtime evaluation, atom creation from input, or file-write path was found in the controls flow. The generated `TODO: describe this case` is intentional Draft Scenario text. |
+| — | — | None in the Phase 12 controls flow | — | No debt markers, placeholder implementations, input-derived atoms, runtime evaluation/compilation, or file-write path was found. Existing “not available” copy belongs to unrelated route states. |
 
-### Accepted Residual Risk
+### Human Verification Required
 
-#### 1. Responsive controls and selected Canvas media
-
-**Test:** Inspect the selected view at 320px, 375px, 768px, 1279px, and 1280px, then at 200% zoom. Exercise the controls and confirm the selected Canvas, including its approved media, remains reachable.
-**Expected:** Controls remain usable and the selected Canvas/media is not obscured by unintended horizontal overflow.
-**Why unverified:** CSS and contract tests cannot establish actual browser layout or media overflow. The bounded Playwright/browser attempts did not produce rendered evidence. The Owner accepted this residual risk in UAT test 13 on 2026-12-04, so no further human action is pending for this phase. This acceptance does not turn the check into a visual pass.
+The only unresolved human-visible evidence is the responsive Inspector/Canvas/media and long-content viewport check above. The Owner accepted this residual in UAT test 13 and [INT-20261204-07](../../intent/sources/2026-12-04-07-accept-phase12-responsive-uat-risk.md). No viewport, DOM, or screenshot evidence exists, so it remains unobserved and is not reported as visually passed. No further UAT action is pending under that acceptance.
 
 ### Gaps Summary
 
-No implementation gaps were found. The core control, URL, copy, and security paths are present and wired. The copy no-side-effect prohibition is covered by an alias-aware contract for explicitly enumerated APIs; that evidence does not claim a general sandbox. Responsive layout and Canvas media behavior remain unobserved and are recorded as an Owner-accepted residual risk; the report remains explicit that no visual pass was obtained.
+No implementation gaps, broken data flows, or open code-review/security findings were found. Seven responsive and long-content backstops remain unobserved; the Owner accepted that specific residual, which is recorded in UAT and INT-20261204-07. This verification keeps status `human_needed` until the documented GSD UAT acceptance gate canonicalizes that already-accepted residual. No source code was changed.
 
 ---
 
-_Verified: 2026-12-04T23:22:02Z_
+_Verified: 2026-12-05T00:23:19Z_
 _Verifier: the agent (gsd-verifier)_
