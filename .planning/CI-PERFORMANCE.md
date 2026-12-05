@@ -488,3 +488,17 @@ Archive PR #121 reviewed head `2d98f64deed39128c0379b48e586105e9231adf2` passed 
 The merged tree equals the reviewed tree. The automatic push workflow nevertheless ran on main: [run 47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) passed in 13m20s. Floor took 13m11s (prod-guard test 11m00s), core 9m58s (`mix ci` 8m06s), Dialyzer 2m37s, security 56s, and `ci-gate` 4s; core and floor overlapped. Nightly and ci-health were skipped. The floor duration varied by 2m26s between the two runs while core and setup stayed shorter; the suites remain the critical path, and the sample supports no safe coverage-preserving reduction.
 
 The paired release-please workflow [run 47467439241](https://github.com/szTheory/fablebook/actions/runs/47467439241) succeeded in 42s with its publish job skipped. No package release or tag publication occurred. The local `act` no-retry stop remains in force and was not retried.
+
+## Hosted Phase 13 PR-A to PR-D — 2026-12-05
+
+Exact-head hosted runs for the four Phase 13 PRs, all green with `ci-gate` passing:
+
+| PR | core | floor | dialyzer | security |
+|----|------|-------|----------|----------|
+| #123 (ADR 0030, test-only `lazy_html`) | 10m46s | 10m53s | 2m39s | not recorded |
+| #124 (tokenizer, markup, redaction, publish) | 10m35s | 10m52s | 34s | not recorded |
+| #125 (`mix fablebook.bundle`) | 9m59s | 12m47s | 32s | not recorded |
+| #126 (review hardening) | 10m25s | 11m24s | 32s | 33s |
+
+The critical path is the floor lane, 10m52s to 12m47s, and core is within about a minute of it; both run the full root suite plus the operator host tests. The Phase 12 Dialyzer rise (2m40s) reappeared only on #123, which added the `lazy_html` dependency to the PLT; the later runs are about 32s, so the cost is a one-time PLT rebuild, not a steady regression. No change is safe to make from this data: the runs are comparable, the lanes are not duplicated, and no job is serialised behind another without need. The hosted mutation lane is weekly and not on this path. Locally the mutation floor script takes about 15 minutes and is sensitive to concurrent load (one Tokenizer mutant timed out while Dialyzer ran at the same time and passed alone), so run it by itself.
+
