@@ -339,6 +339,44 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 - Model mix, session count and billed-token cost were not recorded.
 - Exact-head hosted CI stayed near 10 to 13 minutes per PR; floor was usually the critical path.
 
+## Milestone: v0.13 — Fresh-Host Consumer Proof
+
+**Shipped:** 2026-12-05
+**Phases:** 1 | **Plans:** 4
+
+### What Was Built
+
+- `hosts/vanilla`, a rendering and bundling `bin/smoke_consumer`, drift-tested Install and Authoring docs, and `ci.yml` headroom through a shared `bin/verify_operator_host`.
+
+### What Worked
+
+- A pre-merge `workflow_dispatch` of the nightly on the exact head found two hosted-only defects before the Monday cron would have filed a release-blocking regression.
+- Splitting delivery into a `bin/`-and-docs PR and a `.github`-only PR kept ADR 0021 intact without a workaround.
+- A five-lens CI fan-out with a governance lens ruled out gate-lowering ideas early and ranked the one real bottleneck.
+
+### What Was Inefficient
+
+- The first push reused a stale remote branch name, and the force push was correctly denied; the work moved to a new branch name and a draft PR was closed.
+- The drift test needed three rounds (anywhere-in-order, contiguous, elision-bounded) because each matcher was reviewed after it was written, not driven by a negative control first.
+- Local timings under-predicted hosted timings by about 2.5x for the mutation floors.
+
+### Patterns Established
+
+- Dispatch a scheduled-only lane on the PR head before merging and record per-step durations.
+- Every new checker ships with an in-memory negative control.
+- A verdict line names every `not-run` step.
+
+### Key Lessons
+
+1. A lane that has never run on hosted CI is untested, however green the PR lane is.
+2. Profile before optimizing CI: one 20,000-line contract module is about half of a serial run.
+3. A failed dispatch can write to an owner-gated issue; check what a failure step files before dispatching.
+
+### Cost Observations
+
+- Model mix, session count and billed-token cost were not recorded.
+- Exact-head hosted CI stayed near 10 to 13 minutes per PR; the floor lane was the critical path with about 2 minutes of headroom at its worst.
+
 ## Cross-Milestone Trends
 
 | Cycle | Outcome | Process change |
@@ -352,5 +390,6 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 | v0.10 | Shared render seam, rules, generated tests and local Manifest delivered with 6/6 requirements and green exact-head/main CI; wider gates remain open | Tie consumers to compiled Scenario identity, preserve typed evidence gaps, and validate canonical state after archive movement |
 | v0.11 | Typed controls and canonical URL state delivered with 4/4 requirements and green exact-head CI; accepted responsive viewport evidence remains unobserved | Automate observable behavior, state visual evidence limits plainly, and reuse exact-tree CI receipts |
 | v0.12 | Library bundle task, tokenizer and redaction delivered with 4/4 requirements and green exact-head CI on five PRs; wider selectors and browser capture remain open | Review and security audit before close; fail closed on decoder differentials; measure mutation floors without concurrent load |
+| v0.13 | Fresh-host consumer proof delivered with 4/4 requirements and green exact-head CI on three PRs; release-lane smoke and browser render remain `not-run` | Dispatch scheduled-only lanes pre-merge; negative controls for every checker; verdict lines list `not-run` steps |
 
 The shared lesson is to keep scope, delivery evidence and unresolved gates explicit. The available CI timings are useful for per-run bottleneck decisions but do not establish a statistically meaningful performance trend.
