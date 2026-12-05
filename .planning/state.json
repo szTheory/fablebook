@@ -6,7 +6,7 @@
     {
       "number": "15",
       "name": "Baseline and tier-sweep memoization",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "16",
@@ -20,9 +20,9 @@
     }
   ],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 16)",
+    "reason": "Phase 2 of 3 — needs a plan"
   },
-  "updated_at": "2026-12-05T20:56:50.105Z"
+  "updated_at": "2026-12-05T22:52:12.331Z"
 }
