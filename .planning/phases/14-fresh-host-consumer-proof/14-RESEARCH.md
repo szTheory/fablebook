@@ -210,10 +210,10 @@ Verified `bundle.json` head: `{"capture":"no-browser","checks":{"browser":"not-r
 | A3 | Cause of `import_deps: [:fablebook]` not applying is unknown | 1 | Only matters if a format check is added |
 | A4 | Exact mutation-floor module list for the new label (read `test/mutation_floor.exs` before naming) | 4 | Label stays stale |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **`assign_new`-style components cannot be bundled** (generated `button`). What we know: reproduced; cause is a plain assigns map without `__changed__`. Unclear: whether the render seam should add change tracking. Recommendation: document the limit in README now; record an OPEN-QUESTIONS entry for a later render-seam phase; no lib change here.
-2. Keep or delete the generated `AGENTS.md`/`README.md` in `hosts/vanilla`: Recommendation: keep generator output literal, but replace the host `README.md` with the documented generation command plus the hand-wired diff (CONTEXT requires a README).
+1. **RESOLVED (document the limit; recorded as OPEN-QUESTIONS Q41; no lib change this phase). `assign_new`-style components cannot be bundled** (generated `button`). What we know: reproduced; cause is a plain assigns map without `__changed__`. Unclear: whether the render seam should add change tracking. Recommendation: document the limit in README now; record an OPEN-QUESTIONS entry for a later render-seam phase; no lib change here.
+2. **RESOLVED (14-CONTEXT: generator output stays literal, host README replaced by the generation command plus the hand-wired diff).** Keep or delete the generated `AGENTS.md`/`README.md` in `hosts/vanilla`: Recommendation: keep generator output literal, but replace the host `README.md` with the documented generation command plus the hand-wired diff (CONTEXT requires a README).
 
 ## Environment Availability
 

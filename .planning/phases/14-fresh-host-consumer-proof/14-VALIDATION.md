@@ -33,7 +33,7 @@ created: "2026-12-05"
 |-------------|----------|-------------------|-------------------|--------|
 | QA-04 | `hosts/vanilla` compiles warning-free in dev and test, lock stays locked, prod has no Fablebook route | `bin/verify_vanilla_host` | warning, lock drift or a prod route | ⬜ pending |
 | QA-04, LLM-01 | A fresh host plus overlay renders and bundles; `bundle.json` has `schema`, `capture: "no-browser"`, ids and non-empty markup | `bin/smoke_consumer --path .` | any assertion, a compile warning, a bundle error or a prod route | ⬜ pending |
-| LLM-01 | A step that cannot run prints `not-run`, never `pass` | smoke output check | `pass` printed with a step skipped | ⬜ pending |
+| LLM-01 | A step that cannot run prints `not-run`, never `pass` | `bin/smoke_consumer --path .` output: each `not-run` line present, and no `pass` for a step marked `not-run` | `pass` printed with a step skipped | ⬜ pending |
 | DOCS-01 | README fenced snippets equal `hosts/vanilla` files; the "unreleased" wording and prod-guard heading stay | `mix test test/fablebook/install_docs_test.exs` | a snippet drifts or the section is lost | ⬜ pending |
 | DOCS-01 | Tarball, PII and prod-guard checks still pass | `mix test test/contract/tarball_test.exs test/contract/prod_guard_message_test.exs --include release --include prod_guard` | PII or heading loss | ⬜ pending |
 | CI-01 | `ci.yml` regains headroom, every job and gate stays, contract test unedited | `mix test test/contract/ci_shape_test.exs && test "$(wc -l < .github/workflows/ci.yml)" -le 235` | a rule or the cap is violated | ⬜ pending |
@@ -53,7 +53,7 @@ None. Browser rendering of the mounted page is reported `not-run` (no browser la
 ## Validation Sign-Off
 
 - [ ] Every task has an automated verify or a Wave 0 dependency
-- [ ] Feedback latency within one `mix ci` run
+- [ ] Per-task checks are fast (format, touched test, `bash -n`); `bin/verify_vanilla_host` and `bin/smoke_consumer --path .` run per wave
 - [ ] `nyquist_compliant: true` set after execution
 
 **Approval:** pending
