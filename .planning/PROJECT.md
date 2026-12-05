@@ -16,6 +16,18 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
+## Current Milestone: v0.14 CI Critical Path
+
+**Goal:** Shorten the hosted CI critical path (`max(core, floor)`, 10 to 14.5 minutes) without lowering any gate, and restore headroom under the floor job's 15-minute timeout.
+
+**Target features:**
+- A measured baseline of exact-head `core` and `floor` durations, including the 14m55s floor sample from PR #136.
+- Memoized pure derivations in the tier-sweep test support, keyed on the real inputs, with negative controls that bypass the cache.
+- `TierSweepTest` split into 3 or 4 modules with no test deleted or weakened, and a `core_mix_ci` pin that accepts the partition-ready form.
+- A `mix test --partitions` matrix on both lanes with legs pinned to `1..N`, a floor timeout decided from the measurements, and the before and after critical path recorded in `CI-PERFORMANCE.md`.
+
+The Owner selected this scope in [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md), after the [milestone-start recommendation](research/2026-12-05-ci-critical-path-recommendation.md) and the [CI efficiency fan-out](research/2026-12-05-ci-efficiency-fanout.md). Out of scope: `paths:` filters or lane skipping, moving `mix ci` content to nightly, lowering StreamData `max_runs`, test excludes, larger or paid runners, `async: true` for `TierSweepTest`, new dependencies, Canvas containment, the installer, any browser lane, and any release, tag push, Hex publish or deployment.
+
 ## Last Completed Milestone: v0.13 Fresh-Host Consumer Proof
 
 Phase 14 proved the hand-wired path on a fresh `phx.new` host: `hosts/vanilla` compiles warning-free in development and test with no Fablebook route in production, `bin/smoke_consumer` generates a fresh host and bundles a Scenario through `mix fablebook.bundle` with a "no-browser" `bundle.json`, and the README and `usage-rules.md` Install and Authoring section is drift-tested against the committed host. `ci.yml` regained headroom (246 to 230 lines) with no gate removed. The audit is `tech_debt` without blockers ([v0.13 audit](milestones/v0.13-MILESTONE-AUDIT.md)); the mounted page render, Igniter install and release-lane smoke stay `not-run`. No release, tag push, Hex publish or version bump occurred.
@@ -79,11 +91,11 @@ v0.5 closed locally on 2026-11-19 as a bounded evidence milestone. Phase 6 deliv
 
 ## Milestone State
 
-v0.13 closed as a bounded development milestone on 2026-12-05: Phase 14 and QA-04, LLM-01, DOCS-01 and CI-01 are delivered through PRs #133 to #135 with green exact-head CI; the audit is `tech_debt` without blockers. Before that, v0.12 closed as a bounded development milestone on 2026-12-05. Phase 13 and all four scoped requirements (LLM-01, LLM-02, LLM-04, SEC-04) are delivered through PRs #123 to #127 with green exact-head CI. The audit is `tech_debt` without blockers; the debt is listed in the [v0.12 audit](v0.12-MILESTONE-AUDIT.md), and its two owner decisions (Q39 destination layout and the form-like allowlist) were resolved in [INT-20261205-01](intent/sources/2026-12-05-01-follow-recommendations-on-bundle-questions.md) and delivered in PRs #129 and #130. The Owner then selected v0.13 Fresh-Host Consumer Proof. [rolling product roadmap](references/PRODUCT-ROADMAP.md)
+v0.13 closed as a bounded development milestone on 2026-12-05: Phase 14 and QA-04, LLM-01, DOCS-01 and CI-01 are delivered through PRs #133 to #135 with green exact-head CI; the audit is `tech_debt` without blockers. Before that, v0.12 closed as a bounded development milestone on 2026-12-05. Phase 13 and all four scoped requirements (LLM-01, LLM-02, LLM-04, SEC-04) are delivered through PRs #123 to #127 with green exact-head CI. The audit is `tech_debt` without blockers; the debt is listed in the [v0.12 audit](v0.12-MILESTONE-AUDIT.md), and its two owner decisions (Q39 destination layout and the form-like allowlist) were resolved in [INT-20261205-01](intent/sources/2026-12-05-01-follow-recommendations-on-bundle-questions.md) and delivered in PRs #129 and #130. The Owner then selected v0.13 Fresh-Host Consumer Proof, and after its closeout v0.14 CI Critical Path ([INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md)). [rolling product roadmap](references/PRODUCT-ROADMAP.md)
 
 ## Current State
 
-v0.13 Fresh-Host Consumer Proof is complete and archived; no milestone is active. Later work remains directional until the Owner selects a bounded scope whose typed prerequisites pass. The wider guard aggregate remains open, Walking Skeleton remains blocked, candidate remains null, guard implementation remains unauthorized, R9 remains denied and unconsumed, and the local `act` no-retry stop remains in force. The annotated `v0.12` tag is local and unpushed; no package release or deployment occurred. The scoped SEC-04 requirement is satisfied for the one-Scenario bundle; selectors beyond one Scenario, `--browser` capture, the budget allocator and the workbench Copy for LLM button remain future scope.
+v0.13 Fresh-Host Consumer Proof is complete and archived. v0.14 CI Critical Path (global Phases 15 to 17) is the active milestone; later work remains directional until the Owner selects a bounded scope whose typed prerequisites pass. The wider guard aggregate remains open, Walking Skeleton remains blocked, candidate remains null, guard implementation remains unauthorized, R9 remains denied and unconsumed, and the local `act` no-retry stop remains in force. The annotated `v0.12` tag is local and unpushed; no package release or deployment occurred. The scoped SEC-04 requirement is satisfied for the one-Scenario bundle; selectors beyond one Scenario, `--browser` capture, the budget allocator and the workbench Copy for LLM button remain future scope.
 
 v0.8 delivered the fixed operator Scenario bundle from the compiled catalog. Its Markdown and JSON artifacts include the situation, Contract, sanitized markup and pinned citations; both Canvas and bundle use the shared renderer. Generation is local to development/test, deterministic for identical inputs, and excluded from production. No browser check, publication, package release or deployment was part of the scope. The audit records all five requirements, the phase, integration and three expected flows as satisfied, with non-blocking traceability, UI and floor dependency debt; see the [v0.8 closeout receipt](milestones/v0.8-CLOSEOUT.md).
 
@@ -187,7 +199,7 @@ The lists below summarize the wider v1 product vision; they are not a live progr
 
 ### Active
 
-The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. v0.13 Fresh-Host Consumer Proof is the active milestone; its requirements are in `REQUIREMENTS.md`. v0.11 bounded acceptance is complete and archived in [v0.11 requirements](milestones/v0.11-REQUIREMENTS.md); earlier milestone acceptance remains in its corresponding archive. The original product wording and citations remain in [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md).
+The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. v0.14 CI Critical Path is the active milestone; its requirements are in `REQUIREMENTS.md`. v0.13 bounded acceptance is archived in [v0.13 requirements](milestones/v0.13-REQUIREMENTS.md). v0.11 bounded acceptance is complete and archived in [v0.11 requirements](milestones/v0.11-REQUIREMENTS.md); earlier milestone acceptance remains in its corresponding archive. The original product wording and citations remain in [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md).
 
 **CORE: story model and catalog**
 - [ ] **CORE-01** Authors declare stories as compiled `.ex` modules in `storybook/` (dev/test `elixirc_paths` only) with `use Fablebook.Story, subject:, tier:`. The macro injects at most 20 lines. (ADR 0001, INT-20261028-01)
@@ -625,4 +637,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 after v0.13 Fresh-Host Consumer Proof milestone start.*
+*Last updated: 2026-12-05 after v0.14 CI Critical Path milestone start.*

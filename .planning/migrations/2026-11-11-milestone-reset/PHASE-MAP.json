@@ -422,9 +422,39 @@
       "milestone_name": "Fresh-Host Consumer Proof",
       "phase": 14,
       "name": "Fresh-Host Consumer Proof",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "controls-bundle:13"
+      ]
+    },
+    {
+      "milestone_key": "ci-critical-path",
+      "milestone_name": "CI Critical Path",
+      "phase": 15,
+      "name": "Baseline and tier-sweep memoization",
+      "status": "active",
+      "depends_on": [
+        "fresh-host:14"
+      ]
+    },
+    {
+      "milestone_key": "ci-critical-path",
+      "milestone_name": "CI Critical Path",
+      "phase": 16,
+      "name": "Split TierSweepTest",
+      "status": "future-pending",
+      "depends_on": [
+        "ci-critical-path:15"
+      ]
+    },
+    {
+      "milestone_key": "ci-critical-path",
+      "milestone_name": "CI Critical Path",
+      "phase": 17,
+      "name": "Partition matrix and measured result",
+      "status": "future-pending",
+      "depends_on": [
+        "ci-critical-path:16"
       ]
     }
   ],
