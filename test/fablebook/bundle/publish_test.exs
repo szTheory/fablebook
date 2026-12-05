@@ -342,4 +342,92 @@ defmodule Fablebook.Bundle.PublishTest do
                write(destination, context, %{verify: fn _, _ -> {:error, :path} end})
     end
   end
+
+  describe "write/3 and resolve/2 edges" do
+    test "an identical existing destination passes a verify that accepts it", %{
+      root: root,
+      context: context
+    } do
+      destination = Path.join(root, "a")
+      assert :ok = write(destination, context)
+      test = self()
+
+      verify = fn name, _bytes ->
+        send(test, {:verified, name})
+        :ok
+      end
+
+      assert :ok = write(destination, context, %{verify: verify})
+      assert_received {:verified, "BUNDLE.md"}
+      assert_received {:verified, "bundle.json"}
+    end
+
+    test "an existing destination that differs in only one file is a conflict", %{
+      root: root,
+      context: context
+    } do
+      for {name, markdown, json} <- [
+            {"markdown", "# Changed\n", @artifacts.json},
+            {"json", @artifacts.markdown, "{\"changed\":true}\n"}
+          ] do
+        destination = Path.join(root, name)
+        File.mkdir_p!(destination)
+        File.write!(Path.join(destination, "BUNDLE.md"), markdown)
+        File.write!(Path.join(destination, "bundle.json"), json)
+
+        rejected(write(destination, context), @conflict)
+        assert File.read!(Path.join(destination, "BUNDLE.md")) == markdown
+        assert File.read!(Path.join(destination, "bundle.json")) == json
+      end
+    end
+
+    test "a verify error that is neither an atom nor an error value names only the stage", %{
+      root: root,
+      context: context
+    } do
+      assert {:error, %Error{type: :invalid_scenario, details: details}} =
+               write(Path.join(root, "a"), context, %{verify: fn _, _ -> {:error, "text"} end})
+
+      assert details == %{stage: :verify}
+      assert File.ls!(root) == []
+    end
+
+    test "leaving the project directory and re-entering it lexically is rejected", %{
+      tmp: tmp,
+      context: context
+    } do
+      rejected(Publish.resolve("../#{Path.basename(tmp)}/bundles/a", context), @outside)
+    end
+
+    test "a project directory that is not a directory is rejected at write time", %{tmp: tmp} do
+      file = Path.join(tmp, "plain-file")
+      File.write!(file, "x")
+      root = Path.join(file, "bundles")
+
+      rejected(write(Path.join(root, "a"), %{root: root, cwd: file}), @outside)
+    end
+
+    test "a directory swapped for a symlink during verification is caught before publishing", %{
+      tmp: tmp,
+      root: root,
+      context: context
+    } do
+      outside = Path.join(tmp, "outside")
+      File.mkdir_p!(outside)
+      parent = Path.join(root, "p")
+
+      verify = fn
+        "bundle.json", _bytes ->
+          File.rename!(parent, Path.join(tmp, "moved"))
+          File.ln_s!(outside, parent)
+          :ok
+
+        _name, _bytes ->
+          :ok
+      end
+
+      rejected(write(Path.join(parent, "a"), context, %{verify: verify}), @outside)
+      assert File.ls!(outside) == []
+    end
+  end
 end

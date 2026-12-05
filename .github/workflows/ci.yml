@@ -43,7 +43,7 @@ jobs:
         run: env MIX_ENV=dev mix deps.get --check-locked && env MIX_ENV=dev mix hex.audit
       - name: Check the operator host routes and Canvas
         working-directory: hosts/operator
-        run: mix test test/{bundle_test,operator_host_test,controls_security_test}.exs --warnings-as-errors
+        run: mix test test/{bundle,operator_host,controls_security,generic_bundle}_test.exs --warnings-as-errors
       - name: Check the operator catalog UI and live reload
         working-directory: hosts/operator
         run: >-
@@ -85,7 +85,7 @@ jobs:
         run: env MIX_ENV=test mix deps.get --check-locked
       - name: Check the operator host against floor pins
         working-directory: hosts/operator
-        run: mix test test/{bundle_test,operator_host_test,controls_security_test}.exs --warnings-as-errors
+        run: mix test test/{bundle,operator_host,controls_security,generic_bundle}_test.exs --warnings-as-errors
       - name: Check the operator catalog UI and live reload on floor pins
         working-directory: hosts/operator
         run: >-
