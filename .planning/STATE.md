@@ -5,16 +5,16 @@ milestone_name: Library Scenario Bundle
 current_phase: 13
 current_phase_name: Library Scenario Bundle
 status: executing
-stopped_at: v0.11 closeout complete; no next milestone selected
-last_updated: "2026-12-05T05:33:19.240Z"
+stopped_at: Completed 13-01-PLAN.md
+last_updated: "2026-12-05T05:42:37.334Z"
 last_activity: 2026-12-05
 last_activity_desc: Phase 13 execution started
-state_head: d846fe24f4a47ce9dbfa73e3be6880146b02e924
+state_head: 63576ac9dd611543b3fd0a252fa1771278f06fc7
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -53,8 +53,8 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 ## Current Position
 
 Phase: 13 (Library Scenario Bundle) — EXECUTING
-Plan: 1 of 5
-Status: Executing Phase 13
+Plan: 2 of 5
+Status: Ready to execute
 Last activity: 2026-12-05 — Phase 13 execution started
 
 
@@ -94,6 +94,7 @@ Last activity: 2026-12-05 — Phase 13 execution started
 | Phase 11 P11-02 | 23 | 3 tasks | 4 files |
 | Phase 11 P03 | 33min | 3 tasks | 6 files |
 | Phase 11 P04 | 28min | 2 tasks | 5 files |
+| Phase 13 P01 | 40 min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -193,9 +194,9 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-05T02:55:48Z
-**Stopped at:** v0.11 closeout complete; no next milestone selected
-**Resume file:** None; no active phase
+**Last session:** 2026-12-05T05:42:37.314Z
+**Stopped at:** Completed 13-01-PLAN.md
+**Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
 
@@ -232,6 +233,7 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 11]: Keep the Manifest local to the operator host behind a fixed development/test task, with no web route or public API.
 - [Phase 11]: Represent unavailable source and documentation evidence explicitly, and never serialize absolute paths or request/session values.
 - [Phase 11]: Concurrent Manifest projections use independent destinations; shared-destination writers are outside the command guarantee and differing partial pairs fail drift checks.
+- [Phase 13]: ADR 0030: root test-only lazy_html oracle supersedes ADR 0028 root-lock clause; no redact/1 callback; selector is at least three segments
 
 ### Blockers
 
