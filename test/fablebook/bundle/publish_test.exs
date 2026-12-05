@@ -10,6 +10,7 @@ defmodule Fablebook.Bundle.PublishTest do
   @invalid "Output destination is invalid"
   @outside "Output destination is outside the approved bundle directory"
   @conflict "Output destination conflicts with an existing bundle"
+  @symlink "Output destination contains a symlink"
 
   setup %{tmp_dir: tmp} do
     root = Path.join(tmp, "bundles")
@@ -101,7 +102,7 @@ defmodule Fablebook.Bundle.PublishTest do
       File.mkdir_p!(outside)
       File.ln_s!(outside, Path.join(root, "link"))
 
-      rejected(Publish.resolve("bundles/link/a", context), @outside)
+      rejected(Publish.resolve("bundles/link/a", context), @symlink)
     end
 
     test "a dangling symlink at the destination is rejected", %{
@@ -111,7 +112,7 @@ defmodule Fablebook.Bundle.PublishTest do
     } do
       File.ln_s!(Path.join(tmp, "nowhere"), Path.join(root, "a"))
 
-      rejected(Publish.resolve("bundles/a", context), @outside)
+      rejected(Publish.resolve("bundles/a", context), @symlink)
     end
 
     test "a symlinked root is rejected", %{tmp: tmp} do
@@ -120,7 +121,7 @@ defmodule Fablebook.Bundle.PublishTest do
       File.mkdir_p!(real)
       File.ln_s!(real, linked)
 
-      rejected(Publish.resolve("linked/a", %{root: linked, cwd: tmp}), @outside)
+      rejected(Publish.resolve("linked/a", %{root: linked, cwd: tmp}), @symlink)
     end
 
     test "a regular file in the chain is rejected", %{root: root, context: context} do
@@ -149,7 +150,7 @@ defmodule Fablebook.Bundle.PublishTest do
       File.ln_s!(real, Path.join(tmp, "out"))
       context = %{root: Path.join(tmp, "out/bundles"), cwd: cwd}
 
-      rejected(Publish.resolve("../out/bundles/a", context), @outside)
+      rejected(Publish.resolve("../out/bundles/a", context), @symlink)
     end
   end
 
@@ -192,7 +193,7 @@ defmodule Fablebook.Bundle.PublishTest do
       File.mkdir_p!(outside)
       File.ln_s!(outside, Path.join(root, "link"))
 
-      rejected(write(destination, context), @outside)
+      rejected(write(destination, context), @symlink)
       assert File.ls!(outside) == []
     end
 
@@ -407,6 +408,27 @@ defmodule Fablebook.Bundle.PublishTest do
       rejected(write(Path.join(root, "a"), %{root: root, cwd: file}), @outside)
     end
 
+    test "a directory swapped for a file during verification is caught before publishing", %{
+      tmp: tmp,
+      root: root,
+      context: context
+    } do
+      parent = Path.join(root, "p")
+
+      verify = fn
+        "bundle.json", _bytes ->
+          File.rename!(parent, Path.join(tmp, "moved"))
+          File.write!(parent, "not a directory")
+          :ok
+
+        _name, _bytes ->
+          :ok
+      end
+
+      rejected(write(Path.join(parent, "a"), context, %{verify: verify}), @outside)
+      assert File.read!(parent) == "not a directory"
+    end
+
     test "a directory swapped for a symlink during verification is caught before publishing", %{
       tmp: tmp,
       root: root,
@@ -426,7 +448,7 @@ defmodule Fablebook.Bundle.PublishTest do
           :ok
       end
 
-      rejected(write(Path.join(parent, "a"), context, %{verify: verify}), @outside)
+      rejected(write(Path.join(parent, "a"), context, %{verify: verify}), @symlink)
       assert File.ls!(outside) == []
     end
   end

@@ -12,6 +12,13 @@ defmodule Fablebook.Bundle.EntitiesTest do
     {"&colon;", ":"},
     {"&Tab;&NewLine;", "\t\n"},
     {"&sol;", "/"},
+    {"&bsol;&equals;&period;&lowbar;&UnderBar;", "\\=.__"},
+    {"&comma;&semi;&lpar;&rpar;&num;&excl;&quest;&commat;", ",;()#!?@"},
+    {"&ast;&midast;&plus;&lsqb;&lbrack;&rsqb;&rbrack;", "**+[[]]"},
+    {"&lcub;&lbrace;&rcub;&rbrace;&verbar;&vert;&VerticalLine;", "{{}}|||"},
+    {"&percnt;&dollar;&Hat;&grave;&DiacriticalGrave;", "%$^``"},
+    {"&AMP;&LT;&GT;&QUOT;&NonBreakingSpace;", "&<>\"\u00A0"},
+    {"&tilde;&mdash;&ndash;&hellip;&copy;&rarr;", "\u02DC\u2014\u2013\u2026\u00A9\u2192"},
     {"&#106;", "j"},
     {"&#106", "j"},
     {"&#x6A;", "j"},
@@ -43,6 +50,14 @@ defmodule Fablebook.Bundle.EntitiesTest do
     test "keeps #{inspect(input)} as written" do
       assert Entities.decode(unquote(input)) == unquote(input)
     end
+  end
+
+  test "an unknown named reference is reported and a known one is not" do
+    assert Entities.unknown_reference?("pass&unknownref;word")
+    assert Entities.unknown_reference?("&amp; &zz9;")
+    refute Entities.unknown_reference?("a &amp; b &mdash; &#47; &#x2F;")
+    refute Entities.unknown_reference?("AT&amp;T; & ;&;")
+    refute Entities.unknown_reference?("&9abc; &amp")
   end
 
   test "decoding is a single pass" do

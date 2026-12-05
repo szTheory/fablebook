@@ -50,15 +50,19 @@ defmodule Fablebook.Bundle do
       (String.t(), %{kind: :text | :attr | :citation | :contract | :detail, key: term()}) ->
         String.t() | {:ok, String.t()}
 
-  `kind` and `key` say where the string came from and are read-only; `:detail`
-  names the error-detail carrier and is an input value, not an output channel,
-  because the hook returns only the replacement string. The built-in rules
+  `kind` and `key` say where the string came from and are read-only. Markup text
+  and attribute values reach the hook as decoded text, so `O'Brien` arrives as
+  written rather than as `O&#39;Brien`, and the replacement is escaped again before
+  it is written. `:detail` is the error carrier: the message and every detail
+  string of a failure pass through the hook before the task prints them, and when
+  the hook fails there the message is withheld. The built-in rules
   always run first and cannot be disabled. The hook sees their `[redacted:<rule>]`
   markers, and its output is checked by the built-in rules again. A hook that
   raises, exits, hangs or returns anything else fails closed with an
   `:invalid_scenario` error whose details name the `:redact_hook` stage, and
-  nothing is written. A final scan of both files runs after everything else; a hit
-  is an `:invalid_scenario` error naming the `:verify` stage.
+  nothing is written. A final scan of both files runs after everything else; a hit,
+  or a named character reference the scan cannot decode, is an `:invalid_scenario`
+  error naming the `:verify` stage.
 
   ## Rendering
 

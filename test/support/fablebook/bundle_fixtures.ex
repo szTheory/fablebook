@@ -100,9 +100,18 @@ defmodule Fablebook.BundleFixtures.FailingHookBook do
       otp_app: :fablebook,
       namespace: __MODULE__,
       story_modules: :discover,
-      bundle: [redact: {Fablebook.BundleFixtures.Redaction, :explode}]
+      bundle: [
+        module: Fablebook.BundleFixtures.ConfiguredRoot,
+        redact: {Fablebook.BundleFixtures.Redaction, :explode}
+      ]
     }
   end
+end
+
+defmodule Fablebook.BundleFixtures.ConfiguredRoot do
+  @moduledoc false
+
+  def root, do: Application.get_env(:fablebook, :bundle_fixture_root, File.cwd!())
 end
 
 defmodule Fablebook.BundleFixtures.FailingHookBook.Badge do
