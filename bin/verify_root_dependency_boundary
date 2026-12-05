@@ -16,7 +16,7 @@ allowed_test_only_change() {
   case "$file" in
     mix.exs)
       case "$change" in
-        '+      {:stream_data, "~> 1.4", only: :test, runtime: false},'|'+      {:muex, "== 0.13.1", only: :test, runtime: false},')
+        '+      {:stream_data, "~> 1.4", only: :test, runtime: false},'|'+      {:muex, "== 0.13.1", only: :test, runtime: false},'|'+      {:lazy_html, "~> 0.1.16", only: :test, runtime: false},')
           return 0
           ;;
         '+        &(&1 == "test/mutation_floor.exs"),')
@@ -26,6 +26,18 @@ allowed_test_only_change() {
       ;;
     mix.lock|mix.floor.lock)
       case "$change" in
+        '+  "cc_precompiler": {:hex, :cc_precompiler, "0.1.11", "8c844d0b9fb98a3edea067f94f616b3f6b29b959b6b3bf25fee94ffe34364768", [:mix], [{:elixir_make, "~> 0.7", [hex: :elixir_make, repo: "hexpm", optional: false]}], "hexpm", "3427232caf0835f94680e5bcf082408a70b48ad68a5f5c0b02a3bea9f3a075b9"},')
+          return 0
+          ;;
+        '+  "elixir_make": {:hex, :elixir_make, "0.10.1", "f5a44ab6b48421de1c4fd33c147e22cd2f82fd86e8a9a4d24809d466cad63c5e", [:mix], [], "hexpm", "ce1eaa234bc87f0279718e793fd6f8ad35b4e8ee8d412329e3879eee8d40adba"},')
+          return 0
+          ;;
+        '+  "fine": {:hex, :fine, "0.2.0", "71d9ff9fa69a4167cff1f6e9fd3350ab8e45d26b52f484c6d6514194b594df02", [:mix], [], "hexpm", "6f69a9e8dadbfd017b27f611b000362870683ae65f28aec904f36ec4c5058db5"},')
+          return 0
+          ;;
+        '+  "lazy_html": {:hex, :lazy_html, "0.1.16", "a171d455ff0e424167945882a6eda993b44a278c7cd5e67f5836b5d4d5e4233c", [:make, :mix], [{:cc_precompiler, "~> 0.1", [hex: :cc_precompiler, repo: "hexpm", optional: false]}, {:elixir_make, "~> 0.9", [hex: :elixir_make, repo: "hexpm", optional: false]}, {:fine, "~> 0.2.0", [hex: :fine, repo: "hexpm", optional: false]}], "hexpm", "bb0ee0376a94a7261032d8b8c74eca0248c39b3f3d21361b1814702c0e1caaa9"},')
+          return 0
+          ;;
         '+  "muex": {:hex, :muex, "0.13.1", "41817312cb3caabae7cec0f05a471d3bb45f1f2ffba71169098bdcccc3c8dd03", [:mix], [{:jason, "~> 1.4", [hex: :jason, repo: "hexpm", optional: false]}], "hexpm", "5b6ad41226cf51c667f4dc3350aff0ad391941ed793377c93d7826fe465ba93b"},')
           return 0
           ;;
@@ -45,9 +57,12 @@ self_test() {
   for allowed in \
     'mix.exs|+      {:stream_data, "~> 1.4", only: :test, runtime: false},' \
     'mix.exs|+      {:muex, "== 0.13.1", only: :test, runtime: false},' \
+    'mix.exs|+      {:lazy_html, "~> 0.1.16", only: :test, runtime: false},' \
     'mix.exs|+        &(&1 == "test/mutation_floor.exs"),' \
     'mix.lock|+  "muex": {:hex, :muex, "0.13.1", "41817312cb3caabae7cec0f05a471d3bb45f1f2ffba71169098bdcccc3c8dd03", [:mix], [{:jason, "~> 1.4", [hex: :jason, repo: "hexpm", optional: false]}], "hexpm", "5b6ad41226cf51c667f4dc3350aff0ad391941ed793377c93d7826fe465ba93b"},' \
-    'mix.floor.lock|+  "stream_data": {:hex, :stream_data, "1.4.0", "026f929db613aabea6208012ae9b8970d3fd5f88b3bdf26831bc536f98c42036", [:mix], [], "hexpm", "2b0ee3a340dcce1c8cf6302a763ee757d1e01c54d6e16d9069062509d68b1dc9"},'; do
+    'mix.floor.lock|+  "stream_data": {:hex, :stream_data, "1.4.0", "026f929db613aabea6208012ae9b8970d3fd5f88b3bdf26831bc536f98c42036", [:mix], [], "hexpm", "2b0ee3a340dcce1c8cf6302a763ee757d1e01c54d6e16d9069062509d68b1dc9"},' \
+    'mix.lock|+  "lazy_html": {:hex, :lazy_html, "0.1.16", "a171d455ff0e424167945882a6eda993b44a278c7cd5e67f5836b5d4d5e4233c", [:make, :mix], [{:cc_precompiler, "~> 0.1", [hex: :cc_precompiler, repo: "hexpm", optional: false]}, {:elixir_make, "~> 0.9", [hex: :elixir_make, repo: "hexpm", optional: false]}, {:fine, "~> 0.2.0", [hex: :fine, repo: "hexpm", optional: false]}], "hexpm", "bb0ee0376a94a7261032d8b8c74eca0248c39b3f3d21361b1814702c0e1caaa9"},' \
+    'mix.floor.lock|+  "lazy_html": {:hex, :lazy_html, "0.1.16", "a171d455ff0e424167945882a6eda993b44a278c7cd5e67f5836b5d4d5e4233c", [:make, :mix], [{:cc_precompiler, "~> 0.1", [hex: :cc_precompiler, repo: "hexpm", optional: false]}, {:elixir_make, "~> 0.9", [hex: :elixir_make, repo: "hexpm", optional: false]}, {:fine, "~> 0.2.0", [hex: :fine, repo: "hexpm", optional: false]}], "hexpm", "bb0ee0376a94a7261032d8b8c74eca0248c39b3f3d21361b1814702c0e1caaa9"},'; do
     if ! allowed_test_only_change "${allowed%%|*}" "${allowed#*|}"; then
       fail "policy self-test rejected an approved test-only entry"
     fi
@@ -56,6 +71,10 @@ self_test() {
   for rejected in \
     'mix.exs|+      {:stream_data, "~> 1.4", only: :test, runtime: true},' \
     'mix.exs|+      {:plug, "~> 1.14", only: :prod},' \
+    'mix.exs|+      {:lazy_html, "~> 0.1.16", only: :test, runtime: true},' \
+    'mix.lock|+  "lazy_html": {:hex, :lazy_html, "0.1.16", "wrong-checksum"},' \
+    'mix.lock|+  "lazy_html": {:hex, :lazy_html, "0.1.17", "a171d455ff0e424167945882a6eda993b44a278c7cd5e67f5836b5d4d5e4233c", [:make, :mix], [{:cc_precompiler, "~> 0.1", [hex: :cc_precompiler, repo: "hexpm", optional: false]}, {:elixir_make, "~> 0.9", [hex: :elixir_make, repo: "hexpm", optional: false]}, {:fine, "~> 0.2.0", [hex: :fine, repo: "hexpm", optional: false]}], "hexpm", "bb0ee0376a94a7261032d8b8c74eca0248c39b3f3d21361b1814702c0e1caaa9"},' \
+    'mix.floor.lock|-  "lazy_html": {:hex, :lazy_html, "0.1.16", "a171d455ff0e424167945882a6eda993b44a278c7cd5e67f5836b5d4d5e4233c", [:make, :mix], [{:cc_precompiler, "~> 0.1", [hex: :cc_precompiler, repo: "hexpm", optional: false]}, {:elixir_make, "~> 0.9", [hex: :elixir_make, repo: "hexpm", optional: false]}, {:fine, "~> 0.2.0", [hex: :fine, repo: "hexpm", optional: false]}], "hexpm", "bb0ee0376a94a7261032d8b8c74eca0248c39b3f3d21361b1814702c0e1caaa9"},' \
     'mix.exs|+        &(&1 == "test/mutation_floor_test.exs"),' \
     'mix.lock|+  "muex": {:hex, :muex, "0.13.2", locked-data' \
     'mix.lock|+  "muex": {:hex, :muex, "0.13.1", "wrong-checksum"},' \

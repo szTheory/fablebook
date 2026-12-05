@@ -51,6 +51,7 @@ defmodule Fablebook.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:stream_data, "~> 1.4", only: :test, runtime: false},
       {:muex, "== 0.13.1", only: :test, runtime: false},
+      {:lazy_html, "~> 0.1.16", only: :test, runtime: false},
       {:dialyxir, "~> 1.4", only: :dev, runtime: false}
     ]
   end
