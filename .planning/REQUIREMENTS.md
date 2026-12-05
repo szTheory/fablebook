@@ -15,7 +15,7 @@ The Owner selected this bounded scope in [INT-20261205-02](intent/sources/2026-1
 
 ### Adopter documentation
 
-- [ ] **DOCS-01**: `README.md` and `usage-rules.md` carry an Install and Authoring section covering the hand-wired mount, the `compilers` and `elixirc_paths` entries, the Book module contract, a Story with a Scenario, and `mix fablebook.bundle` with its default destination. Snippets are checked against `hosts/vanilla` so they cannot drift. The "reserves the name" and "unreleased" wording stays until a release is authorized. This is the install and authoring slice of DOCS-01 only; the twelve ExDoc guides, cheatsheets and `llms.txt` stay with Installer and DX. ([ADR 0019](../docs/adr/0019-dx-install-upgrade.md), [INT-20261028-01](intent/sources/2026-10-28-01-founding-brief.md), [INT-20261205-02](intent/sources/2026-12-05-02-approve-fresh-host-consumer-proof.md))
+- [x] **DOCS-01**: `README.md` and `usage-rules.md` carry an Install and Authoring section covering the hand-wired mount, the `compilers` and `elixirc_paths` entries, the Book module contract, a Story with a Scenario, and `mix fablebook.bundle` with its default destination. Snippets are checked against `hosts/vanilla` so they cannot drift. The "reserves the name" and "unreleased" wording stays until a release is authorized. This is the install and authoring slice of DOCS-01 only; the twelve ExDoc guides, cheatsheets and `llms.txt` stay with Installer and DX. ([ADR 0019](../docs/adr/0019-dx-install-upgrade.md), [INT-20261028-01](intent/sources/2026-10-28-01-founding-brief.md), [INT-20261205-02](intent/sources/2026-12-05-02-approve-fresh-host-consumer-proof.md))
 
 ### CI headroom
 
@@ -48,7 +48,7 @@ Each selected requirement maps to exactly one roadmap phase.
 |-------------|-------|--------|
 | QA-04 | Phase 14 | Complete |
 | LLM-01 | Phase 14 | Complete |
-| DOCS-01 | Phase 14 | Pending |
+| DOCS-01 | Phase 14 | Complete |
 | CI-01 | Phase 14 | Pending |
 
 **Coverage:** 4 requirements; 4 mapped; 0 unmapped.

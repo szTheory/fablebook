@@ -49,12 +49,12 @@ Activated as `fresh-host:14`, ahead of the `canvas-fidelity` slots, by INT-20261
   4. `ci.yml` stays at or below 250 lines with more headroom than today, with every gate, lane and job still present; the operator-host steps are shared through one `bin/` script, the mutation step label is correct, and `test/contract/ci_shape_test.exs` passes unedited.
   5. No dependency, workflow, browser lane, release, tag push or Hex publish was added; the exact-head required hosted checks are green on every merged PR.
 
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 
 Plans:
 - [x] 14-01-PLAN.md — Tracer and `hosts/vanilla` (generated host, hand wiring, Book, two Stories, lockfile, `bin/verify_vanilla_host`); PR A
 - [x] 14-02-PLAN.md — Rendering, bundling `bin/smoke_consumer` against a fresh host and `hosts/vanilla`; PR A
-- [ ] 14-03-PLAN.md — Install and Authoring docs, drift test and the hosted nightly receipt; PR A
+- [x] 14-03-PLAN.md — Install and Authoring docs, drift test and the hosted nightly receipt; PR A
 - [ ] 14-04-PLAN.md — `bin/verify_operator_host`, `ci.yml` headroom, vanilla step and mutation label; PR B (`.github/**`, ships alone)
 
 Directional plan outline from the [recommendation](research/2026-12-05-next-milestone-recommendation.md#bounded-scope); plan-phase owns the final breakdown:
@@ -81,4 +81,4 @@ Directional plan outline from the [recommendation](research/2026-12-05-next-mile
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 14. Fresh-Host Consumer Proof | 2/4 | In Progress | - |
+| 14. Fresh-Host Consumer Proof | 3/4 | In Progress | - |

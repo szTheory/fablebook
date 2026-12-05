@@ -5,16 +5,16 @@ milestone_name: Fresh-Host Consumer Proof
 current_phase: 14
 current_phase_name: Fresh-Host Consumer Proof
 status: executing
-stopped_at: Completed 14-02-PLAN.md
-last_updated: "2026-12-05T17:59:38.509Z"
+stopped_at: Completed 14-03-PLAN.md tasks 1-2 (delivery pending)
+last_updated: "2026-12-05T18:11:08.032Z"
 last_activity: 2026-12-05
 last_activity_desc: Phase 14 execution started
-state_head: 613a90178bba3c2818a4771e4a960d257757e5ad
+state_head: 7613b24dce35dd0cd4b930d0147e8f28802f71eb
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -55,7 +55,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 ## Current Position
 
 Phase: 14 (Fresh-Host Consumer Proof) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-12-05 — Phase 14 execution started
 
@@ -105,6 +105,7 @@ Last activity: 2026-12-05 — Phase 14 execution started
 | Phase 13 P05 | ~3h | 3 tasks | 14 files |
 | Phase 14 P01 | 30m | 3 tasks | 46 files |
 | Phase 14 P02 | 40min | 2 tasks | 1 files |
+| Phase 14 P03 | 40min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -205,8 +206,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-05T17:59:38.491Z
-**Stopped at:** Completed 14-02-PLAN.md
+**Last session:** 2026-12-05T18:11:08.009Z
+**Stopped at:** Completed 14-03-PLAN.md tasks 1-2 (delivery pending)
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -252,6 +253,7 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 13]: 13-05: mutation floors Tokenizer 100, Markup 100, Redact 100, Publish 82 from local measurements; no Builder floor (runner invocation cannot score it in the Muex sandbox)
 - [Phase 14]: hosts/vanilla keeps generator output literal; Stories avoid assign_new component (Q41)
 - [Phase 14]: 14-02: smoke_consumer check_host runs on generated and committed vanilla host; overlay read from the script's own checkout; bundle proof nightly-only (Q42)
+- [Phase 14]: Install docs fences are ordered excerpts of hosts/vanilla files, drift-checked by Fablebook.InstallDocsTest (non-contract)
 
 ### Blockers
 
