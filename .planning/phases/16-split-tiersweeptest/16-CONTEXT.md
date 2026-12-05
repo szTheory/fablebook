@@ -39,6 +39,13 @@ The tier-sweep tests live in three or four modules that a partitioned run can sp
 - [Pin] Q: "How is the pin loosened?" → Selected: "To the exact partition-ready form only, with negative controls" — a wildcard would lower the gate.
 - [Delivery] Q: "One PR or several?" → Selected: "One test-only PR, then a closeout PR" — the split, helpers and pin are one reviewable move and ADR 0021 allows it.
 
+### Amended by research (16-RESEARCH.md, verified)
+- Four modules, each its own `test/contract/tier_sweep_<name>_test.exs` (saved_settings, debugger_remainder, acceptance, exclusions); the 33 small tests stay in `tier_sweep_test.exs`. The largest group is about 32% of core time; three modules cannot get under a third.
+- The three helper modules defined inside the test file (`DebuggerPendingOwnership`, `ExternalTransformEvidence`, `ParserTokenizerEvidence`) move to `test/support`, because a partitioned leg loads only its own files. The earlier "stay where they are" decision is superseded.
+- Helpers and attributes move into one `test/support` module that the tests `import`, with a thin `ExUnit.CaseTemplate` for `setup_all`; test bodies stay byte-for-byte. One test that reads the contract file as text for its exclusion tables gets a path edit to the support file.
+- `mix ci --partitions N` works with no `mix.exs` change (Mix appends trailing arguments to the last alias step). The pin change, plus a rule that any `core` matrix is exactly `partition: [1, ..., N]`, lands in this phase because ADR 0021 forbids Phase 17 from editing `ci_shape_test.exs`. Phase 17 runs `run: mix ci --partitions N` with `MIX_TEST_PARTITION` from the matrix.
+- Partition assignment is `rem(file index in sorted order, N) == MIX_TEST_PARTITION - 1`; file names are chosen to balance legs.
+
 ### Claude's Discretion
 The names and boundaries of the new modules and support modules, the exact grouping, the parity-check mechanism (a script under `bin/` or a one-off recorded comparison), and how the pin accepts the partition-ready form. The glossary words apply.
 
