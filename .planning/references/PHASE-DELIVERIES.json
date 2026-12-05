@@ -110,6 +110,16 @@
       "reviewed_head": "b4f108fc8b9a9c8eef251325a631d76fd5029790",
       "merge_commit": "1b4386219d4639b983770eac4851b27afa6fa31a",
       "ci_run": "https://github.com/szTheory/fablebook/actions/runs/47251706305"
+    },
+    {
+      "milestone": "v0.11",
+      "milestone_key": "controls-bundle",
+      "phase": "12",
+      "status": "merged",
+      "pr": 120,
+      "reviewed_head": "695f738fe716ec09c8a73f23b7484f5aa6abb8d1",
+      "merge_commit": "de4492fe19618bd8d7c14580dc7d88a8c686c2f1",
+      "ci_run": "https://github.com/szTheory/fablebook/actions/runs/47460596093"
     }
   ]
 }

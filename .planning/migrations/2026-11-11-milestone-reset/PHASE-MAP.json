@@ -42,7 +42,7 @@
       "milestone_name": "Controls and first bundle",
       "phase": 12,
       "name": "Controls and URL state",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "story-model:11"
       ]
