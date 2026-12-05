@@ -148,7 +148,7 @@ defmodule Fablebook.HTML.Tokenizer do
   defp open_tag(input) do
     with {:ok, name, rest} <- tag_name(input),
          :ok <- tag_boundary(rest),
-         {:ok, attrs, self_closing?, rest} <- attributes(rest, [], true) do
+         {:ok, attrs, self_closing?, rest} <- attributes(rest, {[], MapSet.new()}, true) do
       {:ok, name, attrs, self_closing?, rest}
     end
   end
@@ -171,21 +171,25 @@ defmodule Fablebook.HTML.Tokenizer do
   defp skip_ws(<<c, rest::binary>>) when is_ws(c), do: skip_ws(rest)
   defp skip_ws(input), do: input
 
-  defp attributes(input, acc, separated?) do
+  defp attributes(input, state, separated?) do
     trimmed = skip_ws(input)
-    attribute(trimmed, acc, separated? or byte_size(trimmed) < byte_size(input))
+    attribute(trimmed, state, separated? or byte_size(trimmed) < byte_size(input))
   end
 
   defp attribute(<<>>, _acc, _separated?), do: {:error, :unterminated}
   defp attribute("/", _acc, _separated?), do: {:error, :unterminated}
-  defp attribute(">" <> rest, acc, _separated?), do: {:ok, Enum.reverse(acc), false, rest}
-  defp attribute("/>" <> rest, acc, _separated?), do: {:ok, Enum.reverse(acc), true, rest}
 
-  defp attribute(<<c, _::binary>> = input, acc, true) when is_attr_start(c) do
+  defp attribute(">" <> rest, {acc, _seen}, _separated?),
+    do: {:ok, Enum.reverse(acc), false, rest}
+
+  defp attribute("/>" <> rest, {acc, _seen}, _separated?),
+    do: {:ok, Enum.reverse(acc), true, rest}
+
+  defp attribute(<<c, _::binary>> = input, {acc, seen}, true) when is_attr_start(c) do
     with {:ok, name, rest} <- attribute_name(input),
-         :ok <- unique(name, acc),
+         :ok <- unique(name, seen),
          {:ok, value, rest} <- attribute_value(rest) do
-      attributes(rest, [{name, value} | acc], false)
+      attributes(rest, {[{name, value} | acc], MapSet.put(seen, name)}, false)
     end
   end
 
@@ -202,8 +206,8 @@ defmodule Fablebook.HTML.Tokenizer do
 
   defp attribute_name_length(_rest, len), do: len
 
-  defp unique(name, acc),
-    do: if(List.keymember?(acc, name, 0), do: {:error, :duplicate_attribute}, else: :ok)
+  defp unique(name, seen),
+    do: if(MapSet.member?(seen, name), do: {:error, :duplicate_attribute}, else: :ok)
 
   defp attribute_value(input) do
     case skip_ws(input) do

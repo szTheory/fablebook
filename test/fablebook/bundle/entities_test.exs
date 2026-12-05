@@ -1,0 +1,71 @@
+defmodule Fablebook.Bundle.EntitiesTest do
+  use ExUnit.Case, async: true
+  use ExUnitProperties
+
+  alias Fablebook.Bundle.Entities
+
+  @decodes [
+    {"&amp;", "&"},
+    {"&lt;&gt;", "<>"},
+    {"&quot;&apos;", "\"'"},
+    {"&nbsp;", "\u00A0"},
+    {"&colon;", ":"},
+    {"&Tab;&NewLine;", "\t\n"},
+    {"&sol;", "/"},
+    {"&#106;", "j"},
+    {"&#106", "j"},
+    {"&#x6A;", "j"},
+    {"&#X6a;", "j"},
+    {"&#128512;", "\u{1F600}"}
+  ]
+
+  @kept [
+    "&unknown;",
+    "&amp",
+    "&#;",
+    "&#x;",
+    "&#0;",
+    "&#xD800;",
+    "&#1114112;",
+    "&#123456789012;",
+    "&",
+    "a & b",
+    "&#xZZ;"
+  ]
+
+  for {input, expected} <- @decodes do
+    test "decodes #{inspect(input)}" do
+      assert Entities.decode(unquote(input)) == unquote(expected)
+    end
+  end
+
+  for input <- @kept do
+    test "keeps #{inspect(input)} as written" do
+      assert Entities.decode(unquote(input)) == unquote(input)
+    end
+  end
+
+  test "decoding is a single pass" do
+    assert Entities.decode("&amp;lt;") == "&lt;"
+  end
+
+  test "escapes by context" do
+    assert Entities.escape(~s(a & <b> "c"), :text) == ~s(a &amp; &lt;b&gt; "c")
+    assert Entities.escape(~s(a & <b> "c"), :attr) == "a &amp; &lt;b&gt; &quot;c&quot;"
+  end
+
+  property "decode inverts escape" do
+    check all(
+            text <- StreamData.string(:printable, max_length: 60),
+            kind <- StreamData.member_of([:text, :attr]),
+            max_runs: 100
+          ) do
+      assert Entities.decode(Entities.escape(text, kind)) == text
+    end
+  end
+
+  test "adversarial input decodes in bounded time" do
+    {micros, _} = :timer.tc(fn -> Entities.decode(String.duplicate("&#", 65_536)) end)
+    assert micros < 1_000_000
+  end
+end
