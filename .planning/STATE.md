@@ -160,6 +160,7 @@ The [migration receipt](migrations/2026-11-11-milestone-reset/README.md) and
 | 261110-nhq | Harden release-workflow contracts | 2026-11-10 | 22c24b6 | [261110-nhq](quick/261110-nhq-harden-the-release-workflow-contracts-fo/) |
 | 261110-she | Harden ci-gate predicate contracts | 2026-11-10 | 5a1a018 | [261110-she](quick/261110-she-harden-the-ci-gate-predicate-contracts-f/) |
 | 261110-v8d | Correct floor-version not-run reporting | 2026-11-10 | 95ba228 | [261110-v8d](quick/261110-v8d-correct-the-floor-version-check-s-not-ru/) |
+| 261205-cph | Bundle destination by Book/Story/Scenario, wider markup allowlist, named rejected tag (INT-20261205-01) | 2026-12-05 | 9f3c097 | [261205-cph](quick/261205-cph-bundle-destination-by-book-story-scenari/) |
 
 ## Archive compatibility delivery
 

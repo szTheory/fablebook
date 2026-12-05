@@ -324,6 +324,9 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 1. Treat every decoder in a sanitizer as security-critical: decode the way a browser does, and fail closed on anything it cannot resolve.
 2. Run the mutation floor script alone; concurrent load times out mutants.
 3. Re-run the narrow security audit after each fix until it finds nothing, and record unresolved owner decisions as open questions instead of changing locked layouts.
+4. When widening a markup allowlist, check each new tag against how a browser parses its content: `textarea` content is plain text up to the next `</textarea>`, so a tag-shaped attribute value inside it can close the element early. Any tag inside a `textarea` is refused (quick 261205-cph).
+5. Muex selects tests by their aliases and skips the grouped form `alias Fablebook.Bundle.{Markup, Redact}`; use one alias per line in tests that mutation floors depend on.
+6. Test settle helpers must poll the whole compared snapshot, not one field of it; the Bounded test failed once on the floor lane because only the process count was awaited.
 
 ### Key Lessons
 
