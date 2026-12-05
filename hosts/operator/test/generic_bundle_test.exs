@@ -117,7 +117,7 @@ defmodule OperatorHost.GenericBundleTest do
   end
 
   test "the selector alone is refused because the default destination is outside this host's root" do
-    default = Path.join(File.cwd!(), "_build/fablebook/bundles/bulk_reassignment")
+    default = Path.join([File.cwd!(), "_build/fablebook/bundles", @selector])
     refute File.exists?(default)
 
     assert_raise Mix.Error,

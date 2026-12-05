@@ -2,6 +2,7 @@ defmodule Fablebook.Bundle.MarkupTest do
   use ExUnit.Case, async: true
 
   alias Fablebook.Bundle.Markup
+  alias Fablebook.Bundle.Redact
   alias Fablebook.Error
   alias Fablebook.HTML.Tokenizer
 
@@ -50,16 +51,16 @@ defmodule Fablebook.Bundle.MarkupTest do
   @generic_tags ~w(
     div main article header footer section aside nav h1 h2 h3 h4 h5 h6 p span a ul ol li dl dt dd
     table thead tbody tfoot tr th td caption figure figcaption img button label input select option
-    fieldset legend small strong em b i u code pre blockquote br hr svg g path circle rect line
-    polyline polygon
+    textarea form fieldset legend details summary time small strong em b i u code pre blockquote br
+    hr svg g path circle rect line polyline polygon
   )
   @generic_attributes ~w(
     class role alt title type name value for lang dir colspan rowspan scope disabled checked
-    selected readonly required placeholder width height viewbox d fill stroke stroke-width cx cy r
-    x y x1 y1 x2 y2 points
+    selected readonly required placeholder rows cols open datetime width height viewbox d fill
+    stroke stroke-width cx cy r x y x1 y1 x2 y2 points
   )
   @style "sty" <> "le"
-  @raw_text_like ~w(textarea title xmp plaintext noembed)
+  @raw_text_like ~w(title xmp plaintext noembed)
 
   defp reason({:error, %Error{type: :render_failed, details: %{reason: reason}}}), do: reason
 
@@ -99,11 +100,69 @@ defmodule Fablebook.Bundle.MarkupTest do
     end
 
     test "a disallowed tag is named in the details without its content" do
-      for markup <- ["<form>qzcontent</form>", "<p>qzcontent</p></form>"] do
+      for markup <- ["<video>qzcontent</video>", "<p>qzcontent</p></video>"] do
         assert {:error, %Error{details: details} = error} = Markup.sanitize(markup)
-        assert details == %{reason: :tag_not_allowed, tag: "form"}
+        assert details == %{reason: :tag_not_allowed, tag: "video"}
         refute inspect(error) =~ "qzcontent"
       end
+    end
+  end
+
+  @form_markup [
+    {"form_dropped", "<form><p>x</p></form>"},
+    {"textarea_dropped", ~s(<textarea rows="2" cols="40">plain &amp; text</textarea>)},
+    {"details_dropped", "<details open><summary>More</summary><p>x</p></details>"},
+    {"time_dropped", ~s(<time datetime="2026-12-05">5 December</time>)}
+  ]
+
+  for {mutant, input} <- @form_markup do
+    test "the generic policy keeps #{inspect(input)} (kills mutant #{mutant})" do
+      assert {:ok, unquote(input)} = Markup.sanitize(unquote(input))
+    end
+  end
+
+  describe "form markup" do
+    test "action, formaction, method and xlink:href are dropped (kills mutant form_target_kept)" do
+      input =
+        ~s(<form action="javascript:x" method="post">) <>
+          ~s(<button type="submit" formaction="javascript:y">Go</button>) <>
+          ~s(<svg><path xlink:href="javascript:z" d="M0 0"/></svg></form>)
+
+      assert {:ok, out} = Markup.sanitize(input)
+
+      assert out ==
+               ~s(<form><button type="submit">Go</button><svg><path d="M0 0"/></svg></form>)
+    end
+
+    test "markup inside a textarea fails closed (kills mutant textarea_markup_admitted)" do
+      for input <- [
+            ~s|<textarea><p title="</textarea><img src=x onerror=alert(1)>">x</p></textarea>|,
+            "<textarea>a<br>b</textarea>",
+            "<textarea><textarea></textarea></textarea>"
+          ] do
+        assert reason(Markup.sanitize(input)) == :textarea_markup
+      end
+    end
+
+    test "markup after a textarea closes is admitted" do
+      assert {:ok, "<textarea>a</textarea><p>b</p>"} =
+               Markup.sanitize("<textarea>a</textarea><p>b</p>")
+    end
+
+    test "a hidden csrf input inside a form keeps its value redacted and passes the final scan" do
+      ctx = Redact.new()
+
+      input =
+        ~s(<form action="/orders" method="post">) <>
+          ~s(<input type="hidden" name="_csrf_token" value="SECRET"></form>)
+
+      assert {:ok, out} = Markup.sanitize(input, transform: Redact.transform(ctx))
+
+      assert out ==
+               ~s(<form><input type="hidden" name="_csrf_token" value="[redacted:token]"></form>)
+
+      refute out =~ "SECRET"
+      assert :ok = Redact.verify(ctx, [out])
     end
   end
 
@@ -216,7 +275,7 @@ defmodule Fablebook.Bundle.MarkupTest do
 
     test "errors never carry the input" do
       assert {:error, %Error{message: message, details: details}} =
-               Markup.sanitize("<p>secret-value<form></form></p>")
+               Markup.sanitize("<p>secret-value<video></video></p>")
 
       refute inspect({message, details}) =~ "secret-value"
     end

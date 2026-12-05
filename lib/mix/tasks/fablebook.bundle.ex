@@ -13,7 +13,8 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
 
     The command writes `BUNDLE.md` and `bundle.json` (schema `fablebook.bundle/1`)
     into `--out`. Without `--out` the destination is
-    `_build/fablebook/bundles/<scenario-id>` under the current directory. A Book
+    `_build/fablebook/bundles/<book-id>/<story-id>/<scenario-id>` under the current
+    directory, so Scenarios that share an id in different Stories never collide. A Book
     whose bundle module defines `c:Fablebook.Bundle.root/0` sets the approved
     root instead, and the destination must be a strict descendant of it. An
     identical existing destination is a successful no-op; a different one,
@@ -30,7 +31,8 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
     The command runs only in development and test. It renders the Scenario
     without starting the host application, so a host whose components need a
     running endpoint gets a typed `:render_failed` error instead of a bundle.
-    Every failure, including a rejected selector, is a `Mix.Error`.
+    Every failure, including a rejected selector, is a `Mix.Error`. Markup outside
+    the allowlist is refused with the tag name, never its attributes or text.
     """
 
     use Mix.Task
@@ -50,7 +52,7 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
       resolved = resolve!(selector)
       %{module: module, redact: hook} = resolved.book.bundle
       root = approved_root!(module, cwd)
-      destination = destination!(out, resolved.ids["scenario"], root, cwd)
+      destination = destination!(out, resolved.ids, root, cwd)
 
       ctx =
         Redact.new(
@@ -108,8 +110,8 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
       end
     end
 
-    defp destination!(out, scenario_id, root, cwd) do
-      out = out || Path.join(@default_out, scenario_id)
+    defp destination!(out, %{"book" => book, "story" => story, "scenario" => scenario}, root, cwd) do
+      out = out || Path.join([@default_out, book, story, scenario])
 
       case Publish.resolve(out, %{root: root, cwd: cwd}) do
         {:ok, destination} -> destination
@@ -153,10 +155,18 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
 
     defp done!(:ok, _ctx), do: Mix.shell().info("Bundle written")
 
-    defp done!({:error, %Error{} = error}, ctx) do
-      %Error{message: message} = Redact.error(ctx, error)
-      fail!(message)
+    defp done!({:error, %Error{} = error}, ctx),
+      do: ctx |> Redact.error(error) |> failure_message() |> fail!()
+
+    @doc false
+    def failure_message(%Error{message: message, details: details}),
+      do: message <> rejected_tag(details)
+
+    defp rejected_tag(%{reason: :tag_not_allowed, tag: tag}) when is_binary(tag) do
+      if Regex.match?(~r/\A[a-z][a-z0-9-]*\z/, tag), do: " (tag: #{tag})", else: ""
     end
+
+    defp rejected_tag(_details), do: ""
 
     @spec fail!(String.t()) :: no_return()
     defp fail!(message), do: Mix.raise("bundle generation failed: " <> message)

@@ -272,3 +272,111 @@ defmodule Fablebook.BundleFixtures.MarkerProbe do
 
   def redact(value, _meta), do: String.replace(value, "[redacted:token]", "REVEALED")
 end
+
+defmodule Fablebook.BundleFixtures.SharedBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "bundle_fixture_shared",
+      title: "Bundle fixture with a shared Scenario id",
+      description: "A Book whose two Stories each have a Scenario called ready.",
+      path: "/admin/dev/fablebook",
+      otp_app: :fablebook,
+      namespace: __MODULE__,
+      story_modules: :discover
+    }
+  end
+end
+
+defmodule Fablebook.BundleFixtures.SharedBook.Alpha.Badge do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.Badge
+
+  use Fablebook.Story,
+    subject: &Badge.badge/1,
+    tier: :primitive
+
+  @scenario title: "Alpha ready", desc: "The alpha badge in its ready state."
+  def ready, do: %{attrs: %{label: "Alpha"}}
+end
+
+defmodule Fablebook.BundleFixtures.SharedBook.Beta.Badge do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.Badge
+
+  use Fablebook.Story,
+    subject: &Badge.badge/1,
+    tier: :primitive
+
+  @scenario title: "Beta ready", desc: "The beta badge in its ready state."
+  def ready, do: %{attrs: %{label: "Beta"}}
+end
+
+defmodule Fablebook.BundleFixtures.OrderForm do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  def order_form(assigns) do
+    ~H"""
+    <form action="javascript:qzaction" method="post">
+      <input type="hidden" name="_csrf_token" value="qzcsrfsecret" />
+      <details open><summary>Note</summary><textarea name="note" rows="2">Leave at door</textarea></details>
+      <time datetime="2026-12-05">5 December</time>
+    </form>
+    """
+  end
+end
+
+defmodule Fablebook.BundleFixtures.FormsBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "bundle_fixture_forms",
+      title: "Bundle fixture with form markup",
+      description: "A Book whose Scenarios render form and media markup.",
+      path: "/admin/dev/fablebook",
+      otp_app: :fablebook,
+      namespace: __MODULE__,
+      story_modules: :discover
+    }
+  end
+end
+
+defmodule Fablebook.BundleFixtures.FormsBook.OrderForm do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.OrderForm
+
+  use Fablebook.Story,
+    subject: &OrderForm.order_form/1,
+    tier: :primitive
+
+  @scenario title: "Order form", desc: "An order form with a hidden token."
+  def filled, do: %{attrs: %{}}
+end
+
+defmodule Fablebook.BundleFixtures.Clip do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  def clip(assigns) do
+    ~H"""
+    <figure><video src="/qzsource.mp4" title="qzattribute">qzfallback</video></figure>
+    """
+  end
+end
+
+defmodule Fablebook.BundleFixtures.FormsBook.Clip do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.Clip
+
+  use Fablebook.Story,
+    subject: &Clip.clip/1,
+    tier: :primitive
+
+  @scenario title: "Video clip", desc: "A clip whose video tag is outside the allowlist."
+  def playing, do: %{attrs: %{}}
+end

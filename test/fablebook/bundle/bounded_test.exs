@@ -13,17 +13,17 @@ defmodule Fablebook.Bundle.BoundedTest do
     }
   end
 
-  defp settle(%{processes: processes} = before) do
-    wait_for_processes(processes, 100)
+  defp settle(before) do
+    wait_until(before, 100)
     assert snapshot() == before
   end
 
-  defp wait_for_processes(_processes, 0), do: :ok
+  defp wait_until(_before, 0), do: :ok
 
-  defp wait_for_processes(processes, attempts) do
-    if :erlang.system_info(:process_count) > processes do
+  defp wait_until(before, attempts) do
+    if snapshot() != before do
       Process.sleep(10)
-      wait_for_processes(processes, attempts - 1)
+      wait_until(before, attempts - 1)
     end
   end
 
