@@ -50,11 +50,11 @@ Activated as `ci-critical-path:15` by INT-20261205-05.
   3. The full suite passes on both lanes with no test deleted, skipped or excluded, and the measured local and hosted reduction is recorded.
   4. The merged PR changes `test/**` and planning files only, and its exact-head required checks are green.
 
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 - [x] 15-01-PLAN.md — Memo cache primitive over a named ETS table and its focused soundness test (hit, misses, raise-not-cached, fail-open)
-- [ ] 15-02-PLAN.md — Memoize the remainder inventory, dispositions and ownership derivations; unedited controls and both lanes pass; local before and after ratios
+- [x] 15-02-PLAN.md — Memoize the remainder inventory, dispositions and ownership derivations; unedited controls and both lanes pass; local before and after ratios
 - [ ] 15-03-PLAN.md — Record the CIPATH-01 baseline and floor-headroom verdict, deliver the test-and-planning-only PR on an exact green head, then the receipt and first hosted after sample
 
 ### Phase 16: Split TierSweepTest
@@ -106,7 +106,7 @@ Activated as `ci-critical-path:17` by INT-20261205-05.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 15. Baseline and tier-sweep memoization | 1/3 | In Progress | - |
+| 15. Baseline and tier-sweep memoization | 2/3 | In Progress | - |
 | 16. Split TierSweepTest | 0/0 | Not started | - |
 | 17. Partition matrix and measured result | 0/0 | Not started | - |
 
