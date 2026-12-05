@@ -4,7 +4,7 @@ defmodule Fablebook.Test.DebuggerSettings do
   import ExUnit.Assertions
 
   alias Fablebook.Credo.BannedCalls
-  alias Fablebook.Test.{BeamWalker, InstalledOtp, SweepEvidence}
+  alias Fablebook.Test.{BeamWalker, InstalledOtp, Memo, SweepEvidence}
 
   @compile {:no_warn_undefined, Fablebook.Credo.BannedCalls}
 
@@ -1372,6 +1372,13 @@ defmodule Fablebook.Test.DebuggerSettings do
     ownership_fail!("current remainder receipt must be a complete list of tagged lines")
   end
 
+  defp delegation_digest do
+    [File.cwd!(), @delegation_dir, @delegation_file]
+    |> Path.join()
+    |> read_regular_file!("effective delegation")
+    |> sha256()
+  end
+
   def load_delegation! do
     root = File.cwd!()
     delegation_path = Path.join([root, @delegation_dir, @delegation_file])
@@ -1622,6 +1629,15 @@ defmodule Fablebook.Test.DebuggerSettings do
   end
 
   def assert_remainder_inventory!(graph, evidence, records) do
+    fingerprint =
+      Memo.fingerprint(evidence.lane.name, graph, evidence, records, delegation_digest())
+
+    Memo.fetch({:inventory, fingerprint}, fn ->
+      remainder_inventory!(fingerprint, graph, evidence, records)
+    end)
+  end
+
+  defp remainder_inventory!(_fingerprint, graph, evidence, records) do
     lane = evidence.lane.name
     {delegation_records, source_rows} = validated_delegation_sources!(records, lane)
     assert_graph_lane!(graph, lane)
