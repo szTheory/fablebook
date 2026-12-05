@@ -86,3 +86,10 @@ Promote the host-private v0.8 bundle generator into the library. Any host app th
 - Redacting rather than rejecting authored private text (golden-parity policy, revisit later).
 
 </deferred>
+
+## Planning-time amendments
+
+Append-only record, added while planning (2026-12-05). The locked decision text above is unchanged; these two lines state where the plans depart from it, why, and where the departure is mirrored (ADR 0030 in plan 13-01 Task 1; Planning-Time Resolutions 1 and 2 in 13-RESEARCH.md).
+
+- **(a) No `redact/1` behaviour callback.** "Library architecture" lists optional callbacks `enrich/1`, `redact/1` and `root/0`. The plans ship `enrich/1` and `root/0` only. Redaction is carried by one path: the Book option `bundle: [module:, redact: {Module, :function}]` with the locked 2-arity hook from "Redaction and containment". Rationale: a 1-arity callback has no defined input, and a second configuration path for one capability would be a second one-way public surface that must be kept in step with the first. The behaviour stays smaller and the published hook contract is unchanged. Public module count is unchanged (9 of 25).
+- **(b) Selector is at least three segments, not exactly three.** "Library architecture" says the task resolves the selector to exactly three string segments. The plans use: first segment is the Book id, last segment is the Scenario id, and the middle segments rejoined with `/` are the Story id, so at least three segments. Rationale: Story ids can contain a slash (the catalog already has such ids), so an exact-three rule would make those Scenarios unselectable. Every exactly-three selector behaves as locked; fewer than three, or an empty segment, still fails with `Unsupported Scenario selector`.

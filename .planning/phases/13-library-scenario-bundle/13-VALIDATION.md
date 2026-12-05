@@ -25,7 +25,7 @@ created: "2026-12-04"
 ## Sampling Rate
 
 - **After every task commit (cheapest first):** `bin/planning_health`, `mix format --check-formatted`, `mix compile --warnings-as-errors`, the cheap contract tests the task can affect (`test/contract/style_attr_test.exs` for any `lib/` change; `test/contract/ci_shape_test.exs` first for any `.github/` change), then the plan's focused selector. Host suites and mutation floors run last.
-- **After every plan wave:** the cheap contract set (banned calls, style attribute, dependency budget, tarball, sweep-evidence lock, mutation-floor discovery, CI shape), `mix credo --strict`, the host `bundle_test.exs` parity run (it depends on the operator host root, so a failure there is first an environment question to diagnose before it is read as a regression), and a diff review for ADR 0021 contract-test separation.
+- **After every plan wave:** the cheap contract set (banned calls, style attribute, dependency budget, tarball, sweep-evidence lock, mutation-floor discovery, CI shape; the discovery test is tagged `:prod_guard` and the tarball test `:release`, so run them with `--include prod_guard --include release` or they are excluded and pass vacuously), `mix credo --strict`, the host `bundle_test.exs` parity run (it depends on the operator host root, so a failure there is first an environment question to diagnose before it is read as a regression), and a diff review for ADR 0021 contract-test separation.
 - **Before verify-work:** full local `mix ci` and floor lane, `bin/verify_operator_host_prod`, and exact-head hosted CI green.
 - **Max feedback latency:** 30 seconds for focused tests.
 
@@ -37,8 +37,8 @@ Filled by the plans; each task carries an `<automated>` selector with a stated f
 |-------------|-----------------|-----------|
 | LLM-04 | Tokenizer equals the `lazy_html` tree on generated balanced markup; fail-closed set; round trip; no `Regex` | oracle property, unit table, source scan |
 | LLM-02 | v0.8 golden reproduces byte-for-byte; `bulk_reassignment` golden; byte-identical reruns; permutation-independent key order; Contract parity | golden, property, parity unit |
-| LLM-01 | Selector rule: the first segment is the Book id, the last is the Scenario id, and the middle segments rejoined with `/` are the Story id, so at least three segments; fewer is an error beginning "Unsupported Scenario selector". Unknown, two-segment, ambiguous and non-Scenario selectors return typed errors, write nothing and create no atom; a four-segment selector with a slash Story id resolves | unit with `existing_atom?` |
-| SEC-04 | Synthetic secrets of every rule class never reach either file; idempotence; negative controls; hook fails closed; Layer B blocks; containment table; mutation floors | property (100 runs), unit, mutation |
+| LLM-01 | Selector rule: the first segment is the Book id, the last is the Scenario id, and the middle segments rejoined with `/` are the Story id, so at least three segments; fewer is an error beginning "Unsupported Scenario selector". Unknown, two-segment, ambiguous and non-Scenario selectors return typed errors, write nothing and create no atom (ambiguity is proven at `Selector.resolve/2` with an injected module list, since no compiled duplicate-id Book exists; the task maps every selector error to `Mix.raise`); a four-segment selector with a slash Story id resolves | unit with `existing_atom?` |
+| SEC-04 | Synthetic secrets of every rule class never reach either file, including an end-to-end 100-run property through `Builder.build/2` plus `Publish.write/3` that scans both written files (13-04 Task 2) and a per-class table through the task `run/1` (13-05 Task 1); idempotence; negative controls; hook fails closed; Layer B blocks; containment table; mutation floors | property (100 runs), unit, mutation |
 | Prod exclusion | Task absent in prod, present in dev/test | `bin/verify_operator_host_prod`, `prod_guard_test` |
 
 ## Wave 0 Requirements
