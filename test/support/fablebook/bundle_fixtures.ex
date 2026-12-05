@@ -164,8 +164,10 @@ defmodule Fablebook.BundleFixtures.Echo do
 
              {rule, text, secret}
            end)
-  @sample_doc Enum.map_join(@samples, " ", fn {rule, text, _secret} ->
-                "Sample #{rule}: #{text}."
+  @sample_doc @samples
+              |> Enum.with_index(1)
+              |> Enum.map_join(" ", fn {{_rule, text, _secret}, index} ->
+                "Sample #{index}: #{text}."
               end)
 
   def env_name, do: @env_name
