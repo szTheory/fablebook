@@ -1,12 +1,18 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.12",
-  "phases": [],
+  "milestone": "v0.12 — Library Scenario Bundle",
+  "phases": [
+    {
+      "number": "13",
+      "name": "Library Scenario Bundle",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 1)",
+    "reason": "Phase ? of 1 — needs a plan"
   },
-  "updated_at": "2026-12-05T03:35:57.283Z"
+  "updated_at": "2026-12-05T03:41:59.812Z"
 }

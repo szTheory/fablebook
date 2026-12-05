@@ -470,7 +470,7 @@ Legacy Phase 19. Future, not activated.
 **Mode:** mvp
 **Depends on**: Controls and first bundle / local slot 2, Design canon and adopter Books / local slot 1, Design canon and adopter Books / local slot 4, Design canon and adopter Books / local slot 5
 **Requirements**: LLM-01, LLM-06, LLM-07
-**Partial delivery**: LLM-02 (`context/` and no-browser scenario files; completes in LLM context bundles / local slot 1), SEC-04 (already complete).
+**Partial delivery**: LLM-02 (`context/` and no-browser scenario files; completes in LLM context bundles / local slot 1), SEC-04 (delivered by Controls and first bundle / global Phase 13 in v0.12 once verified; Pending until then).
 **Success Criteria** (what must be TRUE):
   1. `mix fablebook.bundle` accepts a scenario, story, section, tier, tag or `all`, and the workbench offers Copy for LLM and Download context.
   2. A bundle's `context/` holds DESIGN.md, the tokens used, glossary hits, voice, personas and jobs and a PRODUCT.md excerpt, and `Fablebook.Bundle.validate/1` round-trips every bundle against the committed JSON Schema.

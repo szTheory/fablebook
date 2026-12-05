@@ -47,7 +47,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: 13 of 13 (Library Scenario Bundle) — not started
+Phase: Not started (roadmap approved; Phase 13 Library Scenario Bundle discussion is next)
 Plan: —
 Status: Roadmap created; ready to discuss Phase 13
 Last activity: 2026-12-04 — v0.12 roadmap created (Phase 13; 4/4 requirements mapped)

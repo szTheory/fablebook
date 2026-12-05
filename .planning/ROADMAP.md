@@ -17,6 +17,8 @@
 
 ## Current Direction
 
+## v0.12 — Library Scenario Bundle
+
 **Milestone key:** controls-bundle
 
 The Owner selected v0.12 Library Scenario Bundle on 2026-12-04 in [INT-20261204-09](intent/sources/2026-12-04-09-approve-library-scenario-bundle.md), after the [milestone-start recommendation](research/2026-12-04-next-milestone-recommendation.md). It is one bounded phase, global Phase 13: the Thin Bundle slot (legacy `controls-bundle:2`, now `controls-bundle:13`) reshaped to its real delta over v0.8. The v0.8 bundle is host-private and fixed to one operator Scenario; this milestone promotes it into the library so any compiled Scenario selected by id yields a redacted, deterministic, "no-browser" context bundle, without weakening any v0.8 guarantee.

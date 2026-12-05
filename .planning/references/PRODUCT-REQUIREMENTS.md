@@ -369,7 +369,7 @@ Which phases cover which requirements. Filled by roadmap creation.
 | SEC-01 | Controls and URL State / v0.11 Phase 12 | Pending |
 | SEC-02 | Phase 1 | Complete |
 | SEC-03 | Canvas fidelity and installer core / Phase 1 | Pending |
-| SEC-04 | Controls and first bundle / Phase 2 | Pending |
+| SEC-04 | Library Scenario Bundle / v0.12 Phase 13 | Pending |
 | SEC-05 | Workbench UX / Phase 2 | Pending |
 | PERF-01 | Story model and render seam / Phase 1 | Pending |
 | PERF-02 | Workbench UX / Phase 1 | Pending |
