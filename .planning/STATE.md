@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.12
-milestone_name: Library Scenario Bundle
-status: complete
-stopped_at: v0.12 closeout complete
-last_updated: "2026-12-05T11:23:11.963Z"
+milestone: v0.13
+milestone_name: Fresh-Host Consumer Proof
+status: planning
+last_updated: "2026-12-05T15:43:10.321Z"
 last_activity: 2026-12-05
-last_activity_desc: Milestone v0.12 completed and archived
-state_head: e5db8e5b9913b16dcdd2b3430bc15ce5b1293eff
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
-  percent: 100
-current_phase: null
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -49,17 +45,19 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Planning next milestone (none selected)
+**Current focus:** v0.13 Fresh-Host Consumer Proof, global Phase 14 (defining requirements)
 
 ## Current Position
 
-Phase: Milestone v0.12 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-05 — Milestone v0.12 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-05 — Milestone v0.13 started
+
 
 ## Active Handoff
 
+- **v0.13 started 2026-12-05** on branch `gsd/v0.13-fresh-host-consumer-proof` from `main` at `3ab4148`. The Owner selected Fresh-Host Consumer Proof in [INT-20261205-02](intent/sources/2026-12-05-02-approve-fresh-host-consumer-proof.md) after the [milestone-start recommendation](research/2026-12-05-next-milestone-recommendation.md); this pulls `hosts/vanilla` ahead of the Canvas slots (OPEN-QUESTIONS Q40). Q38 and Q39 and the markup allowlist were resolved earlier the same day (INT-20261205-01, PRs #129 and #130). Next: requirements, roadmap, then `/gsd-discuss-phase 14`. Owner gates unchanged and not acted on: release PR #21 (red while quality-regression issue #89 is open), any tag push, Hex publish or deployment; the first weekly nightly run with the Muex floors is Mon 2026-12-07. All inherited stops are unchanged: guard aggregate open, Walking Skeleton blocked, R9 denied, SEC-04 limited to the one-Scenario bundle, local `act` no-retry stop, local `v0.10` to `v0.12` tags unpushed.
 - **v0.12 closed 2026-12-05.** Phase 13 Library Scenario Bundle is delivered through PRs #123 to #127 with green exact-head CI; the audit is `tech_debt` with no blockers. Open owner decisions: OPEN-QUESTIONS Q39 (default destination layout) and whether to widen the generic markup allowlist for form-like tags. SEC-04 is satisfied for the one-Scenario bundle only. The annotated `v0.12` tag is local and unpushed; no package release, tag publication or deployment occurred. See the [v0.12 closeout](milestones/v0.12-CLOSEOUT.md).
 - **v0.12 started 2026-12-04** on branch `gsd/v0.12-library-scenario-bundle`, stacked on the unpushed runtime-switch commit `6473a0f` (from `main` at `dd4a6eb`). The Owner selected Library Scenario Bundle in [INT-20261204-09](intent/sources/2026-12-04-09-approve-library-scenario-bundle.md) after the [milestone-start recommendation](research/2026-12-04-next-milestone-recommendation.md). Next: requirements, roadmap, then `/gsd-discuss-phase 13`. All inherited stops are unchanged: guard aggregate open, Walking Skeleton blocked, R9 denied, SEC-04 Pending until proven, local `act` no-retry stop, local `v0.10`/`v0.11` tags unpushed.
 - Closeout was prepared from canonical `main` reconciled to archive merge `3261cedeecfe5a332f9997f43cf6a47d50e9561d`; its final receipt commit was prepared on `gsd/v0.11-final-closeout-receipt-20261205`. Archive PR [#121](https://github.com/szTheory/fablebook/pull/121) reviewed head `2d98f64deed39128c0379b48e586105e9231adf2` and exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011) passed before merge; the merged tree matched. Main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) passed on the merge. Release-please [47467439241](https://github.com/szTheory/fablebook/actions/runs/47467439241) succeeded with publishing skipped. The annotated `v0.11` tag points to the archive merge locally and is unpushed. UAT has 12 automated passes and one accepted skipped responsive/long-content check; the Owner accepted this residual in [INT-20261204-07](intent/sources/2026-12-04-07-accept-phase12-responsive-uat-risk.md). No viewport evidence exists and no visual pass is claimed. No next milestone is selected and no Owner action is pending. Preserve the local `act` no-retry stop and all wider guard/R9/SEC-04 boundaries; do not push the tag, release, deploy, or start another milestone.
