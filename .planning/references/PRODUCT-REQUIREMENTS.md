@@ -287,11 +287,11 @@ Which phases cover which requirements. Filled by roadmap creation.
 | CORE-09 | Story model and render seam / Phase 2 | Pending |
 | CORE-10 | Canvas fidelity and installer core / Phase 1 | Pending |
 | CORE-11 | Design canon and adopter Books / Phase 1 | Pending |
-| CTRL-01 | Controls and first bundle / Phase 1 | Pending |
+| CTRL-01 | Controls and URL State / v0.11 Phase 12 | Pending |
 | CTRL-02 | Workbench UX / Phase 2 | Pending |
-| CTRL-03 | Controls and first bundle / Phase 1 | Pending |
+| CTRL-03 | Controls and URL State / v0.11 Phase 12 | Pending |
 | CTRL-04 | Canvas fidelity and installer core / Phase 2 | Pending |
-| CTRL-06 | Controls and first bundle / Phase 1 | Pending |
+| CTRL-06 | Controls and URL State / v0.11 Phase 12 | Pending |
 | CANVAS-01 | Canvas fidelity and installer core / Phase 1 | Pending |
 | CANVAS-02 | Canvas fidelity and installer core / Phase 1 | Pending |
 | CANVAS-03 | Canvas fidelity and installer core / Phase 1 | Pending |
@@ -366,7 +366,7 @@ Which phases cover which requirements. Filled by roadmap creation.
 | UX-08 | Checks and visual regression / Phase 5 | Pending |
 | SKILL-01 | Installer and DX / Phase 1 | Pending |
 | SKILL-02 | LLM context bundles / Phase 3 | Pending |
-| SEC-01 | Controls and first bundle / first local slot | Pending |
+| SEC-01 | Controls and URL State / v0.11 Phase 12 | Pending |
 | SEC-02 | Phase 1 | Complete |
 | SEC-03 | Canvas fidelity and installer core / Phase 1 | Pending |
 | SEC-04 | Controls and first bundle / Phase 2 | Pending |

@@ -32,3 +32,4 @@ ADRs rank above REQUIREMENTS and below verbatim intent (`.planning/intent/README
 | [0026](0026-validation-only-security-evidence.md) | Stage validation evidence without weakening security gates |
 | [0027](0027-operator-host-development-adapter.md) | Keep the operator host's HTTP adapter development-only |
 | [0028](0028-operator-liveview-test-client.md) | Isolate the operator host's LiveView test client dependency |
+| [0029](0029-security-property-and-mutation-test-dependencies.md) | Keep security property and mutation tooling test-only |

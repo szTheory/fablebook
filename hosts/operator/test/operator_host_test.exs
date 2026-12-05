@@ -565,7 +565,8 @@ defmodule OperatorHost.OperatorBookTest do
       body = get(build_conn(), path) |> html_response(200)
 
       assert body =~
-               "This screen is unavailable in this Book. Choose an available Scenario from the sidebar."
+               "This screen is unavailable in this Book. Choose an available Scenario from the sidebar.",
+             "expected the unavailable response for #{path}"
 
       assert body =~ "Return to Books"
       assert body =~ "href=\"#{@root}\""

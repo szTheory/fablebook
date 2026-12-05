@@ -1,6 +1,6 @@
 # Future product milestones
 
-This is the rolling product roadmap outside activated milestone scope. Executable phase IDs use one project-wide integer sequence. v0.2 Phase 1 and v0.3 Phase 2 lead through the most recent delivery, v0.10 Phase 11. The original `story-model:1` slot was assigned global Phase 10 and is now addressed as `story-model:10` in the phase map. Future slots keep their local addresses until activation. Milestone keys are stable across versions. INT-20261111-01 split the oversized cycle, and INT-20261112-04 sets the continuing numbering policy. Original wording and IDs remain in milestones/v0.1-ROADMAP.md.
+This is the rolling product roadmap outside the active v0.11 scope. Executable phase IDs use one project-wide integer sequence. v0.2 Phase 1 and v0.3 Phase 2 lead through delivered v0.10 Phase 11; the owner selected Controls and URL State as v0.11 Phase 12. The original `story-model:1` slot was assigned global Phase 10 and is now addressed as `story-model:10` in the phase map. Future slots keep their local addresses until activation. Milestone keys are stable across versions. INT-20261111-01 split the oversized cycle, and INT-20261112-04 sets the continuing numbering policy. Original wording and IDs remain in milestones/v0.1-ROADMAP.md.
 
 v0.2–v0.6 delivered bounded evidence, provenance, compatibility, and closeout work; none closes the complete guard aggregate. The original `walking-skeleton` key remains blocked. On 2026-11-20 the owner approved one narrow, expiring exception for the separate `first-inspectable-book` key; see [INT-20261120-14](../intent/sources/2026-11-20-14-approve-first-book-gate-exception.md) and the typed [planning gate](PLANNING-GATES.json). The aggregate stays open. v0.6 Phase 7 reconciled the current core inventory and accepted floor membership, all 226 saved rows per lane, one proposed family with its complete complement, bounded source/caller/delegate observations, and refreshed sizing. Its verification, hosted delivery, integration review, and archive closeout passed. Three inherited v0.1 deferrals remain unresolved and acknowledged for carry-forward. The historic whole-universe inventory is unavailable, three consumed source requests have no durable hashes or spans and remain closed to retry, and bounded observations do not prove exhaustive callers. Further guard increments require a separate bounded justification and owner authorization; there is no automatic follow-up. Do not insert nested decimal phases or weaken acceptance to advance.
 
@@ -17,13 +17,14 @@ The [v0.7 archive](../milestones/v0.7-ROADMAP.md) owns delivered Phase 8. Later 
 | Delivered, Phase 8 | **v0.7 First Inspectable Book.** The local development host serves two fixed, cited Scenarios for one Logistify dispatcher job through the compiled catalog and same-origin Canvas. Source, literal mount and production-exclusion checks passed. The exception expired at closeout. See [v0.7 closeout](../milestones/v0.7-CLOSEOUT.md). |
 | Delivered, Phase 9 | **v0.8 Fixed Logistify Scenario Bundle.** One deterministic, cited, local development/test bundle for “A failed shipment” shares the Canvas renderer. PR #112 and post-merge CI passed; see the [v0.8 closeout](../milestones/v0.8-CLOSEOUT.md). This is a runnable Fablebook development path, not adopter dogfood or applied brand canon. |
 | Delivered, Phase 10 | **v0.9 Story Model and Catalog.** Typed Stories, deterministic Catalog and reload, honest component inventory, and the accepted Screen and Journey distinction are available in the development operator Book. Both supported lanes and the LiveView canary passed. [Closeout](../milestones/v0.9-CLOSEOUT.md) |
-| Active, Phase 11 | **v0.10 Render Seam, Rules and Generated Tests.** Use the two existing Dispatcher Scenarios and an independent Phoenix component fixture to verify shared rendering, generated tests, initial strict rules and a deterministic local Manifest. The existing fixed Bundle supplies a consumer regression. The owner selected this bounded scope in INT-20261203-04; the source-version prerequisite correction merged in PR #116. [Approved scope and research](../research/2026-12-03-render-seam-successor.md) |
-| Mid | **Continue the typed product sequence.** Controls and URL state, the thin Bundle, Canvas isolation, diagnostics and installer work follow as their prerequisites pass. Keep the Logistify operator, shipper and driver Books distinct. Apply only pinned, accepted canon and preserve source, asset and name-right limits (INT-20261120-08). |
+| Delivered, Phase 11 | **v0.10 Render Seam, Rules and Generated Tests.** Shared Scenario rendering, generated tests, initial strict rules and a deterministic local Manifest are delivered. PR #117 and archive PR #118 passed their required hosted CI and merged; see the [v0.10 closeout](../milestones/v0.10-CLOSEOUT.md). |
+| Active, v0.11 Phase 12 | **Controls and URL State.** The owner selected and approved `controls-bundle:1`, now assigned global Phase 12 after delivered `story-model:11`. It owns CTRL-01, CTRL-03, CTRL-06 and pending SEC-01. See the [milestone-start recommendation](../research/2026-12-03-next-milestone-recommendation.md) and [selection intent](../intent/sources/2026-12-04-01-approve-controls-and-url-state.md). |
+| Mid | **Continue the typed product sequence.** The thin Bundle, Canvas isolation, diagnostics and installer work follow as their prerequisites pass. Keep the Logistify operator, shipper and driver Books distinct. Apply only pinned, accepted canon and preserve source, asset and name-right limits (INT-20261120-08). |
 | Later | After the Story Model, Controls and Canvas-fidelity prerequisites, inspect the mailglass catalog and select one high-reuse component for a bounded real-host proof; verify the adopter's LiveView compatibility first. Continue with the remaining accepted showcase products, then broader mailglass/accrue_admin dogfood, hardening and C1–C10 release evidence as separate outcomes. Chatly and Clinicly provide CJK/mobile, RTL and accessibility coverage; Finanza and Shopadelic follow for money, imagery and white-label. |
 
-The detailed phase table below preserves the original requirements and dependencies. The owner approved the v0.8 scope in INT-20261126-03. Phases 9 and 10 are delivered; Phase 11 is active for v0.10 after the owner selection and the verified source-version prerequisite fix. Later slots require owner selection and passing prerequisites before activation.
+The detailed phase table below preserves the original requirements and dependencies. The owner approved the v0.8 scope in INT-20261126-03. Phases 9 through 11 are delivered. Controls and URL State is selected and approved for v0.11 as global Phase 12; discussion is the next workflow step.
 
-**Verified product state (2026-12-03).** Phases 8 through 10 are delivered. `main` contains the operator host, one authored Book, two addressable Scenarios, the deterministic local no-browser bundle, and the accepted Screen/Journey distinction. The pinned source verifier confirmed the public commit, original file hashes and cited excerpts. The seven public sourcebooks are available as inputs. Applied Fablebook canon, wider Logistify asset rights and name clearance, the shipper and driver Books, and real adopter dogfood remain open. v0.8 did not run browser or visual acceptance.
+**Verified product state (2026-12-04).** Phases 8 through 11 are delivered. `main` contains the operator host, one authored Book, two addressable Scenarios, the deterministic local no-browser bundle, shared rendering, generated tests, initial rules and Manifest, plus the accepted Screen/Journey distinction. The pinned source verifier confirmed the public commit, original file hashes and cited excerpts. The seven public sourcebooks are available as inputs. Applied Fablebook canon, wider Logistify asset rights and name clearance, the shipper and driver Books, and real adopter dogfood remain open. v0.10's fixed Bundle still labels browser-only evidence `not-run`.
 
 ## Delivered v0.8 scope
 
@@ -33,7 +34,7 @@ INT-20261126-01 selected the exploration path. INT-20261126-02 and INT-20261126-
 
 **Minimum product work.** Resolve the Scenario through its existing Book, Story and Scenario identity. Share its presentational render path between the Canvas and the bundle, exercising the render seam from ADR 0022 for this supported subject. Write deterministic `BUNDLE.md` and `bundle.json` using fixed inputs, explicit serialization order, a source revision and relative paths. Emit the situation, the declared Contract, sanitized content markup and source repository, revision, relative file and pointer. Obtain citations from the approved source metadata. Report browser evidence as `not-run`. The first bundle uses the existing development host and standard-library JSON. General selectors and render subjects, interactive Controls, a browser capture pipeline, applied canon and the full allocator remain later scope.
 
-**Typed dependency.** Phase 9 belongs to `fixed-book-bundle` and requires delivered `first-inspectable-book:8`. Its small render seam is scoped to this milestone. The `story-model` and `controls-bundle` slots retain their wider acceptance. The general bundle retains its current `story-model:2` and `controls-bundle:1` prerequisites. Keep the requirement owners and trace the partial CORE-09 and LLM-01/02/04 evidence. SEC-04 stays pending unless its whole redaction and hook contract is verified. SEC-01 remains with `controls-bundle:1`.
+**Typed dependency.** Phase 9 belongs to `fixed-book-bundle` and requires delivered `first-inspectable-book:8`. Its small render seam is scoped to this milestone. The `story-model` and `controls-bundle` slots retain their wider acceptance. The later general bundle retains its `story-model:2` and `controls-bundle:12` prerequisites. Keep the requirement owners and trace the partial CORE-09 and LLM-01/02/04 evidence. SEC-04 stays pending unless its whole redaction and hook contract is verified. SEC-01 is owned by `controls-bundle:12`.
 
 **Exit evidence.** Run the pinned-source check before rendering. Verify that the Canvas and bundle produce the same Scenario content, two runs in clean output locations are byte-identical, and a changed Scenario input changes the render digest. Use a small text golden and verify redaction and output containment with synthetic data. Keep the clean production exclusion and reachable-mount checks. Local bundle output includes only the reviewed demo content and is kept out of public artifacts unless separately scoped. The expired v0.7 exception is review history. Phase 9 verification checks the local file-output and render boundaries. The guard aggregate remains open and Walking Skeleton remains blocked.
 
@@ -83,7 +84,7 @@ Use this map when preparing the next milestone and each owning phase. The dated 
 | [Accrue session handoff and refund benchmark](../research/2026-12-03-accrue-ui-review-handoff.md) | Canvas fidelity, Journey checks and adopter dogfood. | Check that the user can start from the visible action and reach the stated outcome. Keep simulated, browser and mounted evidence distinct. Track decision-critical omissions and repeat owner interventions on a pinned starting point. |
 | [Journey walkthrough versus focused Screen](../intent/sources/2026-12-03-01-distinguish-screen-states-from-journeys.md) | Fixed Phase 10 preview, plus the existing Journey owners for general authoring. | Two Screen states remain selectable in a single Canvas; the Journey shows five sourced steps, the two available previews, and three gaps. |
 
-**Recommended successor after v0.9.** Select the existing render seam, rules and generated tests slot with Dispatcher recovery as the regression reference. Its Phase 10 prerequisite exists as a v0.9 receipt under the same `story-model` key, which the current preflight cannot yet match from a later version. Preserve the exact receipt and correct the version binding before activation. Expanded Journey authoring, Coverage and exports keep their scheduled owners. [Scope and prerequisite recommendation](../research/2026-12-03-render-seam-successor.md)
+**Selected successor after v0.10.** The owner selected and approved Controls and URL State (`controls-bundle:12`) for v0.11. The delivered v0.10 Phase 11 receipt satisfies its typed prerequisite, and this scope advances editable Scenario state while directly owning pending SEC-01. Keep the Thin Bundle, general Journey authoring and exports with their existing dependent slots. The [milestone-start research](../research/2026-12-03-next-milestone-recommendation.md) and [selection intent](../intent/sources/2026-12-04-01-approve-controls-and-url-state.md) retain the evidence and decision.
 
 The intended catalog structure, browser checks, evidence bundles, and baseline rules remain those in the accepted product requirements and ADRs. This roadmap does not add an LLM API or replace owner review.
 
@@ -124,7 +125,7 @@ Treat each brandbook's product recommendations as source input, not evidence of 
 | First inspectable Book | Global Phase 8 | First inspectable Book and local host path (single-milestone exception) | 2 |
 | Story model and render seam | 1 | Story model and catalog | 3 |
 | Story model and render seam | 2 | Render seam, rules engine and generated tests | 4 |
-| Controls and first bundle | 1 | Controls and URL state | 5 |
+| Controls and first bundle | Global Phase 12 (slot 1) | Controls and URL state | 5 |
 | Controls and first bundle | 2 | Thin bundle slice | 6 |
 | Canvas fidelity and installer core | 1 | Canvas isolation and containment | 7 |
 | Canvas fidelity and installer core | 2 | Canvas diagnostics, hot reload and Globals | 8 |
@@ -158,7 +159,7 @@ Treat each brandbook's product recommendations as source input, not evidence of 
 
 ## Dependencies and preserved gates
 
-The crosswalk preserves the original traceability. The `walking-skeleton` key remains blocked by the complete guard aggregate, including installed-scope acceptance. Phase 8 delivered the first Book under the now-expired v0.7 exception, with positive development/test mount and production route/story exclusion checks. SEC-01 stays Pending with Controls and first bundle's first local slot (legacy Phase 5). Historical registry observation remains with scheduled security automation. Later slots stay directional until their milestones activate.
+The crosswalk preserves the original traceability. The `walking-skeleton` key remains blocked by the complete guard aggregate, including installed-scope acceptance. Phase 8 delivered the first Book under the now-expired v0.7 exception, with positive development/test mount and production route/story exclusion checks. SEC-01 stays Pending with Controls and URL State / v0.11 Phase 12 (legacy Phase 5). Historical registry observation remains with scheduled security automation. Later slots stay directional until their milestones activate.
 
 Before Design canon and adopter Books / local slot 4 (legacy Phase 17), read references/logistify-brand-intake.md. The brand source is unapplied; schema mapping and the existing review limits remain. The workbench stays visually neutral. No asset move or publication is included.
 
@@ -200,7 +201,7 @@ Legacy Phase 4. Delivered in v0.10 after the verified Phase 10 delivery prerequi
 
 The December 3 recommendation bounds the first rule registry, independent Phoenix fixture, deterministic local Manifest and Dispatcher continuity checks. The owner selected this scope in [INT-20261203-04](../intent/sources/2026-12-03-04-approve-render-seam-successor.md). PR #116 corrected cross-version matching, and the exact v0.9 Phase 10 receipt now passes the active prerequisite check. [Approved scope and prerequisite evidence](../research/2026-12-03-render-seam-successor.md)
 
-**Delivery:** PR #117 reviewed head b4f108fc8b9a9c8eef251325a631d76fd5029790 passed [exact-head CI](https://github.com/szTheory/fablebook/actions/runs/47251706305) and merged as 1b4386219d4639b983770eac4851b27afa6fa31a. The merged main commit passed full CI in [run 47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). All six v0.10 requirements passed; no next milestone is selected.
+**Delivery:** PR #117 reviewed head b4f108fc8b9a9c8eef251325a631d76fd5029790 passed [exact-head CI](https://github.com/szTheory/fablebook/actions/runs/47251706305) and merged as 1b4386219d4639b983770eac4851b27afa6fa31a. The merged main commit passed full CI in [run 47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). All six v0.10 requirements passed; at the time of delivery no next milestone had been selected.
 
 **Goal**: Any scenario can be rendered outside a LiveView and judged by one rules registry, so the canvas, tests and bundles agree; every strict-rule failure is an error unless a visible Waiver or Draft says otherwise.
 
@@ -218,13 +219,13 @@ The December 3 recommendation bounds the first rule registry, independent Phoeni
   4. `mix fablebook.manifest` writes byte-identical output on repeated runs and a drift check fails when the committed manifest is stale.
 **Plans**: 5 (estimate)
 
-### Controls and first bundle / local slot 1: Controls and URL state
+### Controls and URL State / global Phase 12: Controls and URL state
 
-Legacy Phase 5. Future, not activated.
+Legacy Phase 5. Selected and approved by the owner for v0.11.
 
 **Goal**: A person can change a scenario's attrs through typed controls, and the whole view state round-trips through the URL, with the never-eval and never-atom guarantees proven against hostile input.
 **Mode:** mvp
-**Depends on**: Story model and render seam / local slot 2
+**Depends on**: Story model and render seam / global Phase 11, delivered in v0.10
 **Requirements**: CTRL-01, CTRL-03, CTRL-06, SEC-01
 **Partial delivery**: CTRL-04 (Globals type and codec; completes in Canvas fidelity and installer core / local slot 2), CTRL-02 and SEC-05 (complete in Workbench UX / local slot 2), QA-01 (cast and URL state properties; completes in Design canon and adopter Books / local slot 3).
 **Success Criteria** (what must be TRUE):
@@ -241,7 +242,7 @@ Legacy Phase 6. Future, not activated.
 *Pulled forward from Family 9, ahead of its home band so the Core Value (an accurate export) is exercised before the workbench exists.*
 **Goal**: A person can run one command and get a redacted, labelled context bundle for one scenario.
 **Mode:** mvp
-**Depends on**: Story model and render seam / local slot 2, Controls and first bundle / local slot 1
+**Depends on**: Story model and render seam / global Phase 11, Controls and URL State / global Phase 12
 **Requirements**: SEC-04
 **Partial delivery**: LLM-01 (scenario selector and Mix task; completes in Design canon and adopter Books / local slot 6), LLM-02 (skeleton; completes in LLM context bundles / local slot 1), LLM-04 (no-browser level; completes in LLM context bundles / local slot 1).
 **Provisional on:** Q20
@@ -257,7 +258,7 @@ Legacy Phase 7. Future, not activated.
 
 **Goal**: Scenarios render in an iframe through the host's own pipeline, the grid lays out several scenarios, and whatever one scenario does wrong stays inside its own tile.
 **Mode:** mvp
-**Depends on**: Controls and first bundle / local slot 1
+**Depends on**: Controls and URL State / global Phase 12
 **Requirements**: CANVAS-01, CANVAS-02, CANVAS-03, CANVAS-04, CANVAS-07, CORE-10, CORE-14, SEC-03
 **Provisional on:** Q8, Q23
 **Spike first**: grid isolation with adversarial fixtures (duplicate ids, a hook, a portal, a modal, `min-h-screen`, a LiveComponent crashing in `handle_event`); the result decides per-tile iframes versus a stacked document.

@@ -31,7 +31,7 @@
       "milestone_name": "Story model and render seam",
       "phase": 11,
       "name": "Render Seam, Rules and Generated Tests",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "story-model@v0.9:10"
       ]
@@ -40,9 +40,9 @@
       "legacy_phase": "5",
       "milestone_key": "controls-bundle",
       "milestone_name": "Controls and first bundle",
-      "phase": 1,
+      "phase": 12,
       "name": "Controls and URL state",
-      "status": "future-pending",
+      "status": "active",
       "depends_on": [
         "story-model:11"
       ]
@@ -56,7 +56,7 @@
       "status": "future-pending",
       "depends_on": [
         "story-model:11",
-        "controls-bundle:1"
+        "controls-bundle@v0.11:12"
       ]
     },
     {
@@ -67,7 +67,7 @@
       "name": "Canvas isolation and containment",
       "status": "future-pending",
       "depends_on": [
-        "controls-bundle:1"
+        "controls-bundle:12"
       ]
     },
     {

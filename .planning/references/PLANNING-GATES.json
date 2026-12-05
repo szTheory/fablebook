@@ -40,7 +40,7 @@
     "guard-recovery"
   ],
   "requirement_owners": {
-    "SEC-01": "controls-bundle:1"
+    "SEC-01": "controls-bundle:12"
   },
   "automatic_followup": false
 }

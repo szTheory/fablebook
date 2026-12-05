@@ -20,6 +20,10 @@ defmodule Fablebook.Test.SweepEvidence do
     "core" => "046564dae97dbd0ba58eb78e630fb226a2c8360a86b933dd9604e998c68b17bd",
     "floor" => "78469c9caa87b05e16ddca8159822263165addc08b07ae8a5e06f76daeab5937"
   }
+  @test_tool_lock_entries [
+    "  \"muex\": {:hex, :muex, \"0.13.1\", \"41817312cb3caabae7cec0f05a471d3bb45f1f2ffba71169098bdcccc3c8dd03\", [:mix], [{:jason, \"~> 1.4\", [hex: :jason, repo: \"hexpm\", optional: false]}], \"hexpm\", \"5b6ad41226cf51c667f4dc3350aff0ad391941ed793377c93d7826fe465ba93b\"},\n",
+    "  \"stream_data\": {:hex, :stream_data, \"1.4.0\", \"026f929db613aabea6208012ae9b8970d3fd5f88b3bdf26831bc536f98c42036\", [:mix], [], \"hexpm\", \"2b0ee3a340dcce1c8cf6302a763ee757d1e01c54d6e16d9069062509d68b1dc9\"},\n"
+  ]
   @core_lock_patch [
     {"1.8.17", "1.8.16"},
     {"2047c3b0a093f0e6c25b3f18970fbb8410219be739877c82433687e5d8cfbd2e",
@@ -361,6 +365,7 @@ defmodule Fablebook.Test.SweepEvidence do
   @doc false
   def verify_lock_identity!(lane, bytes, expected_sha)
       when lane in ["core", "floor"] and is_binary(bytes) and is_binary(expected_sha) do
+    bytes = if digest(bytes) == expected_sha, do: bytes, else: remove_test_tool_entries!(bytes)
     runtime_sha = digest(bytes)
 
     case {lane, expected_sha, runtime_sha == expected_sha} do
@@ -381,6 +386,20 @@ defmodule Fablebook.Test.SweepEvidence do
       _ ->
         fail!(:lock_identity, %{lane: lane, expected: expected_sha, actual: runtime_sha})
     end
+  end
+
+  defp remove_test_tool_entries!(bytes) do
+    Enum.reduce(@test_tool_lock_entries, bytes, fn entry, acc ->
+      case :binary.matches(acc, entry) do
+        [{offset, byte_count}] ->
+          prefix = binary_part(acc, 0, offset)
+          suffix = binary_part(acc, offset + byte_count, byte_size(acc) - offset - byte_count)
+          prefix <> suffix
+
+        matches ->
+          fail!(:test_dependency_identity, %{entry: entry, matches: length(matches)})
+      end
+    end)
   end
 
   defp verify_overlay!(lane, bytes, expected_sha, runtime_sha, patch, metadata) do

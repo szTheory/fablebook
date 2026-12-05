@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.10
-milestone_name: Render Seam, Rules and Generated Tests
-status: complete
-stopped_at: milestone closeout complete
-last_updated: "2026-12-04T04:07:03Z"
-last_activity: 2026-12-04
-last_activity_desc: v0.10 closeout PR #118 merged, main CI passed, and the local milestone tag was created
-state_head: d4b5487e6315f81eef614db7989d6605366d75f6
+milestone: v0.11
+milestone_name: Controls and URL State
+current_phase: 12
+status: completed
+stopped_at: PR #120 run 47457873300 found a core test-discovery warning; validated fix is local and not pushed
+last_updated: "2026-12-05T01:19:08Z"
+last_activity: 2026-12-05
+last_activity_desc: "Fixed the core ExUnit discovery warning after run 47457873300; verified fix awaits push"
+state_head: 0cb0a05b04f689c8a253a2c50086d0248e7b545d
 progress:
   total_phases: 1
   completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 4
+  completed_plans: 4
   percent: 100
-current_phase: null
 ---
 
 # Project State
@@ -45,21 +45,22 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-04), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Planning the next milestone after owner selection; none is active.
+**Current focus:** Phase 12 — Controls and URL State; all four plans executed, phase verification and delivery remain
 
 ## Current Position
 
-Phase: —
-Plan: —
-Status: v0.10 complete; no next milestone selected
-Last activity: 2026-12-04 — Delivery, archive, and closeout evidence reconciled
+Phase: 12
+Plan: Not started
+Status: All phases complete
+Last activity: 2026-12-05 — Fixed the core ExUnit discovery warning after run 47457873300; local fix pending push
+
 
 ## Active Handoff
 
-- Checkout: `/Users/jon/projects/fablebook`; canonical `main` contains closeout PR #118 at `d4b5487e6315f81eef614db7989d6605366d75f6`. This final receipt is recorded on branch `gsd/v0.10-final-closeout-receipt-20261204`. Phase 11 evidence is under [v0.10 phase history](milestones/v0.10-phases/).
+- Checkout: `~/projects/fablebook` on delivery branch `gsd/phase-12-controls-and-url-state`. PR [#120](https://github.com/szTheory/fablebook/pull/120) is at `0cb0a05b04f689c8a253a2c50086d0248e7b545d`. Exact-head run [47457873300](https://github.com/szTheory/fablebook/actions/runs/47457873300) passed the new core/floor preflight in 1–2 seconds; floor, security, and Dialyzer passed, while core's `mix ci` completed 577 tests then failed on a warning because `test/mutation_floor.exs` was not ignored by ExUnit discovery. The fix adds one exact test-ignore filter and a regression contract; it is verified in the local checkout and not yet pushed. The focused CI-shape/filter selector passed 72 tests with `prod_guard` and `release` included, and formatting, actionlint, ShellCheck, root test-only boundary, operator-host production boundary, verification status, and planning gates pass. The earlier local `.DS_Store` package mismatch remains documented; the hosted floor lane passed 585 tests. UAT has 12 automated passes and one skipped responsive check; the Owner accepted that visual residual in [INT-20261204-07](intent/sources/2026-12-04-07-accept-phase12-responsive-uat-risk.md). No viewport evidence exists and no visual pass is claimed. Next: commit and push the filter fix plus refreshed CI receipts to PR #120, then require a green exact-head CI before merging, recording delivery, and closing bounded v0.11. No Owner action is pending. Preserve the local `act` no-retry stop and all wider guard/R9/SEC-04 boundaries; do not publish a tag, release, deploy, or start another milestone. v0.10 closeout PR #118 and final receipt PR #119 remain merged.
 - Delivered prerequisite: `story-model@v0.9:10` selects the merged Phase 10 delivery. PR #116 fixed source-version matching and passed hosted CI before merge.
 - Delivered milestone: v0.10 Phase 11, **Render Seam, Rules and Generated Tests**, completed all five reviewed plans and six requirements. Verification passed 29/29 truths, Nyquist is compliant, owner UAT passed 16/16, code and security reviews are clear, and Playwright inspected both authored Scenario states inside the real Canvas iframe. The scoped audit has 6/6 requirements, 1/1 phase, 6/6 wired paths, 4/4 flows, and zero blockers; nine older acknowledgements are carried forward. PR #117 exact-head CI [47251706305](https://github.com/szTheory/fablebook/actions/runs/47251706305) passed and merged as `1b4386219d4639b983770eac4851b27afa6fa31a`; full CI on that exact main commit passed in [47253782693](https://github.com/szTheory/fablebook/actions/runs/47253782693). Archive PR #118 reviewed head `3b5f0093ffa4346bc7b92e9113701442d25e5f41` passed exact-head CI [47258759428](https://github.com/szTheory/fablebook/actions/runs/47258759428) after a targeted floor-job rerun within the existing 15-minute limit, then merged as `d4b5487e6315f81eef614db7989d6605366d75f6`; merged-main CI [47262430599](https://github.com/szTheory/fablebook/actions/runs/47262430599) passed. [Closeout](milestones/v0.10-CLOSEOUT.md) · [audit](milestones/v0.10-MILESTONE-AUDIT.md) · [delivery registry](references/PHASE-DELIVERIES.json)
-- Current position: v0.10 is fully delivered and archived. The annotated `v0.10` tag points to `d4b5487e6315f81eef614db7989d6605366d75f6` locally and was not pushed. No package release or deployment occurred, and no next milestone is selected. Next actor: the owner selects any future bounded scope after its typed prerequisites pass; no owner action is needed now.
+- Current position: v0.10 is fully delivered and archived. The annotated `v0.10` tag points to `d4b5487e6315f81eef614db7989d6605366d75f6` locally and was not pushed. No package release or deployment occurred. The owner selected and approved Controls and URL State for v0.11, activating `controls-bundle:12` after delivered `story-model:11`. Phase 12 has four reviewed and executed plans; implementation evidence for CTRL-01, CTRL-03, CTRL-06, and SEC-01 is recorded. Requirements remain Pending until hosted delivery is complete. The approved UI contract includes media in the selected Scenario Canvas; absent media does not hide the selected Scenario, Inspector, or Canvas. Responsive Canvas/media behavior remains unobserved because browser automation could not capture the page; the Owner accepted this residual risk in UAT test 13 on 2026-12-04. UAT has 12 automated passes and one accepted skipped visual check, and the phase verification report is passed with that risk stated explicitly. Continue through reviewed PR, exact-head hosted CI, merge, delivery receipt, and bounded v0.11 closeout; no human action is currently pending. Preserve the wider guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release, deployment, or next-milestone work is authorized. See [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md), [selection intent](intent/sources/2026-12-04-01-approve-controls-and-url-state.md), [phase context](phases/12-controls-and-url-state/12-CONTEXT.md), [discussion log](phases/12-controls-and-url-state/12-DISCUSSION-LOG.md), [UI contract](phases/12-controls-and-url-state/12-UI-SPEC.md), and [plan set](phases/12-controls-and-url-state/).
 - Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01 and SEC-04 Pending, and the local `act` no-retry stop. No tag publication, release or deployment is authorized.
 
 ## Performance Metrics
@@ -99,7 +100,7 @@ Last activity: 2026-12-04 — Delivery, archive, and closeout evidence reconcile
 - v0.3 owns only `asn1ct_rtt:assert_defined/1`, `code/0` and `dependencies/1` on both pinned lanes under GRC-04–06. Independently revalidate the complete EX-107 sets, exact selection/complement and lane source identities in reviewed context before planning; a mismatch stops for rescoping (INT-20261111-13).
 - Preserve the standard 100,000-token bound for other work, at most five exact source files per task, 2–3 tasks per plan, at most five plans per phase, and roughly three working days per plan. Recovery budgets ENV-03 and ENV-04 are one-time, scoped envelopes; ENV-04 is recorded in the active renewal receipt with a protected 31,000-token reserve. Count re-read source; do not truncate source/caller evidence to fit. The large `code/0` literal table uses its bounded byte-only check outside the prompt (INT-20261110-01, INT-20261111-13).
 - GRC-04–06 are complete for the bounded Phase 2 slice; the complete EX-107 row, guard aggregate, installed-wide remainder and unfinished source/caller coverage remain open. Walking Skeleton remains blocked.
-- SEC-01 remains Pending with Controls and first bundle / its first local slot; allocate the global integer when that milestone activates. Callback implementations, dynamic callers and native internals remain outside static proof.
+- SEC-01 remains Pending with Controls and URL State / v0.11 Phase 12. Callback implementations, dynamic callers and native internals remain outside static proof.
 - Preserve original source/context/effort limits, actual-library-collision stops, Macro caller-AST and explanation checkpoints. Do not resume the halted old five-slot decomposition.
 - Five older artifacts are acknowledged and unresolved. Three legacy deferrals retain immutable original bytes and statuses; the new closeout receipt owns their acknowledgement. No quality threshold, requirement or safety stop is waived.
 - Scheduled UAT/observations, clearance C1–C10 and visual acceptance retain their existing owners. Missing scheduled history remains not-run. See [CARRY-FORWARD.md](migrations/2026-11-11-milestone-reset/CARRY-FORWARD.md).
@@ -187,10 +188,10 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 ## Session Continuity
 
-**Reached:** Phase 11 verification and owner UAT passed; PR #117 opened. Hosted run 47250021544 passed core, floor, and security but failed Dialyzer. The unreachable-branch fix passed local focused tests and Dialyzer; corrected exact-head hosted CI, merge, delivery receipt, and milestone closeout remain.
-**Last session:** 2026-12-04T02:26:14Z
-**Stopped at:** Committing and pushing the verified Dialyzer correction; Codex continues.
-**Resume file:** None
+**Reached:** Plans 12-01 through 12-04 are executed and summarized. The focused control/copy tests, SEC-01 properties, Credo negative controls, mutation floors, and final code review are recorded. UAT has 12 automated passes and one responsive Inspector/Canvas/media check skipped under explicit Owner acceptance. Scoped phase verification passed with seven responsive/long-content backstops explicitly unobserved; no visual pass is claimed. The exact-head run [47457873300](https://github.com/szTheory/fablebook/actions/runs/47457873300) passed both early root checks, floor, security, and Dialyzer. Core's full suite had 577 test passes but `mix ci` failed on the mutation-runner discovery warning. The exact filter and regression contract now pass locally; the fix is in the local checkout and not yet pushed. Next: commit/push the fix and rerun exact-head CI; merge only when required checks are green, then record delivery and close bounded v0.11. No browser evidence exists; the accepted risk is in [INT-20261204-07](intent/sources/2026-12-04-07-accept-phase12-responsive-uat-risk.md). Automation-first guidance is in [INT-20261204-06](intent/sources/2026-12-04-06-automation-first-verification-reaffirmed.md) and the verification/CI policies.
+**Last session:** 2026-12-05T01:19:08Z
+**Stopped at:** CI warning fix verified locally; push pending
+**Resume file:** .planning/phases/12-controls-and-url-state/12-VERIFICATION.md
 
 Use `~/projects/fablebook` from current `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
 
@@ -241,5 +242,5 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-
-- No next milestone is selected. After this closeout, the owner chooses a bounded future scope whose typed prerequisites pass, then starts it with `$gsd-new-milestone`.
+- The responsive Canvas/media check was not observed: Playwright MCP did not return from tab listing or fresh navigation, and Chrome exited before opening a DevTools port. The Owner accepted this residual risk in UAT test 13; do not ask the Owner to repeat the check or describe it as a visual pass. Scoped phase verification passed with the risk documented. Next: push the narrowly scoped ExUnit filter fix, finish exact-head hosted CI, merge, append the actual delivery receipt, and close v0.11 against its bounded requirements. Do not start another milestone.
+- Preserve the guard aggregate open, Walking Skeleton blocked, candidate null, guard implementation unauthorized, R9 denied and unconsumed, SEC-01/SEC-04 Pending until hosted delivery is recorded, and the local `act` no-retry stop. Merge only after the reviewed PR's required exact-head hosted CI is green. No tag publication, release or deployment is authorized.

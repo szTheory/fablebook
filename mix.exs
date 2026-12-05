@@ -17,6 +17,7 @@ defmodule Fablebook.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       test_ignore_filters: [
         &String.starts_with?(&1, "test/fixtures/"),
+        &(&1 == "test/mutation_floor.exs"),
         &String.starts_with?(&1, "test/support/")
       ],
       dialyzer: [plt_local_path: "priv/plts", plt_core_path: "priv/plts", plt_add_apps: [:mix]],
@@ -48,6 +49,8 @@ defmodule Fablebook.MixProject do
       {:nimble_options, "~> 1.1"},
       {:ex_doc, "~> 0.40", only: [:dev, :test], runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:stream_data, "~> 1.4", only: :test, runtime: false},
+      {:muex, "== 0.13.1", only: :test, runtime: false},
       {:dialyxir, "~> 1.4", only: :dev, runtime: false}
     ]
   end
