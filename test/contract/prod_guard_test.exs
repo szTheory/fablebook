@@ -35,6 +35,13 @@ defmodule Fablebook.Contract.ProdGuardTest do
     refute Enum.any?(routes, &(&1 =~ ~r/fablebook/i)), inspect(routes)
     refute Enum.any?(beam_sources("prod"), &(&1 =~ "/storybook/" or &1 =~ "/design/"))
 
+    assert mix!("prod", [
+             "run",
+             "--no-start",
+             "-e",
+             ~s|false = Code.ensure_loaded?(Mix.Tasks.Fablebook.Bundle); IO.write("bundle task absent")|
+           ]) =~ "bundle task absent"
+
     clean!("prod")
 
     {out, status} =
