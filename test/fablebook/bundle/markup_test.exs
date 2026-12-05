@@ -1,7 +1,8 @@
 defmodule Fablebook.Bundle.MarkupTest do
   use ExUnit.Case, async: true
 
-  alias Fablebook.Bundle.{Markup, Redact}
+  alias Fablebook.Bundle.Markup
+  alias Fablebook.Bundle.Redact
   alias Fablebook.Error
   alias Fablebook.HTML.Tokenizer
 
