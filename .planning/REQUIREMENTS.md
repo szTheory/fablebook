@@ -19,7 +19,7 @@ The Owner selected this bounded scope in [INT-20261205-02](intent/sources/2026-1
 
 ### CI headroom
 
-- [ ] **CI-01**: `ci.yml` regains headroom under its 250-line cap without removing a gate, a lane or a job: the repeated operator-host steps in `core` and `floor` become one `bin/` script, the stale "Cast and URLState" mutation step label is corrected, and the `hosts/vanilla` compile check is added without a new job. `test/contract/ci_shape_test.exs` is not edited in the same PR as the workflow change (ADR 0021), still passes unchanged, and the exact-head required checks stay green. ([ADR 0017](../docs/adr/0017-ci-cd-layout.md), [ADR 0021](../docs/adr/0021-delivery-rules.md), [INT-20261028-02](intent/sources/2026-10-28-02-velocity-and-lessons.md))
+- [x] **CI-01**: `ci.yml` regains headroom under its 250-line cap without removing a gate, a lane or a job: the repeated operator-host steps in `core` and `floor` become one `bin/` script, the stale "Cast and URLState" mutation step label is corrected, and the `hosts/vanilla` compile check is added without a new job. `test/contract/ci_shape_test.exs` is not edited in the same PR as the workflow change (ADR 0021), still passes unchanged, and the exact-head required checks stay green. ([ADR 0017](../docs/adr/0017-ci-cd-layout.md), [ADR 0021](../docs/adr/0021-delivery-rules.md), [INT-20261028-02](intent/sources/2026-10-28-02-velocity-and-lessons.md))
 
 ## Future Requirements
 
@@ -49,7 +49,7 @@ Each selected requirement maps to exactly one roadmap phase.
 | QA-04 | Phase 14 | Complete |
 | LLM-01 | Phase 14 | Complete |
 | DOCS-01 | Phase 14 | Complete |
-| CI-01 | Phase 14 | Pending |
+| CI-01 | Phase 14 | Complete |
 
 **Coverage:** 4 requirements; 4 mapped; 0 unmapped.
 
