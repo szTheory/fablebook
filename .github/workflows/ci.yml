@@ -18,7 +18,7 @@ env:
 jobs:
   core:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       MIX_ENV: test
     steps:
@@ -41,17 +41,10 @@ jobs:
       - name: Install and audit the isolated operator host lock
         working-directory: hosts/operator
         run: env MIX_ENV=dev mix deps.get --check-locked && env MIX_ENV=dev mix hex.audit
-      - name: Check the operator host routes and Canvas
-        working-directory: hosts/operator
-        run: mix test test/{bundle,operator_host,controls_security,generic_bundle}_test.exs --warnings-as-errors
-      - name: Check the operator catalog UI and live reload
-        working-directory: hosts/operator
-        run: >-
-          env MIX_ENV=test mix test
-          test/{catalog_ui_test,catalog_reload_test,scenario_fixture_test}.exs
-          --warnings-as-errors
-      - name: Check the operator host production boundary
-        run: bin/verify_operator_host_prod
+      - name: Check the operator host
+        run: bin/verify_operator_host
+      - name: Check the vanilla host
+        run: bin/verify_vanilla_host
       - run: mix ci
 
   floor:
@@ -84,16 +77,7 @@ jobs:
         working-directory: hosts/operator
         run: env MIX_ENV=test mix deps.get --check-locked
       - name: Check the operator host against floor pins
-        working-directory: hosts/operator
-        run: mix test test/{bundle,operator_host,controls_security,generic_bundle}_test.exs --warnings-as-errors
-      - name: Check the operator catalog UI and live reload on floor pins
-        working-directory: hosts/operator
-        run: >-
-          env MIX_ENV=test mix test
-          test/{catalog_ui_test,catalog_reload_test,scenario_fixture_test}.exs
-          --warnings-as-errors
-      - name: Check the operator host production boundary
-        run: bin/verify_operator_host_prod
+        run: bin/verify_operator_host
       - run: mix compile --warnings-as-errors
       - run: mix compile --no-optional-deps --warnings-as-errors --force
       - run: mix test --warnings-as-errors --include prod_guard
@@ -184,7 +168,7 @@ jobs:
         uses: ./.github/actions/setup
         with:
           mix-env: dev
-      - name: Run the Cast and URLState mutation floors
+      - name: Run the mutation floors
         if: github.event.schedule != '17 3 * * *'
         env:
           MIX_ENV: test
