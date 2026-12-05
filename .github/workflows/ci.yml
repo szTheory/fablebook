@@ -27,6 +27,8 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
+      - name: Check root dependency policy and changes
+        run: bin/verify_root_dependency_boundary
       - uses: ./.github/actions/setup
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -44,12 +46,10 @@ jobs:
         run: mix test test/{bundle_test,operator_host_test,controls_security_test}.exs --warnings-as-errors
       - name: Check the operator catalog UI and live reload
         working-directory: hosts/operator
-        run: |
-          env MIX_ENV=test mix test \
-            test/catalog_ui_test.exs \
-            test/catalog_reload_test.exs \
-            test/scenario_fixture_test.exs \
-            --warnings-as-errors
+        run: >-
+          env MIX_ENV=test mix test
+          test/{catalog_ui_test,catalog_reload_test,scenario_fixture_test}.exs
+          --warnings-as-errors
       - name: Check the operator host production boundary
         run: bin/verify_operator_host_prod
       - run: mix ci
@@ -66,6 +66,8 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
+      - name: Check root dependency policy and changes
+        run: bin/verify_root_dependency_boundary
       - uses: ./.github/actions/setup
         with:
           lane: floor
@@ -86,12 +88,10 @@ jobs:
         run: mix test test/{bundle_test,operator_host_test,controls_security_test}.exs --warnings-as-errors
       - name: Check the operator catalog UI and live reload on floor pins
         working-directory: hosts/operator
-        run: |
-          env MIX_ENV=test mix test \
-            test/catalog_ui_test.exs \
-            test/catalog_reload_test.exs \
-            test/scenario_fixture_test.exs \
-            --warnings-as-errors
+        run: >-
+          env MIX_ENV=test mix test
+          test/{catalog_ui_test,catalog_reload_test,scenario_fixture_test}.exs
+          --warnings-as-errors
       - name: Check the operator host production boundary
         run: bin/verify_operator_host_prod
       - run: mix compile --warnings-as-errors

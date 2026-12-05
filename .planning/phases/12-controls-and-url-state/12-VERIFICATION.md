@@ -1,6 +1,6 @@
 ---
 phase: 12-controls-and-url-state
-verified: 2026-12-05T00:23:19Z
+verified: 2026-12-05T00:52:33Z
 status: passed
 score: 44/51 must-haves verified
 covered_files:
@@ -21,6 +21,7 @@ covered_files:
   - .planning/phases/12-controls-and-url-state/12-UI-REVIEW.md
   - .planning/phases/12-controls-and-url-state/12-UI-SPEC.md
   - .planning/phases/12-controls-and-url-state/12-VALIDATION.md
+  - bin/verify_root_dependency_boundary
   - docs/adr/0029-security-property-and-mutation-test-dependencies.md
   - hosts/operator/priv/static/assets/app.css
   - hosts/operator/priv/static/assets/app.js
@@ -48,7 +49,7 @@ covered_files:
   - test/fablebook/url_state_test.exs
   - test/mutation_floor.exs
   - test/support/sweep_evidence.ex
-covered_digest: "v4:sha256:86395c461675de92f51feb589e84e333b9f708225eb56ba169690f8ad262c22a"
+covered_digest: "v4:sha256:3c3d7df14f9d36d56c0771582d684ce5fbf3a3562cfb8e8746736bb4c85d8f1b"
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
@@ -60,9 +61,9 @@ human_verification:
 # Phase 12: Controls and URL State Verification Report
 
 **Phase Goal:** An author can safely edit a Scenario's declared attributes, reproduce the selected view through its URL, and copy Draft Scenario text without evaluating code, creating atoms from input, or writing files.
-**Verified:** 2026-12-05T00:23:19Z
-**Status:** human_needed — seven UI backstop truths remain unobserved; the Owner accepted this specific residual risk, and it is not a visual pass.
-**Re-verification:** No — initial goal-backward mode (the prior report had no carried-forward `gaps:`).
+**Verified:** 2026-12-05T00:52:33Z — CI boundary re-verification; product behavior evidence reused from the prior report.
+**Status:** passed with the Owner-accepted responsive residual — seven UI backstop truths remain unobserved. No visual pass is claimed.
+**Re-verification:** Yes — refreshed the CI dependency-boundary evidence after the workflow and guard changed. The official UAT acceptance gate confirms the accepted residual; product behavior evidence is reused from the prior report.
 
 ## Goal Achievement
 
@@ -76,7 +77,7 @@ The executable behavior below was checked against the committed checkout at `a7d
 | 2 | Canonical URL state restores the selected Scenario and view, refuses malformed or oversized overrides atomically, and restores prior values through browser history. | ✓ VERIFIED | `URLState` validates the fixed key/value grammar and 2 KiB encoded and decoded override boundaries; `BookLive.handle_params/3` applies valid state and retains the base Scenario on invalid overrides. The named Back/Forward LiveView test passed. UAT records the exact-limit, reload, recovery, and history selectors as passed. |
 | 3 | Copy as scenario produces deterministic Elixir Draft Scenario text from accepted typed values and compiled presets, with the TODO situation and clipboard feedback. | ✓ VERIFIED | `DraftScenario.generate/3` validates values through Cast and uses a fixed literal serializer. `BookLive` supplies accepted source; the browser hook writes it only after the user clicks and returns success/failure status. The current escaping and clipboard feedback tests passed. |
 | 4 | Hostile URL/control input cannot create atoms, evaluate source, crash the real callback path, or render XSS as markup. | ✓ VERIFIED | The control and URL paths use binary declaration lookup and fixed key parsing. Current source scan found no runtime eval/compile or input-derived atom calls in this flow. The phase UAT records connected atom-invariance/XSS tests and security properties as passing. |
-| 5 | Security guards and independent Cast/URLState mutation floors are enforced on the required CI triggers without adding Muex to ordinary pull requests. | ✓ VERIFIED | The active Credo contract and its removal negative control, mutation runner, locked test-only Muex dependency, and weekly/dispatch/release-please workflow conditions are present and wired. UAT/summary evidence records the selectors, actionlint, and both floors above 80% as passing. |
+| 5 | Security guards and independent Cast/URLState mutation floors are enforced on the required CI triggers without adding Muex to ordinary pull requests. | ✓ VERIFIED | The active Credo contract and removal negative control, mutation runner, locked test-only Muex dependency, and weekly/dispatch/release-please workflow conditions are present and wired. The root dependency boundary now permits only the exact test-only Muex/StreamData declarations and lock entries; its self-test and live delta check pass locally. The CI shape selector passed 71 tests and actionlint passed. Existing UAT/summary evidence records the security selectors and both mutation floors above 80%. Hosted exact-head CI for this workflow revision remains a delivery gate. |
 | 6 | Draft generation does not include invalid drafts or invoke the explicitly prohibited file, persistence, or external-effect APIs. | ✓ VERIFIED | Copy is disabled while invalid drafts exist; the current host test confirms accepted source excludes the bad draft. The alias-aware contract scans the serializer and LiveView against its enumerated APIs and the copy hook against its named browser APIs. This proves the listed guard only, not a general sandbox. |
 
 ### Unobserved Plan Backstops
@@ -141,6 +142,7 @@ Each named test completed in under 10 seconds. All four short test processes hav
 | Back/Forward restores exact Scenario and Canvas state | `hosts/operator`: `env MIX_ENV=test mix test test/controls_url_test.exs:35` | 1 passed, 5 excluded | ✓ PASS |
 | Serializer safely escapes interpolation, quotes, backslashes, newlines, and Unicode | repo root: `env MIX_ENV=test mix test test/fablebook/controls/draft_scenario_test.exs:76` | 1 passed, 3 excluded | ✓ PASS |
 | Clipboard result controls success/failure feedback and fallback text | `hosts/operator`: `env MIX_ENV=test mix test test/controls_copy_test.exs:11` | 1 passed, 5 excluded | ✓ PASS |
+| Root dependency policy rejects unapproved deltas while admitting only the exact Phase 12 test dependencies | repo root: `bin/verify_root_dependency_boundary` | Policy self-test and live `origin/main` delta check passed | ✓ PASS |
 | Real-boundary hostile-input, Credo, mutation-floor, and CI checks | Existing current phase UAT and security receipts; not rerun in this verification | All recorded as passing; see 12-UAT and 12-SECURITY | ✓ EXISTING EVIDENCE |
 
 ### Probe Execution
@@ -170,9 +172,9 @@ The only unresolved human-visible evidence is the responsive Inspector/Canvas/me
 
 ### Gaps Summary
 
-No implementation gaps, broken data flows, or open code-review/security findings were found. Seven responsive and long-content backstops remain unobserved; the Owner accepted that specific residual, which is recorded in UAT and INT-20261204-07. This verification keeps status `human_needed` until the documented GSD UAT acceptance gate canonicalizes that already-accepted residual. No source code was changed.
+No implementation gaps, broken data flows, or open code-review/security findings were found. Seven responsive and long-content backstops remain unobserved; the Owner accepted that specific residual, which is recorded in UAT and INT-20261204-07. The official UAT acceptance gate keeps the report status `passed` while preserving the unobserved risk in this report; no visual pass is claimed. This re-verification changed only CI boundary validation and its evidence, not Phase 12 product behavior.
 
 ---
 
-_Verified: 2026-12-05T00:23:19Z_
-_Verifier: the agent (gsd-verifier)_
+_Verified: 2026-12-05T00:52:33Z_
+_Verifier: Codex (scoped CI boundary re-verification; product evidence retained from prior verifier run)_

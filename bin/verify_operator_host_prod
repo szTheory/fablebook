@@ -41,8 +41,7 @@ trap cleanup EXIT
 
 [[ -d "$host_dir" ]] || fail "missing host project at $host_dir"
 
-git -C "$repo_root" diff --exit-code origin/main -- mix.exs mix.lock mix.floor.lock >/dev/null ||
-  fail "root library dependency declarations or locks differ from origin/main"
+"$script_dir/verify_root_dependency_boundary"
 
 id_probe='{:ok, catalog} = Fablebook.Catalog.build(OperatorHost.Book); ids = for story <- catalog.stories, scenario <- story.scenarios, do: "#{story.id}/#{scenario.id}"; IO.puts("FABLEBOOK_IDS=#{Enum.join(ids, ",")}")'
 bundle_probe='true = Code.ensure_loaded?(Mix.Tasks.Fablebook.Bundle); true = Code.ensure_loaded?(OperatorHost.Bundle); Mix.Task.load_all(); true = Mix.Task.get("fablebook.bundle") == Mix.Tasks.Fablebook.Bundle; IO.write("bundle modules loaded")'
@@ -57,7 +56,7 @@ done
 dev_ids="$(run_mix dev run -e "$id_probe" | sed -n 's/^.*FABLEBOOK_IDS=//p' | tail -n 1)"
 test_ids="$(run_mix test run -e "$id_probe" | sed -n 's/^.*FABLEBOOK_IDS=//p' | tail -n 1)"
 [[ "$dev_ids" == "$test_ids" ]] || fail "compiled Story/Scenario IDs differ between dev and test"
-[[ "$dev_ids" == "dispatcher_recovery/failed_shipment,dispatcher_recovery/bulk_reassignment" ]] ||
+[[ "$dev_ids" == "dispatcher_recovery/failed_shipment,dispatcher_recovery/bulk_reassignment,scenario_controls/primary,scenario_empty_controls/primary" ]] ||
   fail "unexpected compiled Story/Scenario IDs: $dev_ids"
 
 test_boundary='false = OperatorHost.Endpoint.config(:server); false = Code.ensure_loaded?(Bandit.PhoenixAdapter); IO.write("test boundary passed")'

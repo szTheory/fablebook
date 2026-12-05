@@ -153,6 +153,13 @@ status: complete
 - Strict Credo required small source refactors and canonical query comparison; all focused and floor checks pass after those changes.
 - The local `.DS_Store` expectation mismatch and unavailable viewport browser are recorded limitations, not changes to the selected scope or safety gates.
 
+## Hosted CI Boundary Follow-Up
+
+- Initial PR runs [47454465521](https://github.com/szTheory/fablebook/actions/runs/47454465521) and [47454876761](https://github.com/szTheory/fablebook/actions/runs/47454876761) stopped in both core and floor at the operator-host production-boundary check, before either full suite. The security job passed; Dialyzer was canceled while still building its PLT after the failure was confirmed.
+- The guard compared all root dependency and lock files byte-for-byte with `origin/main`, which contradicted this plan's approved test-only StreamData and Muex additions. It now permits only those two exact declarations and their exact lock entries; other additions, removals, or edits remain rejected.
+- A fast git-only policy check and its policy self-test now run immediately after checkout in core and floor, before toolchain setup. The existing operator-host production-boundary verification remains later in both jobs, with all full test lanes and security checks intact.
+- Local shell syntax, ShellCheck, policy self-test, actual dependency delta, `actionlint` (with the repository's existing `concurrency.queue` compatibility ignore), the 71-test CI-shape selector, and the complete operator-host production-boundary command passed after the correction. Hosted exact-head CI is still required for delivery.
+
 ## Phase-Level UI Review Follow-Up
 
 - The UI audit found that typed validation was not announced, quiet controls/statuses diverged from the neutral palette, spacing used an undeclared 12px value, generated source used 12px text, and validation copy did not match its 13px error role. The implementation now uses persistent polite live regions, Hairline quiet borders and Ink status text, declared spacing, 14px generated source, and 13px/400/1.4 validation/recovery copy.
