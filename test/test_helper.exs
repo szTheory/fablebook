@@ -1,3 +1,5 @@
+if Code.ensure_loaded?(Fablebook.Test.Memo), do: Fablebook.Test.Memo.create!()
+
 exclude = [:prod_guard, :release]
 exclude = if System.get_env("FABLEBOOK_FLOOR"), do: exclude, else: [:floor | exclude]
 

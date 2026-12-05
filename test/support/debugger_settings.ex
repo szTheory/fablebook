@@ -4,7 +4,7 @@ defmodule Fablebook.Test.DebuggerSettings do
   import ExUnit.Assertions
 
   alias Fablebook.Credo.BannedCalls
-  alias Fablebook.Test.{BeamWalker, InstalledOtp, SweepEvidence}
+  alias Fablebook.Test.{BeamWalker, InstalledOtp, Memo, SweepEvidence}
 
   @compile {:no_warn_undefined, Fablebook.Credo.BannedCalls}
 
@@ -1372,6 +1372,13 @@ defmodule Fablebook.Test.DebuggerSettings do
     ownership_fail!("current remainder receipt must be a complete list of tagged lines")
   end
 
+  defp delegation_digest do
+    [File.cwd!(), @delegation_dir, @delegation_file]
+    |> Path.join()
+    |> read_regular_file!("effective delegation")
+    |> sha256()
+  end
+
   def load_delegation! do
     root = File.cwd!()
     delegation_path = Path.join([root, @delegation_dir, @delegation_file])
@@ -1622,10 +1629,24 @@ defmodule Fablebook.Test.DebuggerSettings do
   end
 
   def assert_remainder_inventory!(graph, evidence, records) do
+    inventory_with(fingerprint(graph, evidence, records), graph, evidence, records)
+  end
+
+  defp fingerprint(graph, evidence, records) do
+    Memo.fingerprint(evidence.lane.name, graph, evidence, records, delegation_digest())
+  end
+
+  defp inventory_with(fingerprint, graph, evidence, records) do
+    Memo.fetch({:inventory, fingerprint}, fn ->
+      remainder_inventory!(fingerprint, graph, evidence, records)
+    end)
+  end
+
+  defp remainder_inventory!(fingerprint, graph, evidence, records) do
     lane = evidence.lane.name
     {delegation_records, source_rows} = validated_delegation_sources!(records, lane)
     assert_graph_lane!(graph, lane)
-    ownership = assert_ownership!(graph, evidence, records)
+    ownership = ownership_with(fingerprint, graph, evidence, records)
 
     {module_names, module_inventory} =
       remainder_modules!(graph, evidence, delegation_records, source_rows, lane)
@@ -2012,7 +2033,15 @@ defmodule Fablebook.Test.DebuggerSettings do
 
   def assert_function_dispositions!(graph, evidence, records, group)
       when group in [:callbacks, :interpreter, :monitor, :trace] do
-    inventory = assert_remainder_inventory!(graph, evidence, records)
+    fingerprint = fingerprint(graph, evidence, records)
+
+    Memo.fetch({:dispositions, group, fingerprint}, fn ->
+      function_dispositions!(fingerprint, graph, evidence, records, group)
+    end)
+  end
+
+  defp function_dispositions!(fingerprint, graph, evidence, records, group) do
+    inventory = inventory_with(fingerprint, graph, evidence, records)
     {module_names, required_branches} = disposition_group!(group)
     lane = evidence.lane.name
 
@@ -2667,6 +2696,14 @@ defmodule Fablebook.Test.DebuggerSettings do
   defp fixed_dynamic_route_status(_fact, _lane), do: nil
 
   def assert_ownership!(graph, evidence, records) do
+    ownership_with(fingerprint(graph, evidence, records), graph, evidence, records)
+  end
+
+  defp ownership_with(fingerprint, graph, evidence, records) do
+    Memo.fetch({:ownership, fingerprint}, fn -> ownership!(graph, evidence, records) end)
+  end
+
+  defp ownership!(graph, evidence, records) do
     loaded = load_delegation!()
     delegation_metadata = Map.get(records, :delegation_metadata, loaded.metadata)
     delegation_records = Map.get(records, :delegation_records, loaded.records)
@@ -3286,7 +3323,7 @@ defmodule Fablebook.Test.DebuggerSettings do
       rejected =
         try do
           {alternate_graph, alternate_records} = mutate.()
-          assert_ownership!(alternate_graph, evidence, alternate_records)
+          ownership!(alternate_graph, evidence, alternate_records)
           false
         rescue
           error in ExUnit.AssertionError ->
