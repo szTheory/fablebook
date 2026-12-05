@@ -15,6 +15,7 @@ defmodule Mix.Tasks.Fablebook.BundleTest do
   @echo "bundle_fixture_secrets/card/echo"
   @shared_alpha "bundle_fixture_shared/alpha/badge/ready"
   @shared_beta "bundle_fixture_shared/beta/badge/ready"
+  @forms "bundle_fixture_forms/order_form/filled"
 
   setup do
     previous = Mix.shell()
@@ -304,6 +305,25 @@ defmodule Mix.Tasks.Fablebook.BundleTest do
           refute String.contains?(file, secret), "#{rule} sample survived"
           refute String.contains?(file, reference(secret)), "#{rule} sample survived encoded"
         end
+      end
+    end
+  end
+
+  describe "form markup" do
+    test "a form keeps its fields while its action and token value never reach either file",
+         context do
+      run([@forms, "--out", out(context)])
+      {markdown, json} = read(out(context))
+
+      assert markdown =~
+               ~s(<form><input type="hidden" name="_csrf_token" value="[redacted:token]">) <>
+                 ~s(<details open><summary>Note</summary>) <>
+                 ~s(<textarea name="note" rows="2">Leave at door</textarea></details>) <>
+                 ~s(<time datetime="2026-12-05">5 December</time></form>)
+
+      for file <- [markdown, json] do
+        refute file =~ "qzcsrfsecret"
+        refute file =~ "qzaction"
       end
     end
   end

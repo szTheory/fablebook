@@ -312,3 +312,47 @@ defmodule Fablebook.BundleFixtures.SharedBook.Beta.Badge do
   @scenario title: "Beta ready", desc: "The beta badge in its ready state."
   def ready, do: %{attrs: %{label: "Beta"}}
 end
+
+defmodule Fablebook.BundleFixtures.OrderForm do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  def order_form(assigns) do
+    ~H"""
+    <form action="javascript:qzaction" method="post">
+      <input type="hidden" name="_csrf_token" value="qzcsrfsecret" />
+      <details open><summary>Note</summary><textarea name="note" rows="2">Leave at door</textarea></details>
+      <time datetime="2026-12-05">5 December</time>
+    </form>
+    """
+  end
+end
+
+defmodule Fablebook.BundleFixtures.FormsBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "bundle_fixture_forms",
+      title: "Bundle fixture with form markup",
+      description: "A Book whose Scenarios render form and media markup.",
+      path: "/admin/dev/fablebook",
+      otp_app: :fablebook,
+      namespace: __MODULE__,
+      story_modules: :discover
+    }
+  end
+end
+
+defmodule Fablebook.BundleFixtures.FormsBook.OrderForm do
+  @moduledoc false
+  alias Fablebook.BundleFixtures.OrderForm
+
+  use Fablebook.Story,
+    subject: &OrderForm.order_form/1,
+    tier: :primitive
+
+  @scenario title: "Order form", desc: "An order form with a hidden token."
+  def filled, do: %{attrs: %{}}
+end

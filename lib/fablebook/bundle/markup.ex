@@ -15,13 +15,13 @@ defmodule Fablebook.Bundle.Markup do
   @generic_tags ~w(
     div main article header footer section aside nav h1 h2 h3 h4 h5 h6 p span a ul ol li dl dt dd
     table thead tbody tfoot tr th td caption figure figcaption img button label input select option
-    fieldset legend small strong em b i u code pre blockquote br hr svg g path circle rect line
-    polyline polygon
+    textarea form fieldset legend details summary time small strong em b i u code pre blockquote br
+    hr svg g path circle rect line polyline polygon
   )
   @generic_attributes ~w(
     class role alt title type name value for lang dir colspan rowspan scope disabled checked
-    selected readonly required placeholder width height viewbox d fill stroke stroke-width cx cy r
-    x y x1 y1 x2 y2 points
+    selected readonly required placeholder rows cols open datetime width height viewbox d fill
+    stroke stroke-width cx cy r x y x1 y1 x2 y2 points
   )
 
   @type policy :: %{
@@ -182,6 +182,9 @@ defmodule Fablebook.Bundle.Markup do
 
   defp balanced([], [], _depth), do: :ok
   defp balanced([], _stack, _depth), do: unsupported(:unbalanced)
+
+  defp balanced([{:open, _name, _attrs, _self_closing?} | _rest], ["textarea" | _stack], _depth),
+    do: unsupported(:textarea_markup)
 
   defp balanced([{:open, name, _attrs, self_closing?} | rest], stack, depth) do
     cond do
