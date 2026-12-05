@@ -93,6 +93,19 @@ defmodule Fablebook.Bundle.Entities do
     {"thinsp", "\u2009"}
   ]
   @names Enum.map(@named, &elem(&1, 0))
+  @legacy ~w(
+    AElig AMP Aacute Acirc Agrave Aring Atilde Auml COPY Ccedil
+    ETH Eacute Ecirc Egrave Euml GT Iacute Icirc Igrave Iuml
+    LT Ntilde Oacute Ocirc Ograve Oslash Otilde Ouml QUOT REG
+    THORN Uacute Ucirc Ugrave Uuml Yacute aacute acirc acute aelig
+    agrave amp aring atilde auml brvbar ccedil cedil cent copy
+    curren deg divide eacute ecirc egrave eth euml frac12 frac14
+    frac34 gt iacute icirc iexcl igrave iquest iuml laquo lt
+    macr micro middot nbsp not ntilde oacute ocirc ograve ordf
+    ordm oslash otilde ouml para plusmn pound quot raquo reg
+    sect shy sup1 sup2 sup3 szlig thorn times uacute ucirc
+    ugrave uml uuml yacute yen yuml
+  )
   @max_digits 8
 
   @spec decode(binary()) :: binary()
@@ -100,15 +113,37 @@ defmodule Fablebook.Bundle.Entities do
 
   @spec unknown_reference?(binary()) :: boolean()
   def unknown_reference?(input) when is_binary(input) do
-    named? =
-      ~r/&([A-Za-z][A-Za-z0-9]*);/
-      |> Regex.scan(input, capture: :all_but_first)
-      |> Enum.any?(fn [name] -> name not in @names end)
+    named_unknown?(input) or numeric_unknown?(input) or bare_legacy?(input)
+  end
 
-    named? or
-      ~r/&(#(?:[xX][0-9A-Fa-f]+|[0-9]+))/
-      |> Regex.scan(input, capture: :all_but_first)
-      |> Enum.any?(fn [reference] -> reference(reference) == :error end)
+  defp named_unknown?(input) do
+    ~r/&([A-Za-z][A-Za-z0-9]*);/
+    |> Regex.scan(input, capture: :all_but_first)
+    |> Enum.any?(fn [name] -> name not in @names end)
+  end
+
+  defp numeric_unknown?(input) do
+    ~r/&(#(?:[xX][0-9A-Fa-f]+|[0-9]+))/
+    |> Regex.scan(input, capture: :all_but_first)
+    |> Enum.any?(fn [reference] ->
+      case reference(reference) do
+        {:ok, <<codepoint::utf8>>, _rest} -> codepoint in 0x80..0x9F
+        _ -> true
+      end
+    end)
+  end
+
+  defp bare_legacy?(input) do
+    input
+    |> :binary.matches("&")
+    |> Enum.any?(fn {start, 1} ->
+      rest = binary_part(input, start + 1, byte_size(input) - start - 1)
+
+      Enum.any?(
+        @legacy,
+        &(String.starts_with?(rest, &1) and not String.starts_with?(rest, &1 <> ";"))
+      )
+    end)
   end
 
   @spec escape(binary(), :text | :attr) :: binary()

@@ -782,6 +782,12 @@ defmodule Fablebook.Bundle.RedactTest do
       end
     end
 
+    test "refuses references a browser decodes that the decoder does not" do
+      for bytes <- ["<p>password&quot=hunter2hunter2</p>", "<p>price&#128;12345</p>"] do
+        assert {:error, :entity} = Redact.verify_artifact(ctx(), "BUNDLE.md", bytes)
+      end
+    end
+
     test "refuses a numeric reference it cannot decode" do
       assert {:error, :entity} = Redact.verify_artifact(ctx(), "BUNDLE.md", "x&#12345678901;y")
     end

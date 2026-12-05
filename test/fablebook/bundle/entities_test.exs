@@ -68,12 +68,34 @@ defmodule Fablebook.Bundle.EntitiesTest do
     refute Entities.unknown_reference?("&#abc; &#x; &amp;#58;")
   end
 
+  test "a legacy reference without a semicolon is reported, as a browser decodes it" do
+    for input <- [
+          "ab&quotcd",
+          "password&quot=x",
+          "a&QUOT b",
+          "&amp",
+          "x&notit",
+          "&copy 2026",
+          "&parameter"
+        ] do
+      assert Entities.unknown_reference?(input), input
+    end
+
+    refute Entities.unknown_reference?("&quot; &amp; &copy; &lt;")
+  end
+
+  test "a numeric reference in the Windows-1252 range is reported" do
+    assert Entities.unknown_reference?("price&#128;1")
+    assert Entities.unknown_reference?("&#x9F;")
+    refute Entities.unknown_reference?("&#127; &#160;")
+  end
+
   test "an unknown named reference is reported and a known one is not" do
     assert Entities.unknown_reference?("pass&unknownref;word")
     assert Entities.unknown_reference?("&amp; &zz9;")
     refute Entities.unknown_reference?("a &amp; b &mdash; &#47; &#x2F;")
     refute Entities.unknown_reference?("AT&amp;T; & ;&;")
-    refute Entities.unknown_reference?("&9abc; &amp")
+    refute Entities.unknown_reference?("&9abc; R&D AT&T &amp; &amp;")
   end
 
   test "decoding is a single pass" do
