@@ -6,7 +6,7 @@
     {
       "number": "13",
       "name": "Library Scenario Bundle",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
@@ -14,5 +14,5 @@
     "label": "Advance to the next step",
     "reason": "Phase 1 of 1 · 0% · executing"
   },
-  "updated_at": "2026-12-05T05:33:19.253Z"
+  "updated_at": "2026-12-05T05:42:36.925Z"
 }
