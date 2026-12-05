@@ -5,16 +5,16 @@ milestone_name: Library Scenario Bundle
 current_phase: 13
 current_phase_name: Library Scenario Bundle
 status: executing
-stopped_at: Completed 13-02-PLAN.md
-last_updated: "2026-12-05T06:09:45.854Z"
+stopped_at: Completed 13-03-PLAN.md
+last_updated: "2026-12-05T06:27:44.549Z"
 last_activity: 2026-12-05
 last_activity_desc: Phase 13 execution started
-state_head: 1491f33c7f6291abaf4e13ad5d736cdb8f02e7b1
+state_head: 13a6872790cbac0e52f3fac418101f67fcde7334
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -53,7 +53,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 ## Current Position
 
 Phase: 13 (Library Scenario Bundle) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-12-05 — Phase 13 execution started
 
@@ -96,6 +96,7 @@ Last activity: 2026-12-05 — Phase 13 execution started
 | Phase 11 P04 | 28min | 2 tasks | 5 files |
 | Phase 13 P01 | 40 min | 3 tasks | 10 files |
 | Phase 13 P02 | 55 min | 3 tasks | 7 files |
+| Phase 13 P03 | 80min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -195,8 +196,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-05T06:09:45.835Z
-**Stopped at:** Completed 13-02-PLAN.md
+**Last session:** 2026-12-05T06:27:44.526Z
+**Stopped at:** Completed 13-03-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -236,6 +237,7 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 11]: Concurrent Manifest projections use independent destinations; shared-destination writers are outside the command guarantee and differing partial pairs fail drift checks.
 - [Phase 13]: ADR 0030: root test-only lazy_html oracle supersedes ADR 0028 root-lock clause; no redact/1 callback; selector is at least three segments
 - [Phase 13]: 13-02: Tokenizer.tokenize/2 takes an optional max_tokens limit because the 65_536 token cap is unreachable inside the 131_072-byte cap
+- [Phase 13]: 13-03: redaction rules run token before secret and settle to a fixed point; value rules skip exact markers
 
 ### Blockers
 
