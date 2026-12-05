@@ -17,6 +17,7 @@ defmodule Fablebook.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       test_ignore_filters: [
         &String.starts_with?(&1, "test/fixtures/"),
+        &(&1 == "test/mutation_floor.exs"),
         &String.starts_with?(&1, "test/support/")
       ],
       dialyzer: [plt_local_path: "priv/plts", plt_core_path: "priv/plts", plt_add_apps: [:mix]],

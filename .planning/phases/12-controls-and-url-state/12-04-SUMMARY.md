@@ -33,6 +33,7 @@ key-files:
   created:
     - test/fablebook/controls/security_boundary_test.exs
     - test/contract/controls_security_test.exs
+    - test/contract/mutation_floor_discovery_test.exs
     - hosts/operator/test/controls_security_test.exs
     - test/mutation_floor.exs
     - docs/adr/0029-security-property-and-mutation-test-dependencies.md
@@ -42,6 +43,7 @@ key-files:
     - lib/fablebook/controls/draft_scenario.ex
     - lib/fablebook/url_state.ex
     - .github/workflows/ci.yml
+    - mix.exs
     - test/support/sweep_evidence.ex
     - hosts/operator/priv/static/assets/app.css
     - hosts/operator/test/operator_host_test.exs
@@ -156,9 +158,10 @@ status: complete
 ## Hosted CI Boundary Follow-Up
 
 - Initial PR runs [47454465521](https://github.com/szTheory/fablebook/actions/runs/47454465521) and [47454876761](https://github.com/szTheory/fablebook/actions/runs/47454876761) stopped in both core and floor at the operator-host production-boundary check, before either full suite. The security job passed; Dialyzer was canceled while still building its PLT after the failure was confirmed.
-- The guard compared all root dependency and lock files byte-for-byte with `origin/main`, which contradicted this plan's approved test-only StreamData and Muex additions. It now permits only those two exact declarations and their exact lock entries; other additions, removals, or edits remain rejected.
+- The guard compared all root dependency and lock files byte-for-byte with `origin/main`, which contradicted this plan's approved test-only StreamData and Muex additions. It now permits only those two exact declarations and lock entries, plus the exact test-only ignore filter described below; other additions, removals, or edits remain rejected.
+- Exact-head run [47457873300](https://github.com/szTheory/fablebook/actions/runs/47457873300) confirmed both early guards pass in about 1–2 seconds. Floor passed its full suite, security and Dialyzer passed, and core completed 577 tests before `mix ci` treated the unclassified executable `test/mutation_floor.exs` as a warning under `--warnings-as-errors`. The test script is intentionally run separately on weekly/dispatch/release-please triggers, so it is now explicitly ignored by ordinary ExUnit discovery and covered by a focused regression contract. The root boundary accepts only that exact test filter addition in addition to the two test-only dependencies and their exact lock entries.
 - A fast git-only policy check and its policy self-test now run immediately after checkout in core and floor, before toolchain setup. The existing operator-host production-boundary verification remains later in both jobs, with all full test lanes and security checks intact.
-- Local shell syntax, ShellCheck, policy self-test, actual dependency delta, `actionlint` (with the repository's existing `concurrency.queue` compatibility ignore), the 71-test CI-shape selector, and the complete operator-host production-boundary command passed after the correction. Hosted exact-head CI is still required for delivery.
+- Local shell syntax, ShellCheck, policy self-test, actual dependency delta, `actionlint` (with the repository's existing `concurrency.queue` compatibility ignore), the 72-test CI-shape/filter selector, and the complete operator-host production-boundary command passed after the correction. Hosted exact-head CI is still required for delivery.
 
 ## Phase-Level UI Review Follow-Up
 

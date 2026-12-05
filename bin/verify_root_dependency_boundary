@@ -9,7 +9,7 @@ fail() {
 script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
 repo_root="$(cd -- "$script_dir/.." && pwd -P)"
 
-allowed_test_dependency_change() {
+allowed_test_only_change() {
   local file="$1"
   local change="$2"
 
@@ -17,6 +17,9 @@ allowed_test_dependency_change() {
     mix.exs)
       case "$change" in
         '+      {:stream_data, "~> 1.4", only: :test, runtime: false},'|'+      {:muex, "== 0.13.1", only: :test, runtime: false},')
+          return 0
+          ;;
+        '+        &(&1 == "test/mutation_floor.exs"),')
           return 0
           ;;
       esac
@@ -42,22 +45,24 @@ self_test() {
   for allowed in \
     'mix.exs|+      {:stream_data, "~> 1.4", only: :test, runtime: false},' \
     'mix.exs|+      {:muex, "== 0.13.1", only: :test, runtime: false},' \
+    'mix.exs|+        &(&1 == "test/mutation_floor.exs"),' \
     'mix.lock|+  "muex": {:hex, :muex, "0.13.1", "41817312cb3caabae7cec0f05a471d3bb45f1f2ffba71169098bdcccc3c8dd03", [:mix], [{:jason, "~> 1.4", [hex: :jason, repo: "hexpm", optional: false]}], "hexpm", "5b6ad41226cf51c667f4dc3350aff0ad391941ed793377c93d7826fe465ba93b"},' \
     'mix.floor.lock|+  "stream_data": {:hex, :stream_data, "1.4.0", "026f929db613aabea6208012ae9b8970d3fd5f88b3bdf26831bc536f98c42036", [:mix], [], "hexpm", "2b0ee3a340dcce1c8cf6302a763ee757d1e01c54d6e16d9069062509d68b1dc9"},'; do
-    if ! allowed_test_dependency_change "${allowed%%|*}" "${allowed#*|}"; then
-      fail "policy self-test rejected an approved test-only dependency entry"
+    if ! allowed_test_only_change "${allowed%%|*}" "${allowed#*|}"; then
+      fail "policy self-test rejected an approved test-only entry"
     fi
   done
 
   for rejected in \
     'mix.exs|+      {:stream_data, "~> 1.4", only: :test, runtime: true},' \
     'mix.exs|+      {:plug, "~> 1.14", only: :prod},' \
+    'mix.exs|+        &(&1 == "test/mutation_floor_test.exs"),' \
     'mix.lock|+  "muex": {:hex, :muex, "0.13.2", locked-data' \
     'mix.lock|+  "muex": {:hex, :muex, "0.13.1", "wrong-checksum"},' \
     'mix.floor.lock|+  "stream_data": {:hex, :stream_data, "1.4.0", "wrong-checksum"},' \
     'mix.floor.lock|-  "plug": {:hex, :plug, "1.20.3", locked-data'; do
-    if allowed_test_dependency_change "${rejected%%|*}" "${rejected#*|}"; then
-      fail "policy self-test allowed an unapproved dependency change"
+    if allowed_test_only_change "${rejected%%|*}" "${rejected#*|}"; then
+      fail "policy self-test allowed an unapproved test-only change"
     fi
   done
 
@@ -78,7 +83,7 @@ check_dependency_delta() {
       case "$line" in
         ""|diff\ --git*|index\ *|---\ *|+++\ *|@@*) continue ;;
         +*)
-          allowed_test_dependency_change "$file" "$line" ||
+          allowed_test_only_change "$file" "$line" ||
             fail "unexpected root dependency addition in $file"
           ;;
         -*)
@@ -88,7 +93,7 @@ check_dependency_delta() {
     done <<< "$diff_output"
   done
 
-  printf 'root production dependency boundary passed (only approved test-only additions may differ)\n'
+  printf 'root test-only boundary passed (only approved test-only additions may differ)\n'
 }
 
 case "${1:-}" in
