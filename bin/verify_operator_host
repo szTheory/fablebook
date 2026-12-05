@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+
+cd -- "$script_dir/../hosts/operator"
+env MIX_ENV=test mix test test/{bundle,operator_host,controls_security,generic_bundle}_test.exs --warnings-as-errors
+env MIX_ENV=test mix test test/{catalog_ui_test,catalog_reload_test,scenario_fixture_test}.exs --warnings-as-errors
+
+exec "$script_dir/verify_operator_host_prod"

@@ -54,9 +54,10 @@ None in behavior. Task 2 tests were written together with the README rather than
 
 ## Pending delivery (orchestrator)
 
-- PR A number: to be recorded by the orchestrator at delivery
-- Merge commit: to be recorded by the orchestrator at delivery
-- Pre-merge nightly dispatch receipt (run URL, head SHA, nightly and smoke durations): to be recorded by the orchestrator at delivery
+- PR A number: #133, squash-merged pinned to head 53f6185
+- Merge commit: 7549ae9
+- Pre-merge nightly dispatch receipt: run 47557318178 on head 53f6185 (https://github.com/szTheory/fablebook/actions/runs/47557318178), conclusion success. nightly 1258 s (mutation floors 1105 s, `bin/smoke_consumer --path .` 77 s), core 790 s, floor 651 s, ci-gate success. Under the 25-minute threshold, so no separate nightly-timeout PR. PR checks on the same head (run 47557316300): core 10m25s, floor 11m23s, ci-gate pass.
+- First dispatch on head 758cc8d (run 47552264790) failed the nightly in 59 s: the Muex mutant copy has no `.git`, so `test/test_helper.exs` raised under `CI=1`. Fixed in 53f6185 by clearing `CI` for the Muex subprocess in `test/mutation_floor.exs`. A second latent flake (tokenizer 100% floor, timed-out `close_position` mutant) was fixed by a 2 s ExUnit module timeout in `test/fablebook/html/tokenizer_test.exs`. No floor, threshold or scoring rule changed. That failed dispatch also updated quality-regression issue #89; it was not touched or closed.
 
 PR A's green required checks do not exercise the bundle or prod-route smoke (nightly-only until a later phase, OPEN-QUESTIONS Q42), and the dev and test compile of `hosts/vanilla` joins `core` only with PR B.
 

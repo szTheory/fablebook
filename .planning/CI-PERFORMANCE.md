@@ -502,3 +502,9 @@ Exact-head hosted runs for the four Phase 13 PRs, all green with `ci-gate` passi
 
 The critical path is the floor lane, 10m52s to 12m47s, and core is within about a minute of it; both run the full root suite plus the operator host tests. The Phase 12 Dialyzer rise (2m40s) reappeared only on #123, which added the `lazy_html` dependency to the PLT; the later runs are about 32s, so the cost is a one-time PLT rebuild, not a steady regression. No change is safe to make from this data: the runs are comparable, the lanes are not duplicated, and no job is serialised behind another without need. The hosted mutation lane is weekly and not on this path. Locally the mutation floor script takes about 15 minutes and is sensitive to concurrent load (one Tokenizer mutant timed out while Dialyzer ran at the same time and passed alone), so run it by itself.
 
+
+## Hosted Phase 14 PR A and the PR B headroom change — 2026-12-05
+
+PR A (`hosts/vanilla`, consumer smoke, install docs; #133) measured `core` 10m25s and `floor` 11m23s on the pull request checks. The pre-merge dispatch on the PR A head measured `core` 790 s, `floor` 651 s and `nightly` 1258 s, under the 25-minute threshold, so the `nightly` timeout literal stays at 30.
+
+PR B moves the repeated operator-host steps of `core` and `floor` into `bin/verify_operator_host` (same files, flags and order), adds `bin/verify_vanilla_host` to `core` only, raises the `core` `timeout-minutes` from 15 to 20 for the second host compile, and relabels the nightly step `Run the mutation floors`. `ci.yml` goes from 246 to 230 lines. No lane, gate or compile is dropped. The efficiency fan-out conclusion is in `.planning/research/2026-12-05-ci-efficiency-fanout.md`; PR B is only its prerequisite step. The first exact-head `core` time is recorded in the 14-04 SUMMARY and revisited after the nightly receipt. The local `act` no-retry stop is unchanged and was not retried.
