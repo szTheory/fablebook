@@ -12,11 +12,11 @@ The `CIPATH` prefix is new: `CI-01` and `CI-02` already name the v0.13 headroom 
 
 ### Measurement
 
-- [ ] **CIPATH-01**: Before any pipeline change, `.planning/CI-PERFORMANCE.md` records a baseline of at least five exact-head hosted `core` and `floor` durations on `main`-equivalent code, including the 14m55s floor sample from PR #136, with run links and the spread. The record states whether the 15-minute floor timeout has enough headroom and why. A step that was not measured is reported `not-run`, never estimated as measured. ([ADR 0017](../docs/adr/0017-ci-cd-layout.md), [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md))
+- [x] **CIPATH-01**: Before any pipeline change, `.planning/CI-PERFORMANCE.md` records a baseline of at least five exact-head hosted `core` and `floor` durations on `main`-equivalent code, including the 14m55s floor sample from PR #136, with run links and the spread. The record states whether the 15-minute floor timeout has enough headroom and why. A step that was not measured is reported `not-run`, never estimated as measured. ([ADR 0017](../docs/adr/0017-ci-cd-layout.md), [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md))
 
 ### Suite speed
 
-- [ ] **CIPATH-02**: The repeated pure derivations in the tier-sweep tests (the ownership and remainder inventory built from the same graph at about 20 `assert_function_dispositions!/4` call sites) are computed once per equivalent input in `test/support`. The cache key covers the real inputs (lane, graph identity, records, receipt lines); negative controls (omitted roots, wrong lane, altered graph) bypass it and still fail as before. No test is deleted, skipped, excluded or weakened, the full suite passes on both lanes, and the measured reduction is recorded. The change is test-only (ADR 0021). ([ADR 0021](../docs/adr/0021-delivery-rules.md), [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md))
+- [x] **CIPATH-02**: The repeated pure derivations in the tier-sweep tests (the ownership and remainder inventory built from the same graph at about 20 `assert_function_dispositions!/4` call sites) are computed once per equivalent input in `test/support`. The cache key covers the real inputs (lane, graph identity, records, receipt lines); negative controls (omitted roots, wrong lane, altered graph) bypass it and still fail as before. No test is deleted, skipped, excluded or weakened, the full suite passes on both lanes, and the measured reduction is recorded. The change is test-only (ADR 0021). ([ADR 0021](../docs/adr/0021-delivery-rules.md), [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md))
 - [ ] **CIPATH-03**: `TierSweepTest` is split into three or four modules that each keep `async: false` semantics for their shared `.planning` writes, with the same set of 73 tests and assertions, verified by a before and after test-name and count comparison. The `core_mix_ci` pin in `test/contract/ci_shape_test.exs` accepts the partition-ready form of the core command and still rejects wrong forms, with in-memory negative controls. The change touches `test/**` only and ships separately from any `.github/**` change (ADR 0021). ([ADR 0021](../docs/adr/0021-delivery-rules.md), [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md))
 
 ### Pipeline
@@ -48,8 +48,8 @@ Each selected requirement maps to exactly one roadmap phase.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CIPATH-01 | Phase 15 | Pending |
-| CIPATH-02 | Phase 15 | Pending |
+| CIPATH-01 | Phase 15 | Complete |
+| CIPATH-02 | Phase 15 | Complete |
 | CIPATH-03 | Phase 16 | Pending |
 | CIPATH-04 | Phase 17 | Pending |
 | CIPATH-05 | Phase 17 | Pending |

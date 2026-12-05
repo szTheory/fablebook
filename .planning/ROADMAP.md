@@ -31,7 +31,7 @@ Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton 
 
 ## Phases
 
-- [ ] **Phase 15: Baseline and tier-sweep memoization** - The slowest lane's headroom is measured, and the tier-sweep tests stop recomputing the same derivations, with every negative control still failing.
+- [x] **Phase 15: Baseline and tier-sweep memoization** - The slowest lane's headroom is measured, and the tier-sweep tests stop recomputing the same derivations, with every negative control still failing. (completed 2026-12-05)
 - [ ] **Phase 16: Split TierSweepTest** - The 20,202-line module becomes three or four modules with the same 73 tests, and the CI shape pin accepts the partition-ready core command.
 - [ ] **Phase 17: Partition matrix and measured result** - Both lanes run as a pinned `--partitions` matrix with every gate intact, and the before and after critical path is recorded honestly.
 
@@ -50,12 +50,12 @@ Activated as `ci-critical-path:15` by INT-20261205-05.
   3. The full suite passes on both lanes with no test deleted, skipped or excluded, and the measured local and hosted reduction is recorded.
   4. The merged PR changes `test/**` and planning files only, and its exact-head required checks are green.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans complete
 
 Plans:
 - [x] 15-01-PLAN.md — Memo cache primitive over a named ETS table and its focused soundness test (hit, misses, raise-not-cached, fail-open)
 - [x] 15-02-PLAN.md — Memoize the remainder inventory, dispositions and ownership derivations; unedited controls and both lanes pass; local before and after ratios
-- [ ] 15-03-PLAN.md — Record the CIPATH-01 baseline and floor-headroom verdict, deliver the test-and-planning-only PR on an exact green head, then the receipt and first hosted after sample
+- [x] 15-03-PLAN.md — Record the CIPATH-01 baseline and floor-headroom verdict, deliver the test-and-planning-only PR on an exact green head, then the receipt and first hosted after sample
 
 ### Phase 16: Split TierSweepTest
 
@@ -106,7 +106,7 @@ Activated as `ci-critical-path:17` by INT-20261205-05.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 15. Baseline and tier-sweep memoization | 2/3 | In Progress | - |
+| 15. Baseline and tier-sweep memoization | 3/3 | Complete    | 2026-12-05 |
 | 16. Split TierSweepTest | 0/0 | Not started | - |
 | 17. Partition matrix and measured result | 0/0 | Not started | - |
 

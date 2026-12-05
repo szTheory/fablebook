@@ -432,7 +432,7 @@
       "milestone_name": "CI Critical Path",
       "phase": 15,
       "name": "Baseline and tier-sweep memoization",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "fresh-host:14"
       ]
@@ -442,7 +442,7 @@
       "milestone_name": "CI Critical Path",
       "phase": 16,
       "name": "Split TierSweepTest",
-      "status": "future-pending",
+      "status": "active",
       "depends_on": [
         "ci-critical-path:15"
       ]
