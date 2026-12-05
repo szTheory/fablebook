@@ -6,13 +6,13 @@
     {
       "number": "14",
       "name": "Fresh-Host Consumer Proof",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 1 of 1 · 0% · executing"
   },
-  "updated_at": "2026-12-05T15:44:30.268Z"
+  "updated_at": "2026-12-05T18:11:07.549Z"
 }

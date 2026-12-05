@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+  printf 'vanilla host verification: %s\n' "$*" >&2
+  exit 1
+}
+
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+repo_root="$(cd -- "$script_dir/.." && pwd -P)"
+host_dir="$repo_root/hosts/vanilla"
+
+run_mix() {
+  local mix_env="$1"
+  shift
+  (
+    cd -- "$host_dir"
+    env -u MIX_EXS -u MIX_LOCKFILE -u MIX_DEPS_PATH -u MIX_BUILD_PATH -u FABLEBOOK_FLOOR \
+      MIX_ENV="$mix_env" mix "$@"
+  )
+}
+
+[[ -d "$host_dir" ]] || fail "missing host project at $host_dir"
+
+run_mix dev deps.get --check-locked
+run_mix dev hex.audit
+
+for mix_env in dev test; do
+  run_mix "$mix_env" compile --warnings-as-errors
+done
+
+printf 'vanilla host verification passed\n'

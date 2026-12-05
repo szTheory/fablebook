@@ -2,6 +2,8 @@ defmodule Fablebook.HTML.TokenizerTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  @moduletag timeout: 2_000
+
   alias Fablebook.HTML.Tokenizer
   alias Fablebook.Test.HTMLGenerators
 

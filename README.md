@@ -1,10 +1,12 @@
 # Fablebook
 
-Fablebook is a Storybook-style workbench for Phoenix LiveView. This release reserves the name on Hex; the workbench itself is unreleased. Installing it today gives you one dev-only route that confirms the mount works.
+Fablebook is a Storybook-style UI catalog for Phoenix LiveView. This release reserves the name on Hex; the UI catalog itself is unreleased. The Hex release gives you one dev-only route that confirms the mount works. The hand-wired path below, from a checkout of this repository, authors Books and Stories and bundles a Scenario. The Book contract is pre-release and may change.
 
 ## Mounting
 
 Mount Fablebook inside the `dev_routes` block that `phx.new` generates in your router:
+
+`hosts/vanilla/lib/vanilla_web/router.ex` shows this mount in a generated host app. The host is not format-checked, so its `fablebook` line is unparenthesised; do not reformat it with parentheses, or the drift test stops matching.
 
 ```elixir
 if Application.compile_env(:my_app, :dev_routes) do
@@ -17,6 +19,99 @@ if Application.compile_env(:my_app, :dev_routes) do
   end
 end
 ```
+
+## Install and authoring
+
+1. Add the dependency to your host app. Point `path:` at your checkout of this repository until a release carries the UI catalog.
+
+`hosts/vanilla/mix.exs` lists it in `deps`.
+
+```elixir
+defp deps do
+  [
+    {:fablebook, path: "../.."},
+  ]
+end
+```
+
+2. Compile Stories only in dev and test. The `:fablebook` compiler validates Story subjects at compile time, and production builds exclude both `storybook/` and the compiler. Keep the `:phoenix_live_view` compiler that `phx.new` generates in the list.
+
+`hosts/vanilla/mix.exs` wires the compiler into `project`.
+
+```elixir
+def project do
+  [
+    compilers: compilers(Mix.env()),
+  ]
+end
+```
+
+`hosts/vanilla/mix.exs` selects paths and compilers per environment.
+
+```elixir
+defp elixirc_paths(:test), do: ["lib", "storybook", "test/support"]
+defp elixirc_paths(:dev), do: ["lib", "storybook"]
+defp elixirc_paths(_), do: ["lib"]
+defp compilers(env) when env in [:dev, :test],
+  do: [:phoenix_live_view] ++ Mix.compilers() ++ [:fablebook]
+defp compilers(_), do: [:phoenix_live_view] ++ Mix.compilers()
+```
+
+3. Declare a Book. A module whose `__fablebook_book__/0` returns this map is the only Book contract today. There is no Book macro, and the contract is pre-release and may change.
+
+`hosts/vanilla/storybook/book.ex` is the whole Book.
+
+```elixir
+defmodule MyAppWeb.Storybook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "my_app",
+      title: "Generated components",
+      description: "The components that phx.new generates, as Scenarios.",
+      path: "/dev/fablebook",
+      otp_app: :my_app,
+      namespace: __MODULE__,
+      story_modules: :discover
+    }
+  end
+end
+```
+
+4. Author a Story with Scenarios. `use Fablebook.Story` takes the Subject (`subject:`) and a tier. Each `@scenario` attribute plus a zero-arity function is one Scenario, and the function returns its attrs and slots.
+
+`hosts/vanilla/storybook/header.ex` is a complete Story.
+
+```elixir
+defmodule MyAppWeb.Storybook.Header do
+  @moduledoc false
+
+  use Fablebook.Story, subject: &MyAppWeb.CoreComponents.header/1, tier: :primitive
+
+  @scenario title: "Title only", desc: "A header with a title."
+  def title_only, do: %{slots: %{inner_block: "Listing posts"}}
+
+  @scenario title: "With subtitle", desc: "A header with a title and a subtitle."
+  def with_subtitle do
+    %{slots: %{inner_block: "Listing posts", subtitle: [%{content: "Everything you wrote"}]}}
+  end
+end
+```
+
+5. Bundle a Scenario:
+
+```sh
+mix fablebook.bundle my_app/header/with_subtitle
+```
+
+The selector is `<book>/<story>/<scenario>`. The default destination is `_build/fablebook/bundles/<book>/<story>/<scenario>`, holding `BUNDLE.md` and `bundle.json`. The bundle is labelled `no-browser`: it is rendered without a browser, and checks that need a browser are reported `not-run`.
+
+### Limits
+
+- Only plain function components bundle. A component that calls `assign` or `assign_new` (the generated `button` is one) fails with `:render_failed`, while the generated `header` and `icon` bundle.
+- Rendering a mounted page is `not-run` in CI: `dev_routes` is off in the test environment and there is no browser lane.
+- The committed example is `hosts/vanilla` in the repository. It is not part of the Hex package.
 
 ## Troubleshooting
 
