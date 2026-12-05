@@ -16,7 +16,7 @@ The Owner selected this bounded scope in [INT-20261204-09](intent/sources/2026-1
 
 ### Redaction and containment
 
-- [ ] **SEC-04**: Bundle redaction strips paths, env values, hosts, secret-shaped strings and session/CSRF tokens from the whole bundle (text nodes, attributes, citations, Contract text and error details), and a `redact:` hook adds custom redaction. `--out` outside the project root, symlink escapes and existing destinations are refused with `:path_rejected` and no partial output. Property tests embed synthetic secrets at random positions, and mutation-proven tests fail when a redaction rule or containment check is removed. ([ADR 0010](../docs/adr/0010-llm-context-bundle.md), [ADR 0004](../docs/adr/0004-no-eval-no-new-atoms.md))
+- [ ] **SEC-04**: Bundle redaction strips paths, env values, hosts, secret-shaped strings and session/CSRF tokens from the whole bundle (text nodes, attributes, citations, Contract text and error details), and a `redact:` hook adds custom redaction. `--out` outside the project root, symlink escapes and non-identical existing destinations are refused with `:path_rejected` and no partial output (an identical existing destination is a successful no-op, which byte-identical reruns require). Property tests embed synthetic secrets at random positions, and mutation-proven tests fail when a redaction rule or containment check is removed. ([ADR 0010](../docs/adr/0010-llm-context-bundle.md), [ADR 0004](../docs/adr/0004-no-eval-no-new-atoms.md))
 
 ## Future Requirements
 

@@ -46,7 +46,7 @@ Legacy Phase 6 (Thin bundle slice), activated as `controls-bundle:13` for v0.12 
   2. Two runs on unchanged input produce byte-identical files, and two committed goldens reproduce: the existing operator "A failed shipment" golden, whose v0.8 fields are unchanged, and a second Scenario golden (`bulk_reassignment`).
   3. The bundle labels itself "no-browser" and reports browser-only evidence as `not-run`. Rendered markup is parsed by the vendored `Fablebook.HTML.Tokenizer`, which agrees with the test-only `lazy_html` oracle across generated markup, including `>` inside attribute values. Q20 is answered and ADR 0018's vendored list is amended, with no new package in the prod closure.
   4. Synthetic paths, env values, hosts, secret-shaped strings and session/CSRF tokens embedded at random positions in text nodes, attributes, citations, Contract text and error details never appear in either output file. A `redact:` hook adds custom redaction, and mutation-proven tests fail when any redaction rule is removed.
-  5. An `--out` outside the project root, a symlink escape or an existing destination is refused with `:path_rejected` and leaves no partial output; mutation-proven tests fail when a containment check is removed; the command and its Books are absent from a production build.
+  5. An `--out` outside the project root, a symlink escape or a non-identical existing destination is refused with `:path_rejected` and leaves no partial output; mutation-proven tests fail when a containment check is removed; the command and its Books are absent from a production build.
 **Plans**: 4 (estimate)
 
 Directional plan outline from the [recommendation](research/2026-12-04-next-milestone-recommendation.md#bounded-scope); plan-phase owns the final breakdown:
