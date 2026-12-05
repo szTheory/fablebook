@@ -60,7 +60,7 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
           hook: hook
         )
 
-      opts = [redact: ctx, project_root: Publish.chain_start(cwd, root), enrich: enrich(module)]
+      opts = [redact: ctx, project_root: project_root(cwd, root), enrich: enrich(module)]
 
       resolved
       |> Map.take([:ids, :entry])
@@ -115,6 +115,16 @@ if Mix.env() in [:dev, :test] or Path.basename(Mix.Project.build_path()) in ["de
         {:ok, destination} -> destination
         {:error, %Error{message: message}} -> fail!(message)
       end
+    end
+
+    @doc false
+    def project_root(cwd, root) do
+      shared = Publish.chain_start(cwd, root)
+      home = System.user_home() |> to_string() |> Path.expand()
+
+      if shared == "/" or home == shared or String.starts_with?(home, shared <> "/"),
+        do: cwd,
+        else: shared
     end
 
     defp approved_root!(module, cwd) do

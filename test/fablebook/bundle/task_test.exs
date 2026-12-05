@@ -182,6 +182,16 @@ defmodule Mix.Tasks.Fablebook.BundleTest do
       refute File.exists?(out(context))
     end
 
+    test "the project root never widens to a directory that contains the home directory" do
+      home = Path.expand(System.user_home!())
+      cwd = Path.join(home, "work/app")
+
+      assert Bundle.project_root(cwd, Path.join(home, "work")) == Path.join(home, "work")
+      assert Bundle.project_root(cwd, home) == cwd
+      assert Bundle.project_root(cwd, Path.dirname(home)) == cwd
+      assert Bundle.project_root(cwd, "/srv/other") == cwd
+    end
+
     test "a destination outside the approved root is refused" do
       outside =
         Path.join(System.tmp_dir!(), "fablebook-task-test-#{System.unique_integer([:positive])}")
