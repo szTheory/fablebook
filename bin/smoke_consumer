@@ -20,6 +20,11 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$mode" ] || usage
+if [ -n "$checksum" ] && [ "$mode" != hex ]; then
+  echo "--checksum applies only to --hex" >&2
+  usage
+fi
+not_run=()
 
 repo_root="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
 
@@ -55,6 +60,9 @@ else
       echo "checksum mismatch: hex.pm has $remote, expected $checksum" >&2
       exit 1
     fi
+  else
+    echo "checksum: not-run (no --checksum given, the release artifact is not verified)"
+    not_run+=("checksum")
   fi
   poll "https://hexdocs.pm/fablebook/$source/" "$work/docs.html"
   dep="{:fablebook, \"== $source\"}"
@@ -127,7 +135,7 @@ check_host() (
     grep -qxF -- '- Capture: no-browser' "$dest/BUNDLE.md" || fail "$label: BUNDLE.md lacks '- Capture: no-browser'"
 
     MIX_ENV=dev mix fablebook.bundle vanilla/icon/check >/dev/null
-    assert_bundle _build/fablebook/bundles/vanilla/icon/check/bundle.json icon check "<"
+    assert_bundle _build/fablebook/bundles/vanilla/icon/check/bundle.json icon check "hero-check"
   fi
 
   MIX_ENV=prod mix compile
@@ -191,9 +199,9 @@ awk '
 ' "$router" > "$router.new"
 mv "$router.new" "$router"
 
-test "$(grep -c '{:fablebook, ' mix.exs)" -eq 1
-test "$(grep -c 'import Fablebook.Router' "$router")" -eq 1
-test "$(grep -c 'fablebook "/fablebook", VanillaWeb.Storybook' "$router")" -eq 1
+[ "$(grep -c '{:fablebook, ' mix.exs)" -eq 1 ] || fail "expected exactly one {:fablebook, entry in the generated mix.exs"
+[ "$(grep -c 'import Fablebook.Router' "$router")" -eq 1 ] || fail "expected exactly one 'import Fablebook.Router' in the generated router"
+[ "$(grep -c 'fablebook "/fablebook", VanillaWeb.Storybook' "$router")" -eq 1 ] || fail "expected exactly one fablebook mount in the generated router"
 
 if [ "$mode" = path ]; then
   mkdir storybook
@@ -228,14 +236,19 @@ if [ "$mode" = path ]; then
     check_host "$repo_root/hosts/vanilla" committed-host
   else
     echo "committed host: not-run (--path is not this checkout)"
+    not_run+=("committed host")
   fi
   summary=", Scenario bundles with capture no-browser"
 else
   echo "committed host: not-run (hex mode has no checkout)"
   echo "bundle: not-run (release predates the bundle task)"
+  not_run+=("committed host" "bundle")
   summary=""
 fi
 
 echo "mounted page render: not-run (no browser lane; dev_routes is off in test)"
 echo "igniter install: not-run (installer phase)"
-echo "smoke_consumer: pass ($mode $source): dev mounts /dev/fablebook, prod has no Fablebook route$summary"
+not_run+=("mounted page render" "igniter install")
+
+not_run_list="$(IFS=,; echo "${not_run[*]}" | sed 's/,/, /g')"
+echo "smoke_consumer: pass ($mode $source): dev mounts /dev/fablebook, prod has no Fablebook route$summary; not-run: $not_run_list"

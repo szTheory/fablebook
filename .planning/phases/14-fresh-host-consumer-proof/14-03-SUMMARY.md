@@ -8,7 +8,7 @@ provides:
   - README Install and authoring section quoting hosts/vanilla
   - Fablebook.InstallDocsTest snippet drift check
 affects: [14-04]
-status: partial
+status: complete
 actuals:
   tokens: 14000
   tasks: 2

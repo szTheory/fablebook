@@ -8,7 +8,7 @@ provides:
   - bin/verify_operator_host shared by core and floor
   - core step that compiles hosts/vanilla (dev and test)
 affects: [ci]
-status: partial
+status: complete
 actuals:
   tokens: 9000
   tasks: 2
@@ -50,8 +50,8 @@ requirements-completed: [CI-01, QA-04]
 ## Measured times and boundaries
 
 - PR A hosted: PR checks `core` 10m25s, `floor` 11m23s; pre-merge dispatch `core` 790 s, `floor` 651 s, `nightly` 1258 s (under the 25-minute threshold, so no nightly raise). Recorded in `.planning/CI-PERFORMANCE.md` with a pointer to `.planning/research/2026-12-05-ci-efficiency-fanout.md`.
-- The first exact-head hosted `core`, `floor` and `Check the vanilla host` step times for PR B: to be recorded by the orchestrator at delivery, and `core` revisited after the nightly receipt.
-- PR B number, merge commit and hosted receipts: to be recorded by the orchestrator at delivery.
+- PR B exact-head receipts (run 47559711502, head 26b10e7): `core` 10m19s, `floor` 12m57s (15-minute timeout, 2m03s headroom), `Check the vanilla host` 32 s, `Check the operator host` 56 s on core and 67 s on floor, `ci-gate` pass. The pre-merge nightly dispatch for this phase ran on PR A's head (run 47557318178, nightly 1258 s), so `core` was revisited against that receipt: no change to the nightly timeout literal.
+- PR B: #134, squash-merged as bd5c577 with `gh pr merge --squash --match-head-commit 26b10e732224aa7292a1c8172bde93c9ffe4657f` after `ci-gate` went green on that exact head. No commit followed the checks. Post-merge push run on main: 47561062261.
 - Evidence boundary: until this PR merges, `core` does not run the dev and test compile of `hosts/vanilla`; PR A's receipt proves that compile through the core step only after PR B. The bundle and prod-route smoke stays nightly and release pull request only until a later phase (Q42).
 - Cache-key deferral: ADR 0020 names a per-host cache key; the operator host has none either. The vanilla step does a cold `deps.get` and compile. This is the ADR 0020 deviation recorded as OPEN-QUESTIONS Q42, together with the deferred floor lockfile and Installer for `hosts/vanilla`. No cache step was added.
 - The local `act` no-retry stop (STATE.md inherited stops, CI-PERFORMANCE.md) stays in force; `act` was not run.
