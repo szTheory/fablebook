@@ -38,7 +38,7 @@ Scope reminder (CONTEXT.md): LLM-01, LLM-02, LLM-04, SEC-04 only. Delivery order
 | `bin/verify_root_dependency_boundary` (modify, PR-A) | script (policy) | n/a | itself, `bin/verify_root_dependency_boundary:12-60` | exact |
 | `test/support/sweep_evidence.ex` (modify, PR-A) | test support | n/a | itself, `test/support/sweep_evidence.ex:23-26,365-404` | exact |
 | `docs/adr/0030-*.md` (new), `docs/adr/README.md` row, `docs/adr/0018-dependency-budget.md` amendment (PR-A) | docs | n/a | `docs/adr/0029-security-property-and-mutation-test-dependencies.md`; ADR 0018 "Amendments" section | exact |
-| `.github/workflows/ci.yml` lines 46 and 88 (modify, PR-C) | config | n/a | `.github/workflows/ci.yml:46,88` | exact |
+| `.github/workflows/ci.yml` the two host `run: mix test test/{bundle_test,...}.exs` lines (modify, PR-C; resolve by that text, at plan time lines 46 and 88) | config | n/a | the same two lines | exact |
 | `test/mutation_floor.exs` (modify, PR-C, after first measured score) | test runner | batch | `test/mutation_floor.exs:77-80` | exact |
 | `hosts/operator/README.md` (modify, PR-C, line ~100) | docs | n/a | `hosts/operator/README.md:98-104` | exact |
 
@@ -539,11 +539,15 @@ Host calling `@moduledoc false` library internals already has precedent: `operat
 
 New golden pair for `operator/dispatcher_recovery/bulk_reassignment` (`.md` and `.json`). Note the v0.8 JSON is asserted structurally, not from a file; the new `.json` golden is new ground, so generate it once and review it. To keep goldens environment-independent, run the generic builder with an explicit env/cwd (research Pitfall 7) and keep one separate task-level test that two real-env runs are byte-identical.
 
-**Required wiring in `.github/workflows/ci.yml` (PR-C):** a new host test file does not run in CI unless added to lines 46 and 88:
+**Required wiring in `.github/workflows/ci.yml` (PR-C):** a new host test file does not run in CI unless the two host test lines name it. Find them by their exact text (core lane and floor lane):
 ```yaml
         run: mix test test/{bundle_test,operator_host_test,controls_security_test}.exs --warnings-as-errors
 ```
-Add `generic_bundle_test` inside the same brace list on both lines (line count stays 246 of the 250 cap enforced by `test/contract/ci_shape_test.exs:298`). This is an `.github/**` change, so the PR must not also modify any existing `test/contract/**` file (ADR 0021; `test/planning/contract_rule_test.exs:9-12`).
+Rewrite each in place to the shared-suffix brace glob, not an appended list entry:
+```yaml
+        run: mix test test/{bundle,operator_host,controls_security,generic_bundle}_test.exs --warnings-as-errors
+```
+Appending `,generic_bundle_test` makes the line 127 characters and fails the 120-character rule in `test/contract/ci_shape_test.exs`; a folded `>-` form makes the file 252 lines, over its 250-line cap. The glob form is 112 characters and keeps the file at exactly 246 lines (measured). This is an `.github/**` change, so the PR must not also modify any existing `test/contract/**` file (ADR 0021; `test/planning/contract_rule_test.exs:9-12`).
 
 ---
 
