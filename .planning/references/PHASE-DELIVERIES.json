@@ -160,6 +160,16 @@
       "reviewed_head": "11154e94d84d9d2d5590d401f82831e468ecf8aa",
       "merge_commit": "a3d063e8cc460fe33bb1bcb634882ecd30513726",
       "ci_run": "https://github.com/szTheory/fablebook/actions/runs/47604368745"
+    },
+    {
+      "milestone": "v0.14",
+      "milestone_key": "ci-critical-path",
+      "phase": "17",
+      "status": "merged",
+      "pr": 142,
+      "reviewed_head": "0dde05bd17c911f521dce3e45d8672b4d7103db7",
+      "merge_commit": "731fa2db11faeb8de693f03d3b11cf10fa6dc51a",
+      "ci_run": "https://github.com/szTheory/fablebook/actions/runs/47607858919"
     }
   ]
 }

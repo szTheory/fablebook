@@ -13,6 +13,40 @@ Owner direction: INT-20261029-08, INT-20261029-09, INT-20261118-01, [INT-2026112
 7. Before hosted CI, run as much of the exact affected workflow locally as the environment supports. Prefer the native pinned lane commands; use `act` when architecture, toolchain, services, and required inputs match. Record any part that cannot be reproduced. Local results supplement and never replace required hosted receipts. An existing `act` no-retry stop remains until its cause changes.
 8. Give task-owned Docker resources distinctive names such as `fablebook-<task>-<purpose>`, track what the task creates, and remove only those exact resources afterward. Never use broad prune commands. When resource-intensive work ends, confirm its processes have exited, close task-owned database/network connections, and remove temporary artifacts without disturbing unrelated owner resources.
 
+## Hosted v0.14 Phase 17 partition matrix — 2026-12-06
+
+PR #142 (`.github/workflows/ci.yml`, ADR 0017, this file) squash-merged as `731fa2db11faeb8de693f03d3b11cf10fa6dc51a` on reviewed head `0dde05bd17c911f521dce3e45d8672b4d7103db7`. `core` and `floor` each run as four legs (`--partitions 4`, timeout 10); the host groups sit on core leg 3 (brand and operator) and core leg 2 (vanilla), floor leg 3 (operator). One run, three attempts of the same pull_request run on the same head, all eight legs and `ci-gate` green each time: [attempt 1](https://github.com/szTheory/fablebook/actions/runs/47607858919/attempts/1), [attempt 2](https://github.com/szTheory/fablebook/actions/runs/47607858919/attempts/2), [attempt 3](https://github.com/szTheory/fablebook/actions/runs/47607858919/attempts/3). Every attempt was checked: `headSha` `0dde05bd`, event `pull_request`, no attempt excluded. Per-leg rows are in `.planning/phases/17-partition-matrix-and-measured-result/evidence/after-legs.tsv`.
+
+Durations are job `completedAt` minus `startedAt` (queue excluded, shown separately); critical path is the larger of the slowest core leg and the slowest floor leg; gate time is `ci-gate` completion minus run creation (job timestamps, so a few seconds off the whole-second figures first noted in the PR).
+
+| Attempt | core 1 / 2 / 3 / 4 | floor 1 / 2 / 3 / 4 | core max | floor max | critical path | gate time | leg spread core / floor |
+|---|---|---|---|---|---|---|---|
+| 1 | 3:30 / 3:03 / 4:12 / 3:44 | 4:33 / 3:12 / 4:24 / 4:09 | 4:12 | 4:33 | 4:33 | 4:37 | 1:09 / 1:21 |
+| 2 | 3:34 / 3:09 / 4:12 / 3:58 | 3:50 / 3:30 / 4:24 / 4:03 | 4:12 | 4:24 | 4:24 | 4:30 | 1:03 / 0:54 |
+| 3 | 4:02 / 3:13 / 5:20 / 3:17 | 3:53 / 3:00 / 6:23 / 3:08 | 5:20 | 6:23 | 6:23 | 7:38 | 2:07 / 3:23 |
+
+Median critical path 4:33, range 4:24 to 6:23. Median gate time 4:37, range 4:30 to 7:38. Attempt 3 is the slow sample: floor leg 3 started 71 s after creation (runner queue, excluded from its 6:23) and ran its host group in 1:29 against 0:59 to 1:02 and its test step in 3:50 against 2:33 to 2:38, so a slower host stretched it. It is kept in the range and the median is not moved by it.
+
+Slowest-leg steps (3 s or more), floor leg 3, attempts 1 / 2 / 3: operator host check 59 / 62 / 89 s, `mix test` 153 / 158 / 230 s, the two compiles 14 to 20 s each, setup 10 to 12 s. Floor leg 1 (the heaviest module): `mix test` 224 / 182 / 182 s. Core leg 3: brand and operator host check 62 / 60 / 82 s, `mix ci --partitions 4` 170 / 167 / 216 s.
+
+Comparison, in order:
+- (a) CIPATH-01 baseline (n = 11, core median 10:52, floor median 11:21, so critical 11:21): after median critical 4:33, saving 6:48 (best 6:57, worst attempt 4:58). The Phase 16 gate times (11:36, 11:24) against the median gate 4:37 give a gate saving of 6:59 and 6:47.
+- (b) Phase 16 unpartitioned heads, the like-for-like code state: runs 47604368745 (core 10:10, floor 11:26, gate 11:36) and 47605587707 (core 9:22, floor 11:17, gate 11:24). Critical 11:26 and 11:17 against 4:33: saving 6:53 and 6:44.
+- (c) Phase 15 memoized sample 47577640215 (core 8:56, floor 8:54, gate 9:06): saving 4:23 on the critical path and 4:29 on the gate.
+The baseline run-to-run spread is 2 to 3 minutes and this sample is three attempts of one head, so the saving is stated as about 6.5 to 7 minutes against the baseline medians and no finer precision is claimed. The saving is across attempts of one run, not across independent runs.
+
+Result sums (attempt 1, read from the logs): core 29 properties and 1079 tests, floor 29 properties and 1089 tests with 0 failures, equal to the unpartitioned counts. Attempts 2 and 3: leg counts `not-run` (the 50 to 70 MB logs are slow to fetch; every leg passed and the sets are deterministic for one tree). Test tree unchanged since a3d063e.
+
+Timeout headroom: the literal 10 minutes against the longest leg 6:23 is 1.57x, short of the plan's 2x target, though the worst leg is under the 7-minute re-plan limit, no leg timed out and the other 23 legs were at or under 5:20 (1.9x or better, and 2.2x or better outside attempt 3). The target is not met on the worst sample and the literal is left unchanged (a `.github` edit is out of scope here). The old 15-minute `floor` literal and the CIPATH-01 5-second-headroom verdict are moot after the matrix; the unpartitioned floor (562 to 694 s) exceeding the new literal is intended. ADR 0017's PR objectives (p50 at most 7, p95 at most 10 minutes) are met by these gate times as an observation only.
+
+MODELLED against measured: research modelled N = 4 legs at core about 3:30 and floor about 4:30 for the slowest leg, a saving of about 6.5 to 7 minutes. Measured medians of the slowest legs are core 4:12 and floor 4:33 and the median saving is 6:48, so the model held for the floor and was about 40 s optimistic for the core.
+
+The under-2-minute stop rule: the median saving versus the 11:21 baseline is 6:48, which is at least 2:00, so the under-2-minute stop rule did not trigger. Nothing was removed (no gate, lane, job, test or coverage), and nothing was retuned.
+
+The next bottleneck is floor leg 3, the leg that carries the operator host check (about 1 minute of fixed cost) beside a full quarter of the suite, plus runner variance (a 67 to 71 s queue and a slower host in attempt 3). Judgment: further retuning has diminishing returns against the 2 to 3 minute noise; no retune. Recommendations only: a separate fast `lint` job for an early signal; memoize `verify_receipt_lines!`; deterministic proxies for the `RedactTest` and `CatalogPerformanceTest` wall-clock assertions (ADR 0015); trim low-value tests with mutation and property evidence. Unmeasured: the `nightly` workflow and the manual dispatch path are `not-run`; no post-merge `main` run is used as a sample.
+
+Recompute with `gh run view <id> --attempt <n> --json event,conclusion,headSha,createdAt,jobs -q '. as $r | .jobs[] | select(.name | startswith("core") or startswith("floor") or . == "ci-gate") | [$r.event, ($r.headSha[0:8]), .name, .conclusion, .startedAt, .completedAt] | @tsv'`.
+
 ## Hosted v0.14 Phase 16 tier-sweep split — 2026-12-06
 
 PR #140 (test-only: `test/support`, `test/contract/tier_sweep_*`, `ci_shape_test.exs`, planning) squash-merged as `a3d063e8cc460fe33bb1bcb634882ecd30513726` on reviewed head `11154e94d84d9d2d5590d401f82831e468ecf8aa`. Exact-head run [47604368745](https://github.com/szTheory/fablebook/actions/runs/47604368745), durations from `gh run view 47604368745 --json jobs` job start to completion, queue excluded: `core` 10:10 (03:39:31 to 03:49:41), `floor` 11:26 (03:39:30 to 03:50:56), security 0:28, dialyzer 0:33, `ci-gate` 0:05. All required checks passed.
