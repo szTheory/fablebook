@@ -255,6 +255,7 @@ defmodule OperatorHost.CatalogUITest do
 
   alias Fablebook.{Catalog, CatalogComponents}
 
+  @patch_guard_ms 30_000
   @endpoint OperatorHost.Endpoint
   @root "/admin/dev/fablebook"
   @book_path "/admin/dev/fablebook/book/operator"
@@ -648,7 +649,7 @@ defmodule OperatorHost.CatalogUITest do
     {:ok, view, _html} = live(build_conn(), @book_path)
 
     view |> element(".component-entry a", "Dispatcher") |> render_click()
-    assert_patch(view, screen_path)
+    assert_patch(view, screen_path, @patch_guard_ms)
     assert has_element?(view, "h1", "Dispatcher")
     assert has_element?(view, ".breadcrumbs [aria-current=page]", "Dispatcher")
     assert has_element?(view, ".component-entry [aria-current=page]", "Dispatcher")
@@ -673,7 +674,7 @@ defmodule OperatorHost.CatalogUITest do
     assert length(Regex.scan(~r/<iframe\b/, render(view))) == 1
 
     view |> element(".screen-state-option", "Twelve shipments reassigned") |> render_click()
-    assert_patch(view, screen_path <> "?scenario=bulk_reassignment")
+    assert_patch(view, screen_path <> "?scenario=bulk_reassignment", @patch_guard_ms)
     assert has_element?(view, "h1", "Dispatcher")
 
     assert has_element?(

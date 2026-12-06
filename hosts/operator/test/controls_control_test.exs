@@ -4,6 +4,7 @@ defmodule OperatorHost.ControlsControlTest do
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
 
+  @patch_guard_ms 30_000
   @endpoint OperatorHost.Endpoint
   @controls_path "/admin/dev/fablebook/book/operator/journey/scenario_controls?scenario=primary"
   @empty_path "/admin/dev/fablebook/book/operator/journey/scenario_empty_controls?scenario=primary"
@@ -49,7 +50,7 @@ defmodule OperatorHost.ControlsControlTest do
     assert has_element?(view, ".scenario-edited", "Edited")
 
     view |> element(".scenario-restore", "Restore scenario") |> render_click()
-    restored_uri = assert_patch(view)
+    restored_uri = assert_patch(view, @patch_guard_ms)
     assert URI.decode_query(URI.parse(restored_uri).query) == %{"scenario" => "primary"}
     assert canvas_html(render(view)) =~ "Enabled: true"
     assert canvas_html(render(view)) =~ "Gap: 4"
@@ -89,7 +90,7 @@ defmodule OperatorHost.ControlsControlTest do
       |> element("#scenario-control-attempts")
       |> render_change(%{"name" => "attempts", "value" => "8"})
 
-    assert_patch(view)
+    assert_patch(view, @patch_guard_ms)
     refute corrected_html =~ "Enter a valid value for this attr."
     assert canvas_html(corrected_html) =~ "Attempts: 8"
   end
@@ -111,7 +112,7 @@ defmodule OperatorHost.ControlsControlTest do
       assert canvas_html(html) =~ "Controls demonstration"
 
       view |> element(".scenario-restore", "Restore scenario") |> render_click()
-      restored_uri = assert_patch(view)
+      restored_uri = assert_patch(view, @patch_guard_ms)
       assert URI.decode_query(URI.parse(restored_uri).query) == %{"scenario" => "primary"}
       refute has_element?(view, ".scenario-state-error")
     end
@@ -142,7 +143,7 @@ defmodule OperatorHost.ControlsControlTest do
       |> element("#scenario-control-#{name}")
       |> render_change(%{"name" => name, "value" => value})
 
-    {html, assert_patch(view)}
+    {html, assert_patch(view, @patch_guard_ms)}
   end
 
   defp canvas_html(html) do

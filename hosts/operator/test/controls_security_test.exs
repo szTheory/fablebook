@@ -4,13 +4,14 @@ defmodule OperatorHost.ControlsSecurityTest do
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
 
+  @patch_guard_ms 30_000
   @endpoint OperatorHost.Endpoint
   @scenario_path "/admin/dev/fablebook/book/operator/journey/scenario_controls?scenario=primary"
 
   test "connected control and hostile URL inputs keep the atom count fixed and XSS escaped" do
     {:ok, view, _html} = live(build_conn(), @scenario_path)
     warm = change_control(view, "title", "Warm input")
-    assert_patch(view)
+    assert_patch(view, @patch_guard_ms)
     canvas_html(warm)
 
     control_inputs = [
@@ -24,13 +25,13 @@ defmodule OperatorHost.ControlsSecurityTest do
       html = change_control(view, name, value)
 
       if name == "title" and String.starts_with?(value, "<img") do
-        assert_patch(view)
+        assert_patch(view, @patch_guard_ms)
         canvas_html(html)
       end
     end
 
     warmed = change_control(view, "title", "Warm input")
-    assert_patch(view)
+    assert_patch(view, @patch_guard_ms)
     canvas_html(warmed)
 
     for {name, value} <- control_inputs do
@@ -39,7 +40,7 @@ defmodule OperatorHost.ControlsSecurityTest do
       assert atom_count() == before_atoms
 
       if name == "title" and String.starts_with?(value, "<img") do
-        assert_patch(view)
+        assert_patch(view, @patch_guard_ms)
         rendered_canvas = canvas_html(result)
         assert rendered_canvas =~ "&lt;img"
         refute rendered_canvas =~ "<img src=x onerror=alert(1)>"

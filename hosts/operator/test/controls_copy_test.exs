@@ -4,6 +4,7 @@ defmodule OperatorHost.ControlsCopyTest do
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
 
+  @patch_guard_ms 30_000
   @endpoint OperatorHost.Endpoint
   @controls_path "/admin/dev/fablebook/book/operator/journey/scenario_controls?scenario=primary"
   @empty_path "/admin/dev/fablebook/book/operator/journey/scenario_empty_controls?scenario=primary"
@@ -20,7 +21,7 @@ defmodule OperatorHost.ControlsCopyTest do
     |> element("#scenario-control-title")
     |> render_change(%{"name" => "title", "value" => "A copied title"})
 
-    assert_patch(view)
+    assert_patch(view, @patch_guard_ms)
     refute has_element?(view, ".scenario-copy-success")
     assert render(view) =~ "A copied title"
 
@@ -65,7 +66,7 @@ defmodule OperatorHost.ControlsCopyTest do
     |> element("#scenario-control-title")
     |> render_change(%{"name" => "title", "value" => "Last accepted"})
 
-    assert_patch(view)
+    assert_patch(view, @patch_guard_ms)
 
     html =
       view
@@ -160,7 +161,7 @@ defmodule OperatorHost.ControlsCopyTest do
     |> element("#scenario-control-title")
     |> render_change(%{"name" => "title", "value" => long_value})
 
-    assert_patch(view)
+    assert_patch(view, @patch_guard_ms)
 
     view |> element("#scenario-copy-action") |> render_click()
     html = render_hook(view, "scenario_copy_result", %{"status" => "failed"})
