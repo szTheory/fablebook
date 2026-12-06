@@ -13,7 +13,7 @@ The `SUITE` prefix is new. Every phase keeps ADR 0021 ordering: a PR that change
 ### Deterministic tests
 
 - [x] **SUITE-01**: `Fablebook.Bundle.RedactTest` no longer asserts on elapsed wall-clock time. A deterministic proxy (work counted, a scaling ratio or reductions, per ADR 0015) covers the same redaction-cost property, with a control that fails when the property is broken. The test passes 20 consecutive local runs and the final hosted head.
-- [ ] **SUITE-02**: `Fablebook.CatalogPerformanceTest` likewise uses a deterministic proxy instead of elapsed time, with a failing control and the same repetition evidence.
+- [x] **SUITE-02**: `Fablebook.CatalogPerformanceTest` likewise uses a deterministic proxy instead of elapsed time, with a failing control and the same repetition evidence.
 - [ ] **SUITE-08**: `Fablebook.Bundle.MarkupTest` and `Fablebook.Bundle.EntitiesTest` likewise assert their adversarial-input cost through deterministic reductions budgets instead of elapsed time, each with a failing control and the same repetition evidence. A suite-wide audit of every explicit wall-clock deadline tighter than the ExUnit default in `test/**` and `hosts/*/test/**` (per-test timeouts, task and message waits, sleep-then-assert, default 100 ms waits) records a disposition for each: a recorded measurement showing it cannot fire on a correct run on a slow lane, or a completion-based wait relying on the ExUnit default timeout; expected-timeout cases are kept with the reason recorded, and a contract-test site is deferred to an owner item, never edited in this PR (ADR 0021). The Markup and Tokenizer Muex floors are unchanged; their receipt is the hosted Muex run, recorded `not-run` locally. Added by the scope extension recorded as OPEN-QUESTIONS Q43 (INT-20261206-01), so the roadmap goal holds as written.
 
 ### Cost and evidence
@@ -51,7 +51,7 @@ The `SUITE` prefix is new. Every phase keeps ADR 0021 ordering: a PR that change
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | SUITE-01 | Phase 18 | Complete |
-| SUITE-02 | Phase 18 | Pending |
+| SUITE-02 | Phase 18 | Complete |
 | SUITE-03 | Phase 19 | Pending |
 | SUITE-04 | Phase 19 | Pending |
 | SUITE-05 | Phase 20 | Pending |

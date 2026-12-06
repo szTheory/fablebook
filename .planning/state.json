@@ -6,7 +6,7 @@
     {
       "number": "18",
       "name": "Deterministic redaction and catalog tests",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "19",
@@ -29,5 +29,5 @@
     "label": "Advance to the next step",
     "reason": "Phase 1 of 4 · 0% · executing"
   },
-  "updated_at": "2026-12-06T16:24:10.617Z"
+  "updated_at": "2026-12-06T16:29:45.114Z"
 }
