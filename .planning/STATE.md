@@ -5,16 +5,16 @@ milestone_name: Test-Suite Efficiency
 current_phase: 19
 current_phase_name: Receipt memoization and cost profile
 status: executing
-stopped_at: Completed 19-01-PLAN.md
-last_updated: "2026-12-06T18:24:29.986Z"
+stopped_at: Completed 19-02-PLAN.md
+last_updated: "2026-12-06T19:16:08.110Z"
 last_activity: 2026-12-06
 last_activity_desc: Phase 19 execution started
-state_head: b7e54ee1ad22ffd387ba0ade553c998d6a5d9eaa
+state_head: 32b426f5e5cf1c4ea6cf59dd50eb5cff142b6996
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 9
-  completed_plans: 6
+  completed_plans: 7
   percent: 25
 ---
 
@@ -56,7 +56,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 ## Current Position
 
 Phase: 19 (Receipt memoization and cost profile) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-12-06 — Phase 19 execution started
 
@@ -124,6 +124,7 @@ Progress: [███░░░░░░░] 25% (0/4 phases)
 | Phase 18 P03 | 10min | 3 tasks | 2 files |
 | Phase 18 P04 | 45min | 3 tasks | 13 files |
 | Phase 19 P01 | approx 1h | 3 tasks | 6 files |
+| Phase 19 P02 | 3h | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -224,8 +225,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-06T18:24:29.948Z
-**Stopped at:** Completed 19-01-PLAN.md
+**Last session:** 2026-12-06T19:16:08.075Z
+**Stopped at:** Completed 19-02-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -282,6 +283,7 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 18]: Plan 04: tokenizer 2,000 ms timeout kept (slowest 64.2 ms); tier_sweep_test.exs:851 measured at 239.2 ms, contract test unedited
 - [Phase 18]: Plan 04: bounded_test settle compares only new processes and names (fixes pre-existing flake at HEAD)
 - [Phase 19]: Receipt cost compared by reductions; wall seconds are observations (core suite run was load-inflated at 668 s)
+- [Phase 19]: Receipt memo key is tag, content digest of lines and lock digests; failures never stored
 
 ### Blockers
 
