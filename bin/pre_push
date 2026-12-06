@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Cheap, change-scoped checks mirroring the first steps of `mix ci`.
+# Install: ln -sf ../../bin/pre_push .git/hooks/pre-push   Skip once: git push --no-verify
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+export MIX_ENV=test
+
+mix format --check-formatted
+mix compile --warnings-as-errors
+mix credo --strict
+mix xref graph --format cycles --label compile-connected --fail-above 0
+
+base=$(git merge-base HEAD origin/main 2>/dev/null || echo HEAD~1)
+tests=$(git diff --name-only --diff-filter=AM "$base" -- 'test/**/*_test.exs' | grep -v '^test/contract/tier_sweep_' || true)
+if [ -n "$tests" ]; then
+  # shellcheck disable=SC2086
+  mix test --warnings-as-errors $tests
+fi

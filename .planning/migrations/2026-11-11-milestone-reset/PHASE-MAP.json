@@ -442,7 +442,7 @@
       "milestone_name": "CI Critical Path",
       "phase": 16,
       "name": "Split TierSweepTest",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "ci-critical-path:15"
       ]
@@ -452,7 +452,7 @@
       "milestone_name": "CI Critical Path",
       "phase": 17,
       "name": "Partition matrix and measured result",
-      "status": "future-pending",
+      "status": "active",
       "depends_on": [
         "ci-critical-path:16"
       ]

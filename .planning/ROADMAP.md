@@ -32,7 +32,7 @@ Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton 
 ## Phases
 
 - [x] **Phase 15: Baseline and tier-sweep memoization** - The slowest lane's headroom is measured, and the tier-sweep tests stop recomputing the same derivations, with every negative control still failing. (completed 2026-12-05)
-- [ ] **Phase 16: Split TierSweepTest** - The 20,202-line module becomes three or four modules with the same 73 tests, and the CI shape pin accepts the partition-ready core command.
+- [x] **Phase 16: Split TierSweepTest** - The 20,202-line module becomes three or four modules with the same 76 tests (109 in the whole file; see 16-PARITY.md), and the CI shape pin accepts the partition-ready core command. (completed 2026-12-05)
 - [ ] **Phase 17: Partition matrix and measured result** - Both lanes run as a pinned `--partitions` matrix with every gate intact, and the before and after critical path is recorded honestly.
 
 ## Phase Details
@@ -65,17 +65,17 @@ Activated as `ci-critical-path:16` by INT-20261205-05.
 **Depends on**: Phase 15
 **Requirements**: CIPATH-03
 **Success Criteria** (what must be TRUE):
-  1. `TierSweepTest` is replaced by three or four modules whose combined test names and count equal the original 73, shown by a before and after comparison.
+  1. `TierSweepTest` is replaced by three or four modules whose combined test names and count equal the original 76 (109 in the whole file; see 16-PARITY.md), shown by a before and after comparison.
   2. Each module keeps its shared `.planning` writes safe under `async: false`, and the suite passes on both lanes.
   3. The `core_mix_ci` pin accepts the partition-ready core command and still rejects `mix test`, a missing `run:` and other wrong forms, with in-memory negative controls.
   4. The merged PR changes `test/**` and planning files only (no `lib/**` or `.github/**`), and its exact-head required checks are green.
 
-**Plans**: 4/5 plans executed (to be planned)
+**Plans**: 5/5 plans complete
 - [x] 16-01-PLAN.md
 - [x] 16-02-PLAN.md
 - [x] 16-03-PLAN.md
 - [x] 16-04-PLAN.md
-- [ ] 16-05-PLAN.md
+- [x] 16-05-PLAN.md
 
 ### Phase 17: Partition matrix and measured result
 
@@ -112,7 +112,7 @@ Activated as `ci-critical-path:17` by INT-20261205-05.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 15. Baseline and tier-sweep memoization | 3/3 | Complete    | 2026-12-05 |
-| 16. Split TierSweepTest | 4/5 | In Progress | - |
+| 16. Split TierSweepTest | 5/5 | Complete    | 2026-12-05 |
 | 17. Partition matrix and measured result | 0/0 | Not started | - |
 
 <details>
