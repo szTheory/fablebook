@@ -170,6 +170,16 @@
       "reviewed_head": "0dde05bd17c911f521dce3e45d8672b4d7103db7",
       "merge_commit": "731fa2db11faeb8de693f03d3b11cf10fa6dc51a",
       "ci_run": "https://github.com/szTheory/fablebook/actions/runs/47607858919"
+    },
+    {
+      "milestone": "v0.15",
+      "milestone_key": "suite-efficiency",
+      "phase": "18",
+      "status": "merged",
+      "pr": 146,
+      "reviewed_head": "7b30f5af0ce8a3c4ec0d16576cc4b05e2f9de4b0",
+      "merge_commit": "cf6dbccb5c4a2b4f2c91f1cce63c2cf6dbf54458",
+      "ci_run": "https://github.com/szTheory/fablebook/actions/runs/47676759836"
     }
   ]
 }

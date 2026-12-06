@@ -4,8 +4,8 @@ plan: 05
 source: automated
 tested_revision: 610e5f1ff2689191461f3e8cd63a84654dbca7e9
 requirements: [SUITE-01, SUITE-02, SUITE-08]
-status: local-complete
-hosted_run: "pending: filled in the PR description after the exact-head run"
+status: passed
+hosted_run: "https://github.com/szTheory/fablebook/actions/runs/47676759836"
 ---
 
 # Phase 18 Verification

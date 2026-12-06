@@ -6,7 +6,7 @@
     {
       "number": "18",
       "name": "Deterministic redaction and catalog tests",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "19",
@@ -26,8 +26,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 1 of 4 · 0% · executing"
+    "label": "Advance to the next step (plan phase 19)",
+    "reason": "Phase 2 of 4 — needs a plan"
   },
-  "updated_at": "2026-12-06T16:44:05.157Z"
+  "updated_at": "2026-12-06T17:10:22.569Z"
 }
