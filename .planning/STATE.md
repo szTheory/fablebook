@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.14
-milestone_name: CI Critical Path
-status: complete
-stopped_at: v0.14 closeout complete
-last_updated: "2026-12-06T05:44:41.022Z"
+milestone: v0.15
+milestone_name: Test-Suite Efficiency
+status: planning
+last_updated: "2026-12-06T15:35:55.402Z"
 last_activity: 2026-12-06
-last_activity_desc: Milestone v0.14 completed and archived
-state_head: c01ed16309980c06bf40237901afc3397da745ae
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
-  percent: 100
-current_phase: null
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -54,10 +50,11 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: Milestone v0.14 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-06 — Milestone v0.14 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-06 — Milestone v0.15 started
+
 
 ## Active Handoff
 
