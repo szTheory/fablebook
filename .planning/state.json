@@ -1,28 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.14 — CI Critical Path",
-  "phases": [
-    {
-      "number": "15",
-      "name": "Baseline and tier-sweep memoization",
-      "status": "complete"
-    },
-    {
-      "number": "16",
-      "name": "Split TierSweepTest",
-      "status": "complete"
-    },
-    {
-      "number": "17",
-      "name": "Partition matrix and measured result",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v0.14",
+  "phases": [],
   "next": {
-    "command": "/gsd-new-milestone",
-    "label": "Start a new milestone",
-    "reason": "All phases complete — start a new milestone"
+    "command": "/gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-06T05:30:59.603Z"
+  "updated_at": "2026-12-06T05:45:57.800Z"
 }

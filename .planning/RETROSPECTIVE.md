@@ -377,6 +377,43 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 - Model mix, session count and billed-token cost were not recorded.
 - Exact-head hosted CI stayed near 10 to 13 minutes per PR; the floor lane was the critical path with about 2 minutes of headroom at its worst.
 
+## Milestone: v0.14 — CI Critical Path
+
+**Shipped:** 2026-12-06
+**Phases:** 3 | **Plans:** 10
+
+### What Was Built
+
+- A recorded baseline, memoized tier-sweep derivations, a four-module `TierSweepTest` and a pinned 4-leg `--partitions` matrix on `core` and `floor`; median hosted critical path 4:33 against 11:21.
+
+### What Worked
+
+- ADR 0021 ordering (test-only, test-only, `.github`-only) let the CI shape pin accept the partition form before the workflow changed, with no contract edit beside its implementation.
+- Measuring before changing: eleven exact-head baselines showed the floor had 5 s of headroom and ruled out a timeout bump as the fix.
+- Re-running attempts on the same head gave three after-samples without a code change.
+
+### What Was Inefficient
+
+- Two hosted wall-clock assertions flaked during Phase 15 and were left alone, so a green final head still depended on luck.
+- Per-leg logs of 50 to 70 MB made evidence collection slow.
+- Phases 16 and 17 shipped without a VALIDATION or SECURITY artifact.
+
+### Patterns Established
+
+- Partition legs are pinned to `1..N` and a matrix job reports one aggregate result to `ci-gate`.
+- Record the next bottleneck with its headroom ratio when a stop rule is not triggered.
+
+### Key Lessons
+
+1. A test suite with one dominant module cannot be partitioned until it is split.
+2. Wall-clock assertions in tests contradict the deterministic-proxy rule and surface as flakes once load changes.
+3. Parallel legs repeat shared setup, so each leg pays the graph build once.
+
+### Cost Observations
+
+- Model mix, session count and billed-token cost were not recorded.
+- Exact-head hosted critical path fell from a median 11:21 to 4:33.
+
 ## Cross-Milestone Trends
 
 | Cycle | Outcome | Process change |
@@ -391,5 +428,6 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 | v0.11 | Typed controls and canonical URL state delivered with 4/4 requirements and green exact-head CI; accepted responsive viewport evidence remains unobserved | Automate observable behavior, state visual evidence limits plainly, and reuse exact-tree CI receipts |
 | v0.12 | Library bundle task, tokenizer and redaction delivered with 4/4 requirements and green exact-head CI on five PRs; wider selectors and browser capture remain open | Review and security audit before close; fail closed on decoder differentials; measure mutation floors without concurrent load |
 | v0.13 | Fresh-host consumer proof delivered with 4/4 requirements and green exact-head CI on three PRs; release-lane smoke and browser render remain `not-run` | Dispatch scheduled-only lanes pre-merge; negative controls for every checker; verdict lines list `not-run` steps |
+| v0.14 | Critical path cut from a median 11:21 to 4:33 with 5/5 requirements and every gate kept; two wall-clock test flakes and floor leg 3 headroom remain | Measure before changing, split before partitioning, name the next bottleneck |
 
 The shared lesson is to keep scope, delivery evidence and unresolved gates explicit. The available CI timings are useful for per-run bottleneck decisions but do not establish a statistically meaningful performance trend.
