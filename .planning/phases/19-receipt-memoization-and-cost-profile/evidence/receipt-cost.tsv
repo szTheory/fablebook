@@ -1,0 +1,17 @@
+stage	lane	op	call	seconds	reductions	revision
+before	core	verify_receipt_lines	1	2.477	138796103	d0013d2
+before	core	verify_receipt_lines	2	2.427	138976425	d0013d2
+before	core	verify_receipt_lines	3	3.467	140938742	d0013d2
+before	core	assert_receipt	1	11.299	605064249	d0013d2
+before	core	assert_receipt	2	6.909	356845438	d0013d2
+before	core	assert_receipt	3	6.285	355164889	d0013d2
+before	core	rejected_wrong_lane	1	3.177	141024067	d0013d2
+before	core	rejected_wrong_lane	2	3.025	140585130	d0013d2
+before	floor	verify_receipt_lines	1	4.094	135086964	d0013d2
+before	floor	verify_receipt_lines	2	1.818	126396498	d0013d2
+before	floor	verify_receipt_lines	3	3.064	129385449	d0013d2
+before	floor	assert_receipt	1	13.214	568462326	d0013d2
+before	floor	assert_receipt	2	6.6	329869121	d0013d2
+before	floor	assert_receipt	3	6.45	329187056	d0013d2
+before	floor	rejected_wrong_lane	1	3.106	131360060	d0013d2
+before	floor	rejected_wrong_lane	2	1.929	126739297	d0013d2
