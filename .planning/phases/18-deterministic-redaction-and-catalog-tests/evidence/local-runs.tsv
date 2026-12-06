@@ -1,0 +1,31 @@
+iteration	seed	exit	lane	revision	result
+1	483541	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+2	194102	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+3	383241	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+4	696807	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+5	832587	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+6	192861	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+7	97060	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+8	327725	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+9	811174	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+10	473603	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+11	561623	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+12	585241	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+13	488841	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+14	538136	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+15	613655	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+16	41591	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+17	626603	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+18	958900	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+19	494654	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+20	56138	0	core	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 392 passed (25 properties, 367 tests)
+1	824308	0	floor	610e5f1ff2689191461f3e8cd63a84654dbca7e9	25 properties, 367 tests, 0 failures
+2	860710	0	floor	610e5f1ff2689191461f3e8cd63a84654dbca7e9	25 properties, 367 tests, 0 failures
+3	991192	0	floor	610e5f1ff2689191461f3e8cd63a84654dbca7e9	25 properties, 367 tests, 0 failures
+4	25154	0	floor	610e5f1ff2689191461f3e8cd63a84654dbca7e9	25 properties, 367 tests, 0 failures
+5	966125	0	floor	610e5f1ff2689191461f3e8cd63a84654dbca7e9	25 properties, 367 tests, 0 failures
+1	111990	0	host-operator	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 15 passed
+2	175308	0	host-operator	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 15 passed
+3	276344	0	host-operator	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 15 passed
+4	789374	0	host-operator	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 15 passed
+5	98181	0	host-operator	610e5f1ff2689191461f3e8cd63a84654dbca7e9	Result: 15 passed
