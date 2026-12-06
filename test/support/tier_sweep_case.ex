@@ -3,6 +3,8 @@ defmodule Fablebook.Test.TierSweepCase do
 
   use ExUnit.CaseTemplate
 
+  alias Fablebook.Test.TierSweepSupport
+
   using do
     quote do
       import Fablebook.Test.TierSweepSupport
@@ -15,6 +17,6 @@ defmodule Fablebook.Test.TierSweepCase do
   end
 
   setup_all do
-    {:ok, graph: Fablebook.Test.TierSweepSupport.setup_graph()}
+    {:ok, graph: TierSweepSupport.setup_graph()}
   end
 end
