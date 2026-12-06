@@ -5,6 +5,7 @@ defmodule Fablebook.Bundle.RedactTest do
   alias Fablebook.Bundle.{Entities, Markup, Redact}
   alias Fablebook.Error
   alias Fablebook.Test.SecretSamples
+  alias Fablebook.Test.Work
 
   @golden_path Path.expand(
                  "../../../hosts/operator/test/fixtures/bundles/failed_shipment.md",
@@ -74,6 +75,8 @@ defmodule Fablebook.Bundle.RedactTest do
     {"private key", "private" <> "-key: qzprivate", "private-key: [redacted:secret]"},
     {"cookie", "Cookie: qzcookie", "Cookie: [redacted:secret]"}
   ]
+
+  @redaction_work_budget_reductions 100_000_000
 
   @adversarial_prefixes [
     "Bearer ",
@@ -313,7 +316,7 @@ defmodule Fablebook.Bundle.RedactTest do
 
   describe "adversarial input" do
     for prefix <- @adversarial_prefixes do
-      test "128 KB of #{inspect(prefix)} finishes in bounded time" do
+      test "128 KB of #{inspect(prefix)} stays within the counted-work budget" do
         prefix = unquote(prefix)
 
         input =
@@ -321,11 +324,48 @@ defmodule Fablebook.Bundle.RedactTest do
           |> String.duplicate(div(131_072, byte_size(prefix)) + 1)
           |> binary_part(0, 131_072)
 
-        {micros, _out} = :timer.tc(fn -> Redact.string(ctx(), input) end)
-        {detect_micros, _hits} = :timer.tc(fn -> Redact.detect(ctx(), input) end)
+        ctx = ctx()
 
-        assert micros < 3_000_000
-        assert detect_micros < 3_000_000
+        Work.assert_work_within(
+          fn -> Redact.string(ctx, input) end,
+          @redaction_work_budget_reductions
+        )
+
+        Work.assert_work_within(
+          fn -> Redact.detect(ctx, input) end,
+          @redaction_work_budget_reductions
+        )
+      end
+    end
+
+    test "control: a stand-in spending more than the budget is rejected" do
+      assert_raise ExUnit.AssertionError, ~r/over the budget/, fn ->
+        Work.assert_work_within(
+          fn -> Work.burn(@redaction_work_budget_reductions + 1_000_000) end,
+          @redaction_work_budget_reductions
+        )
+      end
+    end
+
+    test "control: a linear stand-in under the budget is accepted" do
+      spent =
+        Work.assert_work_within(fn -> Work.burn(1_000_000) end, @redaction_work_budget_reductions)
+
+      assert spent > 0
+    end
+
+    test "control: a function doing no work is rejected below the floor" do
+      assert_raise ExUnit.AssertionError, ~r/under the floor/, fn ->
+        Work.assert_work_within(fn -> :ok end, @redaction_work_budget_reductions)
+      end
+    end
+
+    test "control: the real redactor on its worst input is rejected under a tiny budget" do
+      input = String.duplicate("-----BEGIN A -----<", 131_072) |> binary_part(0, 131_072)
+      ctx = ctx()
+
+      assert_raise ExUnit.AssertionError, ~r/over the budget/, fn ->
+        Work.assert_work_within(fn -> Redact.string(ctx, input) end, 1_000_000)
       end
     end
   end
