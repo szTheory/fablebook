@@ -1,0 +1,110 @@
+Fablebook.Contract.ExternalTransformEvidenceTest	672	0.2670	test core exact ASN.1 sources resolve only from the approved archive
+Fablebook.Contract.ExternalTransformEvidenceTest	693	0.1659	test floor exact ASN.1 sources resolve independently from the approved archive
+Fablebook.Contract.ExternalTransformEvidenceTest	708	0.2468	test core helper reviews cite complete helpers and distinct generated, dynamic, and template paths
+Fablebook.Contract.ExternalTransformEvidenceTest	765	0.2557	test floor helper reviews use floor citations and preserve generated, dynamic, and template evidence
+Fablebook.Contract.GeneratorDispatchCoreEvidenceTest	86	0.1835	test core support identities and callback trace resolve from the exact archive
+Fablebook.Contract.GeneratorDispatchCoreEvidenceTest	109	0.2048	test the complete core RTT code/0 body is literal table data and rejects altered shapes
+Fablebook.Contract.GeneratorDispatchCoreEvidenceTest	135	0.1881	test core caller batch A sources and generated-call traces resolve from the exact archive
+Fablebook.Contract.GeneratorDispatchCoreEvidenceTest	163	0.2537	test core caller batch B completes selected-MFA and full direct-edge evidence
+Fablebook.Contract.GeneratorDispatchCoreEvidenceTest	237	0.2038	test floor support identities, callback path and all selected-function traces resolve from the exact archive
+Fablebook.Contract.GeneratorDispatchCoreEvidenceTest	274	0.2015	test the complete floor RTT code/0 body is literal table data and rejects altered shapes
+Fablebook.Contract.GeneratorDispatchCoreEvidenceTest	313	0.2216	test floor caller batch A identities, generated-call traces and direct edges resolve from the exact archive
+Fablebook.Contract.GeneratorDispatchCoreEvidenceTest	354	0.3020	test floor caller batch B completes all eleven findings and the exact 28-edge caller graph
+Fablebook.Contract.ParserTokenizerEvidenceTest	1152	0.1846	test core parser and tokenizer identities resolve through the existing archive
+Fablebook.Contract.ParserTokenizerEvidenceTest	1167	0.2124	test floor parser and tokenizer identities resolve through the existing archive
+Fablebook.Contract.ParserTokenizerEvidenceTest	1182	0.2186	test core review records cover the selected functions with complete source-only traces
+Fablebook.Contract.ParserTokenizerEvidenceTest	1194	0.1807	test core caller wrapper context stays separate from the four direct graph edges
+Fablebook.Contract.ParserTokenizerEvidenceTest	1211	0.2250	test core review integrity rejects omitted records, edges, citations and invalid intervals
+Fablebook.Contract.ParserTokenizerEvidenceTest	1253	0.2318	test floor review records cover the selected functions with exact source-only traces
+Fablebook.Contract.ParserTokenizerEvidenceTest	1265	0.1742	test floor caller wrapper citations remain outside the direct edge inventory
+Fablebook.Contract.ParserTokenizerEvidenceTest	1282	0.0000	test core and floor review records provide four explicit bounded dispositions
+Fablebook.Contract.TierSweepTest	5105	0.8404	test aggregate input identities and references are complete before writes
+Fablebook.Contract.TierSweepTest	5153	3.4320	test one-row tracer preserves EX-010 identity and lane evidence
+Fablebook.Contract.TierSweepTest	5571	0.3073	test tracer input and lane identities fail closed
+Fablebook.Contract.TierSweepTest	5626	3.6067	test two lane records reproduce the complete original-identity crosswalk
+Fablebook.Contract.TierSweepTest	6032	0.2686	test target source links preserve exact identities and enumerate every gap
+Fablebook.Contract.TierSweepTest	6177	0.0002	test source join completeness follows gaps
+Fablebook.Contract.TierSweepTest	6263	0.7871	test caller graph records preserve exact observations and explicit gaps
+Fablebook.Contract.TierSweepTest	6486	0.0001	test caller-chain index preserves duplicate edges and lowest caller arity
+Fablebook.Contract.TierSweepTest	6543	0.0001	test sizing validation fails closed on unknown limits and incomplete candidate evidence
+Fablebook.Contract.TierSweepTest	6684	0.6489	test discovers and traces a compile-only app outside historical active membership
+Fablebook.Contract.TierSweepTest	6771	0.7653	test full installed graph preserves the historical active view and exposes pending apps
+Fablebook.Contract.TierSweepTest	6821	0.3309	test full installed BEAM identities reject omissions before accepting selected source
+Fablebook.Contract.TierSweepTest	6868	0.0000	test source evidence rejects a wrong runtime patch before resolving citations
+Fablebook.Contract.TierSweepTest	6878	0.1785	test source evidence resolves the caller-file atom trace on the exact running lane
+Fablebook.Contract.TierSweepTest	6920	0.3396	test ct_make four-export caller, default and load traces resolve from exact sources
+Fablebook.Contract.TierSweepTest	6956	0.8195	test CT audit maps each export and rejects incomplete matches, sources and redundant retention
+Fablebook.Contract.TierSweepTest	7039	0.2168	test saved-settings monitor source retains a private replay initializer and pending ownership
+Fablebook.Contract.TierSweepTest	7064	0.2390	test installed successor rows resolve and source corruption controls reject
+Fablebook.Contract.TierSweepTest	7129	3.1135	test saved-settings dialog and replay have exact lane source and branch coverage
+Fablebook.Contract.TierSweepTest	7368	0.5604	test auto-attach setter route binds exact source, installed BEAM and adopted owners
+Fablebook.Contract.TierSweepTest	7484	1.3369	test monitor and file-window source branches include exact defaults and routes
+Fablebook.Contract.TierSweepTest	7611	1.4952	test trace and breakpoint routes reconcile exact sources and current owner links
+Fablebook.Contract.TierSweepTest	7799	2.3992	test callback and breakpoint function dispositions reconcile exact lane sources and ownership
+Fablebook.Contract.TierSweepTest	7838	2.3760	test interpreter evaluator, loader and debugged-process dispositions reconcile exact lane sources and ownership
+Fablebook.Contract.TierSweepTest	7918	0.0000	test assigned remainder universe has a fail-closed exact-lane reconciliation contract
+Fablebook.Contract.TierSweepTest	7927	1.4236	test remainder inventory retains exact sources, private functions, graph sets and both owner namespaces
+Fablebook.Contract.TierSweepTest	7994	0.2004	test installed remainder source citations reject lane, path, digest, file, line and text drift
+Fablebook.Contract.TierSweepTest	8072	13.3329	test remainder inventory rejects omitted functions, exports, roots and duplicate identities
+Fablebook.Contract.TierSweepTest	8144	1.7618	test remainder source branch route edits are rejected by the current validator
+Fablebook.Contract.TierSweepTest	8175	16.2514	test current remainder functions, roots, branches, guards and exclusions reconcile
+Fablebook.Contract.TierSweepTest	8388	0.0000	test deferred callback routes have distinct source branch identities
+Fablebook.Contract.TierSweepTest	8416	17.1392	test saved-settings ownership resolves selected and remainder identities from the live lane
+Fablebook.Contract.TierSweepTest	8535	25.5899	test saved-settings receipt acceptance binds the live graph to current source and ownership
+Fablebook.Contract.TierSweepTest	8593	4.9879	test remainder receipt acceptance binds the fresh graph to complete current dispositions
+Fablebook.Contract.TierSweepTest	8685	15.6340	test debugger installed-wide acceptance composes the current lane evidence
+Fablebook.Contract.TierSweepTest	8852	7.6282	test debugger selected-file audit resolves its exact source, export and tier witness
+Fablebook.Contract.TierSweepTest	9137	0.3279	test escript debugger code is a private path behind its already tiered public front
+Fablebook.Contract.TierSweepTest	9208	0.0988	test original exclusion and lane metadata identities remain lossless and owned
+Fablebook.Contract.TierSweepTest	9368	0.7206	test calibration documents bind complete selected exact-lane evidence and recorded source review
+Fablebook.Contract.TierSweepTest	9640	1.3024	test CN-005 and BD-002 audit complete exact-lane matchers with source-backed removal witnesses
+Fablebook.Contract.TierSweepTest	9765	0.2387	test EX-165 core caller path resolves to Leex filename and action atom sinks
+Fablebook.Contract.TierSweepTest	9795	0.3207	test EX-165 retains its exact lane sets with source-backed Leex tier replacements
+Fablebook.Contract.TierSweepTest	9905	0.8055	test EX-107 keeps its full lane unions while tracing the bounded ASN.1 table slice
+Fablebook.Contract.TierSweepTest	9918	0.0000	test EX-010 integrates both independently reviewed lanes with final static dispositions
+Fablebook.Contract.TierSweepTest	9937	0.5669	test EX-010 complete integration rejects missing, wrong-lane and unsupported evidence
+Fablebook.Contract.TierSweepTest	10069	0.0001	test EX-010 retains an individually necessary matcher on each live lane
+Fablebook.Contract.TierSweepTest	10098	0.6110	test EX-010 records exact core source evidence without closing callback ownership
+Fablebook.Contract.TierSweepTest	10446	1.6815	test EX-010 integrity rejects changed graph, source, citation and semantic evidence
+Fablebook.Contract.TierSweepTest	10683	0.3214	test EX-159 maps its original caller-file functions to exact-lane atom evidence
+Fablebook.Contract.TierSweepTest	10766	0.3594	test EX-089 maps Yecc caller fronts and formatter semantics to exact-lane evidence
+Fablebook.Contract.TierSweepTest	10834	1.0646	test Logger and ExUnit format fronts have exact-lane records and necessary arity dispositions
+Fablebook.Contract.TierSweepTest	10938	0.6314	test Logger and ExUnit audit rejects newly named reached and explicitly disposed exports
+Fablebook.Contract.TierSweepTest	10990	0.1920	test source citations reject missing, escaped, unreadable and altered evidence
+Fablebook.Contract.TierSweepTest	11093	1.7987	test source archives reject traversal, duplicate paths, links and corrupt bytes before extraction
+Fablebook.Contract.TierSweepTest	11219	0.0000	test every in-scope OTP app, Elixir app and prod-closure dependency has an ebin
+Fablebook.Contract.TierSweepTest	11227	0.0000	test every in-scope beam carries debug info
+Fablebook.Contract.TierSweepTest	11231	0.0008	test every function named like a wholly banned module is covered or excluded with a cited reason
+Fablebook.Contract.TierSweepTest	11282	0.2947	test CN-002 preserves its identity and traces the complete live lane disposition
+Fablebook.Contract.TierSweepTest	11302	0.3880	test CN-002 rejects omitted row evidence and cross-lane source substitution
+Fablebook.Contract.TierSweepTest	11376	0.9282	test CN-001 preserves identity and records its source-backed build carrier
+Fablebook.Contract.TierSweepTest	11572	0.4504	test CN-001 rejects a substituted project-build carrier reference
+Fablebook.Contract.TierSweepTest	11592	0.3654	test CN-003 preserves its identity and traces the complete live lane disposition
+Fablebook.Contract.TierSweepTest	11613	0.3597	test CN-004 preserves its identity and records complete exact-lane source authority
+Fablebook.Contract.TierSweepTest	11635	0.6303	test CN-001 and CN-004 satisfy integrated original-identity acceptance
+Fablebook.Contract.TierSweepTest	11713	2.5482	test CN-004 rejects omitted match, caller, source, mode, and carrier evidence
+Fablebook.Contract.TierSweepTest	11835	0.4638	test CN-004 router/config sources resolve offline with lane-bound archive integrity
+Fablebook.Contract.TierSweepTest	11910	0.3269	test CN-006 preserves both exact-lane re:compile arities with source and row witnesses
+Fablebook.Contract.TierSweepTest	11929	0.5966	test CN-006 rejects an omitted arity, source branch, caller set and witness
+Fablebook.Contract.TierSweepTest	11984	0.4350	test CN-003 rejects omitted row evidence, new matches and cross-lane substitutions
+Fablebook.Contract.TierSweepTest	12036	0.0000	test exact guard coverage supersedes a preserved call-name exclusion
+Fablebook.Contract.TierSweepTest	12065	0.3866	test every barrier-module and sink-delegate export is covered or excluded with a cited reason
+Fablebook.Contract.TierSweepTest	12131	0.0211	test removing a tier entry leaves its front door undisposed
+Fablebook.Contract.TierSweepTest	12138	0.1654	test every function the sweep reaches is covered by the tier or excluded with a reason
+Fablebook.Contract.TierSweepTest	12149	0.0002	test every exclusion names a known reason and every citation is an app-relative source line
+Fablebook.Test.InstalledOtpReceiptTest	19370	0.2519	test pending debugger ownership controls pin modules and owner assignments
+Fablebook.Test.InstalledOtpReceiptTest	19390	0.2666	test concurrent source evidence extraction uses isolated roots
+Fablebook.Test.InstalledOtpReceiptTest	19410	0.6595	test extracts a receipt from CI lines with job and timestamp prefixes
+Fablebook.Test.InstalledOtpReceiptTest	19427	0.0001	test Xref query parity rejects successful empty and truncated results
+Fablebook.Test.InstalledOtpReceiptTest	19447	0.0001	test Xref edge query parity normalizes callee arity without losing caller MFA
+Fablebook.Test.InstalledOtpReceiptTest	19476	0.0000	test independent beam AST inventory follows local, remote, operator, and dynamic calls
+Fablebook.Test.InstalledOtpReceiptTest	19511	0.4435	test receipts reject missing measurement records even when identity rows are intact
+Fablebook.Test.InstalledOtpReceiptTest	19532	1.9161	test receipts reject wrong lanes, duplicate or missing identities, and inconsistent totals
+Fablebook.Test.InstalledOtpReceiptTest	19659	0.0030	test source inventory maps every readable installed source file to a BEAM and counts bytes
+Fablebook.Test.InstalledOtpReceiptTest	19724	0.6608	test source inventory and receipts include contained generated sources outside src
+Fablebook.Test.InstalledOtpReceiptTest	19773	0.0033	test source inventory fails on unreadable files and required active source gaps
+Fablebook.Test.InstalledOtpReceiptTest	19821	0.0046	test parity rejects omission of a discovered app or BEAM during inspection and Xref intake
+Fablebook.Test.InstalledOtpReceiptTest	19872	0.0078	test discovery and ingestion reject duplicate, unreadable, corrupt, missing-debug, and incomplete identities
+Fablebook.Contract.TierSweepTest	-	excluded	test EX-010 floor findings have individual exclusion-removal witnesses
+Fablebook.Contract.TierSweepTest	-	excluded	test EX-010 records exact floor source evidence without closing callback ownership
+SUMMARY	Result: 107 passed, 2 excluded	Finished in 264.3 seconds (0.00s async, 264.3s sync)

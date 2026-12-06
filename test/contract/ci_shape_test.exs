@@ -34,6 +34,12 @@ defmodule Fablebook.Contract.CiShapeTest do
     "(.key == \"nightly\" and .value.result == \"skipped\" and ($ref | startswith(\"release-please--\") | not)))'"
   ]
 
+  @core_partitions ~r/\Arun: mix ci --partitions ([2-9]|[1-9]\d)\z/
+  @floor_step ~r/\Arun: mix test --warnings-as-errors --include prod_guard(?: --partitions ([2-9]|[1-9]\d))?\z/
+  @partition_env "MIX_TEST_PARTITION: ${{ matrix.partition }}"
+  @core_step "      - run: mix ci\n"
+  @core_matrix "    strategy:\n      fail-fast: false\n      matrix:\n        partition: [1, 2, 3, 4]\n    env:\n      MIX_TEST_PARTITION: ${{ matrix.partition }}\n"
+
   @mutations [
     {:tab, "ci.yml", "name: ci\n", "name:\tci\n"},
     {:anchor, "ci.yml", "permissions:\n", "permissions: &perms\n"},
@@ -88,6 +94,16 @@ defmodule Fablebook.Contract.CiShapeTest do
     {:bypass, "ci.yml", @nightly_if, "    if: false\n"},
     {:bypass, "ci.yml", @nightly_if, "    if: ${{ false }}\n"},
     {:core_mix_ci, "ci.yml", "      - run: mix ci\n", "      - run: mix test\n"},
+    {:core_mix_ci, "ci.yml", @core_step, "      - run: mix test --partitions 4\n"},
+    {:core_mix_ci, "ci.yml", @core_step, "      - run: mix ci --partitions 1\n"},
+    {:core_mix_ci, "ci.yml", @core_step, "      - run: mix ci --partitions 4 --exclude slow\n"},
+    {:core_mix_ci, "ci.yml", @core_step, "      - run: mix ci --only tier_sweep\n"},
+    {:core_mix_ci, "ci.yml", @core_step, "      - run: mix ci -- --partitions 4\n"},
+    {:core_mix_ci, "ci.yml", @core_step, "      - run: mix ci --partitions 4x\n"},
+    {:core_mix_ci, "ci.yml", @core_step, "      - run: mix ci --partitions 04\n"},
+    {:core_mix_ci, "ci.yml", @core_step, "      - run: mix ci --partitions 100\n"},
+    {:core_mix_ci, "ci.yml", @core_step, ""},
+    {:core_partition_matrix, "ci.yml", @core_step, "      - run: mix ci --partitions 4\n"},
     {:core_fetch_depth, "ci.yml", "          fetch-depth: 0\n", ""},
     {:event_before, "ci.yml", "  EVENT_BEFORE: ${{ github.event.before }}\n", "  OTHER: x\n"},
     {:ci_health_shape, "ci.yml", "      - run: mix test test/contract/ci_shape_test.exs\n",
@@ -103,6 +119,45 @@ defmodule Fablebook.Contract.CiShapeTest do
     {:phase_name, "ci.yml", "name: ci\n", "name: ci phase 1\n"},
     {:phase_name, "release-please.yml", "\njobs:\n",
      String.replace(@extra_job, "JOB", "verify-phase2")}
+  ]
+
+  @matrix_controls [
+    {"matrix of three", matrix: ["partition: [1, 2, 3]"]},
+    {"matrix of five", matrix: ["partition: [1, 2, 3, 4, 5]"]},
+    {"descending matrix", matrix: ["partition: [4, 3, 2, 1]"]},
+    {"matrix without spaces", matrix: ["partition: [1,2,3,4]"]},
+    {"no env line", partition_env: false},
+    {"env reads another matrix key", partition_env: "MIX_TEST_PARTITION: ${{ matrix.other }}"},
+    {"exclude line", matrix: ["partition: [1, 2, 3, 4]", "exclude: []"]},
+    {"include line", matrix: ["partition: [1, 2, 3, 4]", "include: []"]},
+    {"job level if", job_extra: ["if: github.event_name == 'push'"]},
+    {"step level if", step_if: "github.event_name == 'push'"},
+    {"extra partition entry", matrix: ["partition: [1, 2, 3, 4]", "- partition: 3"]},
+    {"scalar partition", matrix: ["partition: 4"]},
+    {"block list partition", matrix: ["partition:", "  - 1", "  - 2", "  - 3", "  - 4"]},
+    {"stray list without the flag", partitions: nil, matrix: ["partition: [1, 2, 3, 4]"]},
+    {"duplicated test step", duplicate: true},
+    {"duplicated bare test step", partitions: nil, duplicate: true},
+    {"if on one of two test steps", duplicate: true, duplicate_if: "github.event_name == 'push'"},
+    {"constant partition env", env_extra: ["MIX_TEST_PARTITION: 1"]},
+    {"leg name without the job id", name: "leg ${{ matrix.partition }}"}
+  ]
+  @floor_step_controls [
+    "mix test",
+    "mix test --warnings-as-errors",
+    "mix test --warnings-as-errors --include prod_guard --partitions 1",
+    "mix test --warnings-as-errors --include prod_guard --partitions 4x",
+    "mix test --warnings-as-errors --include prod_guard --exclude slow"
+  ]
+  @accepted_shapes [
+    {"core of two legs", [partitions: 2], nil},
+    {"core of four legs", [partitions: 4], nil},
+    {"core of ten legs", [partitions: 10], nil},
+    {"bare floor", [], []},
+    {"floor of four legs", [], [partitions: 4]},
+    {"core and floor of four legs", [partitions: 4], [partitions: 4]},
+    {"core and floor in the shape Phase 17 will write", [partitions: 4, gated: true, name: :leg],
+     [partitions: 4, gated: true, name: :leg]}
   ]
 
   test "the real .github workflows and setup action pass every rule" do
@@ -140,6 +195,32 @@ defmodule Fablebook.Contract.CiShapeTest do
     end
   end
 
+  test "a partitioned core command with a complete matrix passes" do
+    files =
+      Map.update!(base_files(), "ci.yml", fn text ->
+        text
+        |> String.replace(@core_step, "      - run: mix ci --partitions 4\n", global: false)
+        |> String.replace(
+          "    timeout-minutes: 15\n",
+          "    timeout-minutes: 15\n" <> @core_matrix,
+          global: false
+        )
+      end)
+
+    assert workflow_violations(files) == []
+  end
+
+  test "a partitioned mix test command still fails the core rule" do
+    files =
+      Map.update!(
+        base_files(),
+        "ci.yml",
+        &String.replace(&1, @core_step, "      - run: mix test --partitions 4\n", global: false)
+      )
+
+    assert fired(files) == [:core_mix_ci]
+  end
+
   for {{rule, target, from, to}, i} <- Enum.with_index(@mutations, 1) do
     @tag rule: rule, target: target, from: from, to: to
     test "mutation #{i} of #{target} fires exactly #{rule}", tags do
@@ -150,6 +231,40 @@ defmodule Fablebook.Contract.CiShapeTest do
       assert mutated != original
       assert files |> Map.put(tags.target, mutated) |> fired() == [tags.rule]
     end
+  end
+
+  for {{label, opts}, i} <- Enum.with_index(@matrix_controls, 1),
+      {id, rule} <- [{"core", :core_partition_matrix}, {"floor", :floor_partition_matrix}] do
+    @tag control: {id, rule, opts}
+    test "matrix control #{i} (#{label}) of #{id} fires exactly its matrix rule", %{
+      control: {id, rule, opts}
+    } do
+      files = control_files(id, Keyword.merge([partitions: 4], opts))
+
+      assert fired(files) == [rule]
+    end
+  end
+
+  for {command, i} <- Enum.with_index(@floor_step_controls, 1) do
+    @tag command: command
+    test "floor step control #{i} fires exactly floor_test_step", %{command: command} do
+      assert fired(ci_files([], command: command)) == [:floor_test_step]
+    end
+  end
+
+  for {label, core, floor} <- @accepted_shapes do
+    @tag shape: {core, floor}
+    test "accepted shape passes: #{label}", %{shape: {core, floor}} do
+      assert workflow_violations(ci_files(core, floor)) == []
+    end
+  end
+
+  test "the real ci.yml keeps core, floor and ci-gate resolvable as required checks" do
+    jobs = jobs(real_files()["ci.yml"])
+    {_, gate} = List.keyfind(jobs, "ci-gate", 0, {"ci-gate", []})
+
+    assert Enum.all?(~w(core floor ci-gate), &List.keymember?(jobs, &1, 0))
+    assert Enum.all?(~w(core floor), &(&1 in needs(gate)))
   end
 
   test "Node tooling inside an allowlisted job passes" do
@@ -391,7 +506,10 @@ defmodule Fablebook.Contract.CiShapeTest do
         bypass?(line),
         do: {:bypass, "ci.yml:#{n}", line}
       ) ++
-      check(step?(job.("core"), &("run: mix ci" in &1)), {:core_mix_ci, "core", nil}) ++
+      check(step?(job.("core"), &core_ci_step?/1), {:core_mix_ci, "core", nil}) ++
+      floor_violations(jobs) ++
+      matrix_violations(jobs, "core", :core_partition_matrix, &core_ci_step?/1, @core_partitions) ++
+      matrix_violations(jobs, "floor", :floor_partition_matrix, &floor_ci_step?/1, @floor_step) ++
       check(step?(job.("core"), &full_checkout?/1), {:core_fetch_depth, "core", nil}) ++
       check(
         "  EVENT_BEFORE: ${{ github.event.before }}" in workflow_env(text),
@@ -443,6 +561,70 @@ defmodule Fablebook.Contract.CiShapeTest do
     do: Enum.drop_while(script, &String.starts_with?(&1, "#")) == @ci_gate_script
 
   defp gate_script?(_), do: false
+
+  defp core_ci_step?(step),
+    do: "run: mix ci" in step or Enum.any?(step, &Regex.match?(@core_partitions, &1))
+
+  defp floor_ci_step?(step), do: Enum.any?(step, &Regex.match?(@floor_step, &1))
+
+  defp floor_violations(jobs) do
+    case List.keyfind(jobs, "floor", 0) do
+      nil -> []
+      {_, body} -> check(step?(body, &floor_ci_step?/1), {:floor_test_step, "floor", nil})
+    end
+  end
+
+  defp matrix_violations(jobs, id, rule, accepted?, regex) do
+    case List.keyfind(jobs, id, 0) do
+      nil ->
+        []
+
+      {_, body} ->
+        matching = body |> steps() |> Enum.filter(accepted?)
+
+        count =
+          Enum.find_value(matching, fn step -> Enum.find_value(step, &leg_count(regex, &1)) end)
+
+        job = %{id: id, body: body, lines: Enum.map(body, &String.trim/1), matching: matching}
+
+        for problem <- matrix_problems(job, count), do: {rule, id, problem}
+    end
+  end
+
+  defp leg_count(regex, line) do
+    case Regex.run(regex, line) do
+      [_, count] -> String.to_integer(count)
+      _ -> nil
+    end
+  end
+
+  defp matrix_problems(job, count) do
+    partition_lines = Enum.filter(job.lines, &(&1 =~ ~r/\A(?:- )?partition:/))
+
+    check(length(job.matching) <= 1, :duplicate_test_step) ++
+      if count do
+        leg_problems(job, partition_lines, count)
+      else
+        check(partition_lines == [], :stray_partition)
+      end
+  end
+
+  defp leg_problems(job, partition_lines, count) do
+    env_lines = Enum.filter(job.lines, &String.starts_with?(&1, "MIX_TEST_PARTITION:"))
+    name = key(job.body, "name")
+
+    check(key(job.body, "strategy") != nil, :no_strategy) ++
+      check("matrix:" in job.lines, :no_matrix) ++
+      check(partition_lines == ["partition: [#{Enum.join(1..count, ", ")}]"], :partition_list) ++
+      check(env_lines == [@partition_env], :partition_env) ++
+      check(not Enum.any?(job.lines, &(&1 =~ ~r/\A(?:- )?(?:exclude|include):/)), :matrix_filter) ++
+      check(key(job.body, "if") == nil, :job_if) ++
+      check(
+        not Enum.any?(job.matching, &Enum.any?(&1, fn l -> String.starts_with?(l, "if:") end)),
+        :step_if
+      ) ++
+      check(name == nil or String.starts_with?(name, job.id), :leg_name)
+  end
 
   defp full_checkout?(step) do
     Enum.any?(step, &String.starts_with?(&1, "uses: actions/checkout@")) and
@@ -605,6 +787,89 @@ defmodule Fablebook.Contract.CiShapeTest do
   defp filter_matches?(fun, path) when is_function(fun, 1), do: fun.(path)
 
   defp phase?(text), do: text =~ ~r/(?i)phase[-_. ]?\d+|verify\.phase/
+
+  defp control_files("core", opts), do: ci_files(opts)
+  defp control_files("floor", opts), do: ci_files([], opts)
+
+  defp ci_files(core, floor \\ nil) do
+    text =
+      Regex.replace(~r/  core:\n.*?\n\n(?=  nightly:)/s, File.read!(@base), fn _ ->
+        job_text("core", core) <> "\n"
+      end)
+
+    Map.put(base_files(), "ci.yml", add_floor(text, floor))
+  end
+
+  defp add_floor(text, nil), do: text
+
+  defp add_floor(text, opts) do
+    text
+    |> String.replace("  nightly:\n", job_text("floor", opts) <> "\n  nightly:\n", global: false)
+    |> String.replace(@gate_needs, "    needs: [core, floor, nightly]\n", global: false)
+  end
+
+  defp job_text(id, opts) do
+    count = opts[:partitions]
+    command = Keyword.get(opts, :command) || base_command(id, count)
+
+    (job_header(id, opts) ++ job_env(id, opts) ++ job_steps(command, opts))
+    |> Enum.filter(& &1)
+    |> Enum.join("\n")
+    |> Kernel.<>("\n")
+  end
+
+  defp job_header(id, opts) do
+    count = opts[:partitions]
+    matrix = Keyword.get(opts, :matrix, count && ["partition: [#{Enum.join(1..count, ", ")}]"])
+    name = if opts[:name] == :leg, do: "#{id} (${{ matrix.partition }})", else: opts[:name]
+
+    ["  #{id}:", name && "    name: #{name}", "    runs-on: ubuntu-24.04"] ++
+      ["    timeout-minutes: 15"] ++ indent(opts[:job_extra], 4) ++ strategy(matrix || [])
+  end
+
+  defp job_env(id, opts) do
+    partition_env = Keyword.get(opts, :partition_env, opts[:partitions] && @partition_env)
+    floor_env = if id == "floor", do: ["      FABLEBOOK_FLOOR: '1'"], else: []
+
+    ["    env:", "      MIX_ENV: test"] ++
+      floor_env ++
+      indent(if(partition_env, do: [partition_env], else: []), 6) ++
+      indent(opts[:env_extra], 6)
+  end
+
+  defp job_steps(command, opts) do
+    gated = ["      - if: matrix.partition == 1\n        run: bin/verify_operator_host"]
+    duplicate = [step_text(command, opts[:duplicate_if])]
+
+    [
+      "    steps:",
+      "      - uses: actions/checkout@#{@sha} # v7.0.1",
+      "        with:",
+      "          fetch-depth: 0",
+      "          persist-credentials: false",
+      "      - uses: ./.github/actions/setup"
+    ] ++
+      if(opts[:gated], do: gated, else: []) ++
+      [step_text(command, opts[:step_if])] ++ if(opts[:duplicate], do: duplicate, else: [])
+  end
+
+  defp base_command("core", count), do: "mix ci" <> partition_flag(count)
+
+  defp base_command("floor", count),
+    do: "mix test --warnings-as-errors --include prod_guard" <> partition_flag(count)
+
+  defp partition_flag(nil), do: ""
+  defp partition_flag(count), do: " --partitions #{count}"
+
+  defp step_text(command, nil), do: "      - run: #{command}"
+  defp step_text(command, condition), do: "      - if: #{condition}\n        run: #{command}"
+
+  defp strategy([]), do: []
+
+  defp strategy(matrix),
+    do: ["    strategy:", "      fail-fast: false", "      matrix:"] ++ indent(matrix, 8)
+
+  defp indent(lines, width), do: Enum.map(lines || [], &(String.duplicate(" ", width) <> &1))
 
   defp check(true, _violation), do: []
   defp check(false, violation), do: [violation]
