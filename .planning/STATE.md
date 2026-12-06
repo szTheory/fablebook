@@ -5,16 +5,16 @@ milestone_name: CI Critical Path
 current_phase: 16
 current_phase_name: Split TierSweepTest
 status: planning
-stopped_at: Completed 16-02-PLAN.md
-last_updated: "2026-12-06T00:32:10.081Z"
+stopped_at: Completed 16-03-PLAN.md
+last_updated: "2026-12-06T00:46:34.668Z"
 last_activity: 2026-12-05
 last_activity_desc: Phase 15 complete, transitioned to Phase 16
-state_head: cdff065913c4e8c8b834ac2dc71e6f623b5bc776
+state_head: 1ef3d1d4a5d4945f01246517d78d33b109b1e04c
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 8
-  completed_plans: 5
+  completed_plans: 6
   percent: 33
 ---
 
@@ -112,6 +112,7 @@ Last activity: 2026-12-05 — Phase 15 complete, transitioned to Phase 16
 | Phase 15 P02 | 60min | 3 tasks | 1 files |
 | Phase 16 P01 | 40min | 3 tasks | 7 files |
 | Phase 16 P02 | 90min | 3 tasks | 7 files |
+| Phase 16 P03 | ~120min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -212,8 +213,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-06T00:32:10.048Z
-**Stopped at:** Completed 16-02-PLAN.md
+**Last session:** 2026-12-06T00:46:34.639Z
+**Stopped at:** Completed 16-03-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -263,6 +264,7 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 14]: 14-04: vanilla check joins core only; core timeout 15 to 20; nightly literal stays 30; cache-key deferral stays Q42
 - [Phase 15]: Memo.digest keeps streaming form; ownership negative controls call uncached ownership!/3
 - [Phase 16]: Tier-sweep support keeps attributes and helpers interleaved in original order; ExternalTransformEvidence lane_differences wrapped in Enum.to_list/1 for Elixir 1.20
+- [Phase 16]: Four tier-sweep modules (SavedSettings, DebuggerRemainder, Acceptance, Exclusions) keep file names so sorted order puts them on four distinct legs at N=4
 
 ### Blockers
 
