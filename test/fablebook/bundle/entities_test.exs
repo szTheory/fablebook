@@ -3,6 +3,10 @@ defmodule Fablebook.Bundle.EntitiesTest do
   use ExUnitProperties
 
   alias Fablebook.Bundle.Entities
+  alias Fablebook.Test.Work
+
+  @decode_work_budget_reductions 5_000_000
+  @adversarial String.duplicate("&#", 65_536)
 
   @decodes [
     {"&amp;", "&"},
@@ -117,8 +121,25 @@ defmodule Fablebook.Bundle.EntitiesTest do
     end
   end
 
-  test "adversarial input decodes in bounded time" do
-    {micros, _} = :timer.tc(fn -> Entities.decode(String.duplicate("&#", 65_536)) end)
-    assert micros < 1_000_000
+  test "adversarial input decodes within the reductions budget" do
+    Work.assert_work_within(
+      fn -> Entities.decode(@adversarial) end,
+      @decode_work_budget_reductions
+    )
+  end
+
+  test "a stand-in spending more than the decode budget is rejected" do
+    assert_raise ExUnit.AssertionError, fn ->
+      Work.assert_work_within(
+        fn -> Work.burn(@decode_work_budget_reductions + 1_000_000) end,
+        @decode_work_budget_reductions
+      )
+    end
+  end
+
+  test "the real decode is rejected under a tiny budget" do
+    assert_raise ExUnit.AssertionError, fn ->
+      Work.assert_work_within(fn -> Entities.decode(@adversarial) end, 100_000)
+    end
   end
 end
