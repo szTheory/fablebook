@@ -34,6 +34,10 @@ defmodule Fablebook.Contract.CiShapeTest do
     "(.key == \"nightly\" and .value.result == \"skipped\" and ($ref | startswith(\"release-please--\") | not)))'"
   ]
 
+  @core_partitions ~r/\Arun: mix ci --partitions ([2-9]|[1-9]\d)\z/
+  @core_step "      - run: mix ci\n"
+  @core_matrix "    strategy:\n      fail-fast: false\n      matrix:\n        partition: [1, 2, 3, 4]\n    env:\n      MIX_TEST_PARTITION: ${{ matrix.partition }}\n"
+
   @mutations [
     {:tab, "ci.yml", "name: ci\n", "name:\tci\n"},
     {:anchor, "ci.yml", "permissions:\n", "permissions: &perms\n"},
@@ -138,6 +142,32 @@ defmodule Fablebook.Contract.CiShapeTest do
       assert mutated != original
       assert workflow_violations(Map.put(files, "ci.yml", mutated)) == []
     end
+  end
+
+  test "a partitioned core command with a complete matrix passes" do
+    files =
+      Map.update!(base_files(), "ci.yml", fn text ->
+        text
+        |> String.replace(@core_step, "      - run: mix ci --partitions 4\n", global: false)
+        |> String.replace(
+          "    timeout-minutes: 15\n",
+          "    timeout-minutes: 15\n" <> @core_matrix,
+          global: false
+        )
+      end)
+
+    assert workflow_violations(files) == []
+  end
+
+  test "a partitioned mix test command still fails the core rule" do
+    files =
+      Map.update!(
+        base_files(),
+        "ci.yml",
+        &String.replace(&1, @core_step, "      - run: mix test --partitions 4\n", global: false)
+      )
+
+    assert fired(files) == [:core_mix_ci]
   end
 
   for {{rule, target, from, to}, i} <- Enum.with_index(@mutations, 1) do
@@ -391,7 +421,7 @@ defmodule Fablebook.Contract.CiShapeTest do
         bypass?(line),
         do: {:bypass, "ci.yml:#{n}", line}
       ) ++
-      check(step?(job.("core"), &("run: mix ci" in &1)), {:core_mix_ci, "core", nil}) ++
+      check(step?(job.("core"), &core_ci_step?/1), {:core_mix_ci, "core", nil}) ++
       check(step?(job.("core"), &full_checkout?/1), {:core_fetch_depth, "core", nil}) ++
       check(
         "  EVENT_BEFORE: ${{ github.event.before }}" in workflow_env(text),
@@ -443,6 +473,9 @@ defmodule Fablebook.Contract.CiShapeTest do
     do: Enum.drop_while(script, &String.starts_with?(&1, "#")) == @ci_gate_script
 
   defp gate_script?(_), do: false
+
+  defp core_ci_step?(step),
+    do: "run: mix ci" in step or Enum.any?(step, &Regex.match?(@core_partitions, &1))
 
   defp full_checkout?(step) do
     Enum.any?(step, &String.starts_with?(&1, "uses: actions/checkout@")) and
