@@ -67,6 +67,10 @@ Owner item: `test/contract/tier_sweep_test.exs:851` (`Task.await_many` 30,000 ms
 
 Redact: over-budget burn 271.4 ms, linear stand-in 2.7 ms, no-work 0.02 ms, real redactor under 1M budget 655.3 ms. Catalog: quadratic stand-in 399.5 ms, over-ceiling burn 10.4 ms, linear 1.7 ms, zero-work 0.03 ms. Markup stand-in 273.2 ms, real sanitize under 1M budget 93.2 ms; Entities stand-in 16.1 ms, real decode under 100k budget 3.0 ms.
 
+## Hosted attempts
+
+- Head `2784a2e`, run 47676024849: core 1 to 3, floor 1 to 3, security and dialyzer green; core (4) and floor (4) failed `test/planning/intent_test.exs:149` (five REQUIREMENTS lines lacked an INT citation, exposed once the planning state was coherent). Fixed by adding `(INT-20261206-01)` to SUITE-02, 03, 04, 05, 07 in REQUIREMENTS.md; `bin/lane core test test/planning`: 55 passed. That run is stale for the new head.
+
 ## Hosted result
 
 pending: filled in the PR description after the exact-head run.

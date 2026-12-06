@@ -33,6 +33,7 @@ Ten converted test files pass 20 consecutive core-lane runs on 20 distinct seeds
 - **Stop rule exercised.** The planning-state test was red at `0e986ec`; one `bin/refresh_planning_state` did not fix it (only a timestamp changed, reverted). The orchestrator repaired the planning owner map in `610e5f1` (PHASE-MAP rows), after which the test is 20/20. No gate file touched by this plan.
 - **Scope gate** allows `hosts/*/test/**` (plan 04 changed host tests); render_test, controls_control, controls_copy and catalog_ui are in the diff.
 - **Floor rows rerun.** The first floor batch used a result pattern that missed the floor summary line; reran, kept only the rerun.
+- **[Rule 3 - Blocking] Hosted failure on head 2784a2e.** Run 47676024849: core (4) and floor (4) failed `test/planning/intent_test.exs:149` (`uncited_req` SUITE-02, 03, 04, 05, 07: REQUIREMENTS lines without an INT or ADR citation). It was masked locally while the planning-state test was red (the intent test read the archive fallback) and became live once the owner map was repaired. Fix: append the milestone intent citation `(INT-20261206-01)` to those five REQUIREMENTS lines (planning-only); `bin/lane core test test/planning` 55 passed. The fix is a second commit, so the first run's checks are stale and a fresh run on the new head is required.
 - **Observation recorded:** controls_url, controls_tracer, controls_control and controls_copy host tests are not run in CI by `bin/verify_operator_host`; script not edited.
 
 ## Known Stubs
