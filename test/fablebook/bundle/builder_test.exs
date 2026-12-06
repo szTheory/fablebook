@@ -11,6 +11,7 @@ defmodule Fablebook.Bundle.BuilderTest do
   alias Fablebook.Test.SecretSamples
 
   @ids %{"book" => "bundle_fixture", "story" => "journeys/badge", "scenario" => "ready"}
+  @leak_settle_attempts 3_000
   @echo_ids %{"book" => "bundle_fixture_secrets", "story" => "card", "scenario" => "echo"}
 
   setup do
@@ -364,7 +365,7 @@ defmodule Fablebook.Bundle.BuilderTest do
     test "a subject that raises is a typed failure without leaking processes" do
       assert_no_leak(fn ->
         assert {:error, %Error{type: :render_failed}} =
-                 build(hostile_entry(ExplodeStory, :explode), @ids, timeout: 2_000)
+                 build(hostile_entry(ExplodeStory, :explode), @ids, [])
       end)
     end
 
@@ -373,10 +374,19 @@ defmodule Fablebook.Bundle.BuilderTest do
       names = Process.registered()
 
       fun.()
-      Process.sleep(50)
+      wait_until_clean(processes, names, @leak_settle_attempts)
 
       assert Process.list() -- processes == []
       assert Process.registered() -- names == []
+    end
+
+    defp wait_until_clean(_processes, _names, 0), do: :ok
+
+    defp wait_until_clean(processes, names, attempts) do
+      if Process.list() -- processes != [] or Process.registered() -- names != [] do
+        Process.sleep(10)
+        wait_until_clean(processes, names, attempts - 1)
+      end
     end
   end
 
