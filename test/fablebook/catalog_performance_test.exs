@@ -1,6 +1,8 @@
 defmodule Fablebook.CatalogPerformanceTest do
   use ExUnit.Case, async: false
 
+  alias Fablebook.Test.Work
+
   @tag :perf
 
   test "500 and 5,000 compiled Scenarios meet the build and Code-call gates" do
@@ -28,6 +30,47 @@ defmodule Fablebook.CatalogPerformanceTest do
     after
       remove_performance_fixture!(fixture)
     end
+  end
+
+  test "catalog build work scales below the ratio bound" do
+    fixture = compile_performance_fixture!()
+
+    try do
+      ratio =
+        Work.assert_work_scaling(
+          fn -> build_catalog!(fixture.book_500, 500) end,
+          fn -> build_catalog!(fixture.book_5_000, 5_000) end,
+          15
+        )
+
+      assert ratio > 1
+    after
+      remove_performance_fixture!(fixture)
+    end
+  end
+
+  test "a quadratic stand-in is rejected by the scaling helper" do
+    assert_raise ExUnit.AssertionError, ~r/not below 15/, fn ->
+      Work.assert_work_scaling(
+        fn -> Work.burn(500 * 500) end,
+        fn -> Work.burn(5_000 * 5_000) end,
+        15
+      )
+    end
+  end
+
+  test "a linear stand-in is accepted by the scaling helper" do
+    ratio =
+      Work.assert_work_scaling(fn -> Work.burn(500 * 20) end, fn -> Work.burn(5_000 * 20) end, 15)
+
+    assert ratio < 15
+  end
+
+  defp build_catalog!(book_module, expected_scenarios) do
+    assert {:ok, catalog} = Fablebook.Catalog.build(book_module)
+    assert [story] = catalog.stories
+    assert length(story.scenarios) == expected_scenarios
+    catalog
   end
 
   defp measure_median(book_module, expected_scenarios) do
