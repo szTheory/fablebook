@@ -5,6 +5,9 @@ defmodule Fablebook.Bundle.MarkupTest do
   alias Fablebook.Bundle.Redact
   alias Fablebook.Error
   alias Fablebook.HTML.Tokenizer
+  alias Fablebook.Test.Work
+
+  @sanitize_work_budget_reductions 100_000_000
 
   @golden_path Path.expand(
                  "../../../hosts/operator/test/fixtures/bundles/failed_shipment.md",
@@ -323,21 +326,42 @@ defmodule Fablebook.Bundle.MarkupTest do
     end
   end
 
-  test "adversarial 128 KB inputs stay linear" do
+  @heaviest_input "<a href=\"" <> String.duplicate("&#x", 40_000) <> "\">x</a>"
+
+  test "adversarial 128 KB inputs stay within the sanitize reductions budget" do
     inputs = [
       String.duplicate("<", 131_072),
       String.duplicate("<a ", 43_000),
       String.duplicate("&#", 65_000),
-      "<a href=\"" <> String.duplicate("&#x", 40_000) <> "\">x</a>",
+      @heaviest_input,
       String.duplicate("<p>", 43_000),
       String.duplicate("<!--", 32_000),
       "<p" <> Enum.map_join(1..20_000, &" a#{&1}") <> "></p>"
     ]
 
     for input <- inputs do
-      {micros, result} = :timer.tc(fn -> Markup.sanitize(input) end)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-      assert micros < 2_000_000
+      Work.assert_work_within(
+        fn ->
+          result = Markup.sanitize(input)
+          assert match?({:ok, _}, result) or match?({:error, _}, result)
+        end,
+        @sanitize_work_budget_reductions
+      )
+    end
+  end
+
+  test "a stand-in spending more than the sanitize budget is rejected" do
+    assert_raise ExUnit.AssertionError, fn ->
+      Work.assert_work_within(
+        fn -> Work.burn(@sanitize_work_budget_reductions + 1_000_000) end,
+        @sanitize_work_budget_reductions
+      )
+    end
+  end
+
+  test "the real sanitize call on the heaviest input is rejected under a tiny budget" do
+    assert_raise ExUnit.AssertionError, fn ->
+      Work.assert_work_within(fn -> Markup.sanitize(@heaviest_input) end, 1_000_000)
     end
   end
 end
