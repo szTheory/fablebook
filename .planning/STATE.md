@@ -2,26 +2,26 @@
 gsd_state_version: "1.0"
 milestone: v0.14
 milestone_name: CI Critical Path
-current_phase: 17
-status: completed
-stopped_at: Phase 17 complete — all phases complete
-last_updated: "2026-12-06T05:30:54.211Z"
+status: complete
+stopped_at: v0.14 closeout complete
+last_updated: "2026-12-06T05:44:41.022Z"
 last_activity: 2026-12-06
-last_activity_desc: Phase 17 complete
-state_head: 731fa2db11faeb8de693f03d3b11cf10fa6dc51a
+last_activity_desc: Milestone v0.14 completed and archived
+state_head: c01ed16309980c06bf40237901afc3397da745ae
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 10
   completed_plans: 10
   percent: 100
+current_phase: null
 ---
 
 # Project State
 
 ## Project Reference
 
-See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the [v0.14 requirements](REQUIREMENTS.md), the [v0.13 closeout](milestones/v0.13-CLOSEOUT.md),
+See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the [v0.14 closeout](milestones/v0.14-CLOSEOUT.md), [v0.14 audit](milestones/v0.14-MILESTONE-AUDIT.md), [v0.14 archive roadmap](milestones/v0.14-ROADMAP.md), [v0.14 requirements](milestones/v0.14-REQUIREMENTS.md), the [v0.13 closeout](milestones/v0.13-CLOSEOUT.md),
 [v0.13 audit](milestones/v0.13-MILESTONE-AUDIT.md), [v0.13 archive roadmap](milestones/v0.13-ROADMAP.md), [v0.13 requirements](milestones/v0.13-REQUIREMENTS.md),
 [v0.12 closeout](milestones/v0.12-CLOSEOUT.md), [v0.12 audit](milestones/v0.12-MILESTONE-AUDIT.md),
 [v0.12 archive roadmap](milestones/v0.12-ROADMAP.md), [v0.12 requirements](milestones/v0.12-REQUIREMENTS.md),
@@ -50,18 +50,18 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 14 — Fresh-Host Consumer Proof
+**Current focus:** None; awaiting the next milestone
 
 ## Current Position
 
-Phase: 17
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-06 — Phase 17 complete
-
+Phase: Milestone v0.14 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-06 — Milestone v0.14 completed and archived
 
 ## Active Handoff
 
+- **v0.14 closed 2026-12-06.** Phases 15 to 17 CI Critical Path are delivered through PRs #138 to #143 with green exact-head CI; the audit is `tech_debt` with no blockers. Open owner decisions are in the [v0.14 closeout](milestones/v0.14-CLOSEOUT.md). The local annotated `v0.14` tag is unpushed.
 - **v0.14 started 2026-12-05** on branch `gsd/v0.14-ci-critical-path` from `main` at `12f6095`, after v0.13 closed. The Owner selected CI Critical Path in [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md) after the [milestone-start recommendation](research/2026-12-05-ci-critical-path-recommendation.md): Phases 15 to 17 (baseline and memoization, split `TierSweepTest`, partition matrix), test-only, test-only, then `.github`-only per ADR 0021. Next: discuss Phase 15. Unchanged stops: release PR #21, issue #89, Q2/Q8/Q17/Q22/Q23, the guard aggregate, Walking Skeleton, the local `act` no-retry stop and the Monday 2026-12-07 Muex run; no tag push, release or deployment is authorized, and the local `v0.13` tag stays unpushed.
 - **v0.13 started 2026-12-05** on branch `gsd/v0.13-fresh-host-consumer-proof` from `main` at `3ab4148`. The Owner selected Fresh-Host Consumer Proof in [INT-20261205-02](intent/sources/2026-12-05-02-approve-fresh-host-consumer-proof.md) after the [milestone-start recommendation](research/2026-12-05-next-milestone-recommendation.md); this pulls `hosts/vanilla` ahead of the Canvas slots (OPEN-QUESTIONS Q40). Q38 and Q39 and the markup allowlist were resolved earlier the same day (INT-20261205-01, PRs #129 and #130). Next: requirements, roadmap, then `/gsd-discuss-phase 14`. Owner gates unchanged and not acted on: release PR #21 (red while quality-regression issue #89 is open), any tag push, Hex publish or deployment; the first weekly nightly run with the Muex floors is Mon 2026-12-07. All inherited stops are unchanged: guard aggregate open, Walking Skeleton blocked, R9 denied, SEC-04 limited to the one-Scenario bundle, local `act` no-retry stop, local `v0.10` to `v0.12` tags unpushed.
 - **v0.12 closed 2026-12-05.** Phase 13 Library Scenario Bundle is delivered through PRs #123 to #127 with green exact-head CI; the audit is `tech_debt` with no blockers. Open owner decisions: OPEN-QUESTIONS Q39 (default destination layout) and whether to widen the generic markup allowlist for form-like tags. SEC-04 is satisfied for the one-Scenario bundle only. The annotated `v0.12` tag is local and unpushed; no package release, tag publication or deployment occurred. See the [v0.12 closeout](milestones/v0.12-CLOSEOUT.md).

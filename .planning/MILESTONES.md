@@ -1,5 +1,19 @@
 # Milestone history
 
+## v0.14 CI Critical Path (Shipped: 2026-12-06)
+
+**Phases completed:** 3 phases, 10 plans, 0 tasks
+
+**Closeout:** the scoped audit is `tech_debt` with 5/5 requirements, 6/6 wired connections and no blockers, listed in the [v0.14 audit](milestones/v0.14-MILESTONE-AUDIT.md). No release, tag push, Hex publish or version bump occurred.
+
+**Key accomplishments:**
+- Phase 15 recorded eleven exact-head `core` and `floor` durations (floor maximum 14:55 against its 15-minute timeout, 5 s of headroom) and memoized the tier-sweep derivations in `test/support/memo.ex` with every negative control unedited (CIPATH-01, CIPATH-02).
+- Phase 16 split `TierSweepTest` into four modules with the same 76 tests (109 in the file) and a proven parity record, and the CI shape pin accepts the partition-ready commands (CIPATH-03).
+- Phase 17 ran `core` and `floor` as a pinned 4-leg `--partitions` matrix with every gate kept and `ci.yml` at 243 lines; median critical path 4:33 against 11:21 before, a 6:48 saving (CIPATH-04, CIPATH-05).
+- Next bottleneck named: floor leg 3 (operator host check plus a quarter of the suite), 1.57x headroom under its 10-minute literal.
+
+---
+
 ## v0.13 Fresh-Host Consumer Proof (Shipped: 2026-12-05)
 
 **Phases completed:** 1 phases, 4 plans, 0 tasks
