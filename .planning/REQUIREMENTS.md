@@ -49,19 +49,22 @@ The `SUITE` prefix is new. Every phase keeps ADR 0021 ordering: a PR that change
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SUITE-01 | TBD | Pending |
-| SUITE-02 | TBD | Pending |
-| SUITE-03 | TBD | Pending |
-| SUITE-04 | TBD | Pending |
-| SUITE-05 | TBD | Pending |
-| SUITE-06 | TBD | Pending |
-| SUITE-07 | TBD | Pending |
+| SUITE-01 | Phase 18 | Pending |
+| SUITE-02 | Phase 18 | Pending |
+| SUITE-03 | Phase 19 | Pending |
+| SUITE-04 | Phase 19 | Pending |
+| SUITE-05 | Phase 20 | Pending |
+| SUITE-06 | Phase 21 | Pending |
+| SUITE-07 | Phase 21 | Pending |
+
+SUITE-06 is delivered in Phase 21 (the `.github/workflows/ci.yml` change). Its prerequisite, the `ci_shape_test` rule that accepts a `lint` job, lands in an earlier test-only PR inside Phase 20 so no PR pairs a `test/contract/**` edit with `.github/**` (ADR 0021).
 
 **Coverage:**
 - v0.15 requirements: 7 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 7
+- Mapped to phases: 7 (Phase 18: 2, Phase 19: 2, Phase 20: 1, Phase 21: 2)
+- Unmapped: 0
+- Duplicated: 0
 
 ---
 *Requirements defined: 2026-12-06*
-*Last updated: 2026-12-06 after v0.15 milestone start*
+*Last updated: 2026-12-06 after v0.15 roadmap creation*
