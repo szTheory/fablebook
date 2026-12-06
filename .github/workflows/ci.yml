@@ -17,10 +17,16 @@ env:
   EVENT_BEFORE: ${{ github.event.before }}
 jobs:
   core:
+    name: core (${{ matrix.partition }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        partition: [1, 2, 3, 4]
     env:
       MIX_ENV: test
+      MIX_TEST_PARTITION: ${{ matrix.partition }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,29 +36,37 @@ jobs:
       - name: Check root dependency policy and changes
         run: bin/verify_root_dependency_boundary
       - uses: ./.github/actions/setup
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - if: matrix.partition == 3
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/brand_sources
           key: brand-sources-${{ hashFiles('brand_sources.lock.json') }}
-      - run: bin/fetch_brand_sources --self-test
-      - run: bin/verify_logistify_source --self-test
-      - run: bin/fetch_brand_sources
-      - run: bin/verify_logistify_source --check-pinned
-      - name: Install and audit the isolated operator host lock
-        working-directory: hosts/operator
-        run: env MIX_ENV=dev mix deps.get --check-locked && env MIX_ENV=dev mix hex.audit
-      - name: Check the operator host
-        run: bin/verify_operator_host
+      - name: Check the brand sources and the operator host
+        if: matrix.partition == 3
+        run: |
+          bin/fetch_brand_sources --self-test
+          bin/verify_logistify_source --self-test
+          bin/fetch_brand_sources
+          bin/verify_logistify_source --check-pinned
+          (cd hosts/operator && env MIX_ENV=dev mix deps.get --check-locked && env MIX_ENV=dev mix hex.audit)
+          bin/verify_operator_host
       - name: Check the vanilla host
+        if: matrix.partition == 2
         run: bin/verify_vanilla_host
-      - run: mix ci
+      - run: mix ci --partitions 4
 
   floor:
+    name: floor (${{ matrix.partition }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        partition: [1, 2, 3, 4]
     env:
       MIX_ENV: test
       FABLEBOOK_FLOOR: '1'
+      MIX_TEST_PARTITION: ${{ matrix.partition }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,23 +78,22 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           lane: floor
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - if: matrix.partition == 3
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/brand_sources
           key: brand-sources-${{ hashFiles('brand_sources.lock.json') }}
-      - run: bin/fetch_brand_sources
-      - run: bin/verify_logistify_source --check-pinned
-      - name: Install the operator host development dependencies
-        working-directory: hosts/operator
-        run: env -u FABLEBOOK_FLOOR MIX_ENV=dev mix deps.get --check-locked
-      - name: Install the operator host against floor pins
-        working-directory: hosts/operator
-        run: env MIX_ENV=test mix deps.get --check-locked
       - name: Check the operator host against floor pins
-        run: bin/verify_operator_host
+        if: matrix.partition == 3
+        run: |
+          bin/fetch_brand_sources
+          bin/verify_logistify_source --check-pinned
+          (cd hosts/operator && env -u FABLEBOOK_FLOOR MIX_ENV=dev mix deps.get --check-locked)
+          (cd hosts/operator && env MIX_ENV=test mix deps.get --check-locked)
+          bin/verify_operator_host
       - run: mix compile --warnings-as-errors
       - run: mix compile --no-optional-deps --warnings-as-errors --force
-      - run: mix test --warnings-as-errors --include prod_guard
+      - run: mix test --warnings-as-errors --include prod_guard --partitions 4
 
   dialyzer:
     runs-on: ubuntu-24.04
