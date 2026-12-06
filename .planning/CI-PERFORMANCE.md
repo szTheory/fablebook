@@ -13,6 +13,189 @@ Owner direction: INT-20261029-08, INT-20261029-09, INT-20261118-01, [INT-2026112
 7. Before hosted CI, run as much of the exact affected workflow locally as the environment supports. Prefer the native pinned lane commands; use `act` when architecture, toolchain, services, and required inputs match. Record any part that cannot be reproduced. Local results supplement and never replace required hosted receipts. An existing `act` no-retry stop remains until its cause changes.
 8. Give task-owned Docker resources distinctive names such as `fablebook-<task>-<purpose>`, track what the task creates, and remove only those exact resources afterward. Never use broad prune commands. When resource-intensive work ends, confirm its processes have exited, close task-owned database/network connections, and remove temporary artifacts without disturbing unrelated owner resources.
 
+## Local v0.15 Phase 19 receipt memoization and cost profile — 2026-12-06
+
+Owner direction: INT-20261206-01 (SUITE-03, SUITE-04). Evidence TSVs live in `.planning/phases/19-receipt-memoization-and-cost-profile/evidence/`; every figure below is computed from them. The tested revision for the after rows is `f8db24e` (plan 02's memoized verifier plus its docs commit); the before rows are at `d0013d2`. All figures in this section are local developer-machine observations, one run each; none is a hosted figure except the per-leg table in (c). Reductions are the deterministic comparison (ADR 0015); wall seconds are observations.
+
+### Per-call cost before and after (`receipt-cost.tsv`)
+
+The same committed probe (`receipt-cost-probe.exs`) ran in one VM per lane on the live graph receipt (core 318,464 lines, floor 292,786 lines). Call 1 of an operation is cold in that VM, calls 2 and 3 are warm. The roadmap's 6.6 to 8.7 s per `assert_receipt!` call is the hosted v0.14 audit figure; the local figures below are not hosted figures and are never mixed with it. The local before figures were 6.3 to 6.9 s warm and 11.3 to 13.2 s cold on a busy machine (plan 01); the memoized warm call is 1.07 to 1.54 s.
+
+| lane | operation | call | cold or warm | before (seconds / reductions) | after (seconds / reductions) |
+|---|---|---|---|---|---|
+| core | `verify_receipt_lines` | 1 | cold | 2.48 s / 138.8M | 1.70 s / 144.3M |
+| core | `verify_receipt_lines` | 2 | warm | 2.43 s / 139.0M | 0.18 s / 12.9M |
+| core | `verify_receipt_lines` | 3 | warm | 3.47 s / 140.9M | 0.05 s / 12.4M |
+| core | `assert_receipt` | 1 | cold | 11.30 s / 605.1M | 2.85 s / 225.5M |
+| core | `assert_receipt` | 2 | warm | 6.91 s / 356.8M | 1.30 s / 103.7M |
+| core | `assert_receipt` | 3 | warm | 6.29 s / 355.2M | 1.07 s / 102.7M |
+| core | `rejected_wrong_lane` | 1 | rejection (never cached) | 3.18 s / 141.0M | 1.28 s / 143.2M |
+| core | `rejected_wrong_lane` | 2 | rejection (never cached) | 3.02 s / 140.6M | 1.59 s / 144.9M |
+| floor | `verify_receipt_lines` | 1 | cold | 4.09 s / 135.1M | 2.49 s / 135.9M |
+| floor | `verify_receipt_lines` | 2 | warm | 1.82 s / 126.4M | 0.06 s / 11.2M |
+| floor | `verify_receipt_lines` | 3 | warm | 3.06 s / 129.4M | 0.06 s / 11.2M |
+| floor | `assert_receipt` | 1 | cold | 13.21 s / 568.5M | 2.24 s / 206.3M |
+| floor | `assert_receipt` | 2 | warm | 6.60 s / 329.9M | 1.16 s / 93.6M |
+| floor | `assert_receipt` | 3 | warm | 6.45 s / 329.2M | 1.54 s / 95.5M |
+| floor | `rejected_wrong_lane` | 1 | rejection (never cached) | 3.11 s / 131.4M | 1.41 s / 132.2M |
+| floor | `rejected_wrong_lane` | 2 | rejection (never cached) | 1.93 s / 126.7M | 1.58 s / 133.6M |
+
+Mean of the two warm `assert_receipt!` calls (2 and 3), the SUITE-03 comparison:
+
+| lane | before seconds | after seconds | ratio | before reductions | after reductions | ratio |
+|---|---|---|---|---|---|---|
+| core | 6.60 s | 1.19 s | 0.18 | 356.0M | 103.2M | 0.29 |
+| floor | 6.53 s | 1.35 s | 0.21 | 329.5M | 94.6M | 0.29 |
+
+Both ratios are well under the 0.5 bound on both lanes. Reading the rows: a hit of `verify_receipt_lines!` costs 11M to 13M reductions (0.05 to 0.18 s) against 126M to 144M for a miss; the cold first `assert_receipt!` call dropped from about 600M reductions to about 210M to 225M. The rejected wrong-lane receipt still costs a full verification each time (131M to 145M reductions, never cached), as intended. The residual warm `assert_receipt!` cost is the ownership fingerprint (a digest of the whole graph, about 1.0 s in the planning-time probe, not re-measured here) plus the hit-path digest of the receipt lines.
+
+### Suite wall time before and after (`suite-totals.tsv`)
+
+Command per lane: `bin/lane <lane> test --slowest 40 --slowest-modules 20 --seed 19001`, run one lane at a time, exit status 0 on both. These are observations, not gates.
+
+| lane | stage | revision | wall | summary |
+|---|---|---|---|---|
+| core | before | `d0013d2` | 668.3 s (machine was loaded; plan 01 flagged it as unfit for a wall comparison) | 1116 passed (29 properties, 1087 tests), 16 excluded |
+| core | after | `f8db24e` | 315.9 s (60.0 s async, 255.8 s sync) | 1130 passed (29 properties, 1101 tests), 16 excluded |
+| floor | before | `d0013d2` | 310.4 s | 29 properties, 1103 tests, 0 failures, 9 excluded |
+| floor | after | `f8db24e` | 351.7 s (53.6 s async, 298.0 s sync) | 29 properties, 1117 tests, 0 failures, 9 excluded |
+
+Honest net effect: the suite is not faster. Memoization removed most of the work in the two receipt-calling tests (saved-settings receipt acceptance test: floor 20.7 s to 7.8 s, core 38.5 s on the loaded run to 9.0 s; debugger installed-wide acceptance test: floor 19.9 s to 10.3 s, core 32.5 s to 10.0 s), but plan 02's focused file `test/fablebook/receipt_memo_test.exs` adds 14 tests that cost 23.6 s (core) and 30.9 s (floor) of module time; the graph build in its `setup_all` is shared with the other receipt tests in a full run. On the floor lane the module sums are: acceptance module 32.9 s to 24.8 s, saved-settings module 33.4 s to 17.3 s, a saving of 24.2 s, against the new file's 30.9 s, a net of +6.7 s. On core, against the planning-time module figures (acceptance 34.5 s, saved-settings 34.2 s; the before run is unusable), the saving is 27.7 s against 23.6 s, a net of about -4 s, inside the 3 to 4 percent run-to-run spread, so core wall time is reported as no measurable change (315.9 s against the planning-time 310.1 s). The floor wall time rose 41.3 s (13 percent), which is outside the spread; the module sums explain only a small part of it, one run per lane cannot separate load from change, and no cause is claimed. The per-call cost win is real and measured; a suite wall win is not demonstrated and is not claimed.
+
+### Ranked cost profile (`slowest-core-after.tsv`, `slowest-floor-after.tsv`, `hosted-legs.tsv`)
+
+Core, 15 slowest tests (share of the 315.9 s wall):
+
+| # | seconds | share | test | file |
+|---|---|---|---|---|
+| 1 | 12.3 | 3.9% | test every INT and ADR citation in the real corpus exists and is canonical (Fablebook.Planning.IntentTest) | `test/planning/intent_test.exs:145` |
+| 2 | 10.1 | 3.2% | test current remainder functions, roots, branches, guards and exclusions reconcile (Fablebook.Contract.TierSweepDebuggerRemainderTest) | `test/contract/tier_sweep_debugger_remainder_test.exs:820` |
+| 3 | 10.0 | 3.2% | test debugger installed-wide acceptance composes the current lane evidence (Fablebook.Contract.TierSweepAcceptanceTest) | `test/contract/tier_sweep_acceptance_test.exs:114` |
+| 4 | 9.0 | 2.9% | test saved-settings receipt acceptance binds the live graph to current source and ownership (Fablebook.Contract.TierSweepSavedSettingsTest) | `test/contract/tier_sweep_saved_settings_test.exs:493` |
+| 5 | 9.0 | 2.8% | test remainder inventory rejects omitted functions, exports, roots and duplicate identities (Fablebook.Contract.TierSweepDebuggerRemainderTest) | `test/contract/tier_sweep_debugger_remainder_test.exs:717` |
+| 6 | 7.9 | 2.5% | test interpreter evaluator, loader and debugged-process dispositions reconcile exact lane sources and ownership (Fablebook.Contract.TierSweepDebuggerRemainderTest) | `test/contract/tier_sweep_debugger_remainder_test.exs:483` |
+| 7 | 7.8 | 2.5% | test debugger selected-file audit resolves its exact source, export and tier witness (Fablebook.Contract.TierSweepAcceptanceTest) | `test/contract/tier_sweep_acceptance_test.exs:232` |
+| 8 | 5.8 | 1.8% | test saved-settings ownership resolves selected and remainder identities from the live lane (Fablebook.Contract.TierSweepSavedSettingsTest) | `test/contract/tier_sweep_saved_settings_test.exs:374` |
+| 9 | 4.9 | 1.6% | test trace and breakpoint routes reconcile exact sources and current owner links (Fablebook.Contract.TierSweepDebuggerRemainderTest) | `test/contract/tier_sweep_debugger_remainder_test.exs:256` |
+| 10 | 4.8 | 1.5% | test remainder receipt acceptance binds the fresh graph to complete current dispositions (Fablebook.Contract.TierSweepAcceptanceTest) | `test/contract/tier_sweep_acceptance_test.exs:22` |
+| 11 | 4.4 | 1.4% | test a warm assert_receipt! costs less than two cold verifications (Fablebook.ReceiptMemoTest) | `test/fablebook/receipt_memo_test.exs:44` |
+| 12 | 4.3 | 1.4% | test a rejection after the success is cached still raises with real work (Fablebook.ReceiptMemoTest) | `test/fablebook/receipt_memo_test.exs:93` |
+| 13 | 3.8 | 1.2% | test monitor and file-window source branches include exact defaults and routes (Fablebook.Contract.TierSweepDebuggerRemainderTest) | `test/contract/tier_sweep_debugger_remainder_test.exs:129` |
+| 14 | 3.4 | 1.1% | test two lane records reproduce the complete original-identity crosswalk (Fablebook.Contract.TierSweepExclusionsTest) | `test/contract/tier_sweep_exclusions_test.exs:329` |
+| 15 | 2.9 | 0.9% | test saved-settings dialog and replay have exact lane source and branch coverage (Fablebook.Contract.TierSweepSavedSettingsTest) | `test/contract/tier_sweep_saved_settings_test.exs:107` |
+
+Core, 10 slowest modules:
+
+| # | seconds | share | module |
+|---|---|---|---|
+| 1 | 41.6 | 13.2% | `Fablebook.Contract.TierSweepDebuggerRemainderTest` |
+| 2 | 34.1 | 10.8% | `Fablebook.Contract.HexPublishTest` |
+| 3 | 27.8 | 8.8% | `Fablebook.Contract.TierSweepExclusionsTest` |
+| 4 | 23.6 | 7.5% | `Fablebook.ReceiptMemoTest` |
+| 5 | 22.9 | 7.3% | `Fablebook.Contract.TierSweepAcceptanceTest` |
+| 6 | 18.1 | 5.7% | `Fablebook.Contract.TierSweepSavedSettingsTest` |
+| 7 | 15.5 | 4.9% | `Fablebook.Planning.IntentTest` |
+| 8 | 4.2 | 1.3% | `Mix.Tasks.Fablebook.BundleTest` |
+| 9 | 3.9 | 1.2% | `Fablebook.Bundle.BuilderTest` |
+| 10 | 3.8 | 1.2% | `Fablebook.Bundle.RedactTest` |
+
+Floor, 15 slowest tests (share of the 351.7 s wall):
+
+| # | seconds | share | test | file |
+|---|---|---|---|---|
+| 1 | 11.4 | 3.2% | test current remainder functions, roots, branches, guards and exclusions reconcile (Fablebook.Contract.TierSweepDebuggerRemainderTest) | `test/contract/tier_sweep_debugger_remainder_test.exs:820` |
+| 2 | 10.3 | 2.9% | test debugger installed-wide acceptance composes the current lane evidence (Fablebook.Contract.TierSweepAcceptanceTest) | `test/contract/tier_sweep_acceptance_test.exs:114` |
+| 3 | 10.0 | 2.8% | test a rejection after the success is cached still raises with real work (Fablebook.ReceiptMemoTest) | `test/fablebook/receipt_memo_test.exs:93` |
+| 4 | 8.7 | 2.5% | test remainder inventory rejects omitted functions, exports, roots and duplicate identities (Fablebook.Contract.TierSweepDebuggerRemainderTest) | `test/contract/tier_sweep_debugger_remainder_test.exs:717` |
+| 5 | 8.5 | 2.4% | test debugger selected-file audit resolves its exact source, export and tier witness (Fablebook.Contract.TierSweepAcceptanceTest) | `test/contract/tier_sweep_acceptance_test.exs:232` |
+| 6 | 8.4 | 2.4% | test interpreter evaluator, loader and debugged-process dispositions reconcile exact lane sources and ownership (Fablebook.Contract.TierSweepDebuggerRemainderTest) | `test/contract/tier_sweep_debugger_remainder_test.exs:483` |
+| 7 | 8.2 | 2.3% | test every INT and ADR citation in the real corpus exists and is canonical (Fablebook.Planning.IntentTest) | `test/planning/intent_test.exs:145` |
+| 8 | 7.8 | 2.2% | test saved-settings receipt acceptance binds the live graph to current source and ownership (Fablebook.Contract.TierSweepSavedSettingsTest) | `test/contract/tier_sweep_saved_settings_test.exs:493` |
+| 9 | 6.3 | 1.8% | test trace and breakpoint routes reconcile exact sources and current owner links (Fablebook.Contract.TierSweepDebuggerRemainderTest) | `test/contract/tier_sweep_debugger_remainder_test.exs:256` |
+| 10 | 6.0 | 1.7% | test saved-settings ownership resolves selected and remainder identities from the live lane (Fablebook.Contract.TierSweepSavedSettingsTest) | `test/contract/tier_sweep_saved_settings_test.exs:374` |
+| 11 | 5.8 | 1.6% | test one-row tracer preserves EX-010 identity and lane evidence (Fablebook.Contract.TierSweepExclusionsTest) | `test/contract/tier_sweep_exclusions_test.exs:80` |
+| 12 | 5.7 | 1.6% | test remainder receipt acceptance binds the fresh graph to complete current dispositions (Fablebook.Contract.TierSweepAcceptanceTest) | `test/contract/tier_sweep_acceptance_test.exs:22` |
+| 13 | 5.3 | 1.5% | test a warm assert_receipt! costs less than two cold verifications (Fablebook.ReceiptMemoTest) | `test/fablebook/receipt_memo_test.exs:44` |
+| 14 | 5.0 | 1.4% | test CN-004 rejects omitted match, caller, source, mode, and carrier evidence (Fablebook.Contract.TierSweepExclusionsTest) | `test/contract/tier_sweep_exclusions_test.exs:4248` |
+| 15 | 4.6 | 1.3% | test monitor and file-window source branches include exact defaults and routes (Fablebook.Contract.TierSweepDebuggerRemainderTest) | `test/contract/tier_sweep_debugger_remainder_test.exs:129` |
+
+Floor, 10 slowest modules:
+
+| # | seconds | share | module |
+|---|---|---|---|
+| 1 | 47.4 | 13.5% | `Fablebook.Contract.TierSweepDebuggerRemainderTest` |
+| 2 | 41.1 | 11.7% | `Fablebook.Contract.TierSweepExclusionsTest` |
+| 3 | 32.0 | 9.1% | `Fablebook.Contract.HexPublishTest` |
+| 4 | 30.9 | 8.8% | `Fablebook.ReceiptMemoTest` |
+| 5 | 24.8 | 7.1% | `Fablebook.Contract.TierSweepAcceptanceTest` |
+| 6 | 17.3 | 4.9% | `Fablebook.Contract.TierSweepSavedSettingsTest` |
+| 7 | 11.4 | 3.2% | `Fablebook.Planning.IntentTest` |
+| 8 | 7.6 | 2.2% | `Mix.Tasks.Fablebook.BundleTest` |
+| 9 | 6.3 | 1.8% | `Fablebook.Contract.BannedCallsTest` |
+| 10 | 5.5 | 1.6% | `Fablebook.Bundle.BuilderTest` |
+
+Hosted per-leg totals (job completedAt minus startedAt, queue excluded) for the five most recent successful `ci.yml` main push runs before this phase; core and floor run as four legs each and the critical path is the larger of the slowest core leg and the slowest floor leg:
+
+| run | head | core legs | floor legs | core max | floor max | critical path |
+|---|---|---|---|---|---|---|
+| 47677453709 | `cf6dbccb` | 3:36 / 4:04 / 2:55 / 3:31 | 3:09 / 5:34 / 4:57 / 3:15 | 4:04 | 5:34 | 5:34 |
+| 47615135975 | `abeb48c6` | 3:04 / 3:18 / 3:44 / 4:09 | 3:30 / 2:58 / 3:39 / 4:35 | 4:09 | 4:35 | 4:35 |
+| 47614472395 | `c01ed163` | 4:11 / 4:03 / 3:07 / 3:25 | 2:53 / 6:11 / 3:50 / 4:20 | 4:11 | 6:11 | 6:11 |
+| 47613938060 | `c50f8bfa` | 2:54 / 4:42 / 3:04 / 3:12 | 3:31 / 3:21 / 5:01 / 2:56 | 4:42 | 5:01 | 5:01 |
+| 47611243910 | `731fa2db` | 3:24 / 3:08 / 3:08 / 5:12 | 3:27 / 3:40 / 4:59 / 3:44 | 5:12 | 4:59 | 5:12 |
+
+The five-run median critical path is 5:12 against the v0.14 median of 4:33 (Phase 17 partition matrix below); the hosted figures are before this phase's change and do not include it. The hosted exact-head result for this phase is recorded in the Phase 20 PR together with this phase's delivery receipt, so no receipt-only commit follows this PR's CI start.
+
+### Blind-spot review (`muex-blind-spots.tsv`, `muex-survivors.tsv`, `muex-test-files.tsv`)
+
+Method: a local Muex run per lib module, one at a time, through the core lane (`MIX_ENV=test CI= bin/lane core mix muex --files lib/fablebook/bundle/<module>.ex --format json --output <scratch>`), each capped at 20 minutes; reports stayed in scratch (they hold absolute paths). Two flag differences from the weekly job, both forced: `builder.ex` needs `--mirror credo` because a test it runs resolves `credo/checks/banned_calls.ex` relative to its own directory, which the Muex sandbox does not copy (the first attempt stopped with a load error and scored nothing, exit 1); `json.ex` generated no mutations with the default file filter or with `--no-filter` (19 lines), so it is `not-run`, never `pass`.
+
+| module | mutants | killed | survived | equivalent | invalid | timed out | score | mutant time | local wall |
+|---|---|---|---|---|---|---|---|---|---|
+| `fablebook/bundle/builder.ex` | 90 | 70 | 0 | 13 | 7 | 0 | 100.0% | 332.1 s | about 6 min |
+| `fablebook/bundle/entities.ex` | 51 | 33 | 3 | 9 | 6 | 0 | 91.67% | 30.7 s | 31 s |
+| `fablebook/bundle/markdown.ex` | 46 | 38 | 0 | 2 | 6 | 0 | 100.0% | 28.2 s | 29 s |
+| `fablebook/bundle/contract.ex` | 24 | 12 | 7 | 4 | 1 | 0 | 63.16% | 17.9 s | 19 s |
+| `fablebook/bundle/selector.ex` | 37 | 27 | 5 | 3 | 2 | 0 | 84.38% | 26.4 s | 27 s |
+| `fablebook/bundle/bounded.ex` | 22 | 15 | 1 | 2 | 3 | 1 | 88.24% | 30.2 s | 31 s |
+| `fablebook/bundle/json.ex` | not-run: no mutations generated, even with `--no-filter` | | | | | | | | 1 s |
+
+Survivors by module: entities 3, contract 7, selector 5, bounded 1, builder 0, markdown 0. The most informative survivors, with their lines:
+
+- `entities.ex`: line 130 (swapped arguments of a call), line 150 (`and` to `or`), line 188 (`<=` to `<`, a boundary no test pins).
+- `contract.ex` (63.16 percent, the weakest): line 8 (`and` to `or` and the guard replaced by `true`), line 10 (`!=` to `==`), line 53 (a deleted statement); the contract module's own validation branches are under-tested.
+- `selector.ex`: line 11 (swapped arguments, guard replaced by `true`), line 24 (guard replaced by `true`), line 65 (`and` to `or`).
+- `bounded.ex`: line 7 (`and` to `or`); one mutant timed out.
+
+Attribution caveat: Muex aborts a mutant's run at the first failing test, so `first_killer_of` in `muex-test-files.tsv` names only the first killer, never every test that would kill. The builder run executed the whole suite per mutant (70 mutants, every test file listed), so file presence in `test_files` is not evidence of coverage; a file with 0 first kills is `listed-not-killing` at most.
+
+Classification of the slowest-40 test files (union of both lanes): `tier_sweep_debugger_remainder_test.exs`, `tier_sweep_acceptance_test.exs`, `tier_sweep_exclusions_test.exs`, `tier_sweep_saved_settings_test.exs`, `banned_calls_test.exs` and `receipt_memo_test.exs` are listed for 70 mutants each with 0 first kills and guard test-support or the installed OTP inventory, not `lib/`: `no-mutation-signal`. `intent_test.exs` (2 incidental first kills on builder mutants, scans `.planning/`) is `no-mutation-signal`. `bundle/task_test.exs`, `bundle/builder_test.exs` and `bundle/redact_test.exs` are listed with 0 first kills: `listed-not-killing` (redact_test guards Redact, whose floor is not-run locally). No slowest test file is classified `mutation-covered`; the files that Muex shows killing (`bounded_test`, `contract_test`, `entities_test`, `markdown_test`, `selector_test`) are fast and are not in the slowest 40. `hex_publish_test.exs` has no test in the slowest 40 but is the third-largest module (listed, 0 first kills, `no-mutation-signal`).
+
+Weekly floors for Markup (100), Redact (100), Publish (82), Tokenizer (100), Cast (80) and URLState (80): not-run locally in this plan (the Cast run at planning time scored 83.61 percent, a planning-time observation at an earlier revision, not a Phase 19 receipt). The receipt is the hosted weekly Muex run. `gh run list --workflow ci.yml --event schedule` shows runs on 2026-12-04, 2026-12-05 and 2026-12-06 (ids 47259013747, 47472991676, 47603075243), all concluding success, but those are the daily schedule and the `Run the mutation floors` step was skipped in the one inspected (47603075243); the first weekly floors run (cron `23 5 * * 1`) is Monday 2026-12-07, so no weekly receipt exists yet.
+
+### Candidate trims for Phase 20 (`candidate-trims.tsv`)
+
+Nothing is trimmed, removed or edited in this phase. Each row cites the measured rank and seconds above and one mutation class; a file with `no-mutation-signal` is not a trim candidate on Muex evidence alone and needs property or other evidence in Phase 20.
+
+| candidate | file | rank | seconds | lane share | mutation class | evidence |
+|---|---|---|---|---|---|---|
+| Tier-sweep debugger remainder module (largest single module) | test/contract/tier_sweep_debugger_remainder_test.exs | core 1; floor 1 | core 41.6; floor 47.4 | core 13.2%; floor 13.5% | no-mutation-signal | Module ms from slowest-core-after.tsv and slowest-floor-after.tsv; 8 of its tests are in the 40 slowest on each lane (core 40.9 s, floor 46.4 s); listed in every Muex mutant's test_files (builder run) with 0 first kills because it guards test-support and the installed OTP inventory, not lib/. Phase 20 needs non-Muex evidence (what each test uniquely rejects) before any trim. |
+| Hex publish fixtures (independent mutation fixtures, bounded concurrency candidate) | test/contract/hex_publish_test.exs | core 2; floor 3 | core 34.1; floor 32.0 | core 10.8%; floor 9.1% | no-mutation-signal | Module ms from the after profiles; listed with 0 first kills in muex-test-files.tsv (guards the release workflow, not lib/). No single test reaches the 40 slowest, so the cost is many mid-size fixtures: Phase 20 candidate is running independent fixtures concurrently, not removing any, and needs a measured before and after. |
+| Tier-sweep exclusions module (lane-dependent spread) | test/contract/tier_sweep_exclusions_test.exs | core 3; floor 2 | core 27.8; floor 41.1 | core 8.8%; floor 11.7% | no-mutation-signal | Module ms from the after profiles; 8 tests (core 15.0 s) and 9 tests (floor 25.8 s) in the 40 slowest; 0 first kills in muex-test-files.tsv (test-support guard). The 13.3 s lane difference is the evidence to explain before trimming: floor-only EX-010 witnesses. |
+| Focused receipt memoization tests added in plan 02 (own cost) | test/fablebook/receipt_memo_test.exs | core 4; floor 4 | core 23.6; floor 30.9 | core 7.5%; floor 8.8% | no-mutation-signal | Module ms from the after profiles; 10 tests (core 22.5 s) and 8 tests (floor 27.9 s) in the 40 slowest; 0 first kills (guards test-support). Its seven altered-receipt tests each re-run the real verifier on purpose (each spends at least half the cold cost) and the one-time graph build is about 40 s standalone. This file consumes roughly what the memoization saved in the two receipt-calling tests, so Phase 20 should look for cheaper construction of the altered receipts, never fewer rejection kinds. |
+| Residual ownership fingerprint: Memo.digest of the whole graph inside each warm assert_receipt! | test/support/debugger_settings.ex (assert_receipt!, via the two receipt-calling tests) | core 3 and 4 (installed-wide acceptance 10.0 s, saved-settings receipt acceptance 9.0 s); floor 2 and 8 (10.3 s and 7.8 s) | core 1.19 per warm call; floor 1.35 per warm call | core 0.4% per call | no-mutation-signal | Warm assert_receipt! after memoization is 1.07 to 1.30 s core and 1.16 to 1.54 s floor (receipt-cost.tsv); about 1.0 s of it is the graph digest (planning-time probe, 0.94 to 1.03 s), not re-measured here. The two tests call it once each, so the gain is bounded by about 1 s per test; low value, but it is the next named residual. |
+| Planning corpus scan for INT and ADR citations | test/planning/intent_test.exs | core test 1, module 7; floor test 7, module 7 | core test 12.3, module 15.5; floor test 8.2, module 11.4 | core 3.9% test, 4.9% module; floor 2.3% test, 3.2% module | no-mutation-signal | Single slowest test on core after memoization (12.3 s); it scans .planning/, not lib/, so the 2 first kills attributed to it in muex-test-files.tsv are incidental to builder mutants and are not a mutation signal for this test. Phase 20 needs property or fixture evidence for any narrowing (for example, one corpus parse shared by the module's tests). |
+| Bundle task property: secret in the environment never reaches either file | test/fablebook/bundle/task_test.exs | core module 8; floor module 8 | core 4.2; floor 7.6 | core 1.3%; floor 2.2% | listed-not-killing | Listed for 70 mutants in muex-test-files.tsv and first killer of 0 (the builder run aborts at the first failure, so other files kill first: this is attribution of the first killer only and does not show the file never kills). Guards Redact, whose Muex floor of 100 is not-run locally and belongs to the hosted weekly run. Keep until that receipt exists. |
+| Builder SEC-04 end-to-end redaction property | test/fablebook/bundle/builder_test.exs | core 9; floor 10 | core 3.9; floor 5.5 | core 1.2%; floor 1.6% | listed-not-killing | Module ms from the after profiles; builder.ex scored 100.0% (70 killed, 0 survived of 90) locally, yet builder_test.exs is first killer of 0 because earlier-ordered files kill first (guard_aggregate_metadata_test 10, canary_toolchain_test 26, install_docs_test 13, sweep_evidence_lock_test 8). Muex cannot say which file uniquely kills; not a trim candidate on this evidence. |
+
+### Not run
+
+- Weekly Muex floors for Markup, Redact, Publish, Tokenizer, Cast and URLState: not-run locally; hosted weekly run is the receipt, first observation Monday 2026-12-07.
+- `lib/fablebook/bundle/json.ex` Muex run: not-run, no mutations generated.
+- Run-to-run spread of the suite wall time: not measured (one run per lane); the 3 to 4 percent figure is the earlier recorded spread.
+- A recorded `Memo.digest` timing of the graph after memoization: not re-measured; the 1.0 s figure is the planning-time probe.
+- Hosted exact-head CI for this phase: recorded in the Phase 20 PR with this phase's delivery receipt.
+
 ## Hosted v0.14 Phase 17 partition matrix — 2026-12-06
 
 PR #142 (`.github/workflows/ci.yml`, ADR 0017, this file) squash-merged as `731fa2db11faeb8de693f03d3b11cf10fa6dc51a` on reviewed head `0dde05bd17c911f521dce3e45d8672b4d7103db7`. `core` and `floor` each run as four legs (`--partitions 4`, timeout 10); the host groups sit on core leg 3 (brand and operator) and core leg 2 (vanilla), floor leg 3 (operator). One run, three attempts of the same pull_request run on the same head, all eight legs and `ci-gate` green each time: [attempt 1](https://github.com/szTheory/fablebook/actions/runs/47607858919/attempts/1), [attempt 2](https://github.com/szTheory/fablebook/actions/runs/47607858919/attempts/2), [attempt 3](https://github.com/szTheory/fablebook/actions/runs/47607858919/attempts/3). Every attempt was checked: `headSha` `0dde05bd`, event `pull_request`, no attempt excluded. Per-leg rows are in `.planning/phases/17-partition-matrix-and-measured-result/evidence/after-legs.tsv`.
