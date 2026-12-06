@@ -185,7 +185,7 @@ and replace line 394 with `check(step?(job.("core"), &core_ci_step?/1), {:core_m
 - `core_partition_matrix`: `--partitions 4` with no matrix; matrix `[1, 2, 3]`; matrix `[1, 2, 3, 4, 5]`; matrix without the env line.
 Existing mutation 1 for `core_mix_ci` (`mix ci` to `mix test`) must keep firing exactly that rule; the `{:node, ...}` mutation also anchors on `"      - run: mix ci\n"`, so keep `base.yml`'s step literal.
 
-**Phase 17 handoff (exact form the pin accepts):** core job id stays `core`; `strategy: {fail-fast: false, matrix: {partition: [1, 2, 3, 4]}}` (block YAML), job `env` line `MIX_TEST_PARTITION: ${{ matrix.partition }}`, step `run: mix ci --partitions 4`, literal integer `timeout-minutes` (existing rule), `ci.yml` <= 250 lines (a 4-leg matrix on both lanes costs about 12 lines: 230 to about 242). `ci-gate` rule `key(body, "strategy") == nil` applies to the gate job only. Floor: `run: mix test --warnings-as-errors --include prod_guard --partitions N` plus the same env line needs **no** current pin; to guard a dropped floor leg, Phase 17 should add a NEW file such as `test/contract/ci_partition_shape_test.exs` (an `A` change is allowed in the same PR as `.github/**`); editing `ci_shape_test.exs` in that PR is forbidden. All the lint-ish `mix ci` steps (format, credo, docs, `compile --force`) would run per leg; gating them is Phase 17's call.
+**Phase 17 handoff (exact form the pin accepts):** core job id stays `core`; `strategy: {fail-fast: false, matrix: {partition: [1, 2, 3, 4]}}` (block YAML), job `env` line `MIX_TEST_PARTITION: ${{ matrix.partition }}`, step `run: mix ci --partitions 4`, literal integer `timeout-minutes` (existing rule), `ci.yml` <= 250 lines (a 4-leg matrix on both lanes costs about 12 lines: 230 to about 242). `ci-gate` rule `key(body, "strategy") == nil` applies to the gate job only. Floor (REVISED, Plan 16-04): no floor pin exists today, but CIPATH-04 and the roadmap make Phase 17 `.github`-only and ADR 0021 forbids it from editing `ci_shape_test.exs`, so Phase 16 adds the floor rule now: a floor job (when present) must have the step `run: mix test --warnings-as-errors --include prod_guard`, optionally with ` --partitions N` (N 2 to 99), and a partitioned floor gets the same exact-matrix, env-line and forbidden-form rules as core (`exclude:`, `include:`, job or step `if:`, any non-flow-list `partition` form). Phase 17 therefore needs no test edit, and every new ci_shape test is built from `base.yml` and synthetic text (no rewrite of real-file anchors) so it passes on both today's and Phase 17's `ci.yml`. All the lint-ish `mix ci` steps (format, credo, docs, `compile --force`) would run per leg; gating them is Phase 17's call.
 
 ## 5. ADR 0021 guard and repository references (Q5)
 
@@ -278,11 +278,11 @@ for p in 1 2 3 4; do MIX_TEST_PARTITION=$p mix test --partitions 4 --dry-run | g
 | A3 | Phase 17 will use a literal `--partitions N` with a flow-list matrix | Section 4 | Phase 17 must match the pin or add a new test file |
 | A4 | Alias-install write into live `.planning` is safe across separate hosted checkouts | Pitfall 5 | a leg race would be visible as flaky read of `.planning/phases/03*` |
 
-## Open Questions
-1. **Add the matrix-completeness rule now, or only loosen the pin?** Recommendation: add it (Plan 04); skipping it means Phase 17 must ship it as a new contract file.
-2. **Wrap the graph in `Memo`?** Recommendation: no in this phase; reconsider after the Phase 17 measurement if any leg holds two modules.
-3. **Name `tier_sweep_test.exs`'s remaining small modules differently?** Recommendation: keep the file name (fewer diffs, sorted position 22).
-4. **A floor-leg completeness pin.** No floor pin exists; `base.yml` has no floor job. Recommendation: Phase 17 adds a new contract file in its own PR.
+## Open Questions (RESOLVED)
+1. **(RESOLVED)** **Add the matrix-completeness rule now, or only loosen the pin?** Added in Plan 16-04, extended with forbidden-form checks (`exclude:`, `include:`, job and step `if:`, odd `partition` forms) for both lanes.
+2. **(RESOLVED)** **Wrap the graph in `Memo`?** No, in this phase (orchestrator decision D1); Plan 16-05 stops for the owner if the hosted floor job exceeds its timeout, and the graph memo is then one option among several.
+3. **(RESOLVED)** **Name `tier_sweep_test.exs`'s remaining small modules differently?** Keep the file name (fewer diffs, sorted position 22).
+4. **(RESOLVED)** **A floor-leg completeness pin.** Added to `ci_shape_test.exs` in Plan 16-04 (floor step rule plus the shared matrix rule, with in-memory controls using a synthetic floor job inserted into `base.yml`); Phase 17 adds no contract file and edits no test.
 
 ## Environment Availability
 | Dependency | Required By | Available | Version | Fallback |
