@@ -109,3 +109,33 @@ Results:
 - The leg table is a snapshot: a test file added or renamed before `tier_sweep_acceptance_test.exs` in sort order shifts the residues; Phase 17 must record measured legs.
 
 Helper placement: `grep -rlE '^defmodule Fablebook\.Test\.(DebuggerPendingOwnership|ExternalTransformEvidence|ParserTokenizerEvidence|TierSweepSupport|TierSweepCase) ' test` lists only the five `test/support` files.
+
+## Pin and Phase 17 handoff
+
+Pin: `test/contract/ci_shape_test.exs` (plan 16-04, tests only; no `lib/`, `.github/`, `mix.exs` or fixture change).
+
+Why the count is written in the workflow: `mix ci --partitions N` needs no `mix.exs` change because Mix appends trailing alias arguments to the last alias step only. The partition index is read only from `MIX_TEST_PARTITION`; the count cannot come from the environment.
+
+Accepted forms (N from 2 to 99, no leading zero):
+- core job: `run: mix ci` or `run: mix ci --partitions N`.
+- floor job (checked when the job exists): `run: mix test --warnings-as-errors --include prod_guard`, with or without `--partitions N`.
+- a partitioned job (either lane) must have exactly one matching test step, a `strategy` key, a `matrix:` line, exactly one `partition: [1, 2, ..., N]` flow list, exactly one `MIX_TEST_PARTITION: ${{ matrix.partition }}` line in the job and no other `MIX_TEST_PARTITION:` line. `name:` may be unset or start with the job id. An `if:` on a non-test step (for example gating `bin/verify_operator_host` on `matrix.partition == 1`) is allowed.
+- an unpartitioned job may carry no `partition:` line.
+
+Rejected forms (each has a negative control that fires only its own rule): `mix test`, `mix test --partitions N`, `--partitions 1`, `04`, `100`, `4x`, extra flags, a stray `--` separator, a deleted run line; on floor a wrong command or a dropped `--include prod_guard`; on both lanes a short, long, descending or unspaced matrix list, a missing env line, an env line reading another matrix key, `exclude:`, `include:`, a job-level `if:`, an `if:` on a matching test step, a second `- partition:` entry, a scalar or block-list `partition`, a matrix list without the flag, a duplicated matching test step, a constant `MIX_TEST_PARTITION` line, and a job `name:` that does not start with the job id.
+
+Not pinned: `fail-fast`, the lint steps `mix ci` repeats on every leg, the floor compile steps, and any gate for a skipped leg beyond the existing `ci-gate` rule. The 250-line limit stays enforced by the existing rule against the real file in Phase 17's own PR.
+
+Phase 17 edits `.github/workflows/ci.yml` only and needs no test edit: both lanes are pinned here, and every new test builds its proof from `base.yml` and synthetic text (the only real-file uses are the existing all-rules assertion and a read-only check that job ids `core`, `floor`, `ci-gate` exist and the gate needs `core` and `floor`), so each passes on today's workflow and on Phase 17's.
+
+Handoff for Phase 17:
+1. The floor command stays exactly as today, `mix test --warnings-as-errors --include prod_guard`, with `--partitions N` appended and nothing else. "Release include" in the ROADMAP and CIPATH-04 means core's `mix ci` alias (`--include prod_guard --include release` in its last step), not a flag on the floor line.
+2. Required-check names: keep the job ids `core` and `floor`; name legs `core (${{ matrix.partition }})` and `floor (${{ matrix.partition }})` or leave `name:` unset (the pin rejects any other leg name). Read the real check-run names from the first hosted run before touching branch protection or the agent-merge rule. Amend the ADR 0017 agent-merge wording to "all N legs present and green plus ci-gate". Change the CI-PERFORMANCE recompute query to select jobs by `startswith("core")` and `startswith("floor")` and take the maximum over legs as the job duration. Not done in this plan: ADR 0017 and the intent files are untouched.
+
+Mutation self-check (local, temporary edits, all reverted; `git diff --quiet HEAD` clean afterwards):
+- prefix predicate (`run: mix ci` prefix match): 7 core step controls fail.
+- matrix rule returning nothing: 39 control tests fail (every matrix control on both lanes plus the no-matrix tuple).
+- range widened to accept 1: the core and floor `--partitions 1` controls fail.
+- forbidden-form checks removed (and list/env equality weakened to membership): 22 controls fail (exclude, include, job and step `if:`, extra `- partition:`, stray list, duplicate step, constant env, name prefix); the exact-list controls still pass.
+- `if:` ban widened to every step: the Phase 17-shaped positive control fails.
+- floor step rule removed: all 5 floor step controls fail.
