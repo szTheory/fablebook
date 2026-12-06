@@ -1,0 +1,8 @@
+module	total	killed	survived	equivalent	invalid	timed_out	no_coverage	score_low	mutant_seconds	revision
+fablebook/bundle/builder.ex	90	70	0	13	7	0	0	100.0	332.1	f8db24e
+fablebook/bundle/entities.ex	51	33	3	9	6	0	0	91.67	30.7	f8db24e
+fablebook/bundle/markdown.ex	46	38	0	2	6	0	0	100.0	28.2	f8db24e
+fablebook/bundle/contract.ex	24	12	7	4	1	0	0	63.16	17.9	f8db24e
+fablebook/bundle/selector.ex	37	27	5	3	2	0	0	84.38	26.4	f8db24e
+fablebook/bundle/bounded.ex	22	15	1	2	3	1	0	88.24	30.2	f8db24e
+fablebook/bundle/json.ex	not-run								1	f8db24e (no mutations generated, even with --no-filter)
