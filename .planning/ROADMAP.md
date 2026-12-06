@@ -52,10 +52,17 @@ Activated as `suite-efficiency:18` by INT-20261206-01.
   1. `Fablebook.Bundle.RedactTest` contains no assertion on elapsed wall-clock time; the 128 KB redaction-cost property is asserted through a counted-work, scaling-ratio or reductions proxy (ADR 0015).
   2. `Fablebook.CatalogPerformanceTest` contains no assertion on elapsed wall-clock time; the 500 versus 5,000 Scenario scaling and no-`Code`-call properties are asserted through a deterministic proxy (ADR 0015, PERF-01).
   3. Each proxy has a control that fails when the guarded property is broken (for example a deliberately super-linear stand-in), and the controls run in the suite.
-  4. Both tests pass 20 consecutive local runs, the merged PR changes `test/**` and planning files only, and its exact-head required checks are green.
-  5. `Fablebook.Bundle.MarkupTest` and `Fablebook.Bundle.EntitiesTest` also contain no assertion on elapsed wall-clock time (SUITE-08), each with a failing control, and an audit leaves no remaining elapsed-time assertion in `test/**` or `hosts/*/test/**`.
+  4. Both tests pass 20 consecutive local runs, the merged PR changes `test/**` (including `hosts/*/test/**` for the SUITE-08 deadline audit) and planning files only, and its exact-head required checks are green.
+  5. `Fablebook.Bundle.MarkupTest` and `Fablebook.Bundle.EntitiesTest` also contain no assertion on elapsed wall-clock time (SUITE-08), each with a failing control, and every explicit wall-clock deadline tighter than the ExUnit default in `test/**` and `hosts/*/test/**` has a recorded disposition (measured unable to fire on a correct run, or converted to a completion-based wait); a contract-test site is deferred to an owner item.
 
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 18-01-PLAN.md — Work-measurement helper and RedactTest reductions budget with controls (SUITE-01)
+- [ ] 18-02-PLAN.md — CatalogPerformanceTest reductions ratio and ceiling with controls, trace deadlines removed (SUITE-02)
+- [ ] 18-03-PLAN.md — MarkupTest and EntitiesTest reductions budgets with controls (SUITE-08)
+- [ ] 18-04-PLAN.md — Deadline audit and completion-based waits across test/** and hosts/*/test/** (SUITE-08)
+- [ ] 18-05-PLAN.md — 20-run evidence, verification record, PR and exact-head green merge (SUITE-01, SUITE-02, SUITE-08)
 
 ### Phase 19: Receipt memoization and cost profile
 
