@@ -1,12 +1,33 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.14",
-  "phases": [],
+  "milestone": "v0.15 — Test-Suite Efficiency",
+  "phases": [
+    {
+      "number": "18",
+      "name": "Deterministic redaction and catalog tests",
+      "status": "in_progress"
+    },
+    {
+      "number": "19",
+      "name": "Receipt memoization and cost profile",
+      "status": "pending"
+    },
+    {
+      "number": "20",
+      "name": "Evidence-based test trimming and lint-ready CI shape pin",
+      "status": "pending"
+    },
+    {
+      "number": "21",
+      "name": "Fast lint job and measured result",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 1 of 4 · 0% · executing"
   },
-  "updated_at": "2026-12-06T05:45:57.800Z"
+  "updated_at": "2026-12-06T16:44:05.157Z"
 }

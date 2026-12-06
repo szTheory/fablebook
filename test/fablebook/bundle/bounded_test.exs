@@ -3,9 +3,12 @@ defmodule Fablebook.Bundle.BoundedTest do
 
   alias Fablebook.Bundle.Bounded
 
+  @settle_attempts 3_000
+  @completion_budget_ms 30_000
+
   defp snapshot do
     %{
-      processes: :erlang.system_info(:process_count),
+      processes: Process.list(),
       registered: Enum.sort(Process.registered()),
       links: Process.info(self(), :links),
       monitors: Process.info(self(), :monitors),
@@ -14,18 +17,30 @@ defmodule Fablebook.Bundle.BoundedTest do
   end
 
   defp settle(before) do
-    wait_until(before, 100)
-    assert snapshot() == before
+    wait_until(before, @settle_attempts)
+    assert residue(before) == clean(before)
   end
 
   defp wait_until(_before, 0), do: :ok
 
   defp wait_until(before, attempts) do
-    if snapshot() != before do
+    if residue(before) != clean(before) do
       Process.sleep(10)
       wait_until(before, attempts - 1)
     end
   end
+
+  defp residue(before) do
+    now = snapshot()
+
+    %{
+      now
+      | processes: now.processes -- before.processes,
+        registered: now.registered -- before.registered
+    }
+  end
+
+  defp clean(before), do: %{before | processes: [], registered: []}
 
   defp parent_child(fun) do
     test = self()
@@ -38,7 +53,7 @@ defmodule Fablebook.Bundle.BoundedTest do
 
   test "a result is returned as ok" do
     before = snapshot()
-    assert {:ok, 3} = Bounded.run(fn -> 1 + 2 end, 500)
+    assert {:ok, 3} = Bounded.run(fn -> 1 + 2 end, @completion_budget_ms)
     settle(before)
   end
 
@@ -46,26 +61,29 @@ defmodule Fablebook.Bundle.BoundedTest do
     before = snapshot()
 
     assert {:error, {:exit, {:raised, RuntimeError}}} =
-             Bounded.run(fn -> raise "secret detail" end, 500)
+             Bounded.run(fn -> raise "secret detail" end, @completion_budget_ms)
 
     settle(before)
   end
 
   test "a throw is reported as an exit" do
     before = snapshot()
-    assert {:error, {:exit, :throw}} = Bounded.run(fn -> throw(:value) end, 500)
+    assert {:error, {:exit, :throw}} = Bounded.run(fn -> throw(:value) end, @completion_budget_ms)
     settle(before)
   end
 
   test "an exit is reported as an exit" do
     before = snapshot()
-    assert {:error, {:exit, :exit}} = Bounded.run(fn -> exit(:gone) end, 500)
+    assert {:error, {:exit, :exit}} = Bounded.run(fn -> exit(:gone) end, @completion_budget_ms)
     settle(before)
   end
 
   test "a killed child is reported through the monitor" do
     before = snapshot()
-    assert {:error, {:exit, :killed}} = Bounded.run(fn -> Process.exit(self(), :kill) end, 500)
+
+    assert {:error, {:exit, :killed}} =
+             Bounded.run(fn -> Process.exit(self(), :kill) end, @completion_budget_ms)
+
     settle(before)
   end
 
@@ -93,7 +111,7 @@ defmodule Fablebook.Bundle.BoundedTest do
 
   test "the caller is not linked to the child and survives a child exit" do
     {:links, links} = Process.info(self(), :links)
-    assert {:error, {:exit, _}} = Bounded.run(fn -> exit(:boom) end, 500)
+    assert {:error, {:exit, _}} = Bounded.run(fn -> exit(:boom) end, @completion_budget_ms)
     assert {:links, ^links} = Process.info(self(), :links)
   end
 

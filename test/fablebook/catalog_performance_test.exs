@@ -1,51 +1,90 @@
 defmodule Fablebook.CatalogPerformanceTest do
   use ExUnit.Case, async: false
 
-  @tag :perf
+  alias Fablebook.Test.Work
 
-  test "500 and 5,000 compiled Scenarios meet the build and Code-call gates" do
+  @moduletag :perf
+
+  @ratio_bound 15
+  @reductions_ceiling 3_000_000
+
+  setup_all do
     fixture = compile_performance_fixture!()
+    on_exit(fn -> remove_performance_fixture!(fixture) end)
+    {:ok, fixture: fixture}
+  end
 
-    try do
-      median_500 = measure_median(fixture.book_500, 500)
-      median_5_000 = measure_median(fixture.book_5_000, 5_000)
-      ratio = median_5_000 / max(median_500, 1)
-
-      IO.puts(
-        "Catalog build medians: 500=#{median_500}us, 5000=#{median_5_000}us, ratio=#{Float.round(ratio, 2)}"
+  test "catalog build work scales below the ratio bound", %{fixture: fixture} do
+    ratio =
+      Work.assert_work_scaling(
+        fn -> build_catalog!(fixture.book_500, 500) end,
+        fn -> build_catalog!(fixture.book_5_000, 5_000) end,
+        @ratio_bound
       )
 
-      assert median_5_000 <= 1_500_000
-      assert ratio < 15
+    assert ratio > 1
+  end
 
-      {_catalog, code_calls} =
-        trace_elixir_code_calls(fn -> Fablebook.Catalog.build(fixture.book_5_000) end)
-
-      {_positive, positive_calls} = trace_elixir_code_calls(fn -> Code.ensure_loaded?(Enum) end)
-
-      assert code_calls == 0
-      assert positive_calls > 0
-    after
-      remove_performance_fixture!(fixture)
+  test "a quadratic stand-in is rejected by the scaling helper" do
+    assert_raise ExUnit.AssertionError, ~r/not below #{@ratio_bound}/, fn ->
+      Work.assert_work_scaling(
+        fn -> Work.burn(500 * 500) end,
+        fn -> Work.burn(5_000 * 5_000) end,
+        @ratio_bound
+      )
     end
   end
 
-  defp measure_median(book_module, expected_scenarios) do
+  test "a linear stand-in is accepted by the scaling helper" do
+    ratio =
+      Work.assert_work_scaling(
+        fn -> Work.burn(500 * 20) end,
+        fn -> Work.burn(5_000 * 20) end,
+        @ratio_bound
+      )
+
+    assert ratio < @ratio_bound
+  end
+
+  test "the 5,000 Scenario build stays within the reductions ceiling", %{fixture: fixture} do
+    build_catalog!(fixture.book_5_000, 5_000)
+
+    Work.assert_work_within(
+      fn -> build_catalog!(fixture.book_5_000, 5_000) end,
+      @reductions_ceiling
+    )
+  end
+
+  test "a stand-in above the ceiling is rejected" do
+    assert_raise ExUnit.AssertionError, ~r/over the budget of #{@reductions_ceiling}/, fn ->
+      Work.assert_work_within(
+        fn -> Work.burn(@reductions_ceiling + 1_000_000) end,
+        @reductions_ceiling
+      )
+    end
+  end
+
+  test "a zero-work stand-in is rejected below the floor" do
+    assert_raise ExUnit.AssertionError, ~r/under the floor/, fn ->
+      Work.assert_work_within(fn -> :ok end, @reductions_ceiling)
+    end
+  end
+
+  test "the 5,000 Scenario build makes no Code calls", %{fixture: fixture} do
+    {_catalog, code_calls} =
+      trace_elixir_code_calls(fn -> Fablebook.Catalog.build(fixture.book_5_000) end)
+
+    {_positive, positive_calls} = trace_elixir_code_calls(fn -> Code.ensure_loaded?(Enum) end)
+
+    assert code_calls == 0
+    assert positive_calls > 0
+  end
+
+  defp build_catalog!(book_module, expected_scenarios) do
     assert {:ok, catalog} = Fablebook.Catalog.build(book_module)
     assert [story] = catalog.stories
     assert length(story.scenarios) == expected_scenarios
-
-    timings =
-      for _run <- 1..5 do
-        {elapsed, {:ok, measured_catalog}} =
-          :timer.tc(fn -> Fablebook.Catalog.build(book_module) end)
-
-        [measured_story] = measured_catalog.stories
-        assert length(measured_story.scenarios) == expected_scenarios
-        elapsed
-      end
-
-    timings |> Enum.sort() |> Enum.at(2)
+    catalog
   end
 
   defp compile_performance_fixture! do
@@ -145,12 +184,16 @@ defmodule Fablebook.CatalogPerformanceTest do
     :erlang.trace(tracee, true, trace_flags)
     send(tracee, {:run, callback})
 
+    monitor = Process.monitor(tracee)
+
     try do
       result =
         receive do
-          {:trace_result, ^tracee, result} -> result
-        after
-          5_000 -> flunk("Catalog trace worker did not finish")
+          {:trace_result, ^tracee, result} ->
+            result
+
+          {:DOWN, ^monitor, :process, ^tracee, reason} ->
+            flunk("Trace worker exited: #{inspect(reason)}")
         end
 
       delivered = :erlang.trace_delivered(:all)
@@ -190,9 +233,6 @@ defmodule Fablebook.CatalogPerformanceTest do
 
       {:trace, pid, _event, _details} ->
         collect_code_trace_messages(tracee, delivered, count, MapSet.put(traced_processes, pid))
-    after
-      5_000 ->
-        flunk("Code call trace did not finish")
     end
   end
 

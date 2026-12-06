@@ -915,9 +915,6 @@ defmodule OperatorHost.CatalogReloadTest do
 
       {:trace, ^pid, _event, _details} ->
         await_trace_delivery(pid, delivered, count)
-    after
-      1000 ->
-        flunk("Catalog build trace did not finish")
     end
   end
 

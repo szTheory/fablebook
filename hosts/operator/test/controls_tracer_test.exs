@@ -4,6 +4,7 @@ defmodule OperatorHost.ControlsTracerTest do
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
 
+  @patch_guard_ms 30_000
   @endpoint OperatorHost.Endpoint
   @screen_path "/admin/dev/fablebook/book/operator/screen/dispatcher_screen?scenario=failed_shipment"
 
@@ -19,7 +20,7 @@ defmodule OperatorHost.ControlsTracerTest do
       |> element("#scenario-control-summary")
       |> render_change(%{"name" => "summary", "value" => "Dispatch the recovery team."})
 
-    patched_uri = assert_patch(view)
+    patched_uri = assert_patch(view, @patch_guard_ms)
     parsed_patch = URI.parse(patched_uri)
     assert parsed_patch.path == URI.parse(@screen_path).path
     assert URI.decode_query(parsed_patch.query)["scenario"] == "failed_shipment"

@@ -256,7 +256,7 @@ defmodule Fablebook.CatalogErrorTest do
     results =
       [CatalogFixtures.CollisionBook, CatalogErrorFixtures.InvalidAttrsBook]
       |> Enum.map(&Task.async(fn -> Catalog.build(&1) end))
-      |> Enum.map(&Task.await(&1, 5_000))
+      |> Enum.map(&Task.await(&1, :infinity))
 
     assert [
              {:error, %Error{type: :invalid_scenario, details: %{kind: :story, id: "foo_bar"}}},

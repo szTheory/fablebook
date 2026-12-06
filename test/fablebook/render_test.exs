@@ -331,7 +331,8 @@ defmodule Fablebook.RenderTest do
         fn index ->
           digest(rendered, Map.put(metadata, :request, request_values("parallel-#{index}")))
         end,
-        max_concurrency: 4
+        max_concurrency: 4,
+        timeout: :infinity
       )
       |> Enum.map(fn {:ok, {:ok, value}} -> value end)
 

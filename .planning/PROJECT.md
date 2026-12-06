@@ -16,6 +16,18 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
+## Current Milestone: v0.15 Test-Suite Efficiency
+
+**Goal:** Keep every gate and the same coverage while making the suite cheaper to run and to trust: no wall-clock assertions, no repeated receipt verification, a fast lint signal, and low-value tests removed or replaced on mutation and property evidence. Selected in [INT-20261206-01](intent/sources/2026-12-06-01-select-v015-test-suite-efficiency.md); judgment latitude from INT-20261205-07.
+
+**Target features:**
+- Replace the `Fablebook.Bundle.RedactTest` and `Fablebook.CatalogPerformanceTest` wall-clock assertions with deterministic proxies (ADR 0015).
+- Memoize `verify_receipt_lines!` and measure where the remaining suite time goes.
+- Add a fast `lint` job (format, compile, Credo, xref) inside the `ci.yml` 250-line budget.
+- Trim or replace low-value tests using mutation and property evidence, with before and after parity.
+
+**Not in scope:** Canvas containment (waits on Q8 and Q23), any `lib/**` behavior change, release, tag, publish, version or deploy work.
+
 ## Last Completed Milestone: v0.14 CI Critical Path
 
 Phases 15 to 17 shortened the hosted critical path without lowering a gate. Phase 15 recorded eleven exact-head baselines (floor maximum 14:55 against a 15-minute timeout) and memoized the tier-sweep derivations; Phase 16 split `TierSweepTest` into four modules with proven parity; Phase 17 ran `core` and `floor` as a pinned 4-leg `--partitions` matrix, `ci.yml` at 243 lines, median critical path 4:33 against 11:21 (6:48 saved). The audit is `tech_debt` without blockers ([v0.14 audit](milestones/v0.14-MILESTONE-AUDIT.md)); the debt is two hosted wall-clock assertions that flaked, the next memoization candidate, floor leg 3 headroom of 1.57x and the missing fast lint job. No release, tag push, Hex publish or version bump occurred.
@@ -630,4 +642,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-06 after v0.14 CI Critical Path milestone completion.*
+*Last updated: 2026-12-06 after v0.15 Test-Suite Efficiency milestone start.*

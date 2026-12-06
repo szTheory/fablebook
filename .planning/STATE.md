@@ -1,20 +1,21 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.14
-milestone_name: CI Critical Path
-status: complete
-stopped_at: v0.14 closeout complete
-last_updated: "2026-12-06T05:44:41.022Z"
+milestone: v0.15
+milestone_name: Test-Suite Efficiency
+current_phase: 18
+current_phase_name: Deterministic redaction and catalog tests
+status: executing
+stopped_at: Completed 18-04-PLAN.md
+last_updated: "2026-12-06T16:44:05.586Z"
 last_activity: 2026-12-06
-last_activity_desc: Milestone v0.14 completed and archived
-state_head: c01ed16309980c06bf40237901afc3397da745ae
+last_activity_desc: Phase 18 execution started
+state_head: 597567d5cd54e514cd2623cf8dcb7fd61834344b
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
-  percent: 100
-current_phase: null
+  total_phases: 4
+  completed_phases: 0
+  total_plans: 5
+  completed_plans: 4
+  percent: 0
 ---
 
 # Project State
@@ -50,16 +51,21 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** None; awaiting the next milestone
+**Current focus:** Phase 18 — Deterministic redaction and catalog tests
 
 ## Current Position
 
-Phase: Milestone v0.14 complete
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-06 — Milestone v0.14 completed and archived
+Phase: 18 (Deterministic redaction and catalog tests) — EXECUTING
+Plan: 5 of 5
+Status: Ready to execute
+Last activity: 2026-12-06 — Phase 18 execution started
+
+Progress: [░░░░░░░░░░] 0% (0/4 phases)
+
 
 ## Active Handoff
+
+- **v0.15 roadmap created 2026-12-06.** The Owner selected Test-Suite Efficiency in [INT-20261206-01](intent/sources/2026-12-06-01-select-v015-test-suite-efficiency.md). Phases 18 to 21 in ADR 0021 order: Phase 18 deterministic proxies for `RedactTest` and `CatalogPerformanceTest` (SUITE-01, 02); Phase 19 `verify_receipt_lines!` memoization and the ranked cost and blind-spot profile (SUITE-03, 04); Phase 20 evidence-based test trimming plus the `ci_shape_test` rule that accepts a `lint` job (SUITE-05); Phase 21 the `.github`-only fast `lint` job and the measured result (SUITE-06, 07). Phases 18 to 20 are test-only; Phase 21 is `.github`-only. Next: `/gsd-discuss-phase 18`. Unchanged stops: release PR #21, issue #89, Q2/Q8/Q17/Q22/Q23, the guard aggregate, Walking Skeleton, the local `act` no-retry stop; the first weekly Muex run is Monday 2026-12-07; no tag push, release or deployment is authorized, and the local `v0.14` tag stays unpushed.
 
 - **v0.14 closed 2026-12-06.** Phases 15 to 17 CI Critical Path are delivered through PRs #138 to #143 with green exact-head CI; the audit is `tech_debt` with no blockers. Open owner decisions are in the [v0.14 closeout](milestones/v0.14-CLOSEOUT.md). The local annotated `v0.14` tag is unpushed.
 - **v0.14 started 2026-12-05** on branch `gsd/v0.14-ci-critical-path` from `main` at `12f6095`, after v0.13 closed. The Owner selected CI Critical Path in [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md) after the [milestone-start recommendation](research/2026-12-05-ci-critical-path-recommendation.md): Phases 15 to 17 (baseline and memoization, split `TierSweepTest`, partition matrix), test-only, test-only, then `.github`-only per ADR 0021. Next: discuss Phase 15. Unchanged stops: release PR #21, issue #89, Q2/Q8/Q17/Q22/Q23, the guard aggregate, Walking Skeleton, the local `act` no-retry stop and the Monday 2026-12-07 Muex run; no tag push, release or deployment is authorized, and the local `v0.13` tag stays unpushed.
@@ -113,6 +119,10 @@ Last activity: 2026-12-06 — Milestone v0.14 completed and archived
 | Phase 16 P02 | 90min | 3 tasks | 7 files |
 | Phase 16 P03 | ~120min | 3 tasks | 11 files |
 | Phase 16 P04 | 25min | 3 tasks | 2 files |
+| Phase 18 P01 | 20min | 3 tasks | 2 files |
+| Phase 18 P02 | 30min | 3 tasks | 2 files |
+| Phase 18 P03 | 10min | 3 tasks | 2 files |
+| Phase 18 P04 | 45min | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -213,8 +223,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-06T00:50:54.907Z
-**Stopped at:** Phase 17 complete — all phases complete
+**Last session:** 2026-12-06T16:44:05.567Z
+**Stopped at:** Completed 18-04-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -266,6 +276,10 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 16]: Tier-sweep support keeps attributes and helpers interleaved in original order; ExternalTransformEvidence lane_differences wrapped in Enum.to_list/1 for Elixir 1.20
 - [Phase 16]: Four tier-sweep modules (SavedSettings, DebuggerRemainder, Acceptance, Exclusions) keep file names so sorted order puts them on four distinct legs at N=4
 - [Phase 16]: Pin both core and floor partition forms in 16-04 so Phase 17 edits .github only
+- [Phase 18]: Catalog reductions ceiling 3_000_000 (5.94x measured worst 504,675)
+- [Phase 18]: Markup sanitize budget 100_000_000 reductions, Entities decode budget 5_000_000 (>=4x worst on both lanes)
+- [Phase 18]: Plan 04: tokenizer 2,000 ms timeout kept (slowest 64.2 ms); tier_sweep_test.exs:851 measured at 239.2 ms, contract test unedited
+- [Phase 18]: Plan 04: bounded_test settle compares only new processes and names (fixes pre-existing flake at HEAD)
 
 ### Blockers
 
@@ -281,4 +295,4 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 ## Operator Next Steps
 
 
-- Start the next milestone with /gsd-new-milestone
+- Gather Phase 18 context with `/gsd-discuss-phase 18` (then `/gsd-plan-phase 18`)

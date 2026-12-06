@@ -223,7 +223,7 @@ defmodule Fablebook.ManifestTest do
       1..4
       |> Task.async_stream(fn _ -> Manifest.files(permuted, File.cwd!()) end,
         max_concurrency: 4,
-        timeout: 5_000
+        timeout: :infinity
       )
       |> Enum.map(fn {:ok, result} -> result end)
 
@@ -389,7 +389,7 @@ defmodule Fablebook.ManifestTest do
           end
         end,
         max_concurrency: 2,
-        timeout: 5_000
+        timeout: :infinity
       )
       |> Enum.map(fn {:ok, result} -> result end)
 

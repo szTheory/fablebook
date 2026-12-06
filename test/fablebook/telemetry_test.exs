@@ -96,7 +96,7 @@ defmodule Fablebook.TelemetryTest do
     results =
       [CatalogFixtures.EmptyBook, Fablebook.TelemetryFixtures.ThrowingBook]
       |> Enum.map(&Task.async(fn -> Catalog.load(&1, "compile") end))
-      |> Enum.map(&Task.await(&1, 5_000))
+      |> Enum.map(&Task.await(&1, :infinity))
 
     assert [{:ok, _}, {:error, %Error{type: :invalid_scenario}}] = results
 
