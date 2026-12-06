@@ -3,19 +3,18 @@ gsd_state_version: "1.0"
 milestone: v0.14
 milestone_name: CI Critical Path
 current_phase: 17
-current_phase_name: Partition matrix and measured result
-status: planning
-stopped_at: Phase 16 complete, ready to plan Phase 17
-last_updated: "2026-12-06T03:54:05.162Z"
-last_activity: 2026-12-05
-last_activity_desc: Phase 16 complete, transitioned to Phase 17
-state_head: a3d063e8cc460fe33bb1bcb634882ecd30513726
+status: completed
+stopped_at: Phase 17 complete — all phases complete
+last_updated: "2026-12-06T05:30:54.211Z"
+last_activity: 2026-12-06
+last_activity_desc: Phase 17 complete
+state_head: 731fa2db11faeb8de693f03d3b11cf10fa6dc51a
 progress:
   total_phases: 3
-  completed_phases: 2
-  total_plans: 8
-  completed_plans: 8
-  percent: 67
+  completed_phases: 3
+  total_plans: 10
+  completed_plans: 10
+  percent: 100
 ---
 
 # Project State
@@ -55,10 +54,10 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: 17 — Partition matrix and measured result
+Phase: 17
 Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-05 — Phase 16 complete, transitioned to Phase 17
+Status: All phases complete
+Last activity: 2026-12-06 — Phase 17 complete
 
 
 ## Active Handoff
@@ -215,7 +214,7 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
 **Last session:** 2026-12-06T00:50:54.907Z
-**Stopped at:** Phase 16 complete, ready to plan Phase 17
+**Stopped at:** Phase 17 complete — all phases complete
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.

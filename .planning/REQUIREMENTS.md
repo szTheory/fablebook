@@ -21,8 +21,8 @@ The `CIPATH` prefix is new: `CI-01` and `CI-02` already name the v0.13 headroom 
 
 ### Pipeline
 
-- [ ] **CIPATH-04**: Both lanes run their test step as a `mix test --partitions N` matrix whose legs are pinned to `1..N`, so a dropped leg cannot skip tests, and the `ci-gate` aggregate still fails when any leg fails or is skipped. `core` keeps `run: mix ci` semantics, the floor keeps `--warnings-as-errors --include prod_guard` and the release include, setup-heavy host steps run once per lane, and the leg names keep `core` and `floor` resolvable for the agent-merge rule. `ci.yml` stays at or below 250 lines with exactly three workflows, SHA-pinned actions and a literal `timeout-minutes` on every job. The union of tests run across legs equals the unpartitioned set. The floor timeout literal is set from the CIPATH-01 measurement. The change touches `.github/**` only and `ci_shape_test.exs` passes without an edit in that PR. ([ADR 0017](../docs/adr/0017-ci-cd-layout.md), [ADR 0021](../docs/adr/0021-delivery-rules.md), [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md))
-- [ ] **CIPATH-05**: `.planning/CI-PERFORMANCE.md` records the critical path before and after the matrix from at least three exact-head hosted runs each (run-to-run variance is about 2 to 3 minutes), with the final head green, no `[ci skip]`, and the saving stated honestly. The 6 to 8 minute estimate is a hypothesis; if the measured median saving is under two minutes the record says so and names the next bottleneck. No gate, lane, job, test or coverage was removed to achieve it. ([ADR 0017](../docs/adr/0017-ci-cd-layout.md), [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md))
+- [x] **CIPATH-04**: Both lanes run their test step as a `mix test --partitions N` matrix whose legs are pinned to `1..N`, so a dropped leg cannot skip tests, and the `ci-gate` aggregate still fails when any leg fails or is skipped. `core` keeps `run: mix ci` semantics, the floor keeps `--warnings-as-errors --include prod_guard` and the release include, setup-heavy host steps run once per lane, and the leg names keep `core` and `floor` resolvable for the agent-merge rule. `ci.yml` stays at or below 250 lines with exactly three workflows, SHA-pinned actions and a literal `timeout-minutes` on every job. The union of tests run across legs equals the unpartitioned set. The floor timeout literal is set from the CIPATH-01 measurement. The change touches `.github/**` only and `ci_shape_test.exs` passes without an edit in that PR. ([ADR 0017](../docs/adr/0017-ci-cd-layout.md), [ADR 0021](../docs/adr/0021-delivery-rules.md), [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md))
+- [x] **CIPATH-05**: `.planning/CI-PERFORMANCE.md` records the critical path before and after the matrix from at least three exact-head hosted runs each (run-to-run variance is about 2 to 3 minutes), with the final head green, no `[ci skip]`, and the saving stated honestly. The 6 to 8 minute estimate is a hypothesis; if the measured median saving is under two minutes the record says so and names the next bottleneck. No gate, lane, job, test or coverage was removed to achieve it. ([ADR 0017](../docs/adr/0017-ci-cd-layout.md), [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md))
 
 ## Future Requirements
 
@@ -51,8 +51,8 @@ Each selected requirement maps to exactly one roadmap phase.
 | CIPATH-01 | Phase 15 | Complete |
 | CIPATH-02 | Phase 15 | Complete |
 | CIPATH-03 | Phase 16 | Complete |
-| CIPATH-04 | Phase 17 | Pending |
-| CIPATH-05 | Phase 17 | Pending |
+| CIPATH-04 | Phase 17 | Complete |
+| CIPATH-05 | Phase 17 | Complete |
 
 **Coverage:** 5 requirements; 5 mapped; 0 unmapped.
 

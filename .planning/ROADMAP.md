@@ -33,7 +33,7 @@ Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton 
 
 - [x] **Phase 15: Baseline and tier-sweep memoization** - The slowest lane's headroom is measured, and the tier-sweep tests stop recomputing the same derivations, with every negative control still failing. (completed 2026-12-05)
 - [x] **Phase 16: Split TierSweepTest** - The 20,202-line module becomes three or four modules with the same 76 tests (109 in the whole file; see 16-PARITY.md), and the CI shape pin accepts the partition-ready core command. (completed 2026-12-05)
-- [ ] **Phase 17: Partition matrix and measured result** - Both lanes run as a pinned `--partitions` matrix with every gate intact, and the before and after critical path is recorded honestly.
+- [x] **Phase 17: Partition matrix and measured result** - Both lanes run as a pinned `--partitions` matrix with every gate intact, and the before and after critical path is recorded honestly. (completed 2026-12-06)
 
 ## Phase Details
 
@@ -91,7 +91,9 @@ Activated as `ci-critical-path:17` by INT-20261205-05.
   4. The floor timeout literal follows the Phase 15 measurement, and `CI-PERFORMANCE.md` records at least three exact-head runs before and after, a green final head, and an honest saving.
   5. No dependency, gate, lane, job, test or coverage was removed or lowered, and nothing was released, tagged, published or deployed.
 
-**Plans**: 0 plans (to be planned)
+**Plans**: 2/2 plans complete
+- [x] 17-01-PLAN.md: partition `core` and `floor` into a pinned 4-leg `--partitions` matrix with host groups on legs 3 and 2 (PR #142)
+- [x] 17-02-PLAN.md: record the measured before and after critical path, the stop-rule verdict and the closeout receipt
 
 **Delivery rule (ADR 0021):** no `test/contract/**` file changes in a PR that also changes `lib/**` or `.github/**`. Phases 15 and 16 are test-only and Phase 17 is `.github` only, so the ordering carries the rule.
 
@@ -113,7 +115,7 @@ Activated as `ci-critical-path:17` by INT-20261205-05.
 |-------|----------------|--------|-----------|
 | 15. Baseline and tier-sweep memoization | 3/3 | Complete    | 2026-12-05 |
 | 16. Split TierSweepTest | 5/5 | Complete    | 2026-12-05 |
-| 17. Partition matrix and measured result | 0/0 | Not started | - |
+| 17. Partition matrix and measured result | 2/2 | Complete    | 2026-12-06 |
 
 <details>
 <summary>✅ v0.13 Fresh-Host Consumer Proof (Phase 14) — SHIPPED 2026-12-05</summary>
