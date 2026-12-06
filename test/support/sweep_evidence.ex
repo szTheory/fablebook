@@ -2,6 +2,7 @@ defmodule Fablebook.Test.SweepEvidence do
   @moduledoc false
 
   alias Fablebook.Test.InstalledOtp
+  alias Fablebook.Test.Memo
 
   defmodule Error do
     defexception [:reason, :detail]
@@ -365,7 +366,9 @@ defmodule Fablebook.Test.SweepEvidence do
     %{archive_root: extract_files!(files), manifest: manifest}
   end
 
-  def lock_digests! do
+  def lock_digests!, do: Memo.fetch({:lock_digests, @archive_sha}, &load_lock_digests!/0)
+
+  defp load_lock_digests! do
     evidence = load_archive!(@archive, @archive_sha)
 
     try do
