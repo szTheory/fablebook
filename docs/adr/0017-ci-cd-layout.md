@@ -36,7 +36,7 @@
 | `ci-gate` | `if: always()`; fails unless every job in its `needs` succeeded (skipped counts as failure, except `nightly` outside `release-please--` heads); the **only required check** | — |
 
 - **PR wall-clock objectives:** p50 ≤ 7 min, p95 ≤ 10 min. The weekly report keeps these visible as feedback-time targets; a timing-only overage is tracked as `ci-performance`, not `quality-regression`, and does not block a release. (INT-20261106-01)
-- **Agent merges** follow the all-checks merge rule: every check passes, only `nightly` and `ci-health` may be skipped, and `core`, `floor`, `dialyzer`, `security` and `ci-gate` are present and passing. The ruleset keeps one required check.
+- **Agent merges** follow the all-checks merge rule: every check passes, only `nightly` and `ci-health` may be skipped, and `core` and `floor` (all four legs of each, named `core (1)` to `core (4)` and `floor (1)` to `floor (4)`), `dialyzer`, `security` and `ci-gate` are present and passing. The ruleset keeps one required check.
 
 ### Nightly, dispatch and release
 - **Nightly / dispatch (same file):** the `nightly` job runs on its cron and on dispatch:
