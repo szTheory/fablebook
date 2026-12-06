@@ -16,6 +16,8 @@ Environment: `ASDF_ELIXIR_VERSION=1.20.4-otp-29 ASDF_ERLANG_VERSION=29.1.2 MIX_E
 | `suite-counts-before.tsv` | `mix test --dry-run --include prod_guard --include release --include floor --include core`, reduced to `file<TAB>count` plus `TOTAL` |
 | `baseline-core-times.tsv` | `mix test test/contract/tier_sweep_test.exs --trace --warnings-as-errors` (serial, core lane) |
 
+Allowed changed keys after the split (recorded in Plan 16-02): the `H` key of `original_identity_ledger!/0`, the `M` key of `Fablebook.Test.DebuggerPendingOwnership` (added `@moduledoc false`), and the `M` and `H lane_record/1#1` keys of `Fablebook.Test.ExternalTransformEvidence`. Reason for the last two: Elixir 1.20 infers the literal non-empty `lane_differences` list across the new compile unit and flags the pre-existing always-true `!= []` assertion; the list is wrapped so the inference is unchanged in meaning. Any other changed key fails compare.
+
 After the split, rows mode uses `--group TierSweep=Fablebook.Test.TierSweepSupport`. `split.exs` (Plan 16-02) reads the pre-split file from git, never from the working tree. Scratch copies, mutants and raw logs are not committed.
 
 ## Results
