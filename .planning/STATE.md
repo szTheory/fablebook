@@ -5,16 +5,16 @@ milestone_name: CI Critical Path
 current_phase: 16
 current_phase_name: Split TierSweepTest
 status: planning
-stopped_at: Phase 15 complete, ready to plan Phase 16
-last_updated: "2026-12-05T22:51:48.714Z"
+stopped_at: Completed 16-01-PLAN.md
+last_updated: "2026-12-06T00:15:07.736Z"
 last_activity: 2026-12-05
 last_activity_desc: Phase 15 complete, transitioned to Phase 16
-state_head: 78c5a4806b32d8d05c4a60d375f0e6628d97b883
+state_head: 66c5308cfcedcb64aad10ec51a499f6e554c9438
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 8
+  completed_plans: 4
   percent: 33
 ---
 
@@ -110,6 +110,7 @@ Last activity: 2026-12-05 — Phase 15 complete, transitioned to Phase 16
 | Phase 14 P03 | 40min | 2 tasks | 3 files |
 | Phase 14 P04 | 30min | 2 tasks | 4 files |
 | Phase 15 P02 | 60min | 3 tasks | 1 files |
+| Phase 16 P01 | 40min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -210,8 +211,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-05T22:16:59.761Z
-**Stopped at:** Phase 15 complete, ready to plan Phase 16
+**Last session:** 2026-12-06T00:15:07.713Z
+**Stopped at:** Completed 16-01-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.

@@ -70,7 +70,12 @@ Activated as `ci-critical-path:16` by INT-20261205-05.
   3. The `core_mix_ci` pin accepts the partition-ready core command and still rejects `mix test`, a missing `run:` and other wrong forms, with in-memory negative controls.
   4. The merged PR changes `test/**` and planning files only (no `lib/**` or `.github/**`), and its exact-head required checks are green.
 
-**Plans**: 0 plans (to be planned)
+**Plans**: 1/5 plans executed (to be planned)
+- [x] 16-01-PLAN.md
+- [ ] 16-02-PLAN.md
+- [ ] 16-03-PLAN.md
+- [ ] 16-04-PLAN.md
+- [ ] 16-05-PLAN.md
 
 ### Phase 17: Partition matrix and measured result
 
@@ -107,7 +112,7 @@ Activated as `ci-critical-path:17` by INT-20261205-05.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 15. Baseline and tier-sweep memoization | 3/3 | Complete    | 2026-12-05 |
-| 16. Split TierSweepTest | 0/0 | Not started | - |
+| 16. Split TierSweepTest | 1/5 | In Progress | - |
 | 17. Partition matrix and measured result | 0/0 | Not started | - |
 
 <details>
