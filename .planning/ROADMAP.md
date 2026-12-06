@@ -55,13 +55,13 @@ Activated as `suite-efficiency:18` by INT-20261206-01.
   4. Both tests pass 20 consecutive local runs, the merged PR changes `test/**` (including `hosts/*/test/**` for the SUITE-08 deadline audit) and planning files only, and its exact-head required checks are green.
   5. `Fablebook.Bundle.MarkupTest` and `Fablebook.Bundle.EntitiesTest` also contain no assertion on elapsed wall-clock time (SUITE-08), each with a failing control, and every explicit wall-clock deadline tighter than the ExUnit default in `test/**` and `hosts/*/test/**` has a recorded disposition (measured unable to fire on a correct run, or converted to a completion-based wait); a contract-test site is deferred to an owner item.
 
-**Plans**: 3/5 plans executed
+**Plans**: 4/5 plans executed
 
 Plans:
 - [x] 18-01-PLAN.md — Work-measurement helper and RedactTest reductions budget with controls (SUITE-01)
 - [x] 18-02-PLAN.md — CatalogPerformanceTest reductions ratio and ceiling with controls, trace deadlines removed (SUITE-02)
 - [x] 18-03-PLAN.md — MarkupTest and EntitiesTest reductions budgets with controls (SUITE-08)
-- [ ] 18-04-PLAN.md — Deadline audit and completion-based waits across test/** and hosts/*/test/** (SUITE-08)
+- [x] 18-04-PLAN.md — Deadline audit and completion-based waits across test/** and hosts/*/test/** (SUITE-08)
 - [ ] 18-05-PLAN.md — 20-run evidence, verification record, PR and exact-head green merge (SUITE-01, SUITE-02, SUITE-08)
 
 ### Phase 19: Receipt memoization and cost profile
@@ -131,7 +131,7 @@ Activated as `suite-efficiency:21` by INT-20261206-01.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 18. Deterministic redaction and catalog tests | 3/5 | In Progress | - |
+| 18. Deterministic redaction and catalog tests | 4/5 | In Progress | - |
 | 19. Receipt memoization and cost profile | 0/0 | Not started | - |
 | 20. Evidence-based test trimming and lint-ready CI shape pin | 0/0 | Not started | - |
 | 21. Fast lint job and measured result | 0/0 | Not started | - |
