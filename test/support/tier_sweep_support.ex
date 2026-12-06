@@ -16,6 +16,7 @@ defmodule Fablebook.Test.TierSweepSupport do
   alias Fablebook.Test.InetsTraceFloorEvidence
   alias Fablebook.Test.InetsTraceIntegrationEvidence
   alias Fablebook.Test.InstalledOtp
+  alias Fablebook.Test.Memo
   alias Fablebook.Test.ParserTokenizerEvidence
   alias Fablebook.Test.SweepEvidence
   @compile {:no_warn_undefined, :xref}
@@ -3740,7 +3741,7 @@ defmodule Fablebook.Test.TierSweepSupport do
     do: @saved_settings_expected_exclusion_matches
 
   def setup_graph do
-    graph = Fablebook.Test.Memo.fetch(:tier_sweep_graph, &build_graph/0)
+    graph = Memo.fetch(:tier_sweep_graph, &build_graph/0)
     phase_evidence_aliases = GuardAggregateEvidencePaths.install_legacy_read_aliases!()
 
     on_exit(fn ->
