@@ -1,0 +1,61 @@
+kind	rank	name	file	ms	revision
+test	1	test current remainder functions, roots, branches, guards and exclusions reconcile (Fablebook.Contract.TierSweepDebuggerRemainderTest)	test/contract/tier_sweep_debugger_remainder_test.exs:820	11386.3	f8db24e
+test	2	test debugger installed-wide acceptance composes the current lane evidence (Fablebook.Contract.TierSweepAcceptanceTest)	test/contract/tier_sweep_acceptance_test.exs:114	10250.1	f8db24e
+test	3	test a rejection after the success is cached still raises with real work (Fablebook.ReceiptMemoTest)	test/fablebook/receipt_memo_test.exs:93	9988.7	f8db24e
+test	4	test remainder inventory rejects omitted functions, exports, roots and duplicate identities (Fablebook.Contract.TierSweepDebuggerRemainderTest)	test/contract/tier_sweep_debugger_remainder_test.exs:717	8688.1	f8db24e
+test	5	test debugger selected-file audit resolves its exact source, export and tier witness (Fablebook.Contract.TierSweepAcceptanceTest)	test/contract/tier_sweep_acceptance_test.exs:232	8453.5	f8db24e
+test	6	test interpreter evaluator, loader and debugged-process dispositions reconcile exact lane sources and ownership (Fablebook.Contract.TierSweepDebuggerRemainderTest)	test/contract/tier_sweep_debugger_remainder_test.exs:483	8398.8	f8db24e
+test	7	test every INT and ADR citation in the real corpus exists and is canonical (Fablebook.Planning.IntentTest)	test/planning/intent_test.exs:145	8243.6	f8db24e
+test	8	test saved-settings receipt acceptance binds the live graph to current source and ownership (Fablebook.Contract.TierSweepSavedSettingsTest)	test/contract/tier_sweep_saved_settings_test.exs:493	7792.3	f8db24e
+test	9	test trace and breakpoint routes reconcile exact sources and current owner links (Fablebook.Contract.TierSweepDebuggerRemainderTest)	test/contract/tier_sweep_debugger_remainder_test.exs:256	6300.8	f8db24e
+test	10	test saved-settings ownership resolves selected and remainder identities from the live lane (Fablebook.Contract.TierSweepSavedSettingsTest)	test/contract/tier_sweep_saved_settings_test.exs:374	6031.1	f8db24e
+test	11	test one-row tracer preserves EX-010 identity and lane evidence (Fablebook.Contract.TierSweepExclusionsTest)	test/contract/tier_sweep_exclusions_test.exs:80	5764.7	f8db24e
+test	12	test remainder receipt acceptance binds the fresh graph to complete current dispositions (Fablebook.Contract.TierSweepAcceptanceTest)	test/contract/tier_sweep_acceptance_test.exs:22	5701.2	f8db24e
+test	13	test a warm assert_receipt! costs less than two cold verifications (Fablebook.ReceiptMemoTest)	test/fablebook/receipt_memo_test.exs:44	5306.2	f8db24e
+test	14	test CN-004 rejects omitted match, caller, source, mode, and carrier evidence (Fablebook.Contract.TierSweepExclusionsTest)	test/contract/tier_sweep_exclusions_test.exs:4248	4970.0	f8db24e
+test	15	test monitor and file-window source branches include exact defaults and routes (Fablebook.Contract.TierSweepDebuggerRemainderTest)	test/contract/tier_sweep_debugger_remainder_test.exs:129	4636.6	f8db24e
+test	16	property redaction a secret in the environment never reaches either file (Mix.Tasks.Fablebook.BundleTest)	test/fablebook/bundle/task_test.exs:296	4297.0	f8db24e
+test	17	test two lane records reproduce the complete original-identity crosswalk (Fablebook.Contract.TierSweepExclusionsTest)	test/contract/tier_sweep_exclusions_test.exs:329	3403.9	f8db24e
+test	18	test aggregate input identities and references are complete before writes (Fablebook.Contract.TierSweepExclusionsTest)	test/contract/tier_sweep_exclusions_test.exs:32	3250.7	f8db24e
+test	19	test saved-settings dialog and replay have exact lane source and branch coverage (Fablebook.Contract.TierSweepSavedSettingsTest)	test/contract/tier_sweep_saved_settings_test.exs:107	3182.9	f8db24e
+test	20	property SEC-04 end to end no secret survives any content carrier in either written file (Fablebook.Bundle.BuilderTest)	test/fablebook/bundle/builder_test.exs:423	3155.5	f8db24e
+test	21	test altered receipt: wrong lock digest is rejected, never cached, and the original still passes (Fablebook.ReceiptMemoTest)	test/fablebook/receipt_memo_test.exs:113	2942.4	f8db24e
+test	22	test every MFA-tier entry is caught by a generated probe (Fablebook.Contract.BannedCallsTest)	test/contract/banned_calls_test.exs:1535	2879.7	f8db24e
+test	23	test callback and breakpoint function dispositions reconcile exact lane sources and ownership (Fablebook.Contract.TierSweepDebuggerRemainderTest)	test/contract/tier_sweep_debugger_remainder_test.exs:444	2795.0	f8db24e
+test	24	test altered receipt: wrong total is rejected, never cached, and the original still passes (Fablebook.ReceiptMemoTest)	test/fablebook/receipt_memo_test.exs:113	2533.0	f8db24e
+test	25	test altered receipt: wrong lane is rejected, never cached, and the original still passes (Fablebook.ReceiptMemoTest)	test/fablebook/receipt_memo_test.exs:113	2362.4	f8db24e
+test	26	test EX-010 floor findings have individual exclusion-removal witnesses (Fablebook.Contract.TierSweepExclusionsTest)	test/contract/tier_sweep_exclusions_test.exs:2842	2297.0	f8db24e
+test	27	test CN-005 and BD-002 audit complete exact-lane matchers with source-backed removal witnesses (Fablebook.Contract.TierSweepExclusionsTest)	test/contract/tier_sweep_exclusions_test.exs:2175	2293.5	f8db24e
+test	28	test remainder source branch route edits are rejected by the current validator (Fablebook.Contract.TierSweepDebuggerRemainderTest)	test/contract/tier_sweep_debugger_remainder_test.exs:789	2153.3	f8db24e
+test	29	test arguments selectors never create atoms (Mix.Tasks.Fablebook.BundleTest)	test/fablebook/bundle/task_test.exs:186	2140.0	f8db24e
+test	30	test altered receipt: broken link is rejected, never cached, and the original still passes (Fablebook.ReceiptMemoTest)	test/fablebook/receipt_memo_test.exs:113	2131.2	f8db24e
+test	31	test remainder inventory retains exact sources, private functions, graph sets and both owner namespaces (Fablebook.Contract.TierSweepDebuggerRemainderTest)	test/contract/tier_sweep_debugger_remainder_test.exs:572	2034.4	f8db24e
+test	32	test every real REQ line is cited, unique and traced once (Fablebook.Planning.IntentTest)	test/planning/intent_test.exs:149	1991.5	f8db24e
+test	33	test source archives reject traversal, duplicate paths, links and corrupt bytes before extraction (Fablebook.Contract.TierSweepExclusionsTest)	test/contract/tier_sweep_exclusions_test.exs:3628	1751.2	f8db24e
+test	34	test altered receipt: bad footer is rejected, never cached, and the original still passes (Fablebook.ReceiptMemoTest)	test/fablebook/receipt_memo_test.exs:113	1396.7	f8db24e
+test	35	test altered receipt: duplicate beam is rejected, never cached, and the original still passes (Fablebook.ReceiptMemoTest)	test/fablebook/receipt_memo_test.exs:113	1276.7	f8db24e
+test	36	test adversarial input 128 KB of "-----BEGIN A -----<" stays within the counted-work budget (Fablebook.Bundle.RedactTest)	test/fablebook/bundle/redact_test.exs:319	1153.3	f8db24e
+test	37	test the real intent sources follow the source file rules (Fablebook.Planning.IntentTest)	test/planning/intent_test.exs:140	1129.2	f8db24e
+test	38	test CN-006 rejects an omitted arity, source branch, caller set and witness (Fablebook.Contract.TierSweepExclusionsTest)	test/contract/tier_sweep_exclusions_test.exs:4464	1055.8	f8db24e
+test	39	test Logger and ExUnit audit rejects newly named reached and explicitly disposed exports (Fablebook.Contract.TierSweepExclusionsTest)	test/contract/tier_sweep_exclusions_test.exs:3473	1023.4	f8db24e
+test	40	test reviewed debugger remainder routes have narrow source and BEAM entries (Fablebook.Contract.BannedCallsTest)	test/contract/banned_calls_test.exs:1739	986.6	f8db24e
+module	1	Fablebook.Contract.TierSweepDebuggerRemainderTest	test/contract/tier_sweep_debugger_remainder_test.exs	47383.2	f8db24e
+module	2	Fablebook.Contract.TierSweepExclusionsTest	test/contract/tier_sweep_exclusions_test.exs	41057.7	f8db24e
+module	3	Fablebook.Contract.HexPublishTest	test/contract/hex_publish_test.exs	32017.4	f8db24e
+module	4	Fablebook.ReceiptMemoTest	test/fablebook/receipt_memo_test.exs	30932.6	f8db24e
+module	5	Fablebook.Contract.TierSweepAcceptanceTest	test/contract/tier_sweep_acceptance_test.exs	24797.0	f8db24e
+module	6	Fablebook.Contract.TierSweepSavedSettingsTest	test/contract/tier_sweep_saved_settings_test.exs	17336.4	f8db24e
+module	7	Fablebook.Planning.IntentTest	test/planning/intent_test.exs	11395.8	f8db24e
+module	8	Mix.Tasks.Fablebook.BundleTest	test/fablebook/bundle/task_test.exs	7566.1	f8db24e
+module	9	Fablebook.Contract.BannedCallsTest	test/contract/banned_calls_test.exs	6330.1	f8db24e
+module	10	Fablebook.Bundle.BuilderTest	test/fablebook/bundle/builder_test.exs	5454.3	f8db24e
+module	11	Fablebook.Bundle.RedactTest	test/fablebook/bundle/redact_test.exs	4101.1	f8db24e
+module	12	Fablebook.Contract.CiHealthTest	test/contract/ci_health_test.exs	3148.2	f8db24e
+module	13	Fablebook.Contract.FloorSelectionTest	test/contract/floor_selection_test.exs	2558.3	f8db24e
+module	14	Fablebook.Contract.GeneratorDispatchCoreEvidenceTest	test/contract/tier_sweep_test.exs	1221.6	f8db24e
+module	15	Fablebook.Contract.ParserTokenizerEvidenceTest	test/contract/tier_sweep_test.exs	894.2	f8db24e
+module	16	Fablebook.Asn1RttFloorGuardTest	test/contract/asn1_rtt_floor_guard_test.exs	813.9	f8db24e
+module	17	Fablebook.Bundle.MarkupTest	test/fablebook/bundle/markup_test.exs	522.2	f8db24e
+module	18	Fablebook.DebuggerSettingsMemoTest	test/fablebook/debugger_settings_memo_test.exs	494.9	f8db24e
+module	19	Fablebook.CatalogBundleOptionTest	test/fablebook/catalog_bundle_option_test.exs	487.1	f8db24e
+module	20	Fablebook.Planning.ContractRuleTest	test/planning/contract_rule_test.exs	472.9	f8db24e
