@@ -13,6 +13,21 @@ Owner direction: INT-20261029-08, INT-20261029-09, INT-20261118-01, [INT-2026112
 7. Before hosted CI, run as much of the exact affected workflow locally as the environment supports. Prefer the native pinned lane commands; use `act` when architecture, toolchain, services, and required inputs match. Record any part that cannot be reproduced. Local results supplement and never replace required hosted receipts. An existing `act` no-retry stop remains until its cause changes.
 8. Give task-owned Docker resources distinctive names such as `fablebook-<task>-<purpose>`, track what the task creates, and remove only those exact resources afterward. Never use broad prune commands. When resource-intensive work ends, confirm its processes have exited, close task-owned database/network connections, and remove temporary artifacts without disturbing unrelated owner resources.
 
+## Hosted v0.14 Phase 16 tier-sweep split — 2026-12-06
+
+PR #140 (test-only: `test/support`, `test/contract/tier_sweep_*`, `ci_shape_test.exs`, planning) squash-merged as `a3d063e8cc460fe33bb1bcb634882ecd30513726` on reviewed head `11154e94d84d9d2d5590d401f82831e468ecf8aa`. Exact-head run [47604368745](https://github.com/szTheory/fablebook/actions/runs/47604368745), durations from `gh run view 47604368745 --json jobs` job start to completion, queue excluded: `core` 10:10 (03:39:31 to 03:49:41), `floor` 11:26 (03:39:30 to 03:50:56), security 0:28, dialyzer 0:33, `ci-gate` 0:05. All required checks passed.
+
+Two earlier heads of the same PR taught the cost of the split:
+
+| Head | Run | Result | Lesson |
+|------|-----|--------|--------|
+| `c9c9c008` | [47590277668](https://github.com/szTheory/fablebook/actions/runs/47590277668) | `core` success 12:26; `floor` cancelled at the 15-minute timeout (test step ran 773 s without finishing) | Each of the four new modules rebuilt the roughly 22 s tier-sweep graph, so the unpartitioned suite gained about 114 s locally. The floor, already at 14:55 in the Phase 15 baseline, no longer fits its timeout without the matrix. Fixed by sharing the graph across modules: `TierSweepSupport.setup_graph` now uses `Memo.fetch(:tier_sweep_graph, &build_graph/0)`; two modules together measured 127.6 s against 160.3 s run alone each. |
+| `d7db21a6` | [47595422238](https://github.com/szTheory/fablebook/actions/runs/47595422238) | `floor` success 10:00; `core` failed in 2:15 on a Credo alias suggestion in this PR's own change | `mix credo --strict` was skipped before pushing. A light, skippable `bin/pre_push` hook (format, warnings-as-errors compile, credo, xref cycles, changed test files) now runs the cheap gates first. Fix in `11154e9`. |
+
+Comparison with the Phase 15 after sample (core 8:56, floor 8:54 on a head with memoization and no split): the split without a matrix costs about +1:15 on `core` and +2:30 on `floor` until Phase 17 partitions the lanes. This is one sample against a 2 to 3 minute run-to-run spread, and no batching or saving is claimed. Local per-file core times, cold: acceptance 67.9 s, debugger remainder 90.3 s, exclusions 114.3 s, saved settings 92.4 s, `tier_sweep_test.exs` 13.0 s, sum 377.9 s against 264.3 s before the split.
+
+Floor timeout headroom on this head: 11:26 against the 15-minute literal leaves 3:34. The literal is unchanged (a `.github` change owned by Phase 17); the matrix is the real fix. Local full `mix ci` and the local floor lane were `not-run` on purpose (owner direction INT-20261205-07: scoped local checks, the exact-head hosted run is the receipt). No post-merge `main` push run was used as a second sample.
+
 ## Hosted v0.14 Phase 15 baseline and tier-sweep memoization — 2026-12-05
 
 Exact-head `core` and `floor` job durations (job start to completion, queue excluded) from existing hosted runs of #131, #133 to #137 and their `main` push runs. Both jobs concluded `success` in every row.
