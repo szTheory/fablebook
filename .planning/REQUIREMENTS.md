@@ -14,6 +14,7 @@ The `SUITE` prefix is new. Every phase keeps ADR 0021 ordering: a PR that change
 
 - [ ] **SUITE-01**: `Fablebook.Bundle.RedactTest` no longer asserts on elapsed wall-clock time. A deterministic proxy (work counted, a scaling ratio or reductions, per ADR 0015) covers the same redaction-cost property, with a control that fails when the property is broken. The test passes 20 consecutive local runs and the final hosted head.
 - [ ] **SUITE-02**: `Fablebook.CatalogPerformanceTest` likewise uses a deterministic proxy instead of elapsed time, with a failing control and the same repetition evidence.
+- [ ] **SUITE-08**: `Fablebook.Bundle.MarkupTest` and `Fablebook.Bundle.EntitiesTest` likewise assert their adversarial-input cost through deterministic reductions budgets instead of elapsed time, each with a failing control and the same repetition evidence, and a suite-wide audit records a disposition for every remaining clock or timer use in `test/**` and `hosts/*/test/**` (a contract test is audited and never edited in this PR; ADR 0021). The Markup Muex floor (100) is unchanged; its receipt is the weekly hosted Muex run, recorded `not-run` locally. Added by the scope extension recorded as OPEN-QUESTIONS Q43 (INT-20261206-01), so the roadmap goal holds as written.
 
 ### Cost and evidence
 
@@ -56,12 +57,13 @@ The `SUITE` prefix is new. Every phase keeps ADR 0021 ordering: a PR that change
 | SUITE-05 | Phase 20 | Pending |
 | SUITE-06 | Phase 21 | Pending |
 | SUITE-07 | Phase 21 | Pending |
+| SUITE-08 | Phase 18 | Pending |
 
 SUITE-06 is delivered in Phase 21 (the `.github/workflows/ci.yml` change). Its prerequisite, the `ci_shape_test` rule that accepts a `lint` job, lands in an earlier test-only PR inside Phase 20 so no PR pairs a `test/contract/**` edit with `.github/**` (ADR 0021).
 
 **Coverage:**
-- v0.15 requirements: 7 total
-- Mapped to phases: 7 (Phase 18: 2, Phase 19: 2, Phase 20: 1, Phase 21: 2)
+- v0.15 requirements: 8 total
+- Mapped to phases: 8 (Phase 18: 3, Phase 19: 2, Phase 20: 1, Phase 21: 2)
 - Unmapped: 0
 - Duplicated: 0
 

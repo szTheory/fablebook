@@ -17,6 +17,7 @@ Replace wall-clock assertions in `Fablebook.Bundle.RedactTest` (SUITE-01) and `F
 - [Proxy] Q: "Which deterministic proxy?" → Selected: "Prefer reductions or counted work via existing test helpers; scaling ratio of reductions where the property is a ratio" — test-only, local to two files, reversible
 - [Controls] Q: "How are failing controls built?" → Selected: "A deliberately super-linear stand-in run through the same assertion helper, asserting it is rejected" — test-only and reversible
 - [Scope] Q: "Touch `lib/`?" → Selected: "No; the success criteria forbid it" — roadmap constraint
+- [Scope extension] Q: "Convert the other elapsed-time assertions (`markup_test.exs`, `entities_test.exs`) and audit `telemetry_test.exs` and `tier_sweep_acceptance_test.exs`?" → Selected: "Yes, as SUITE-08; the roadmap goal's verbatim wording wins; a contract test is audited and never edited" — orchestrator decision recorded as OPEN-QUESTIONS Q43 (INT-20261206-01)
 
 ### Claude's Discretion
 All implementation choices are at Claude's discretion within ADR 0015, ADR 0021 (no contract test edited alongside the implementation it guards) and the roadmap success criteria, including the 20-consecutive-local-runs evidence.

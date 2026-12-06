@@ -47,12 +47,13 @@ Activated as `suite-efficiency:18` by INT-20261206-01.
 
 **Goal**: Redaction cost and catalog build scaling are asserted by deterministic proxies, so no test in the suite can fail a green head because a hosted runner was slow.
 **Depends on**: Phase 17
-**Requirements**: SUITE-01, SUITE-02
+**Requirements**: SUITE-01, SUITE-02, SUITE-08 (SUITE-08 is the scope extension recorded as OPEN-QUESTIONS Q43, INT-20261206-01)
 **Success Criteria** (what must be TRUE):
   1. `Fablebook.Bundle.RedactTest` contains no assertion on elapsed wall-clock time; the 128 KB redaction-cost property is asserted through a counted-work, scaling-ratio or reductions proxy (ADR 0015).
   2. `Fablebook.CatalogPerformanceTest` contains no assertion on elapsed wall-clock time; the 500 versus 5,000 Scenario scaling and no-`Code`-call properties are asserted through a deterministic proxy (ADR 0015, PERF-01).
   3. Each proxy has a control that fails when the guarded property is broken (for example a deliberately super-linear stand-in), and the controls run in the suite.
   4. Both tests pass 20 consecutive local runs, the merged PR changes `test/**` and planning files only, and its exact-head required checks are green.
+  5. `Fablebook.Bundle.MarkupTest` and `Fablebook.Bundle.EntitiesTest` also contain no assertion on elapsed wall-clock time (SUITE-08), each with a failing control, and an audit leaves no remaining elapsed-time assertion in `test/**` or `hosts/*/test/**`.
 
 **Plans**: TBD
 
