@@ -78,7 +78,13 @@ Activated as `suite-efficiency:19` by INT-20261206-01.
   4. `CI-PERFORMANCE.md` holds a ranked cost profile (slowest files and tests from a `--slowest` run, per-leg totals) and a blind-spot review from a Muex or property run, naming each candidate trim with its evidence.
   5. The merged PR changes `test/**` and planning files only, and its exact-head required checks are green.
 
-**Plans**: TBD
+**Plans**: 0/4 plans complete
+
+Plans:
+- [ ] 19-01-PLAN.md — Before-change receipt cost, ranked per-lane suite profile and hosted per-leg totals as committed evidence (SUITE-03, SUITE-04)
+- [ ] 19-02-PLAN.md — Memoize verify_receipt_lines! with a content-digest key, focused verify-once test and adverse controls that never read a cached success (SUITE-03)
+- [ ] 19-03-PLAN.md — After-change cost, Muex blind-spot run, and the CI-PERFORMANCE.md profile with named candidate trims (SUITE-03, SUITE-04)
+- [ ] 19-04-PLAN.md — 20-run and floor evidence, verification record, new PR and exact-head green merge (SUITE-03, SUITE-04)
 
 ### Phase 20: Evidence-based test trimming and lint-ready CI shape pin
 
