@@ -23,11 +23,11 @@ The `SUITE` prefix is new. Every phase keeps ADR 0021 ordering: a PR that change
 
 ### Test trimming
 
-- [ ] **SUITE-05**: Tests the profile shows to be low-value (duplicate coverage, assertions subsumed by a stricter test, or cost far above the mutants they kill) are removed, merged or replaced by a faster deterministic test. A parity record lists each removal with its evidence and the test or property that still covers it; Muex floors (Markup 100, Redact 100, Publish 82) and goldens hold, and no gate is lowered. (INT-20261206-01)
+- [x] **SUITE-05**: Tests the profile shows to be low-value (duplicate coverage, assertions subsumed by a stricter test, or cost far above the mutants they kill) are removed, merged or replaced by a faster deterministic test. A parity record lists each removal with its evidence and the test or property that still covers it; Muex floors (Markup 100, Redact 100, Publish 82) and goldens hold, and no gate is lowered. (INT-20261206-01)
 
 ### Fast feedback
 
-- [ ] **SUITE-06**: `ci.yml` gains a fast `lint` job (format check, `compile --warnings-as-errors`, `credo --strict`, xref cycle check) that is part of the `ci-gate` aggregate, keeps `ci.yml` at or under 250 lines, and fails a Credo or format error within about two minutes of push. The `ci_shape_test` rules that accept the job land in an earlier test-only PR (ADR 0021).
+- [x] **SUITE-06**: `ci.yml` gains a fast `lint` job (format check, `compile --warnings-as-errors`, `credo --strict`, xref cycle check) that is part of the `ci-gate` aggregate, keeps `ci.yml` at or under 250 lines, and fails a Credo or format error within about two minutes of push. The `ci_shape_test` rules that accept the job land in an earlier test-only PR (ADR 0021).
 - [ ] **SUITE-07**: `.planning/CI-PERFORMANCE.md` records at least three exact-head hosted runs after the change, compares the critical path with the v0.14 median of 4:33, and records time to first failure for a lint error. The final head is green, no `[ci skip]`, and any saving or regression is stated honestly. (INT-20261206-01)
 
 ## Future Requirements
@@ -54,8 +54,8 @@ The `SUITE` prefix is new. Every phase keeps ADR 0021 ordering: a PR that change
 | SUITE-02 | Phase 18 | Complete |
 | SUITE-03 | Phase 19 | Complete |
 | SUITE-04 | Phase 19 | Complete |
-| SUITE-05 | Phase 20 | Pending |
-| SUITE-06 | Phase 21 | Pending |
+| SUITE-05 | Phase 20 | Complete |
+| SUITE-06 | Phase 21 | Complete |
 | SUITE-07 | Phase 21 | Pending |
 | SUITE-08 | Phase 18 | Complete |
 

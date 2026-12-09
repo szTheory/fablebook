@@ -5,7 +5,7 @@ source: automated
 tested_revision: a00fe459f66f26c7e6d625a0f0bd2d673340054b
 requirements: [SUITE-05]
 status: passed
-hosted_run: pending
+hosted_run: "https://github.com/szTheory/fablebook/actions/runs/48425204911"
 ---
 
 # Phase 20 Verification
@@ -19,7 +19,7 @@ Every row is `source: automated`. Tested revision `a00fe45` is the tree the repe
 | Roadmap 1 (parity record) | Before and after test counts reconcile; every removed or merged test names its cover | Parity table below: delta sum 41 equals the suite-total change on core (1132 to 1173) and floor (1148 to 1189). The one merged test (P20-04) names the kind test that still covers it | pass |
 | Roadmap 2 (no gate lowered) | No gate, golden, Muex floor or negative control lowered or skipped | `Listed unchanged` below: `max_runs` touched 0 times, `test/mutation_floor.exs` and snapshots not in the diff, the seven altered-receipt kinds and their reasons unchanged, every `@mutations` row and hex and publish case unchanged | pass |
 | Roadmap 3 (lint-ready `ci_shape_test.exs`) | The pin accepts a well-formed `lint` job and rejects every wrong form with exactly one rule | Plan 01: 175 tests (134 plus 41), 17 controls per family, boundary pair, gate behavior and 5 mutation proofs. Repetition here: 20 of 20 core and 5 of 5 floor G1 runs and 3 of 3 `+S 1:1` runs exit 0 (the G1 files include `ci_shape_test.exs`) | pass |
-| Roadmap 4 (test-only PR, green exact head) | The PR changes `test/**` and planning files only; required checks green on the exact head | Scope: four test files and `.planning/**`; nothing under `lib/`, `docs/`, `.github/`, `bin/`, `mix.exs`, REQUIREMENTS.md, `.planning/intent/`, PHASE-DELIVERIES.json (greps in plan 04 Task 3). Hosted result: see Hosted result | local pass; hosted pending |
+| Roadmap 4 (test-only PR, green exact head) | The PR changes `test/**` and planning files only; required checks green on the exact head | Scope: four test files and `.planning/**`; nothing under `lib/`, `docs/`, `.github/`, `bin/`, `mix.exs`, REQUIREMENTS.md, `.planning/intent/`, PHASE-DELIVERIES.json (greps in plan 04 Task 3). Hosted result: see Hosted result | pass (hosted green on the exact head) |
 | SUITE-05 | Evidence-based trims with the same assertions; lint-ready shape pin | Trim decisions below; shape pin below | pass locally; hosted pending |
 
 ## Parity table
@@ -155,4 +155,4 @@ The hosted run link, the head SHA and the per-leg durations go in the PR descrip
 
 ## Hosted result
 
-pending: recorded in the PR description for the exact head
+Exact head `f2c974d` (PR #150, merge `a5ad039`): all required checks green, run https://github.com/szTheory/fablebook/actions/runs/48425204911. Legs: core 2m39s to 4m54s, floor 2m13s to 5m21s, security 39s, dialyzer 24s; critical path about 5m27s against 5m18s for Phase 19 and the v0.14 median of 4:33. No hosted wall-time win is claimed.
