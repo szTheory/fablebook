@@ -12,9 +12,9 @@ defmodule Fablebook.Test.SweepEvidenceLockTest do
 
     assert identity == %{
              archive_sha256: @core_archive_lock_sha,
-             runtime_sha256: "65046e697b1196bb6edea44ea4def4ea96c6e413176cf27e303c3205c1ecffc2",
+             runtime_sha256: "fdc0a92a60ac84cf71223541ff176cf41c286f6fb347f8a406186d8b1ae151e1",
              overlay:
-               "phoenix-1.8.16-to-1.8.17+plug-1.20.3-to-1.20.4+phoenix_live_view-1.2.13-to-1.2.14"
+               "phoenix-1.8.16-to-1.8.17+plug-1.20.3-to-1.20.4+phoenix_live_view-1.2.13-to-1.2.16+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
            }
   end
 
@@ -40,7 +40,27 @@ defmodule Fablebook.Test.SweepEvidenceLockTest do
 
   test "rejects a different LiveView patch version" do
     bytes = File.read!("mix.lock")
-    changed = String.replace(bytes, "\"1.2.14\"", "\"1.2.15\"")
+    changed = String.replace(bytes, "\"1.2.16\"", "\"1.2.17\"")
+    refute changed == bytes
+
+    assert_raise SweepEvidence.Error, ~r/source evidence lock_(identity|patch_identity)/, fn ->
+      SweepEvidence.verify_lock_identity!("core", changed, @core_archive_lock_sha)
+    end
+  end
+
+  test "rejects a different telemetry patch version" do
+    bytes = File.read!("mix.lock")
+    changed = String.replace(bytes, "\"1.4.3\"", "\"1.4.4\"")
+    refute changed == bytes
+
+    assert_raise SweepEvidence.Error, ~r/source evidence lock_(identity|patch_identity)/, fn ->
+      SweepEvidence.verify_lock_identity!("core", changed, @core_archive_lock_sha)
+    end
+  end
+
+  test "rejects a different websock_adapter patch version" do
+    bytes = File.read!("mix.lock")
+    changed = String.replace(bytes, "\"0.7.2\"", "\"0.7.3\"")
     refute changed == bytes
 
     assert_raise SweepEvidence.Error, ~r/source evidence lock_(identity|patch_identity)/, fn ->
@@ -54,8 +74,8 @@ defmodule Fablebook.Test.SweepEvidenceLockTest do
     changed =
       String.replace(
         bytes,
-        "\"telemetry\": {:hex, :telemetry, \"1.4.2\"",
-        "\"telemetry\": {:hex, :telemetry, \"1.4.3\""
+        "\"mime\": {:hex, :mime, \"2.0.7\"",
+        "\"mime\": {:hex, :mime, \"2.0.8\""
       )
 
     refute changed == bytes

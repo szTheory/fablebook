@@ -39,11 +39,22 @@ defmodule Fablebook.Test.SweepEvidence do
      "56c480c633ec2ce10140e236e15233bf576e1d323887d7c96711bd02ab5160db"},
     {"96ee42c0b8b35bcb14e3e65afb85abe9bb7745a8576e8c602802bbb01e5acf72",
      "be266aee1b8536ef6409d58cf39a3121319f0ec47cfa1b24024485aa0e76ad76"},
-    {"1.2.14", "1.2.13"},
-    {"80a248539e566eea8598079b12bfb1a9c1f3180d4db3ecd215d28798dcebc44b",
+    {"1.2.16", "1.2.13"},
+    {"ca25a0e6fa2889aacf4fa562b046eff4b1a6962c1d0bc96eaaacde34c5b9030c",
      "850284c529f013e82d9596325bd92cb5859c0872176616b6e2ec4294e2ef616e"},
-    {"1ca75ed52d3916f93299de990f152f3f49202d12849e526bf5f9b89b4ccf25f2",
-     "a5cd2a3df10552bce6b7e68e5d376ff3b46cca3ca62d6c43bd4398d80c197fbe"}
+    {"791e7a36c8c3288366362f515a2fe52e561a31fcb20ea6e1e8c12e108028ed5d",
+     "a5cd2a3df10552bce6b7e68e5d376ff3b46cca3ca62d6c43bd4398d80c197fbe"},
+    {"\"1.4.3\"", "\"1.4.2\""},
+    {"d0333fa869361e6833d6ff8e806ff4d8553fe1332fcce0af86c7381951a1dc2f",
+     "a0cb522801dffb1c49fe6e30561badffc7b6d0e180db1300df759faa22062855"},
+    {"17a63581cf2e832a238287f5fe6811e8ca1f333249f1376ad653164a3c4770d4",
+     "928f6495066506077862c0d1646609eed891a4326bee3126ba54b60af61febb1"},
+    {"\"0.7.2\"", "\"0.7.0\""},
+    {"2a70852d206daa9e75669030e9be9622f8919ff1e558665b9844413f4f9b4d84",
+     "4f9c0a6048dea3f3c6146f3f004b32c5916bc95b4b3644badae88556d9e2007f"},
+    {"f9e80710008783864177c81e9d8418d05769ce10a26e9e538f5ed72e283f7358",
+     "a7243f803540425d4890e4c7bc0af9b2519e3935b6c01d9a924ba63527549d65"},
+    {"{:roadrunner_plug, \">= 0.1.0\"", "{:roadrunner_plug, \"~> 0.1\""}
   ]
   @floor_lock_patch [
     {"1.8.17", "1.8.9"},
@@ -379,7 +390,7 @@ defmodule Fablebook.Test.SweepEvidence do
       {"core", @core_archive_lock_sha, false} ->
         verify_overlay!("core", bytes, expected_sha, runtime_sha, @core_lock_patch, %{
           overlay:
-            "phoenix-1.8.16-to-1.8.17+plug-1.20.3-to-1.20.4+phoenix_live_view-1.2.13-to-1.2.14"
+            "phoenix-1.8.16-to-1.8.17+plug-1.20.3-to-1.20.4+phoenix_live_view-1.2.13-to-1.2.16+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
         })
 
       {"floor", @floor_archive_lock_sha, false} ->
