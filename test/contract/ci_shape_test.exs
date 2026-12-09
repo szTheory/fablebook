@@ -160,6 +160,49 @@ defmodule Fablebook.Contract.CiShapeTest do
      [partitions: 4, gated: true, name: :leg]}
   ]
 
+  @lint_job """
+    lint:
+      runs-on: ubuntu-24.04
+      timeout-minutes: 10
+      steps:
+        - uses: actions/checkout@#{@sha} # v7.0.1
+          with:
+            persist-credentials: false
+        - uses: ./.github/actions/setup
+        - run: MIX_ENV=test mix format --check-formatted
+        - run: MIX_ENV=test mix compile --warnings-as-errors
+        - run: MIX_ENV=test mix credo --strict
+        - run: MIX_ENV=test mix xref graph --format cycles --label compile-connected --fail-above 0
+  """
+  @lint_prefix ~S"\A(?:- )?(?:run:\s*)?(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*"
+  @lint_commands [
+    {"format", ~S"mix format --check-formatted(?:\s|\z)"},
+    {"compile", ~S"mix compile(?=\s)(?=.*\s--warnings-as-errors(?:\s|\z))"},
+    {"credo", ~S"mix credo(?=\s)(?=.*\s--strict(?:\s|\z))"},
+    {"xref",
+     ~S"mix xref graph(?=.*\s--format cycles(?:\s|\z))" <>
+       ~S"(?=.*\s--fail-above 0(?:\s|\z))"}
+  ]
+  @lint_controls [
+    {"well-formed lint job passes", nil, :none},
+    {"lint in a block list of gate needs passes", nil, :needs_block},
+    {"lint last in the gate needs passes", nil, :needs_last},
+    {"lint missing from the gate flow list", :ci_gate_needs, :drop_needs_flow},
+    {"lint missing from the gate block list", :ci_gate_needs, :drop_needs_block},
+    {"gate needs names lint without a lint job", :ci_gate_needs, :drop_job},
+    {"lint without a timeout", :no_timeout, :no_timeout},
+    {"lint with a non-literal timeout", :timeout_not_literal, :timeout_expression},
+    {"lint with an unpinned action", :unpinned_uses, :unpin},
+    {"lint with a job level if", :lint_if, {:add_key, "    if: github.event_name == 'push'"}},
+    {"lint with a needs key", :lint_needs, {:add_key, "    needs: [core]"}},
+    {"lint without the format check", :lint_command, {:drop_command, "mix format"}},
+    {"lint without compile warnings as errors", :lint_command, {:drop_command, "mix compile"}},
+    {"lint without credo strict", :lint_command, {:drop_command, "mix credo"}},
+    {"lint without the xref cycles check", :lint_command, {:drop_command, "mix xref"}},
+    {"lint with continue on error", :bypass, {:add_key, "    continue-on-error: true"}},
+    {"gate script tolerating a skipped lint", :ci_gate_step, :tolerate_skipped_lint}
+  ]
+
   test "the real .github workflows and setup action pass every rule" do
     assert workflow_violations(real_files()) == []
   end
@@ -403,6 +446,63 @@ defmodule Fablebook.Contract.CiShapeTest do
     end
   end
 
+  for {label, rule, edit} <- @lint_controls, family <- [:base, :real] do
+    @tag lint: {family, rule, edit}
+    test "lint control (#{family}): #{label}", %{lint: {family, rule, edit}} do
+      files = lint_files(family)
+      original = files["ci.yml"]
+      mutated = original |> lint_text(family) |> lint_edit(edit)
+
+      assert rule == nil or mutated != original
+      assert rule != nil or List.keymember?(jobs(mutated), "lint", 0)
+      assert fired(Map.put(files, "ci.yml", mutated)) -- tolerated(family) == List.wrap(rule)
+    end
+  end
+
+  for {label, lines, verdict} <- [
+        {"exactly 250 lines passes", 250, []},
+        {"251 lines fires ci_lines", 251, [:ci_lines]}
+      ] do
+    @tag boundary: {lines, verdict}
+    test "lint control (base): #{label}", %{boundary: {lines, verdict}} do
+      text = with_lint(File.read!(@base))
+      padded = String.replace(text, "name: ci\n", "name: ci\n" <> pad(lines - newlines(text)))
+
+      assert newlines(padded) == lines
+      assert fired(Map.put(base_files(), "ci.yml", padded)) == verdict
+    end
+  end
+
+  for {label, result, ok?} <- [
+        {"success", "success", true},
+        {"failure", "failure", false},
+        {"skipped", "skipped", false},
+        {"cancelled", "cancelled", false}
+      ] do
+    @tag gate: {result, ok?}
+    test "lint control (gate): ci-gate #{label}", %{gate: {result, ok?}} do
+      assert System.find_executable("jq") != nil, "ci-gate evaluation needs jq"
+
+      needs = %{
+        "core" => %{"result" => "success"},
+        "lint" => %{"result" => result},
+        "nightly" => %{"result" => "skipped"}
+      }
+
+      env = [{"NEEDS", JSON.encode!(needs)}, {"HEAD_REF", "test/feature-branch"}]
+      script = Enum.join(@ci_gate_script, "\n")
+      {_out, status} = System.cmd("bash", ["-c", script], env: env, stderr_to_stdout: true)
+
+      assert status == 0 == ok?
+    end
+  end
+
+  test "lint control (gate): the real ci-gate step is the pinned script" do
+    {_, gate} = jobs(real_files()["ci.yml"]) |> List.keyfind("ci-gate", 0)
+
+    assert step?(gate, &gate_step?/1)
+  end
+
   defp workflow_violations(files) do
     workflows = Map.take(files, @workflows)
 
@@ -521,7 +621,141 @@ defmodule Fablebook.Contract.CiShapeTest do
       ) ++
       check(step?(job.("ci-health"), &regression_step?/1), {:ci_health_failure, "ci-health", nil}) ++
       check(step?(job.("nightly"), &regression_step?/1), {:nightly_failure, "nightly", nil}) ++
-      gate_violations(jobs)
+      gate_violations(jobs) ++
+      lint_violations(jobs)
+  end
+
+  # Phase 21 adds the job; the real family keeps working whether or not it exists.
+  defp with_lint(text) do
+    if List.keymember?(jobs(text), "lint", 0) do
+      text
+    else
+      {head, ["jobs:" | tail]} = text |> lines() |> Enum.split_while(&(&1 != "jobs:"))
+
+      (head ++ ["jobs:" | lines(@lint_job)] ++ tail)
+      |> Enum.join("\n")
+      |> map_job("ci-gate", &rewrite_needs(&1, fn items -> ["lint" | items] end, :flow))
+    end
+  end
+
+  defp lint_files(:base), do: base_files()
+  defp lint_files(:real), do: real_files()
+
+  defp lint_text(text, :base), do: with_lint(text)
+  defp lint_text(text, :real), do: text |> with_lint() |> compact()
+
+  # The real file's size is not this test's to control; the 250 line edge is pinned on the base.
+  defp tolerated(:base), do: []
+  defp tolerated(:real), do: [:ci_lines]
+
+  defp compact(text), do: (text |> lines() |> Enum.reject(&(&1 == "")) |> Enum.join("\n")) <> "\n"
+
+  defp pad(count), do: String.duplicate("#\n", count)
+
+  defp map_job(text, id, fun) do
+    header = "  #{id}:"
+    {before, [^header | rest]} = text |> lines() |> Enum.split_while(&(&1 != header))
+    {body, tail} = Enum.split_while(rest, &(not (&1 =~ ~r/\A  [\w-]+:\s*\z|\A[^\s#]/)))
+    Enum.join(before ++ fun.([header | body]) ++ tail, "\n")
+  end
+
+  defp rewrite_needs(lines, fun, style) do
+    Enum.flat_map(lines, fn
+      "    needs: [" <> list ->
+        list
+        |> String.trim_trailing("]")
+        |> String.split(",")
+        |> Enum.map(&String.trim/1)
+        |> fun.()
+        |> needs_lines(style)
+
+      line ->
+        [line]
+    end)
+  end
+
+  defp needs_lines(items, :flow), do: ["    needs: [#{Enum.join(items, ", ")}]"]
+  defp needs_lines(items, :block), do: ["    needs:" | Enum.map(items, &"      - #{&1}")]
+
+  defp drop_gate_lint(text, style) do
+    map_job(text, "ci-gate", fn lines ->
+      rewrite_needs(lines, fn items -> List.delete(items, "lint") end, style)
+    end)
+  end
+
+  defp lint_edit(text, :none), do: text
+
+  defp lint_edit(text, :needs_block),
+    do: map_job(text, "ci-gate", &rewrite_needs(&1, fn items -> items end, :block))
+
+  defp lint_edit(text, :needs_last),
+    do:
+      map_job(
+        text,
+        "ci-gate",
+        &rewrite_needs(&1, fn i -> List.delete(i, "lint") ++ ["lint"] end, :flow)
+      )
+
+  defp lint_edit(text, :drop_needs_flow), do: drop_gate_lint(text, :flow)
+
+  defp lint_edit(text, :drop_needs_block), do: drop_gate_lint(text, :block)
+
+  defp lint_edit(text, :drop_job), do: map_job(text, "lint", fn _ -> [] end)
+
+  defp lint_edit(text, :no_timeout),
+    do: map_job(text, "lint", &Enum.reject(&1, fn l -> l =~ ~r/\A    timeout-minutes:/ end))
+
+  defp lint_edit(text, :timeout_expression) do
+    map_job(text, "lint", fn lines ->
+      Enum.map(
+        lines,
+        &Regex.replace(~r/\A    timeout-minutes:.*/, &1, "    timeout-minutes: ${{ inputs.t }}")
+      )
+    end)
+  end
+
+  defp lint_edit(text, :unpin),
+    do:
+      map_job(text, "lint", &Enum.map(&1, fn l -> Regex.replace(~r/@[0-9a-f]{40}/, l, "@v7") end))
+
+  defp lint_edit(text, {:add_key, line}),
+    do: map_job(text, "lint", fn [h | rest] -> [h, line | rest] end)
+
+  defp lint_edit(text, {:drop_command, fragment}),
+    do: map_job(text, "lint", &Enum.reject(&1, fn l -> String.contains?(l, fragment) end))
+
+  defp lint_edit(text, :tolerate_skipped_lint) do
+    String.replace(
+      text,
+      ~s|(.key == "nightly" and|,
+      ~s|((.key == "nightly" or .key == "lint")\n            and|,
+      global: false
+    )
+  end
+
+  # A command run through `bash -c` or an `env` wrapper is not recognized.
+  defp lint_violations(jobs) do
+    case List.keyfind(jobs, "lint", 0) do
+      nil ->
+        []
+
+      {_, body} ->
+        check(key(body, "if") == nil, {:lint_if, "lint", key(body, "if")}) ++
+          check(key(body, "needs") == nil, {:lint_needs, "lint", key(body, "needs")}) ++
+          for(
+            {name, tail} <- @lint_commands,
+            not lint_command?(body, Regex.compile!(@lint_prefix <> tail)),
+            do: {:lint_command, "lint", name}
+          )
+    end
+  end
+
+  defp lint_command?(body, regex) do
+    body
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&String.starts_with?(&1, "#"))
+    |> Enum.flat_map(&String.split(&1, ~r/&&|;/))
+    |> Enum.any?(&Regex.match?(regex, String.trim(&1)))
   end
 
   defp gate_violations(jobs) do

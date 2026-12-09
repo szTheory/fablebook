@@ -1,0 +1,2 @@
+id	file	test_or_property	action	evidence	still_covered_by	before_count	after_count	delta
+P20-01	test/contract/ci_shape_test.exs	lint controls (positive, negative, boundary, gate behavior)	added	20-01-SUMMARY.md mutation proofs	n/a (no test removed)	134	175	41
