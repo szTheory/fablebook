@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.15
 milestone_name: Test-Suite Efficiency
-current_phase: 19
-current_phase_name: Receipt memoization and cost profile
-status: executing
-stopped_at: Completed 19-03-PLAN.md
-last_updated: "2026-12-06T19:41:42.791Z"
-last_activity: 2026-12-06
-last_activity_desc: Phase 19 execution started
-state_head: 8091666d042db989c42588e7d2ed14571754966a
+current_phase: 20
+current_phase_name: Evidence-based test trimming and lint-ready CI shape pin
+status: planning
+stopped_at: Phase 19 complete, ready to plan Phase 20
+last_updated: "2026-12-09T19:31:50.382Z"
+last_activity: 2026-12-09
+last_activity_desc: Phase 19 complete, transitioned to Phase 20
+state_head: 3a1bf96bc71541a309ea6a568e7b40baf5c50d90
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 9
-  completed_plans: 8
-  percent: 25
+  completed_plans: 9
+  percent: 50
 ---
 
 # Project State
@@ -55,12 +55,12 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: 19 (Receipt memoization and cost profile) — EXECUTING
-Plan: 4 of 4
-Status: Ready to execute
-Last activity: 2026-12-06 — Phase 19 execution started
+Phase: 20 — Evidence-based test trimming and lint-ready CI shape pin
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-09 — Phase 19 complete, transitioned to Phase 20
 
-Progress: [███░░░░░░░] 25% (0/4 phases)
+Progress: [█████░░░░░] 50% (0/4 phases)
 
 
 ## Active Handoff
@@ -227,7 +227,7 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
 **Last session:** 2026-12-06T19:41:42.757Z
-**Stopped at:** Completed 19-03-PLAN.md
+**Stopped at:** Phase 19 complete, ready to plan Phase 20
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.

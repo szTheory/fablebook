@@ -4,8 +4,8 @@ plan: 04
 source: automated
 tested_revision: 8a1aedcbeb522887b9eceaa2d1a19dfc84f6e284
 requirements: [SUITE-03, SUITE-04]
-status: passed_with_recorded_deviation
-hosted_run: "pending: filled in the PR description after the exact-head run"
+status: passed
+hosted_run: "https://github.com/szTheory/fablebook/actions/runs/48385071553"
 ---
 
 # Phase 19 Verification
@@ -64,4 +64,4 @@ Hosted run link and per-leg durations go in the PR description. The CI-PERFORMAN
 
 ## Hosted result
 
-pending: filled in the PR description after the exact-head run.
+Exact head `bb04ac5` (PR #147, merge `3a1bf96`): all required checks green, run https://github.com/szTheory/fablebook/actions/runs/48385071553. Critical path 5m18s (core 3); core 2m37s to 5m18s, floor 3m11s to 4m14s, security 33s, dialyzer 27s. The storers-first row gate stays `not-run` as recorded above; status is `passed` because SUITE-03 and SUITE-04 acceptance holds.

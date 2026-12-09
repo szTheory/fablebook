@@ -462,7 +462,7 @@
       "milestone_name": "Test-Suite Efficiency",
       "phase": 18,
       "name": "Deterministic redaction and catalog tests",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "ci-critical-path:17"
       ]
@@ -472,7 +472,7 @@
       "milestone_name": "Test-Suite Efficiency",
       "phase": 19,
       "name": "Receipt memoization and cost profile",
-      "status": "future-pending",
+      "status": "delivered",
       "depends_on": [
         "suite-efficiency:18"
       ]
@@ -482,7 +482,7 @@
       "milestone_name": "Test-Suite Efficiency",
       "phase": 20,
       "name": "Evidence-based test trimming and lint-ready CI shape pin",
-      "status": "future-pending",
+      "status": "active",
       "depends_on": [
         "suite-efficiency:19"
       ]
