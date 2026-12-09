@@ -1,5 +1,4 @@
 name: ci
-
 on:
   pull_request:
   push:
@@ -16,6 +15,17 @@ concurrency:
 env:
   EVENT_BEFORE: ${{ github.event.before }}
 jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: MIX_ENV="test" mix format --check-formatted
+      - run: MIX_ENV="test" mix compile --warnings-as-errors
+      - run: MIX_ENV="test" mix credo --strict
+      - run: MIX_ENV="test" mix xref graph --format cycles --label compile-connected --fail-above 0
   core:
     name: core (${{ matrix.partition }})
     runs-on: ubuntu-24.04
@@ -54,7 +64,6 @@ jobs:
         if: matrix.partition == 2
         run: bin/verify_vanilla_host
       - run: mix ci --partitions 4
-
   floor:
     name: floor (${{ matrix.partition }})
     runs-on: ubuntu-24.04
@@ -94,7 +103,6 @@ jobs:
       - run: mix compile --warnings-as-errors
       - run: mix compile --no-optional-deps --warnings-as-errors --force
       - run: mix test --warnings-as-errors --include prod_guard --partitions 4
-
   dialyzer:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -123,7 +131,6 @@ jobs:
           path: priv/plts
           key: ${{ steps.plt-key.outputs.key }}
       - run: mix dialyzer --format github
-
   security:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -152,7 +159,6 @@ jobs:
           args: .github
         env:
           GH_TOKEN: ${{ github.token }}
-
   nightly:
     if: >-
       github.event.schedule == '17 3 * * *' || github.event.schedule == '23 5 * * 1' ||
@@ -195,10 +201,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bin/ci_health --file-regression nightly
-
   ci-gate:
     if: always()
-    needs: [core, floor, dialyzer, security, nightly]
+    needs: [lint, core, floor, dialyzer, security, nightly]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -209,7 +214,6 @@ jobs:
           echo "$NEEDS" | jq -e --arg ref "$HEAD_REF" 'to_entries | all(
             .value.result == "success" or
             (.key == "nightly" and .value.result == "skipped" and ($ref | startswith("release-please--") | not)))'
-
   ci-health:
     if: github.event.schedule == '23 5 * * 1' || github.event_name == 'workflow_dispatch'
     concurrency:
