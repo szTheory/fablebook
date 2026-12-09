@@ -1,2 +1,5 @@
 id	file	test_or_property	action	evidence	still_covered_by	before_count	after_count	delta
 P20-01	test/contract/ci_shape_test.exs	lint controls (positive, negative, boundary, gate behavior)	added	20-01-SUMMARY.md mutation proofs	n/a (no test removed)	134	175	41
+P20-02	test/contract/hex_publish_test.exs	61 mutation, ordering and hygiene tests (unchanged)	cheaper (same assertions)	Phase 19 candidate-trims row Hex publish fixtures; trim-decisions.tsv C-hex-publish kept (core 40.39 to 34.33 s)	the same 61 tests (nothing removed)	61	61	0
+P20-03	test/planning/intent_test.exs	3 real-corpus tests (one shared corpus read, prefiltered line scan)	cheaper (same assertions)	Phase 19 candidate-trims row Planning corpus scan; trim-decisions.tsv C-intent-corpus kept (core 17.21 to 4.24 s)	the same 22 tests (nothing removed)	22	22	0
+P20-03a	test/planning/intent_test.exs	property: a line without INT- or ADR is skipped without changing any verdict	added	proves the prefilter equals the unfiltered scan; mutation proof in 20-02-SUMMARY.md	n/a (new equivalence property)	22	23	1
