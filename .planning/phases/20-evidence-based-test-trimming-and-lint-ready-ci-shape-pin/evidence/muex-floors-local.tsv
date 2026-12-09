@@ -1,0 +1,7 @@
+module	source	floor	exit	score	total	partial	status	reason	revision
+Fablebook.Bundle.Markup	lib/fablebook/bundle/markup.ex	100	0	100.0	94	false	pass	76 killed, 0 survived, 5 invalid, 0 timed out, 13 equivalent; report mutations 94 = total	a00fe45
+Fablebook.Bundle.Redact	lib/fablebook/bundle/redact.ex	100	0	100.0	155	false	pass	131 killed, 0 survived, 10 invalid, 0 timed out, 14 equivalent; report mutations 155 = total	a00fe45
+Fablebook.Bundle.Publish	lib/fablebook/bundle/publish.ex	82	0	82.03	158	false	pass	105 killed, 23 survived, 11 invalid, 0 timed out, 19 equivalent; report mutations 158 = total; score 0.03 above the floor	a00fe45
+Fablebook.HTML.Tokenizer lib/fablebook/html/tokenizer.ex 100			-	-	-	-	not-run	weekly lane only, not measured in this phase; hosted weekly run of 2026-12-07 stopped at Controls.Cast (48.82 below 80, 52 mutants timed out) and never reached Markup, Redact or Publish	a00fe45
+Fablebook.Controls.Cast lib/fablebook/controls/cast.ex 80			-	-	-	-	not-run	weekly lane only, not measured in this phase; hosted weekly run of 2026-12-07 stopped at Controls.Cast (48.82 below 80, 52 mutants timed out) and never reached Markup, Redact or Publish	a00fe45
+Fablebook.URLState lib/fablebook/url_state.ex 80			-	-	-	-	not-run	weekly lane only, not measured in this phase; hosted weekly run of 2026-12-07 stopped at Controls.Cast (48.82 below 80, 52 mutants timed out) and never reached Markup, Redact or Publish	a00fe45
