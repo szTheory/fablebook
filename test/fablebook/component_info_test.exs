@@ -194,7 +194,7 @@ defmodule Fablebook.ComponentInfoTest do
         assert live_view == "1.2.9"
       else
         assert Path.basename(lockfile) == "mix.lock"
-        assert live_view == "1.2.14"
+        assert live_view == "1.2.16"
       end
     end
   end
