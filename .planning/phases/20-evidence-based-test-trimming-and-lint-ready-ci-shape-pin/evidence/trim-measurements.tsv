@@ -37,3 +37,15 @@ C-intent-corpus	core	after	3	4.14	5.23	Result: 23 passed (1 property, 22 tests)	
 C-intent-corpus	floor	after	1	4.39	5.57	1 property, 22 tests, 0 failures	2a84e56+wip
 C-intent-corpus	floor	after	2	4.29	5.66	1 property, 22 tests, 0 failures	2a84e56+wip
 C-intent-corpus	floor	after	3	4.15	5.3	1 property, 22 tests, 0 failures	2a84e56+wip
+C-receipt-footer	core	before	1	69.17	77.16	Result: 14 passed	c0283e3
+C-receipt-footer	core	before	2	71.41	80.48	Result: 14 passed	c0283e3
+C-receipt-footer	core	before	3	64.27	73.28	Result: 14 passed	c0283e3
+C-receipt-footer	floor	before	1	61.77	70	14 tests, 0 failures	c0283e3
+C-receipt-footer	floor	before	2	65.76	75.16	14 tests, 0 failures	c0283e3
+C-receipt-footer	floor	before	3	61.53	69.26	14 tests, 0 failures	c0283e3
+C-receipt-footer	core	after	1	65.61	74.52	Result: 13 passed	c0283e3+edit
+C-receipt-footer	core	after	2	75.19	84.68	Result: 13 passed	c0283e3+edit
+C-receipt-footer	core	after	3	84.70	88.8	Result: 13 passed	c0283e3+edit
+C-receipt-footer	floor	after	1	82.24	89.95	13 tests, 0 failures	c0283e3+edit
+C-receipt-footer	floor	after	2	66.53	74.73	13 tests, 0 failures	c0283e3+edit
+C-receipt-footer	floor	after	3	75.85	79.31	13 tests, 0 failures	c0283e3+edit
