@@ -11,7 +11,7 @@
     {
       "number": "19",
       "name": "Receipt memoization and cost profile",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "20",
@@ -26,8 +26,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 2 of 4 · 25% · executing"
+    "label": "Advance to the next step (plan phase 20)",
+    "reason": "Phase 3 of 4 — needs a plan"
   },
-  "updated_at": "2026-12-06T19:41:42.359Z"
+  "updated_at": "2026-12-09T19:31:50.394Z"
 }
