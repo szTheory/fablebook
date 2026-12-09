@@ -16,7 +16,7 @@
     {
       "number": "20",
       "name": "Evidence-based test trimming and lint-ready CI shape pin",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "21",
@@ -26,8 +26,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan phase 20)",
-    "reason": "Phase 3 of 4 — needs a plan"
+    "label": "Advance to the next step (plan phase 21)",
+    "reason": "Phase 4 of 4 — needs a plan"
   },
-  "updated_at": "2026-12-09T19:31:50.394Z"
+  "updated_at": "2026-12-09T23:01:31.169Z"
 }

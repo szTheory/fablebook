@@ -36,7 +36,7 @@ Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton 
 
 - [x] **Phase 18: Deterministic redaction and catalog tests** - The two wall-clock assertions that flaked on hosted runners are replaced by deterministic proxies that still fail when the property they guard is broken. (completed 2026-12-06)
 - [x] **Phase 19: Receipt memoization and cost profile** - Receipt verification runs once per distinct receipt, and a ranked cost and blind-spot profile of the suite replaces opinion as the basis for trimming. (completed 2026-12-09)
-- [ ] **Phase 20: Evidence-based test trimming and lint-ready CI shape pin** - Low-value tests are removed, merged or replaced with a parity record, and the CI shape pin is ready to accept a `lint` job.
+- [x] **Phase 20: Evidence-based test trimming and lint-ready CI shape pin** - Low-value tests are removed, merged or replaced with a parity record, and the CI shape pin is ready to accept a `lint` job. (completed 2026-12-09)
 - [ ] **Phase 21: Fast lint job and measured result** - A fast `lint` job gives an early failure signal inside the `ci.yml` budget, and the before and after hosted result is recorded honestly.
 
 ## Phase Details
@@ -99,13 +99,13 @@ Activated as `suite-efficiency:20` by INT-20261206-01.
   3. `ci_shape_test.exs` accepts a `lint` job in `ci.yml` and in the `ci-gate` `needs` list, accepts today's `ci.yml` unchanged, and still rejects wrong forms (a missing `lint`, an unpinned action, a missing `timeout-minutes`, more than 250 lines), shown by in-memory negative controls.
   4. The merged PR changes `test/**` and planning files only (no `lib/**` or `.github/**`), and its exact-head required checks are green.
 
-**Plans**: 0/4 plans complete
+**Plans**: 4/4 plans complete
 
 Plans:
-- [ ] 20-01-PLAN.md — Make `ci_shape_test` accept a conditional `lint` job (SHA-pinned, literal timeout, in the ci-gate needs, four required commands) with in-memory controls in two families (both readings of a missing lint), a 250/251 boundary pair and jq gate-behavior proof; today's ci.yml unchanged; draft PR opened for an early hosted signal (SUITE-05 prerequisite for SUITE-06)
-- [ ] 20-02-PLAN.md — Cheaper HexPublishTest (bounded concurrency of independent fixtures) and IntentTest (one corpus parse per module), each measured before and after and kept or reverted (SUITE-05)
-- [ ] 20-03-PLAN.md — ReceiptMemoTest footer merge and construction cost, the residual graph digest in `assert_receipt!`, and the TierSweepExclusions lane spread explained before touching, three ranked candidates recorded as kept unchanged (SUITE-05)
-- [ ] 20-04-PLAN.md — 20-run and floor evidence, paired suite profile, parity reconciliation, verification record, local Muex floor run for Markup, Redact and Publish, CI-PERFORMANCE.md section and the exact-head green PR; completion bookkeeping rides a post-merge docs-only PR (SUITE-05)
+- [x] 20-01-PLAN.md — Make `ci_shape_test` accept a conditional `lint` job (SHA-pinned, literal timeout, in the ci-gate needs, four required commands) with in-memory controls in two families (both readings of a missing lint), a 250/251 boundary pair and jq gate-behavior proof; today's ci.yml unchanged; draft PR opened for an early hosted signal (SUITE-05 prerequisite for SUITE-06)
+- [x] 20-02-PLAN.md — Cheaper HexPublishTest (bounded concurrency of independent fixtures) and IntentTest (one corpus parse per module), each measured before and after and kept or reverted (SUITE-05)
+- [x] 20-03-PLAN.md — ReceiptMemoTest footer merge and construction cost, the residual graph digest in `assert_receipt!`, and the TierSweepExclusions lane spread explained before touching, three ranked candidates recorded as kept unchanged (SUITE-05)
+- [x] 20-04-PLAN.md — 20-run and floor evidence, paired suite profile, parity reconciliation, verification record, local Muex floor run for Markup, Redact and Publish, CI-PERFORMANCE.md section and the exact-head green PR; completion bookkeeping rides a post-merge docs-only PR (SUITE-05)
 
 ### Phase 21: Fast lint job and measured result
 
@@ -145,7 +145,7 @@ Activated as `suite-efficiency:21` by INT-20261206-01.
 |-------|----------------|--------|-----------|
 | 18. Deterministic redaction and catalog tests | 5/5 | Complete    | 2026-12-06 |
 | 19. Receipt memoization and cost profile | 4/4 | Complete    | 2026-12-09 |
-| 20. Evidence-based test trimming and lint-ready CI shape pin | 0/0 | Not started | - |
+| 20. Evidence-based test trimming and lint-ready CI shape pin | 4/4 | Complete    | 2026-12-09 |
 | 21. Fast lint job and measured result | 0/0 | Not started | - |
 
 <details>

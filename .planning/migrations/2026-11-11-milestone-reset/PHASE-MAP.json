@@ -482,7 +482,7 @@
       "milestone_name": "Test-Suite Efficiency",
       "phase": 20,
       "name": "Evidence-based test trimming and lint-ready CI shape pin",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "suite-efficiency:19"
       ]
@@ -492,7 +492,7 @@
       "milestone_name": "Test-Suite Efficiency",
       "phase": 21,
       "name": "Fast lint job and measured result",
-      "status": "future-pending",
+      "status": "active",
       "depends_on": [
         "suite-efficiency:20"
       ]
