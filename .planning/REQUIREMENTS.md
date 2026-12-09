@@ -18,8 +18,8 @@ The `SUITE` prefix is new. Every phase keeps ADR 0021 ordering: a PR that change
 
 ### Cost and evidence
 
-- [ ] **SUITE-03**: `verify_receipt_lines!` is memoized through `Fablebook.Test.Memo` with a content-digest key, so repeated `assert_receipt!` calls in one VM verify each distinct receipt once. Every adverse-control test that expects a rejection still exercises the real verifier, and the measured per-call cost is recorded before and after. (INT-20261206-01)
-- [ ] **SUITE-04**: `.planning/CI-PERFORMANCE.md` records a ranked cost profile of the suite (slowest files and tests from a hosted or local `--slowest` run, per-leg totals) and a blind-spot review from a Muex or property run, so each trim or replacement below cites evidence instead of opinion. (INT-20261206-01)
+- [x] **SUITE-03**: `verify_receipt_lines!` is memoized through `Fablebook.Test.Memo` with a content-digest key, so repeated `assert_receipt!` calls in one VM verify each distinct receipt once. Every adverse-control test that expects a rejection still exercises the real verifier, and the measured per-call cost is recorded before and after. (INT-20261206-01)
+- [x] **SUITE-04**: `.planning/CI-PERFORMANCE.md` records a ranked cost profile of the suite (slowest files and tests from a hosted or local `--slowest` run, per-leg totals) and a blind-spot review from a Muex or property run, so each trim or replacement below cites evidence instead of opinion. (INT-20261206-01)
 
 ### Test trimming
 
@@ -52,8 +52,8 @@ The `SUITE` prefix is new. Every phase keeps ADR 0021 ordering: a PR that change
 |-------------|-------|--------|
 | SUITE-01 | Phase 18 | Complete |
 | SUITE-02 | Phase 18 | Complete |
-| SUITE-03 | Phase 19 | Pending |
-| SUITE-04 | Phase 19 | Pending |
+| SUITE-03 | Phase 19 | Complete |
+| SUITE-04 | Phase 19 | Complete |
 | SUITE-05 | Phase 20 | Pending |
 | SUITE-06 | Phase 21 | Pending |
 | SUITE-07 | Phase 21 | Pending |

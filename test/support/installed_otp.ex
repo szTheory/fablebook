@@ -3,6 +3,7 @@ defmodule Fablebook.Test.InstalledOtp do
   @compile {:no_warn_undefined, :xref}
 
   alias Fablebook.Test.BeamWalker
+  alias Fablebook.Test.Memo
   alias Fablebook.Test.SweepEvidence
 
   @marker "FABLEBOOK_OTP_INVENTORY_V2 "
@@ -590,7 +591,11 @@ defmodule Fablebook.Test.InstalledOtp do
   end
 
   def verify_receipt_lines!(lines) when is_list(lines) do
-    verify_receipt_lines!(lines, SweepEvidence.lock_digests!())
+    lock_digests = SweepEvidence.lock_digests!()
+
+    Memo.fetch({:installed_receipt, Memo.digest(lines), lock_digests}, fn ->
+      verify_receipt_lines!(lines, lock_digests)
+    end)
   end
 
   def verify_receipt_lines!(_lines), do: fail!(:receipt_format, :not_a_list)

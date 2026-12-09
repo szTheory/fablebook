@@ -1,0 +1,17 @@
+module	line	description	test_files
+entities	130	FunctionCall: swap arguments in ..()	test/fablebook/bundle/entities_test.exs
+entities	150	Boolean: and to or	test/fablebook/bundle/entities_test.exs
+entities	188	Comparison: <= to <	test/fablebook/bundle/entities_test.exs
+contract	10	Comparison: != to ==	test/fablebook/bundle/contract_test.exs
+contract	8	Boolean: and to or	test/fablebook/bundle/contract_test.exs
+contract	7	FunctionCall: swap arguments in %{}()	test/fablebook/bundle/contract_test.exs
+contract	10	FunctionCall: swap arguments in %{}()	test/fablebook/bundle/contract_test.exs
+contract	8	Guard: replace guard with true	test/fablebook/bundle/contract_test.exs
+contract	10	Guard: replace guard with true	test/fablebook/bundle/contract_test.exs
+contract	53	StatementDeletion: delete statement 11 of 18	test/fablebook/bundle/contract_test.exs
+selector	11	FunctionCall: swap arguments in |()	test/fablebook/bundle/selector_test.exs
+selector	11	Guard: replace guard with true	test/fablebook/bundle/selector_test.exs
+selector	24	Guard: replace guard with true	test/fablebook/bundle/selector_test.exs
+selector	65	Boolean: and to or	test/fablebook/bundle/selector_test.exs
+selector	57	Guard: replace guard with true	test/fablebook/bundle/selector_test.exs
+bounded	7	Boolean: and to or	test/fablebook/bundle/bounded_test.exs

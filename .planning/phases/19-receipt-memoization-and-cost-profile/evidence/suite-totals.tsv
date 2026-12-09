@@ -1,0 +1,5 @@
+stage	lane	seconds	summary	seed	revision
+before	core	668.3	1116 passed (29 properties, 1087 tests), 16 excluded	19001	d0013d2
+before	floor	310.4	29 properties, 1103 tests, 0 failures, 9 excluded	19001	d0013d2
+after	core	315.9	1130 passed (29 properties, 1101 tests), 16 excluded	19001	f8db24e
+after	floor	351.7	29 properties, 1117 tests, 0 failures, 9 excluded	19001	f8db24e
