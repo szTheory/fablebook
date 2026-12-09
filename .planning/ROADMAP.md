@@ -121,7 +121,12 @@ Activated as `suite-efficiency:21` by INT-20261206-01.
   4. `CI-PERFORMANCE.md` records at least three exact-head hosted runs after the change, compares the critical path with the v0.14 median of 4:33, and states any saving or regression plainly; the final head is green with no `[ci skip]`.
   5. Nothing was released, tagged, published or deployed, and no dependency, gate, lane, job or coverage was removed or lowered.
 
-**Plans**: TBD
+**Plans**: 0/3 plans complete
+
+Plans:
+- [ ] 21-01-PLAN.md — Add the `lint` job (format check, `compile --warnings-as-errors`, `credo --strict`, xref cycles) to `ci.yml` and the `ci-gate` needs inside the 247-line bound the unedited `ci_shape_test` allows, validated locally with actionlint, yamllint, offline zizmor and the four commands; committed, not pushed (SUITE-06)
+- [ ] 21-02-PLAN.md — Publish the head once, record at least three exact-head hosted attempts against the v0.14 median of 4:33 and three same-era baselines, and measure the time to first failure for a deliberate Credo and format error on a closed, unmerged throwaway PR (SUITE-06, SUITE-07)
+- [ ] 21-03-PLAN.md — After the merge, a docs-only PR records the measured result in CI-PERFORMANCE.md, the verification record, the SUITE-07 flip, the delivery receipt and the phase completion (SUITE-06, SUITE-07)
 
 **Delivery rule (ADR 0021):** no `test/contract/**` file changes in a PR that also changes `lib/**` or `.github/**`. Phases 18 to 20 are test-only (Phase 20 carries the `ci_shape_test` rule) and Phase 21 is `.github`-only, so the ordering carries the rule.
 
