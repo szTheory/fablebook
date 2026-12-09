@@ -23,8 +23,8 @@ jobs:
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - run: MIX_ENV="test" mix format --check-formatted
-      - run: MIX_ENV="test" mix compile --warnings-as-errors
       - run: MIX_ENV="test" mix credo --strict
+      - run: MIX_ENV="test" mix compile --warnings-as-errors
       - run: MIX_ENV="test" mix xref graph --format cycles --label compile-connected --fail-above 0
   core:
     name: core (${{ matrix.partition }})
