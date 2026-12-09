@@ -1,0 +1,9 @@
+step	command	seconds	exit	lane	note
+actionlint	actionlint -ignore <hosted queue-key ignore> .github/workflows/ci.yml	-	0	core	rev daf79c6; local machine, Elixir 1.20.4 / OTP 29.1.2; hosted security-job ignore
+yamllint	yamllint -d relaxed(line-length off) .github/workflows/ci.yml	-	0	core	rev daf79c6; local machine, Elixir 1.20.4 / OTP 29.1.2
+zizmor	docker run --rm --name fablebook-21-zizmor <pinned image> --offline .github	-	0	core	rev daf79c6; local machine, Elixir 1.20.4 / OTP 29.1.2; no findings (19 suppressed); no fablebook-21 container left
+format	bin/lane core mix format --check-formatted	0.78	0	core	rev daf79c6; local machine, Elixir 1.20.4 / OTP 29.1.2; MIX_ENV=test; warm deps
+compile	bin/lane core mix compile --force --warnings-as-errors	7.58	0	core	rev daf79c6; local machine, Elixir 1.20.4 / OTP 29.1.2; forced cold project compile, hosted command has no --force
+credo	bin/lane core mix credo --strict	2.29	0	core	rev daf79c6; local machine, Elixir 1.20.4 / OTP 29.1.2; MIX_ENV=test
+xref	bin/lane core mix xref graph --format cycles --label compile-connected --fail-above 0	0.59	0	core	rev daf79c6; local machine, Elixir 1.20.4 / OTP 29.1.2; MIX_ENV=test
+act	-	-	-	core	not-run (recorded ARM64/amd64 setup-beam stop, INT-20261120-13, cause unchanged; lint uses the same setup action)
