@@ -11,13 +11,13 @@ defmodule Fablebook.ReceiptMemoTest do
   @cold_floor 1_000_000
 
   @altered_receipts [
-    {"wrong lane", :receipt_lane},
-    {"wrong lock digest", :receipt_lock_identity},
-    {"duplicate beam", :receipt_beam_records},
-    {"missing beam", :receipt_source_records},
-    {"wrong total", :receipt_metrics},
-    {"broken link", :receipt_links},
-    {"bad footer", :receipt_footer}
+    {"wrong lane", :receipt_lane, %{}},
+    {"wrong lock digest", :receipt_lock_identity, %{}},
+    {"duplicate beam", :receipt_beam_records, %{}},
+    {"missing beam", :receipt_source_records, %{}},
+    {"wrong total", :receipt_metrics, %{}},
+    {"broken link", :receipt_links, %{}},
+    {"bad footer", :receipt_footer, %{count_mismatches: []}}
   ]
 
   setup_all ctx do
@@ -94,13 +94,13 @@ defmodule Fablebook.ReceiptMemoTest do
     forget(ctx.lines)
     wrong_lane = alter("wrong lane", ctx.lines, ctx.graph.lane.name)
 
-    assert {:error, :receipt_lane, first} = reject(wrong_lane)
+    assert {:error, :receipt_lane, first, _} = reject(wrong_lane)
     assert first >= ctx.cold / 2
 
     assert {:ok, accepted, _} = accept(ctx.lines)
     assert accepted == ctx.accepted
 
-    assert {:error, :receipt_lane, second} = reject(wrong_lane)
+    assert {:error, :receipt_lane, second, _} = reject(wrong_lane)
     assert second >= ctx.cold / 2
 
     assert {:ok, ^accepted, hit} = accept(ctx.lines)
@@ -109,27 +109,24 @@ defmodule Fablebook.ReceiptMemoTest do
     assert stored(wrong_lane) == 0
   end
 
-  for {kind, reason} <- @altered_receipts do
+  for {kind, reason, detail} <- @altered_receipts do
     test "altered receipt: #{kind} is rejected, never cached, and the original still passes",
          ctx do
       altered = alter(unquote(kind), ctx.lines, ctx.graph.lane.name)
       assert altered != ctx.lines
 
-      assert {:error, unquote(reason), spent} = reject(altered)
+      assert {:error, unquote(reason), spent, error} = reject(altered)
       assert spent >= ctx.cold / 2, "rejected for #{spent} reductions, cold call #{ctx.cold}"
+
+      for {key, value} <- unquote(Macro.escape(detail)) do
+        assert Map.fetch!(error.detail, key) == value
+      end
+
       assert stored(altered) == 0
 
       assert {:ok, accepted, _} = accept(ctx.lines)
       assert accepted == ctx.accepted
     end
-  end
-
-  test "a bad footer is rejected by the digest alone", ctx do
-    altered = alter("bad footer", ctx.lines, ctx.graph.lane.name)
-
-    error = assert_raise InstalledOtp.Error, fn -> InstalledOtp.verify_receipt_lines!(altered) end
-    assert error.reason == :receipt_footer
-    assert error.detail.count_mismatches == []
   end
 
   defp key(lines),
@@ -153,12 +150,12 @@ defmodule Fablebook.ReceiptMemoTest do
         try do
           InstalledOtp.verify_receipt_lines!(lines)
         rescue
-          error in InstalledOtp.Error -> {:rejected, error.reason}
+          error in InstalledOtp.Error -> {:rejected, error}
         end
       end)
 
     case result do
-      {:rejected, reason} -> {:error, reason, spent}
+      {:rejected, error} -> {:error, error.reason, spent, error}
       accepted -> flunk("expected a rejection, got #{inspect(Map.keys(accepted))}")
     end
   end

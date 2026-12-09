@@ -15,6 +15,8 @@ defmodule Fablebook.Contract.HexPublishTest do
   @tarball "tarball"
   @tarball_sum Base.encode16(:crypto.hash(:sha256, @tarball), case: :lower)
 
+  @fixture_concurrency min(System.schedulers_online(), 4)
+
   @git_env [{"GIT_DIR", nil}, {"GIT_WORK_TREE", nil}, {"GIT_INDEX_FILE", nil}]
   @identity ~w(-c user.name=fixture -c user.email=fixture-identity
                -c commit.gpgsign=false -c tag.gpgsign=false)
@@ -541,7 +543,7 @@ defmodule Fablebook.Contract.HexPublishTest do
     script = text |> job_steps("publish") |> find_step("hex") |> script()
 
     cases =
-      for {{name, status, body, exit, output}, i} <- Enum.with_index(@hex_cases) do
+      fixtures(@hex_cases, fn {name, status, body, exit, output}, i ->
         cwd = Path.join(dir, "hex-#{i}")
         env = [{"V", "0.1.0"}, {"SHA256", @sum}, {"FAKE_STATUS", status}, {"FAKE_BODY", body}]
         {code, _log, out} = run(dir, cwd, script, env)
@@ -549,9 +551,20 @@ defmodule Fablebook.Contract.HexPublishTest do
 
         {name, %{exit: code, output: out, url: List.last(url)},
          %{exit: exit, output: output, url: @release}}
-      end
+      end)
 
     mismatches(:todo, cases)
+  end
+
+  defp fixtures(cases, fun) do
+    cases
+    |> Enum.with_index()
+    |> Task.async_stream(fn {fixture, i} -> fun.(fixture, i) end,
+      max_concurrency: @fixture_concurrency,
+      ordered: true,
+      timeout: :infinity
+    )
+    |> Enum.map(fn {:ok, result} -> result end)
   end
 
   defp gate_violations(text) do
@@ -567,7 +580,7 @@ defmodule Fablebook.Contract.HexPublishTest do
     step = text |> job_steps("publish") |> Enum.find([], &(script(&1) =~ "hex.publish"))
 
     cases =
-      for {{name, todo, sum, commit, exit, calls}, i} <- Enum.with_index(@publish_cases) do
+      fixtures(@publish_cases, fn {name, todo, sum, commit, exit, calls}, i ->
         cwd = Path.join(dir, "publish-#{i}")
         head = init!(cwd)
         env = [{"TODO", todo}, {"V", "0.1.0"}, {"SHA256", sum}, {"COMMIT", commit || head}]
@@ -575,7 +588,7 @@ defmodule Fablebook.Contract.HexPublishTest do
         mix = cwd |> Path.join("mix.log") |> read() |> String.split("\n", trim: true)
 
         {name, %{exit: code, mix: mix}, %{exit: exit, mix: calls}}
-      end
+      end)
 
     check(@todo_env in normalized(step), {:publish_cmd, :todo_env}) ++
       mismatches(:publish_cmd, cases)

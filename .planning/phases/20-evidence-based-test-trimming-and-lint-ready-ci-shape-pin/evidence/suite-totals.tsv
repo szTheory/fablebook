@@ -1,0 +1,5 @@
+stage	lane	seconds	tests_total	summary	seed	revision
+base-main	core	395.7	1132	1132 passed (29 properties, 1103 tests), 16 excluded	19001	fe15efd (test/ only)
+p20	core	327.3	1173	1173 passed (30 properties, 1143 tests), 16 excluded	19001	a00fe45
+base-main	floor	355.3	1148	29 properties, 1119 tests, 0 failures, 9 excluded	19001	fe15efd (test/ only)
+p20	floor	394.2	1189	30 properties, 1159 tests, 0 failures, 9 excluded	19001	a00fe45

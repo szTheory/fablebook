@@ -1,5 +1,6 @@
 defmodule Fablebook.Planning.IntentTest do
   use ExUnit.Case, async: true
+  use ExUnitProperties
 
   alias Fablebook.Test.{GitDiff, PlanningState}
 
@@ -109,6 +110,20 @@ defmodule Fablebook.Planning.IntentTest do
     end
   end
 
+  property "a line without INT- or ADR is skipped without changing any verdict" do
+    piece =
+      StreamData.one_of([
+        StreamData.member_of(["INT-", "ADR", "ADRs", "INT-2026", "-", " ", ",", "and", "\u2013"]),
+        StreamData.string(?0..?9, max_length: 8),
+        StreamData.string(:alphanumeric, max_length: 6)
+      ])
+
+    check all(line <- StreamData.map(StreamData.list_of(piece, max_length: 12), &Enum.join/1)) do
+      assert line_citations(line, @known_ints, @known_adrs) ==
+               scan_line(line, @known_ints, @known_adrs)
+    end
+  end
+
   test "every 4-digit number in a plural ADR list must exist" do
     assert citations("ADRs 0001, 0002 and 0003") == []
     assert citations("ADRs 0001–0003 and ADRs 0001/0002/…") == []
@@ -137,20 +152,30 @@ defmodule Fablebook.Planning.IntentTest do
     assert req_violations(stray) == [{:noncanonical_req, 1, "A-02"}]
   end
 
-  test "the real intent sources follow the source file rules" do
-    assert source_violations(real_sources()) == []
+  setup_all do
+    corpus = corpus()
+    sources = real_sources(corpus)
+    {:ok, corpus: corpus, sources: sources, ints: real_ints(sources), adrs: real_adrs(corpus)}
+  end
+
+  test "the real intent sources follow the source file rules", %{sources: sources} do
+    assert source_violations(sources) == []
   end
 
   @tag timeout: 180_000
-  test "every INT and ADR citation in the real corpus exists and is canonical" do
-    assert citation_violations(corpus(), real_ints(), real_adrs()) == []
+  test "every INT and ADR citation in the real corpus exists and is canonical", %{
+    corpus: corpus,
+    ints: ints,
+    adrs: adrs
+  } do
+    assert citation_violations(corpus, ints, adrs) == []
   end
 
-  test "every real REQ line is cited, unique and traced once" do
+  test "every real REQ line is cited, unique and traced once", %{ints: ints, adrs: adrs} do
     text = requirements_text(File.cwd!(), PlanningState.check(File.cwd!()))
 
     assert text =~ "## Traceability"
-    assert req_violations(text, real_ints(), real_adrs()) == []
+    assert req_violations(text, ints, adrs) == []
   end
 
   @tag :tmp_dir
@@ -294,6 +319,10 @@ defmodule Fablebook.Planning.IntentTest do
   end
 
   defp line_citations(line, ints, adrs) do
+    if String.contains?(line, ["INT-", "ADR"]), do: scan_line(line, ints, adrs), else: []
+  end
+
+  defp scan_line(line, ints, adrs) do
     unknown_ints = for id <- int_ids(line), id not in ints, do: {:unknown_int, nil, id}
 
     malformed =
@@ -403,19 +432,19 @@ defmodule Fablebook.Planning.IntentTest do
     |> Enum.filter(fn {_, text} -> String.valid?(text) end)
   end
 
-  defp real_sources do
-    for {@sources <> name, text} <- corpus(), not String.contains?(name, "/"), do: {name, text}
+  defp real_sources(corpus) do
+    for {@sources <> name, text} <- corpus, not String.contains?(name, "/"), do: {name, text}
   end
 
-  defp real_ints do
-    for {_, text} <- real_sources(),
+  defp real_ints(sources) do
+    for {_, text} <- sources,
         %{"id" => id} <- [frontmatter(text)],
         into: MapSet.new(),
         do: id
   end
 
-  defp real_adrs do
-    for {"docs/adr/" <> name, _} <- corpus(),
+  defp real_adrs(corpus) do
+    for {"docs/adr/" <> name, _} <- corpus,
         [_, number] <- [Regex.run(~r/\A(\d{4})-.+\.md\z/, name)],
         into: MapSet.new(),
         do: number

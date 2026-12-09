@@ -13,6 +13,61 @@ Owner direction: INT-20261029-08, INT-20261029-09, INT-20261118-01, [INT-2026112
 7. Before hosted CI, run as much of the exact affected workflow locally as the environment supports. Prefer the native pinned lane commands; use `act` when architecture, toolchain, services, and required inputs match. Record any part that cannot be reproduced. Local results supplement and never replace required hosted receipts. An existing `act` no-retry stop remains until its cause changes.
 8. Give task-owned Docker resources distinctive names such as `fablebook-<task>-<purpose>`, track what the task creates, and remove only those exact resources afterward. Never use broad prune commands. When resource-intensive work ends, confirm its processes have exited, close task-owned database/network connections, and remove temporary artifacts without disturbing unrelated owner resources.
 
+## Local v0.15 Phase 20 evidence-based trimming and lint-ready CI shape pin — 2026-12-09
+
+Owner direction: INT-20261206-01 (SUITE-05) and INT-20261209-02. Evidence TSVs live in `.planning/phases/20-evidence-based-test-trimming-and-lint-ready-ci-shape-pin/evidence/` (`trim-decisions.tsv`, `trim-measurements.tsv`, `suite-totals.tsv`, `slowest-core-p20.tsv`, `slowest-floor-p20.tsv`, `parity.tsv`, `muex-floors-local.tsv`, `local-runs.tsv`). Every figure is a local developer-machine observation under host load 8 to 13 from unrelated processes; no hosted figure exists before the exact-head hosted run, which is recorded in the PR description. The tested revision for the p20 rows is `a00fe45`; the base-main rows ran the same machine with `test/` restored from `origin/main` (`fe15efd`) and restored afterwards (no worktree).
+
+### Per-candidate decisions
+
+| Candidate | Phase 19 rank and seconds | Decision | Core wall before to after (median) | Floor wall before to after (median) | CPU (before to after) | Proof | Reason |
+|---|---|---|---|---|---|---|---|
+| C-hex-publish | core 2 at 34.1 s, floor 3 at 32.0 s | kept (owner review) | 40.39 to 34.33 s; 4 interleaved pairs 66.1 to 50.8 s | 51.11 to 38.66 s | core 3-run 7.6 to 9.74 s (+28%, noisy); core interleaved 10.73 to 10.02 s (-6.6%); floor 9.72 to 9.13 s (-6.1%) | same 61 tests; mutation proofs through the new path | Bounded ordered concurrency (min of schedulers and 4) over the 10 independent fixtures; ancestry (410 ms per call) dominates so the ceiling is about a third. The strict 3-run CPU figure breaches the 10% limit on a noisy host, the controlled pairs show no growth; owner accepted as kept |
+| C-intent-corpus | core test 1 at 12.3 s, module 7 at 15.5 s | kept | 17.21 to 4.24 s | 13.44 to 4.29 s | core 19.99 to 5.43 s; floor 15.05 to 5.57 s | 22 tests unchanged plus one equivalence property; mutation proofs | One corpus read per module and a prefilter that skips lines without `INT-` or `ADR`; the prefilter is proven equal to the unfiltered scan by a property |
+| C-receipt-footer | core module 4 at 23.6 s, floor 4 at 30.9 s | kept (owner review) | 69.17 to 75.19 s (not separable) | 61.77 to 75.85 s (not separable) | not separable under load | removed test measured 1006 ms core and 612 ms floor (median); mutation proofs | 14 to 13 tests; the standalone bad-footer test duplicated the bad-footer kind test, which now carries `count_mismatches == []`. The 3-run whole-file keep rule is not demonstrable by wall time (about 55 s of shared setup); kept on the per-test evidence |
+| C-receipt-construction | same row | unchanged | n/a | n/a | n/a | construction about 10% of the kind tests, at most 15% | Below the 25% bar; the verifier dominating is the point of the control |
+| C-graph-digest | core 3 and 4 acceptance tests, about 1 s per warm call | reverted (no edit) | 1.315 s warm call | 1.404 s warm call | none | cost map: `Memo.digest` of the graph 78.3M reductions, 1.25 s, 76% of the call | Every sound key must hash every byte of every graph value; identity keys, an embedded digest or `phash2` alone are unsound, parallel walking only moves CPU |
+| C-exclusions-floor | core 3 at 27.8 s, floor 2 at 41.1 s | explained (no edit) | module 108.87 s (two module runs) | module 116.20 s | none | `exclusions-lane-explain.tsv` | Floor-only witnesses (3707 ms) against core-only (2789 ms) explain 918 ms of the 9.85 s top-40 difference; the rest is shared tests inside a 6 s range under load 11 to 13; no covering duplicate named, so nothing deleted |
+
+### Kept unchanged
+
+| Candidate | Phase 19 rank and seconds | Decision | Reason |
+|---|---|---|---|
+| C-debugger-remainder | core 1 at 41.6 s, floor 1 at 47.4 s | unchanged | Guards test-support and the installed OTP inventory; no-mutation-signal is not evidence to delete it; no covering duplicate is named |
+| C-bundle-task-property | core module 8 at 4.2 s, floor 7.6 s | unchanged | A redaction property; listed-not-killing is first-killer attribution only and Muex cannot say it is not the unique killer |
+| C-builder-sec04 | core 9 at 3.9 s, floor 10 at 5.5 s | unchanged | builder.ex scored 100 locally; Muex cannot say which file uniquely kills |
+
+### Paired suite wall time (`suite-totals.tsv`, seed 19001)
+
+| lane | base-main | p20 | change | tests total |
+|---|---|---|---|---|
+| core | 395.7 s (89.4 s async, 306.3 s sync) | 327.3 s (38.5 s async, 288.8 s sync) | -17.3% | 1132 to 1173 (+41) |
+| floor | 355.3 s (69.3 s async, 286.0 s sync) | 394.2 s (45.0 s async, 349.2 s sync) | +10.9% | 1148 to 1189 (+41) |
+
+Module seconds before to after (core / floor): HexPublishTest 55.07 to 24.55 s / 42.48 to 28.37 s; IntentTest 18.84 to 2.19 s / 15.96 to 2.48 s; ReceiptMemoTest 25.83 to 23.16 s / 26.22 to 34.96 s; TierSweepExclusionsTest (not edited) 27.83 to 34.81 s / 40.31 to 52.28 s. The two receipt-calling tests: installed-wide acceptance 13.37 to 10.73 s core, 11.29 to 11.16 s floor; saved-settings acceptance 11.81 to 10.68 s core, 7.21 to 7.44 s floor.
+
+Honest net effect: the run-to-run spread on this machine is 3 to 4 percent, and both lane changes are outside it but point in opposite directions. The unedited `TierSweepExclusionsTest` moved by +7.0 s on core and +12.0 s on floor, and the core async phase differs by 51 s with no change, so host load dominates the whole-suite wall time. No net suite wall win is claimed on either lane. The measured effects are at module level (HexPublishTest -30.5 s core and -14.1 s floor, IntentTest -16.7 s core and -13.5 s floor); the footer merge saves about 0.6 to 1 s and is invisible in whole-suite wall time. The suite grows by 41 tests, all in `ci_shape_test.exs` (the lint controls), at about 0.7 s of module time.
+
+### Lint-ready shape pin
+
+`test/contract/ci_shape_test.exs` accepts a well-formed `lint` job in `ci.yml` and the ci-gate `needs`, still accepts today's `ci.yml`, and rejects every wrong form with exactly one rule (17 controls per family, a 250 and 251 line boundary pair and bash and jq gate-behavior controls). Two residuals for Phase 21: an absent lint job is accepted by design, so Phase 21's own acceptance must grep for the `lint` job id; and `ci.yml` is 243 lines with 7 blank separators while a minimal lint job needs 12 lines, so Phase 21 must remove all 7 blank separators (248) and use a `MIX_ENV=test` command prefix instead of a job-level `env:` (2 more lines) to stay at or under 250 without removing a gate.
+
+### Muex floors measured locally (`muex-floors-local.tsv`)
+
+Markup 100.0 (floor 100, 94 mutants), Redact 100.0 (floor 100, 155 mutants) and Publish 82.03 (floor 82, 158 mutants), all complete and all exit 0. Publish clears its floor by 0.03 points. The hosted weekly run of 2026-12-07 stopped at Controls.Cast (48.82 below 80, 52 mutants timed out) before reaching them and stays untriaged.
+
+### Not-run list
+
+Each item below is `not-run`, never `pass`.
+
+- Every hosted figure: the exact-head hosted run and per-leg durations are recorded in the PR description for the exact head.
+- Muex floors not measured locally: Fablebook.HTML.Tokenizer (100), Fablebook.Controls.Cast (80), Fablebook.URLState (80); weekly lane only.
+- `act` is not re-attempted (recorded ARM64/amd64 setup-beam blocker unchanged, INT-20261120-13).
+- Any hosted benefit of the bounded concurrency in HexPublishTest is unmeasured until the exact-head hosted run and its critical path are compared with the Phase 19 hosted run (critical path 5m18s) and the v0.14 median of 4:33.
+
+### Policy
+
+Nothing was skipped, excluded or lowered: no gate, golden, Muex floor, StreamData `max_runs` or negative control changed, no `paths:` filter was added and no lane was skipped.
+
 ## Local v0.15 Phase 19 receipt memoization and cost profile — 2026-12-06
 
 Owner direction: INT-20261206-01 (SUITE-03, SUITE-04). Evidence TSVs live in `.planning/phases/19-receipt-memoization-and-cost-profile/evidence/`; every figure below is computed from them. The tested revision for the after rows is `f8db24e` (plan 02's memoized verifier plus its docs commit); the before rows are at `d0013d2`. All figures in this section are local developer-machine observations, one run each; none is a hosted figure except the per-leg table in (c). Reductions are the deterministic comparison (ADR 0015); wall seconds are observations.
