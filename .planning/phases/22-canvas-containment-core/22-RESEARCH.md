@@ -416,7 +416,9 @@ Phase-size note: this is the five-plan cap; if Plan 3 needs the LiveComponent de
 | A6 | The `ArgumentError` message prefix "cannot convert component" stays stable across LiveView 1.2.x | Pattern 3 | Inline fallback never triggers; the pinned test detects it |
 | A7 | Showing a typed `:render_failed` panel after a remount is not desired for benign reconnects | Open Question 1 | UX choice; owner decision |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+Resolutions: Q1 isolation proven, panel for render-time failures only (INT-20261209-06); Q2 accepted, panel reads "Reload the workbench to refresh this Canvas"; Q3 navigate/href interception recorded `not-run`; Q4 adversarial fixtures live under `hosts/vanilla/test/support/adversarial/`; Q5 heap cap is `max_heap_size` 8_000_000 words.
 
 1. **LiveComponent `handle_event` crash and "panel shown on remount"**
    - What we know: the canvas LiveView is its own process; a component crash kills only that process, and the client remounts with a fresh render. [VERIFIED: LiveView docs at `phoenix_live_view.ex:1307`: `"_mounts"` is 0 on first mount and increases on each reconnect] ADR 0005 forbids a host process or `:persistent_term`, so nothing can remember the crash. `"_mounts"` also increments on a benign network reconnect, and the docs add "resets ... on errors".
