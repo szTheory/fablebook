@@ -52,6 +52,36 @@ defmodule Fablebook.Router do
             as: :fablebook
           )
         end
+
+        # Preserve the fully qualified call required by the router macro AST.
+        # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+        Phoenix.LiveView.Router.live_session :fablebook_canvas,
+          session: %{"book" => unquote(book)},
+          layout: false do
+          # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+          Phoenix.LiveView.Router.live(
+            unquote(path) <> "/canvas",
+            Fablebook.BookLive,
+            :unavailable,
+            as: :fablebook_canvas_unavailable
+          )
+
+          # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+          Phoenix.LiveView.Router.live(
+            unquote(path) <> "/canvas/:book_id/:story_id/:scenario_id",
+            Fablebook.BookLive,
+            :canvas,
+            as: :fablebook_canvas
+          )
+
+          # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+          Phoenix.LiveView.Router.live(
+            unquote(path) <> "/canvas/*rest",
+            Fablebook.BookLive,
+            :unavailable,
+            as: :fablebook_canvas_fallback
+          )
+        end
       end
     end
   end
