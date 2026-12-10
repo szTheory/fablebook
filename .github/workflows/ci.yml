@@ -50,18 +50,8 @@ jobs:
         with:
           path: .cache/brand_sources
           key: brand-sources-${{ hashFiles('brand_sources.lock.json') }}
-      - name: Check the brand sources and the operator host
-        if: matrix.partition == 3
-        run: |
-          bin/fetch_brand_sources --self-test
-          bin/verify_logistify_source --self-test
-          bin/fetch_brand_sources
-          bin/verify_logistify_source --check-pinned
-          (cd hosts/operator && env MIX_ENV=dev mix deps.get --check-locked && env MIX_ENV=dev mix hex.audit)
-          bin/verify_operator_host
-      - name: Check the vanilla host
-        if: matrix.partition == 2
-        run: bin/verify_vanilla_host
+      - name: Check the brand sources and the host apps
+        run: bin/verify_ci_hosts core
       - run: mix ci --partitions 4
   floor:
     name: floor (${{ matrix.partition }})
@@ -91,13 +81,7 @@ jobs:
           path: .cache/brand_sources
           key: brand-sources-${{ hashFiles('brand_sources.lock.json') }}
       - name: Check the operator host against floor pins
-        if: matrix.partition == 3
-        run: |
-          bin/fetch_brand_sources
-          bin/verify_logistify_source --check-pinned
-          (cd hosts/operator && env -u FABLEBOOK_FLOOR MIX_ENV=dev mix deps.get --check-locked)
-          (cd hosts/operator && env MIX_ENV=test mix deps.get --check-locked)
-          bin/verify_operator_host
+        run: bin/verify_ci_hosts floor
       - run: mix compile --warnings-as-errors
       - run: mix compile --no-optional-deps --warnings-as-errors --force
       - run: mix test --warnings-as-errors --include prod_guard --partitions 4
