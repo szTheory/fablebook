@@ -1,0 +1,7 @@
+attempt	job	result	cache_key
+1	lint	hit	mix-Linux-X64-OTP-29.1.2-v1.20.4-otp-29-test-495d116eff12af21
+1	core (1)	hit	mix-Linux-X64-OTP-29.1.2-v1.20.4-otp-29-test-495d116eff12af21
+2	lint	hit	mix-Linux-X64-OTP-29.1.2-v1.20.4-otp-29-test-495d116eff12af21
+2	core (1)	hit	mix-Linux-X64-OTP-29.1.2-v1.20.4-otp-29-test-495d116eff12af21
+3	lint	hit	mix-Linux-X64-OTP-29.1.2-v1.20.4-otp-29-test-495d116eff12af21
+3	core (1)	hit	mix-Linux-X64-OTP-29.1.2-v1.20.4-otp-29-test-495d116eff12af21

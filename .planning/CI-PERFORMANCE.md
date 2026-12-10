@@ -13,6 +13,53 @@ Owner direction: INT-20261029-08, INT-20261029-09, INT-20261118-01, [INT-2026112
 7. Before hosted CI, run as much of the exact affected workflow locally as the environment supports. Prefer the native pinned lane commands; use `act` when architecture, toolchain, services, and required inputs match. Record any part that cannot be reproduced. Local results supplement and never replace required hosted receipts. An existing `act` no-retry stop remains until its cause changes.
 8. Give task-owned Docker resources distinctive names such as `fablebook-<task>-<purpose>`, track what the task creates, and remove only those exact resources afterward. Never use broad prune commands. When resource-intensive work ends, confirm its processes have exited, close task-owned database/network connections, and remove temporary artifacts without disturbing unrelated owner resources.
 
+## Hosted v0.15 Phase 21 fast lint job and measured result — 2026-12-09
+
+Owner direction: INT-20261206-01 (SUITE-06, SUITE-07), INT-20261209-02 and INT-20261209-03 (probe branches); ADR 0017 (the budgets and gates this phase kept). Evidence TSVs live in `.planning/phases/21-fast-lint-job-and-measured-result/evidence/` (`hosted-attempts.tsv`, `lint-steps.tsv`, `lint-cache.tsv`, `baseline-legs.tsv`, `critical-path.tsv`, `lint-ttf.tsv`, `local-lint.tsv`).
+
+PR #152 (`.github/workflows/ci.yml` only, plus planning) squash-merged as `549c786f8c8ef9b5a8820cf35f48b7e246bf14fb` on reviewed head `8af105bc489a4070b0a9fa295483e7c70bb78930`. It adds a parallel `lint` job (format check, `compile --warnings-as-errors`, `credo --strict`, xref cycles; no `needs`; `timeout-minutes: 10`) and puts it in the `ci-gate` needs. One run, three attempts of the same pull_request run on the same head, all jobs and `ci-gate` green each time: [attempt 1](https://github.com/szTheory/fablebook/actions/runs/48432137344/attempts/1), [attempt 2](https://github.com/szTheory/fablebook/actions/runs/48432137344/attempts/2), [attempt 3](https://github.com/szTheory/fablebook/actions/runs/48432137344/attempts/3). Every attempt was checked: `headSha` `8af105bc`, event `pull_request`, none excluded. The attempts are reruns of one head, so they are not independent samples.
+
+Durations are job `completedAt` minus `startedAt` (queue excluded; queue was 1 to 3 s for every job in every attempt); critical path is the larger of the slowest core leg and the slowest floor leg; gate time is `ci-gate` completion minus the first job's creation.
+
+| Attempt | core 1 / 2 / 3 / 4 | floor 1 / 2 / 3 / 4 | dialyzer | security | lint | critical path | gate time |
+|---|---|---|---|---|---|---|---|
+| 1 | 180 / 151 / 305 / 251 s | 226 / 173 / 237 / 291 s | 28 s | 29 s | 37 s | 305 s | 312 s |
+| 2 | 183 / 144 / 291 / 281 s | 305 / 164 / 319 / 311 s | 30 s | 36 s | 33 s | 319 s | 327 s |
+| 3 | 244 / 156 / 299 / 274 s | 226 / 130 / 326 / 247 s | 22 s | 34 s | 38 s | 326 s | 334 s |
+
+Median critical path 319 s (5:19), range 305 to 326 s. Median gate time 327 s (5:27), range 312 to 334 s. Median lint job 37 s, range 33 to 38 s.
+
+Comparison, in order, from `critical-path.tsv`:
+- Against the v0.14 median (273 s critical, 277 s gate; range 4:24 to 6:23 over three attempts): critical +46 s, gate +50 s, a `regression` on its face.
+- Against the three same-era baselines without a lint job: Phase 19 PR run 48385071553 critical 318 s (its legs queued 30 to 157 s, gate 477 s); Phase 20 PR run 48425204911 critical 321 s, gate 328 s; main `a5ad039` run 48426289461 critical 293 s, gate 300 s. Baseline critical range 293 to 321 s. The median 319 s sits inside it (26 s above the lowest, 2 s below the highest) and the gate median 327 s against 300 and 328 s, so `no measurable change` attributable to the lint job. Attempt 3 (326 s) is 5 s above the slowest baseline and stays in the median.
+- The critical path had already drifted above the v0.14 4:33 before the lint job existed (293 to 321 s on main and Phase 20); that drift is pre-existing and is not claimed or fixed here. The lint job's own effect is the difference to the same-era baselines, which is within run-to-run noise.
+- Lint finished before the slowest core or floor leg in all three attempts (37 s against 305 to 326 s), so it adds nothing to the critical path.
+
+Lint job (`lint-steps.tsv`, `lint-cache.tsv`): median per-step seconds checkout 6, setup 10, format 1, credo 7, compile 8, xref 0, whole job 37 s. The setup step reported a cache hit on `mix-Linux-X64-OTP-29.1.2-v1.20.4-otp-29-test-495d116eff12af21` in both `lint` and `core (1)` in all three attempts. Only compiled dependencies are cached, so the project compile is cold on every pull request run (7 to 11 s); a cold dependency cache was never observed and its cost is `not measured`.
+
+Time to first failure for a deliberate lint error (`lint-ttf.tsv`): four throwaway draft probe pull requests (#153 to #156) branched from `main` after the merge, each adding one deliberate error, each run cancelled once the `lint` job failed, each PR closed unmerged and its branch deleted. The judged figure is the larger of the push-based seconds (local push clock to lint completion) and the creation-based seconds (run creation to lint completion).
+
+| Probe | Error | Failing step | From run creation | From push (judged) | Lint job |
+|---|---|---|---|---|---|
+| 1 (#153) | Credo (`IO.inspect/1` in `lib`) | `credo --strict` | 33 s | 45 s | 30 s |
+| 2 (#154) | format | `format --check-formatted` | 28 s | 36 s | 24 s |
+| 3 (#155) | Credo | `credo --strict` | 31 s | 37 s | 28 s |
+| 4 (#156) | Credo | `credo --strict` | 34 s | 40 s | 31 s |
+
+Rule fixed in advance (plan 02): the median over the three Credo probes of the judged time at or below 150 s is `met`. Median 40 s (45, 37, 40), so the verdict on about two minutes is `met`; the format probe took 36 s. Compile and xref were skipped in each probe because the earlier step failed. This is the failure time of the `lint` job itself. The required `ci-gate` check and the run conclusion report only at gate time (about 5 minutes, 312 to 334 s above), because `ci-gate` waits for every needs job, so a pull request's overall check does not turn red any sooner; the earlier signal is the red `lint` job. The four probes ran within four minutes in one runner pool, so they are a small sample and not independent.
+
+Cost: the lint job adds a median 37 s of runner time to every run, about 1.9% of the roughly 1910 runner-seconds of attempt 1 (sum of all job durations), while it runs beside the legs and never on the critical path. Against that, a Credo or format error is shown red at about 40 s instead of after the 8-leg matrix and `ci-gate`. Under Operating policy 6 this is a recurring runner-minutes cost traded for earlier feedback on errors, not a wall-time saving, and no saving is claimed for it.
+
+Findings that shaped the file: shellcheck SC2209 fired four times under actionlint on a bare `MIX_ENV=test` command prefix (read as a command assignment), so the prefix is quoted `MIX_ENV="test"`; and the existing `ci_shape_test` gate-comment control caps the file at 247 lines because inserting the comment lines into the gate step pushes a block-style `with:` variant to 251, so `with:` is flow-style and the seven blank separator lines were removed (243 to 247 lines, cap 250).
+
+Method deviation: the planned probes were to be pushed from the merged pull request's branch. They were branched from `main` after the merge instead, and the local pre-push hook runs the same Credo check, so the deliberate-error heads were pushed with `--no-verify` on throwaway branches only, under the owner's explicit authorization (INT-20261209-03); an earlier push without it was denied and aborted cleanly.
+
+Not run: the post-merge `main` run of `549c786` as a sample; the `nightly` workflow and the manual dispatch path; `act` (recorded ARM64/amd64 setup-beam stop, INT-20261120-13, cause unchanged); cold dependency cache cost; the logs of attempts beyond the step and cache lines extracted; per-leg test result counts (`not-run` in the TSVs).
+
+Policy: no gate, lane, job, test, golden, Muex floor or coverage was removed or lowered; `ci.yml` is 247 lines with three workflows and no `paths` filter; nothing was released, tagged, published or deployed; the four probe pull requests were closed unmerged. `_build` caching from pull request runs stays Owner-gated (ADR 0017 amendment).
+
+Recompute with `gh run view <id> --attempt <n> --json event,conclusion,headSha,createdAt,jobs -q '. as $r | .jobs[] | [$r.event, ($r.headSha[0:8]), .name, .conclusion, .startedAt, .completedAt] | @tsv'`.
+
 ## Local v0.15 Phase 20 evidence-based trimming and lint-ready CI shape pin — 2026-12-09
 
 Owner direction: INT-20261206-01 (SUITE-05) and INT-20261209-02. Evidence TSVs live in `.planning/phases/20-evidence-based-test-trimming-and-lint-ready-ci-shape-pin/evidence/` (`trim-decisions.tsv`, `trim-measurements.tsv`, `suite-totals.tsv`, `slowest-core-p20.tsv`, `slowest-floor-p20.tsv`, `parity.tsv`, `muex-floors-local.tsv`, `local-runs.tsv`). Every figure is a local developer-machine observation under host load 8 to 13 from unrelated processes; no hosted figure exists before the exact-head hosted run, which is recorded in the PR description. The tested revision for the p20 rows is `a00fe45`; the base-main rows ran the same machine with `test/` restored from `origin/main` (`fe15efd`) and restored afterwards (no worktree).
