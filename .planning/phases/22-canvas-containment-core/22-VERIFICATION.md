@@ -3,7 +3,7 @@ phase: 22-canvas-containment-core
 plan: 05
 tested_revision: c0151c24698f6d8bed31bd2e9d09f7f17b00eed9
 requirements: [CTAIN-01, CTAIN-02, CTAIN-03, CTAIN-04, CTAIN-06, CTAIN-07]
-status: partial
+status: gaps_found
 ---
 
 # Phase 22 Verification
