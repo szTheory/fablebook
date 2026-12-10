@@ -2,26 +2,26 @@
 gsd_state_version: "1.0"
 milestone: v0.15
 milestone_name: Test-Suite Efficiency
-current_phase: 21
-status: completed
-stopped_at: Phase 21 complete — all phases complete
-last_updated: "2026-12-10T00:04:22.136Z"
+status: complete
+stopped_at: v0.15 closeout complete
+last_updated: "2026-12-10T00:28:26.299Z"
 last_activity: 2026-12-09
-last_activity_desc: Phase 21 complete
-state_head: a9279feb8c3f27da9ecb5ae64b723a9fffd18c37
+last_activity_desc: Milestone v0.15 completed and archived
+state_head: 98fdb7d48d0acb6f9f5f5791e2e4eafeb060e16f
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 16
   completed_plans: 16
   percent: 100
+current_phase: null
 ---
 
 # Project State
 
 ## Project Reference
 
-See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the [v0.14 closeout](milestones/v0.14-CLOSEOUT.md), [v0.14 audit](milestones/v0.14-MILESTONE-AUDIT.md), [v0.14 archive roadmap](milestones/v0.14-ROADMAP.md), [v0.14 requirements](milestones/v0.14-REQUIREMENTS.md), the [v0.13 closeout](milestones/v0.13-CLOSEOUT.md),
+See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the [v0.15 closeout](milestones/v0.15-CLOSEOUT.md), [v0.15 audit](milestones/v0.15-MILESTONE-AUDIT.md), [v0.15 archive roadmap](milestones/v0.15-ROADMAP.md), [v0.15 requirements](milestones/v0.15-REQUIREMENTS.md), the [v0.14 closeout](milestones/v0.14-CLOSEOUT.md), [v0.14 audit](milestones/v0.14-MILESTONE-AUDIT.md), [v0.14 archive roadmap](milestones/v0.14-ROADMAP.md), [v0.14 requirements](milestones/v0.14-REQUIREMENTS.md), the [v0.13 closeout](milestones/v0.13-CLOSEOUT.md),
 [v0.13 audit](milestones/v0.13-MILESTONE-AUDIT.md), [v0.13 archive roadmap](milestones/v0.13-ROADMAP.md), [v0.13 requirements](milestones/v0.13-REQUIREMENTS.md),
 [v0.12 closeout](milestones/v0.12-CLOSEOUT.md), [v0.12 audit](milestones/v0.12-MILESTONE-AUDIT.md),
 [v0.12 archive roadmap](milestones/v0.12-ROADMAP.md), [v0.12 requirements](milestones/v0.12-REQUIREMENTS.md),
@@ -50,21 +50,19 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-05), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 19 — Receipt memoization and cost profile
+**Current focus:** No milestone active; awaiting the next milestone selection
 
 ## Current Position
 
-Phase: 21
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-09 — Phase 21 complete
-
-Progress: [██████████] 100% (0/4 phases)
+Phase: Milestone v0.15 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-09 — Milestone v0.15 completed and archived
 
 
 ## Active Handoff
 
-- **v0.15 roadmap created 2026-12-06.** The Owner selected Test-Suite Efficiency in [INT-20261206-01](intent/sources/2026-12-06-01-select-v015-test-suite-efficiency.md). Phases 18 to 21 in ADR 0021 order: Phase 18 deterministic proxies for `RedactTest` and `CatalogPerformanceTest` (SUITE-01, 02); Phase 19 `verify_receipt_lines!` memoization and the ranked cost and blind-spot profile (SUITE-03, 04); Phase 20 evidence-based test trimming plus the `ci_shape_test` rule that accepts a `lint` job (SUITE-05); Phase 21 the `.github`-only fast `lint` job and the measured result (SUITE-06, 07). Phases 18 to 20 are test-only; Phase 21 is `.github`-only. Next: `/gsd-discuss-phase 18`. Unchanged stops: release PR #21, issue #89, Q2/Q8/Q17/Q22/Q23, the guard aggregate, Walking Skeleton, the local `act` no-retry stop; the first weekly Muex run is Monday 2026-12-07; no tag push, release or deployment is authorized, and the local `v0.14` tag stays unpushed.
+- **v0.15 closed 2026-12-09.** Phases 18 to 21 Test-Suite Efficiency are delivered through PRs #146, #147, #149 to #152 and #157 with green exact-head CI; the audit is `tech_debt` with no blockers (8/8 requirements). Open owner decisions are in the [v0.15 closeout](milestones/v0.15-CLOSEOUT.md): Q44 (ADR 0015 amendment), Q43 (`tier_sweep_test.exs:851`), a durable `lint` pin, and duplicated lint on the `mix ci --partitions 4` legs. The critical path did not shrink (median 319 s against 273 s). The local annotated `v0.15` tag is unpushed.
 
 - **v0.14 closed 2026-12-06.** Phases 15 to 17 CI Critical Path are delivered through PRs #138 to #143 with green exact-head CI; the audit is `tech_debt` with no blockers. Open owner decisions are in the [v0.14 closeout](milestones/v0.14-CLOSEOUT.md). The local annotated `v0.14` tag is unpushed.
 - **v0.14 started 2026-12-05** on branch `gsd/v0.14-ci-critical-path` from `main` at `12f6095`, after v0.13 closed. The Owner selected CI Critical Path in [INT-20261205-05](intent/sources/2026-12-05-05-approve-ci-critical-path.md) after the [milestone-start recommendation](research/2026-12-05-ci-critical-path-recommendation.md): Phases 15 to 17 (baseline and memoization, split `TierSweepTest`, partition matrix), test-only, test-only, then `.github`-only per ADR 0021. Next: discuss Phase 15. Unchanged stops: release PR #21, issue #89, Q2/Q8/Q17/Q22/Q23, the guard aggregate, Walking Skeleton, the local `act` no-retry stop and the Monday 2026-12-07 Muex run; no tag push, release or deployment is authorized, and the local `v0.13` tag stays unpushed.
@@ -300,4 +298,5 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 ## Operator Next Steps
 
 
-- Gather Phase 18 context with `/gsd-discuss-phase 18` (then `/gsd-plan-phase 18`)
+
+- Start the next milestone with /gsd-new-milestone

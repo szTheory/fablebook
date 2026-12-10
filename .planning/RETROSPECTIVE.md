@@ -414,6 +414,43 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 - Model mix, session count and billed-token cost were not recorded.
 - Exact-head hosted critical path fell from a median 11:21 to 4:33.
 
+## Milestone: v0.15 — Test-Suite Efficiency
+
+**Shipped:** 2026-12-09
+**Phases:** 4 | **Plans:** 16
+
+### What Was Built
+
+- Deterministic reductions budgets with failing controls in place of wall-clock assertions in four test files, a memoized `verify_receipt_lines!` (warm `assert_receipt!` 6.60 s to 1.19 s on core), a ranked cost and blind-spot profile, a lint-ready `ci_shape_test`, and a fast `lint` job (Credo error fails in a median 40 s).
+
+### What Worked
+
+- ADR 0021 ordering held again (test-only, test-only, test-only, `.github`-only), so the CI shape pin accepted the `lint` job before the workflow changed.
+- Mutation proofs on the memo (constant digest, key without lock digests, unmemoized verifier, cached rejection) showed the adverse controls still reach the real verifier.
+- Recording the critical-path result as "no measurable change" kept the milestone honest instead of crediting lint with a saving it did not produce.
+
+### What Was Inefficient
+
+- Phase 20 and 21 SUMMARY files lack `requirements-completed`, and one verification row still read "hosted pending" after the hosted run was cited, so the audit had to reconcile them.
+- `mix ci --partitions 4` still runs the lint commands on every core leg, duplicating the new `lint` job for about 37 s of runner time.
+- The memo's focused test costs about what the memo saves, so the per-call win did not become a suite wall-time win.
+
+### Patterns Established
+
+- Replace a wall-clock assertion with a reductions budget plus a control that fails when the guarded property is broken.
+- Measure a fast-feedback job by time to first failure on a throwaway, unmerged head, and compare the critical path with same-era baselines, not only the previous milestone median.
+
+### Key Lessons
+
+1. A faster feedback job buys earlier failure signals, not a shorter critical path: the slowest partition leg still sets the time.
+2. Per-call savings need a suite-level measurement before they are claimed as saved time.
+3. Check that each SUMMARY lists the requirements it completed, because the audit's three-source check depends on it.
+
+### Cost Observations
+
+- Model mix, session count and billed-token cost were not recorded.
+- Exact-head hosted critical path median 319 s against 273 s for v0.14, inside the 293 to 321 s baseline range.
+
 ## Cross-Milestone Trends
 
 | Cycle | Outcome | Process change |
@@ -429,5 +466,6 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 | v0.12 | Library bundle task, tokenizer and redaction delivered with 4/4 requirements and green exact-head CI on five PRs; wider selectors and browser capture remain open | Review and security audit before close; fail closed on decoder differentials; measure mutation floors without concurrent load |
 | v0.13 | Fresh-host consumer proof delivered with 4/4 requirements and green exact-head CI on three PRs; release-lane smoke and browser render remain `not-run` | Dispatch scheduled-only lanes pre-merge; negative controls for every checker; verdict lines list `not-run` steps |
 | v0.14 | Critical path cut from a median 11:21 to 4:33 with 5/5 requirements and every gate kept; two wall-clock test flakes and floor leg 3 headroom remain | Measure before changing, split before partitioning, name the next bottleneck |
+| v0.15 | Wall-clock assertions replaced, receipt verification memoized, `lint` job added with 8/8 requirements and every gate kept; critical path unchanged (median 319 s against 273 s, in the baseline range) | Reductions budgets with controls, measure time to first failure on a throwaway head, and claim a saving only from suite-level numbers |
 
 The shared lesson is to keep scope, delivery evidence and unresolved gates explicit. The available CI timings are useful for per-run bottleneck decisions but do not establish a statistically meaningful performance trend.

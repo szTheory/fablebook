@@ -1,5 +1,24 @@
 # Milestone history
 
+## v0.15 Test-Suite Efficiency (Shipped: 2026-12-09)
+
+**Phases completed:** 4 phases, 16 plans, 0 tasks
+
+**Closeout:** `verified_closeout` for the phases (Phases 18 to 21 verification passed, each with an exact-head hosted run); the scoped audit is `tech_debt` with 8/8 requirements, 4/4 phases, 5/5 integration checks and 5/5 flows and no blockers, listed in the [v0.15 audit](milestones/v0.15-MILESTONE-AUDIT.md). Known verification overrides: 0 newly acknowledged, 9 carried forward (suppressed by earlier closes). No release, tag push, Hex publish or version bump occurred.
+
+**Key accomplishments:**
+- Phase 18 replaced the wall-clock assertions in `RedactTest`, `CatalogPerformanceTest`, `MarkupTest` and `EntitiesTest` with deterministic reductions budgets, each with a failing control, and recorded a disposition for every tight deadline in `test/**` and `hosts/*/test/**` (SUITE-01, SUITE-02, SUITE-08).
+- Phase 19 memoized `verify_receipt_lines!` through `Fablebook.Test.Memo` with a content-digest key; warm `assert_receipt!` fell from 6.60 s to 1.19 s on core (6.53 s to 1.35 s on floor) and every rejection still reaches the real verifier. The ranked cost profile and Muex blind-spot review name each candidate trim (SUITE-03, SUITE-04).
+- Phase 20 made `ci_shape_test` accept a conditional `lint` job with in-memory controls, made `HexPublishTest` and `IntentTest` cheaper with the same assertions, and merged one duplicate test against a parity record; Muex floors and goldens held (SUITE-05).
+- Phase 21 added a fast `lint` job to `ci.yml` (247 lines, every gate, lane and job kept) and measured it: a Credo error fails in a median 40 s, a format error in 36 s (SUITE-06, SUITE-07).
+- The hosted critical path did not shrink: median 319 s against 273 s for v0.14, inside the 293 to 321 s range of same-era runs without lint, so no saving is claimed; lint adds about 37 s of runner time per run.
+
+**Stats:** 4 phases, 16 plans, 8 requirements (SUITE-01 to SUITE-08), delivered through PRs #146 (milestone start and Phase 18), #147 and #149 (Phase 19), #150 and #151 (Phase 20) and #152 and #157 (Phase 21), from selection on 2026-12-06 to the Phase 21 closeout on 2026-12-09.
+
+**Git range:** `731fa2d` (Phase 17 merge) → `98fdb7d` (Phase 21 closeout).
+
+---
+
 ## v0.14 CI Critical Path (Shipped: 2026-12-06)
 
 **Phases completed:** 3 phases, 10 plans, 0 tasks
