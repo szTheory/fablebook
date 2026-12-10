@@ -1,0 +1,8 @@
+source	run_id	attempt	head8	core_max_s	floor_max_s	critical_s	gate_s	lint_s	lint_ends_before_slowest_leg
+final-head	48432137344	1	8af105bc	305	291	305	312	37	yes
+final-head	48432137344	2	8af105bc	291	319	319	327	33	yes
+final-head	48432137344	3	8af105bc	299	326	326	334	38	yes
+baseline-pr-phase19	48385071553	1	bb04ac5d	318	254	318	477	-	-
+baseline-pr-phase20	48425204911	1	f2c974d4	294	321	321	328	-	-
+baseline-main-a5ad039	48426289461	1	a5ad0398	263	293	293	300	-	-
+v0.14-median	47607858919	1,2,3	0dde05bd	252	273	273	277	-	-

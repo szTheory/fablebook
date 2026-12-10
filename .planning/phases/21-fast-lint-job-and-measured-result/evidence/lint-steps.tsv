@@ -1,0 +1,28 @@
+attempt	step	started_at	completed_at	seconds	conclusion
+1	Set up job	2026-12-09T23:36:58Z	2026-12-09T23:36:59Z	1	success
+1	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-09T23:36:59Z	2026-12-09T23:37:05Z	6	success
+1	Run ./.github/actions/setup	2026-12-09T23:37:05Z	2026-12-09T23:37:15Z	10	success
+1	Run MIX_ENV="test" mix format --check-formatted	2026-12-09T23:37:15Z	2026-12-09T23:37:16Z	1	success
+1	Run MIX_ENV="test" mix credo --strict	2026-12-09T23:37:16Z	2026-12-09T23:37:23Z	7	success
+1	Run MIX_ENV="test" mix compile --warnings-as-errors	2026-12-09T23:37:23Z	2026-12-09T23:37:31Z	8	success
+1	Run MIX_ENV="test" mix xref graph --format cycles --label compile-connected --fail-above 0	2026-12-09T23:37:31Z	2026-12-09T23:37:31Z	0	success
+1	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-09T23:37:31Z	2026-12-09T23:37:31Z	0	success
+1	Complete job	2026-12-09T23:37:31Z	2026-12-09T23:37:31Z	0	success
+2	Set up job	2026-12-09T23:42:52Z	2026-12-09T23:42:52Z	0	success
+2	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-09T23:42:52Z	2026-12-09T23:42:56Z	4	success
+2	Run ./.github/actions/setup	2026-12-09T23:42:56Z	2026-12-09T23:43:06Z	10	success
+2	Run MIX_ENV="test" mix format --check-formatted	2026-12-09T23:43:06Z	2026-12-09T23:43:07Z	1	success
+2	Run MIX_ENV="test" mix credo --strict	2026-12-09T23:43:07Z	2026-12-09T23:43:14Z	7	success
+2	Run MIX_ENV="test" mix compile --warnings-as-errors	2026-12-09T23:43:14Z	2026-12-09T23:43:21Z	7	success
+2	Run MIX_ENV="test" mix xref graph --format cycles --label compile-connected --fail-above 0	2026-12-09T23:43:21Z	2026-12-09T23:43:21Z	0	success
+2	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-09T23:43:21Z	2026-12-09T23:43:21Z	0	success
+2	Complete job	2026-12-09T23:43:21Z	2026-12-09T23:43:22Z	1	success
+3	Set up job	2026-12-09T23:48:55Z	2026-12-09T23:48:57Z	2	success
+3	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-09T23:48:57Z	2026-12-09T23:49:03Z	6	success
+3	Run ./.github/actions/setup	2026-12-09T23:49:03Z	2026-12-09T23:49:12Z	9	success
+3	Run MIX_ENV="test" mix format --check-formatted	2026-12-09T23:49:12Z	2026-12-09T23:49:12Z	0	success
+3	Run MIX_ENV="test" mix credo --strict	2026-12-09T23:49:12Z	2026-12-09T23:49:20Z	8	success
+3	Run MIX_ENV="test" mix compile --warnings-as-errors	2026-12-09T23:49:20Z	2026-12-09T23:49:31Z	11	success
+3	Run MIX_ENV="test" mix xref graph --format cycles --label compile-connected --fail-above 0	2026-12-09T23:49:31Z	2026-12-09T23:49:31Z	0	success
+3	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-09T23:49:31Z	2026-12-09T23:49:31Z	0	success
+3	Complete job	2026-12-09T23:49:31Z	2026-12-09T23:49:31Z	0	success
