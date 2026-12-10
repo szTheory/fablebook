@@ -18,12 +18,38 @@ defmodule Fablebook.Router do
       end
 
   A mount that a prod build can reach fails to compile.
+
+  Besides the catalog route, `fablebook/3` emits the Canvas routes under
+  `<path>/canvas`. A Scenario Canvas is served at
+  `<path>/canvas/:book_id/:story_id/:scenario_id`, while `<path>/canvas` and
+  `<path>/canvas/*rest` show the unavailable panel instead of a 404. The Canvas
+  lives in the enclosing scope, so it runs the same pipeline and root layout as
+  the workbench, and its LiveView session uses `layout: false`.
   """
 
+  @canvas_options_schema [
+    canvas_pipeline: [type: :atom],
+    canvas_root_layout: [type: {:or, [{:tuple, [:atom, :atom]}, {:in, [false]}]}]
+  ]
+
   @doc """
-  Mounts the compiled catalog LiveView for `book` at `path`.
+  Mounts the compiled catalog LiveView for `book` at `path` and its Canvas routes.
+
+  ## Options
+
+    * `:canvas_pipeline` - an atom naming one extra pipeline that only the Canvas
+      routes pipe through, after the enclosing pipelines. It adds a pipeline;
+      naming a pipeline the enclosing scope already uses is a compile error.
+      Defaults to no extra pipeline.
+
+    * `:canvas_root_layout` - `{module, template}` or `false`, set as the
+      `root_layout` of the Canvas LiveView session. Defaults to the root layout
+      that the enclosing pipeline puts.
+
+  Options are read from the router source without evaluating it, so each must be
+  a literal atom, module alias or `false`.
   """
-  defmacro fablebook(path, book) do
+  defmacro fablebook(path, book, opts \\ []) do
     if Mix.env() == :prod do
       description = prod_description(path, book, Mix.Project.config()[:app])
 
@@ -35,8 +61,11 @@ defmodule Fablebook.Router do
       end
     else
       book = resolve_book(book, __CALLER__)
+      canvas_opts = resolve_canvas_options(opts, __CALLER__)
+      canvas_session = canvas_session(path, book, canvas_opts)
 
       quote do
+        require Phoenix.Router
         require Phoenix.LiveView.Router
 
         # Preserve the fully qualified call required by the router macro AST.
@@ -52,8 +81,127 @@ defmodule Fablebook.Router do
             as: :fablebook
           )
         end
+
+        unquote(canvas_session)
       end
     end
+  end
+
+  defp canvas_session(path, book, canvas_opts) do
+    session_opts =
+      [session: quote(do: %{"book" => unquote(book)}), layout: false] ++
+        Keyword.take(canvas_opts, [:root_layout])
+
+    routes =
+      quote do
+        # Preserve the fully qualified call required by the router macro AST.
+        # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+        Phoenix.LiveView.Router.live_session :fablebook_canvas, unquote(session_opts) do
+          # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+          Phoenix.LiveView.Router.live(
+            unquote(path) <> "/canvas",
+            Fablebook.BookLive,
+            :unavailable,
+            as: :fablebook_canvas_unavailable
+          )
+
+          # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+          Phoenix.LiveView.Router.live(
+            unquote(path) <> "/canvas/:book_id/:story_id/:scenario_id",
+            Fablebook.BookLive,
+            :canvas,
+            as: :fablebook_canvas
+          )
+
+          # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+          Phoenix.LiveView.Router.live(
+            unquote(path) <> "/canvas/*rest",
+            Fablebook.BookLive,
+            :unavailable,
+            as: :fablebook_canvas_fallback
+          )
+        end
+      end
+
+    case Keyword.fetch(canvas_opts, :pipeline) do
+      {:ok, pipeline} ->
+        quote do
+          # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+          Phoenix.Router.scope "/" do
+            # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+            Phoenix.Router.pipe_through(unquote(pipeline))
+            unquote(routes)
+          end
+        end
+
+      :error ->
+        routes
+    end
+  end
+
+  defp resolve_canvas_options(opts_ast, caller) do
+    unless Keyword.keyword?(opts_ast) do
+      raise_option_error(caller, "options must be a literal keyword list")
+    end
+
+    literals =
+      Enum.map(opts_ast, fn {key, value} -> {key, literal_option(key, value, caller)} end)
+
+    validated =
+      try do
+        NimbleOptions.validate!(literals, @canvas_options_schema)
+      rescue
+        error in NimbleOptions.ValidationError -> raise_option_error(caller, error.message)
+      end
+
+    Enum.flat_map(validated, fn
+      {:canvas_pipeline, pipeline} -> [pipeline: pipeline]
+      {:canvas_root_layout, layout} -> [root_layout: layout]
+    end)
+  end
+
+  defp literal_option(:canvas_pipeline, pipeline, _caller)
+       when is_atom(pipeline) and pipeline not in [nil, true, false],
+       do: pipeline
+
+  defp literal_option(:canvas_pipeline, _pipeline, caller),
+    do: raise_option_error(caller, "canvas_pipeline must be a literal pipeline atom")
+
+  defp literal_option(:canvas_root_layout, false, _caller), do: false
+
+  defp literal_option(:canvas_root_layout, {module_ast, template}, caller)
+       when is_atom(template) and template not in [nil, true, false] do
+    if literal_book_ast?(module_ast) do
+      resolved = Macro.expand(module_ast, %{caller | function: {:fablebook, 3}})
+
+      if module_reference?(resolved) do
+        {resolved, template}
+      else
+        raise_layout_error(caller)
+      end
+    else
+      raise_layout_error(caller)
+    end
+  end
+
+  defp literal_option(:canvas_root_layout, _layout, caller), do: raise_layout_error(caller)
+
+  defp literal_option(_unknown, _value, _caller), do: nil
+
+  @spec raise_layout_error(Macro.Env.t()) :: no_return()
+  defp raise_layout_error(caller),
+    do:
+      raise_option_error(
+        caller,
+        "canvas_root_layout must be false or a literal {module, template} tuple"
+      )
+
+  @spec raise_option_error(Macro.Env.t(), String.t()) :: no_return()
+  defp raise_option_error(caller, description) do
+    raise CompileError,
+      file: caller.file,
+      line: caller.line,
+      description: description
   end
 
   defp prod_description(path, book, app) do
