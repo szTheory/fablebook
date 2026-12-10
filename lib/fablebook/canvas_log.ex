@@ -38,6 +38,16 @@ defmodule Fablebook.CanvasLog do
   @spec push([entry()], entry()) :: [entry()]
   def push(log, entry), do: Enum.take([entry | Enum.reverse(log)], @max_entries) |> Enum.reverse()
 
+  @spec broadcast_from(module(), String.t(), entry()) :: :ok | {:error, term()}
+  def broadcast_from(endpoint, topic, entry),
+    do:
+      Phoenix.PubSub.broadcast_from(
+        endpoint.config(:pubsub_server),
+        self(),
+        topic,
+        {:fablebook_canvas_event, entry}
+      )
+
   @spec valid_entry?(term()) :: boolean()
   def valid_entry?(%{kind: kind, name: name, payload: payload, scenario: scenario} = entry)
       when map_size(entry) == length(@keys) and kind in @kinds do
