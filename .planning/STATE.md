@@ -4,16 +4,17 @@ milestone: v0.16
 milestone_name: Canvas Containment
 current_phase_name: defining requirements
 status: planning
-stopped_at: Completed 22-01-PLAN.md
-last_updated: "2026-12-10T02:43:28.882Z"
+stopped_at: Completed 22-02-PLAN.md
+last_updated: "2026-12-10T02:53:26.586Z"
 last_activity: 2026-12-09
 last_activity_desc: Milestone v0.16 started
-state_head: 7d262a8c02058033d4b65c299a91c29edbe578a2
+state_head: 6369f55fb0e9e79f74a1ee7249676e1e91bd16ce
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
-  completed_plans: 1
+  completed_plans: 2
+  percent: 0
 ---
 
 # Project State
@@ -225,8 +226,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-10T02:43:28.861Z
-**Stopped at:** Completed 22-01-PLAN.md
+**Last session:** 2026-12-10T02:53:26.567Z
+**Stopped at:** Completed 22-02-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.

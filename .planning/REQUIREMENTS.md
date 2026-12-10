@@ -10,7 +10,7 @@ The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-1
 
 ### Canvas route
 
-- [ ] **CTAIN-01**: `fablebook/2` defines the canvas route in a `live_session` with no `root_layout` override and accepts `canvas_pipeline` and `canvas_root_layout` options, so `hosts/vanilla` serves a Scenario at a canvas URL through its own pipeline with no hand-written canvas route. `hosts/operator` keeps passing unchanged, and a ConnTest or `live/2` test on each host proves it. (CANVAS-01, ADR 0003, INT-20261209-04)
+- [x] **CTAIN-01**: `fablebook/2` defines the canvas route in a `live_session` with no `root_layout` override and accepts `canvas_pipeline` and `canvas_root_layout` options, so `hosts/vanilla` serves a Scenario at a canvas URL through its own pipeline with no hand-written canvas route. `hosts/operator` keeps passing unchanged, and a ConnTest or `live/2` test on each host proves it. (CANVAS-01, ADR 0003, INT-20261209-04)
 
 ### Containment
 
@@ -47,7 +47,7 @@ The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-1
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CTAIN-01 | Phase 22 | Pending |
+| CTAIN-01 | Phase 22 | Complete |
 | CTAIN-02 | Phase 22 | Pending |
 | CTAIN-03 | Phase 22 | Pending |
 | CTAIN-04 | Phase 22 | Pending |
