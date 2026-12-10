@@ -2,8 +2,8 @@
 gsd_state_version: "1.0"
 milestone: v0.15
 milestone_name: Test-Suite Efficiency
-status: Awaiting next milestone
-stopped_at: Phase 21 complete — all phases complete
+status: complete
+stopped_at: v0.15 closeout complete
 last_updated: "2026-12-10T00:28:26.299Z"
 last_activity: 2026-12-09
 last_activity_desc: Milestone v0.15 completed and archived
@@ -14,7 +14,7 @@ progress:
   total_plans: 16
   completed_plans: 16
   percent: 100
-current_phase: 21
+current_phase: null
 ---
 
 # Project State
