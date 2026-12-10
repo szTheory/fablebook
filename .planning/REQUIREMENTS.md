@@ -4,7 +4,7 @@
 **Defined:** 2026-12-09
 **Core Value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
 
-The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-12-09-04-select-v016-canvas-containment.md) after the [milestone-start recommendation](research/2026-12-09-canvas-containment-recommendation.md), adopting the recommended answers to Q8 and Q23. Wording derives from the product requirements CANVAS-01, CANVAS-03, CANVAS-04, CANVAS-07, CORE-10, CORE-14 and SEC-03 in [PRODUCT-REQUIREMENTS](references/PRODUCT-REQUIREMENTS.md); the `CTAIN` prefix is new. Every phase keeps ADR 0021 ordering: a PR that changes `test/contract/**` must not also change `lib/**` or `.github/**`. ADR 0004 holds throughout: no eval, no atoms from input.
+The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-12-09-04-select-v016-canvas-containment.md) after the [milestone-start recommendation](research/2026-12-09-canvas-containment-recommendation.md), adopting the recommended answers to Q8 and Q23. Wording derives from the product requirements CANVAS-01, CANVAS-03, CANVAS-04, CANVAS-07, CORE-10, CORE-14 and SEC-03 in [PRODUCT-REQUIREMENTS](references/PRODUCT-REQUIREMENTS.md); the `CTAIN` prefix is new. Every phase keeps ADR 0021 ordering: a PR that changes `test/contract/**` must not also change `lib/**` or `.github/**` (amended by INT-20261209-06: added contract files may share a PR with `lib/**`; no existing contract file is edited). ADR 0004 holds throughout: no eval, no atoms from input.
 
 ## v0.16 Requirements
 
@@ -20,11 +20,11 @@ The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-1
 
 ### Placement and static render
 
-- [ ] **CTAIN-05**: Stories and the Book can wrap Scenarios in Containers with `:centered`, `:padded` or `:fullscreen` Placement, and a `render: :static` story is served by a controller with no LiveSocket; a check flags `phx-*` bindings in static stories. Delivered only if it fits within five plans; otherwise it moves to the next milestone and this requirement is deferred, not weakened. (CORE-10, CORE-14, ADR 0002, ADR 0022)
+- [ ] **CTAIN-05**: Stories and the Book can wrap Scenarios in Containers with `:centered`, `:padded` or `:fullscreen` Placement, and a `render: :static` story is served by a controller with no LiveSocket; a check flags `phx-*` bindings in static stories. Delivered only if it fits within five plans; otherwise it moves to the next milestone and this requirement is deferred, not weakened. (CORE-10, CORE-14, ADR 0002, ADR 0022) Deferred to the next milestone by Phase 22 plan 1 (22-CONTEXT, roadmap permission): the DSL, catalog metadata, Placement CSS delivery path and static controller do not fit five plans; deferred, not weakened and not delivered in v0.16.
 
 ### Claims and evidence
 
-- [ ] **CTAIN-06**: `sandbox` is no longer listed as a security control: SEC-03, the security guide and docs say the real controls are no eval, the signed topic, the dev-only mount, CSP nonces and `frame-ancestors 'self'`. ADR 0003 records the per-tile lazy iframe default with its reversal trigger. (SEC-03, Q8, Q23, INT-20261209-04)
+- [ ] **CTAIN-06**: `sandbox` is no longer listed as a security control: SEC-03, the security guide and docs say the real controls are no eval, the signed topic, the dev-only mount, CSP nonces and `frame-ancestors 'self'`. ADR 0003 records the per-tile lazy iframe default with its reversal trigger. (SEC-03, Q8, Q23, INT-20261209-04) Partial (INT-20261209-06): SEC-03, the QUALITY-PERF-SRE checklist and ADR 0003 are fixed in Phase 22; the 'security guide' clause is deferred because no security guide exists, and is recorded not met, never pass.
 - [ ] **CTAIN-07**: Verification reports only what ran: server-side containment is `pass` with hosted exact-head CI evidence; rendered-iframe fidelity with the real `app.css`, fonts and hooks, and DOM-level isolation, are `not-run`. `ci.yml` stays at or under 250 lines with no new job. (ADR 0010, INT-20261209-04)
 
 ## Future Requirements (deferred)
@@ -47,12 +47,20 @@ The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-1
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CTAIN-01 to CTAIN-07 | Phase 22 | Pending |
+| CTAIN-01 | Phase 22 | Pending |
+| CTAIN-02 | Phase 22 | Pending |
+| CTAIN-03 | Phase 22 | Pending |
+| CTAIN-04 | Phase 22 | Pending |
+| CTAIN-05 | Phase 22 | Pending |
+| CTAIN-06 | Phase 22 | Pending |
+| CTAIN-07 | Phase 22 | Pending |
 
 **Coverage:**
 - v0.16 requirements: 7 total
 - Mapped to phases: 7
 - Unmapped: 0 ✓
+- Deferred to the next milestone: CTAIN-05
+- Partial, guide clause deferred: CTAIN-06
 
 ---
 *Requirements defined: 2026-12-09*

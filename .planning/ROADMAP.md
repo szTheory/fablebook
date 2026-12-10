@@ -27,7 +27,7 @@ Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton 
 
 ## Phases
 
-- [ ] **Phase 22: Canvas containment core** (0/5 plans, estimate)
+- [ ] **Phase 22: Canvas containment core** (0/5 plans)
 
 ### Phase 22: Canvas containment core
 
@@ -40,8 +40,16 @@ Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton 
   2. A Scenario that raises, throws, exits, exceeds 2 s or a heap cap, or crashes a LiveComponent in `handle_event` shows a typed error panel while the workbench and other canvases keep running; each adversarial fixture has a failing control.
   3. A forged or expired topic token is rejected, the event log keeps string names and 4 KB-truncated payloads, no atom is created from input (property), and unhandled events and navigation log "Event recorded" or "Would navigate to /x".
   4. `sandbox` is gone as a claimed control in SEC-03 and the docs, ADR 0003 records the per-tile default, and the verification report marks rendered-iframe fidelity and DOM isolation `not-run`.
-  5. `ci.yml` stays at or under 250 lines with no new job; every `test/contract/**` change lands in a PR separate from `lib/**` and `.github/**` changes (ADR 0021).
-**Plans**: 5 (estimate; plan 1 records the ADR 0003 amendment and docs, then the ADR 0021 contract pin; Placement and static render (CTAIN-05) drop to the next milestone if they do not fit)
+  5. `ci.yml` stays at or under 250 lines with no new job; every `test/contract/**` change lands in a PR separate from `lib/**` and `.github/**` changes (ADR 0021); amended by INT-20261209-06: new (added) contract files may share a PR with `lib/**` (ADR 0021), and no existing contract file is edited in a lib or workflow PR.
+**Plans**: 5 plans
+- [ ] 22-01-PLAN.md Docs, claims, CTAIN-05 deferral and contract floor
+- [ ] 22-02-PLAN.md Macro-owned canvas route served by hosts/vanilla (tracer)
+- [ ] 22-03-PLAN.md Scenario containment and typed error panel
+- [ ] 22-04-PLAN.md Signed canvas topic token
+- [ ] 22-05-PLAN.md Event log, catch-alls and verification closeout
+
+CTAIN-05 is deferred to the next milestone (Placement and static render); it is not weakened.
+CTAIN-06's security-guide clause is deferred and recorded not met (INT-20261209-06); the other CTAIN-06 claims are fixed in this phase.
 
 <details>
 <summary>✅ v0.15 Test-Suite Efficiency (Phases 18 to 21) — SHIPPED 2026-12-09</summary>
