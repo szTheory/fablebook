@@ -1,18 +1,23 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.17",
+  "milestone": "v0.17 — Canvas Browser Fidelity",
   "phases": [
     {
-      "number": "22",
-      "name": "Canvas containment core",
-      "status": "complete"
+      "number": "23",
+      "name": "CI headroom and browser runner",
+      "status": "in_progress"
+    },
+    {
+      "number": "24",
+      "name": "Canvas browser proofs and e2e lane",
+      "status": "pending"
     }
   ],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 23)",
+    "reason": "Phase 1 of 2 — needs a plan"
   },
-  "updated_at": "2026-12-10T15:05:21.655Z"
+  "updated_at": "2026-12-10T16:56:51.001Z"
 }

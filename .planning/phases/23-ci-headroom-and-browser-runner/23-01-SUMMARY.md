@@ -56,7 +56,7 @@ None - plan executed as written. One divergence in the final line count: 219, th
 ## Deferred Issues
 
 - **Hex advisory EEF-CVE-2026-121807 (phoenix 1.8.17).** `mix hex.audit` now exits 1 at the repo root and in hosts/vanilla (and so presumably hosts/operator), independent of this plan. The hosted `security` job and core partitions 2 and 3 will fail on it until phoenix is bumped or the advisory is handled. Plan 23-02 must check hosted CI and decide; a gate must not be lowered.
-- `test/planning` has two failures not caused by this plan: planning_state_test (cleared by `bin/refresh_planning_state` in 23-02 task 1) and intent_test (23-04-PLAN.md cites ADR 0031, which does not exist yet; ADR 0031 must be written before or with plan 23-04).
+- `test/planning` has two failures not caused by this plan: planning_state_test (cleared by `bin/refresh_planning_state` in 23-02 task 1) and intent_test (23-04-PLAN.md cites the new runner ADR, which does not exist yet; the new runner ADR must be written before or with plan 23-04).
 - Not run locally: `bin/verify_hex_audit` (changes the global Hex install), network-bound brand-source fetch, core partition 3 end to end (blocked by the advisory above). Hosted CI is their receipt.
 
 ## Known Stubs

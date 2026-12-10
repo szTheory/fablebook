@@ -210,6 +210,16 @@
       "reviewed_head": "8af105bc489a4070b0a9fa295483e7c70bb78930",
       "merge_commit": "549c786f8c8ef9b5a8820cf35f48b7e246bf14fb",
       "ci_run": "https://github.com/szTheory/fablebook/actions/runs/48432137344"
+    },
+    {
+      "milestone": "v0.16",
+      "milestone_key": "canvas-containment",
+      "phase": "22",
+      "status": "merged",
+      "pr": 163,
+      "reviewed_head": "03fc389f181af72c7ea3f5a3c6d5a573d683e4b0",
+      "merge_commit": "7e35c2a3abc0ae253e69e11c9394bcbc248f59d0",
+      "ci_run": "https://github.com/szTheory/fablebook/actions/runs/48470772543"
     }
   ]
 }

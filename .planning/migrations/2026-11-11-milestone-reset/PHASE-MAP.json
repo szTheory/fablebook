@@ -502,9 +502,29 @@
       "milestone_name": "Canvas Containment",
       "phase": 22,
       "name": "Canvas containment core",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "suite-efficiency:21"
+      ]
+    },
+    {
+      "milestone_key": "canvas-browser-fidelity",
+      "milestone_name": "Canvas Browser Fidelity",
+      "phase": 23,
+      "name": "CI headroom and browser runner",
+      "status": "active",
+      "depends_on": [
+        "canvas-containment:22"
+      ]
+    },
+    {
+      "milestone_key": "canvas-browser-fidelity",
+      "milestone_name": "Canvas Browser Fidelity",
+      "phase": 24,
+      "name": "Canvas browser proofs and e2e lane",
+      "status": "future-pending",
+      "depends_on": [
+        "canvas-browser-fidelity:23"
       ]
     }
   ],
