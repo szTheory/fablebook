@@ -1,18 +1,18 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.16 \u2014 Canvas Containment",
+  "milestone": "v0.16 — Canvas Containment",
   "phases": [
     {
       "number": "22",
       "name": "Canvas containment core",
-      "status": "in_progress"
+      "status": "pending"
     }
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 22 \u00b7 plan 1 of 5 executed \u00b7 executing"
+    "label": "Advance to the next step (plan phase 1)",
+    "reason": "Phase ? of 1 — needs a plan"
   },
-  "updated_at": "2026-12-10T01:12:31.216Z"
+  "updated_at": "2026-12-10T03:20:03.330Z"
 }

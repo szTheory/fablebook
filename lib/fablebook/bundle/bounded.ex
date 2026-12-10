@@ -1,14 +1,25 @@
 defmodule Fablebook.Bundle.Bounded do
   @moduledoc false
 
-  @spec run((-> term()), pos_integer()) ::
-          {:ok, term()} | {:error, :timeout} | {:error, {:exit, term()}}
-  def run(fun, timeout_ms)
+  @doc """
+  Runs `fun` in a monitored child that is killed after `timeout_ms`.
+
+  With `max_heap_words:` the child also carries a heap cap, and a kill by that
+  cap is reported as `{:error, :heap_exceeded}`. Off-heap refc binaries are not
+  counted by the cap, so a huge binary is bounded by the timeout alone.
+  """
+  @spec run((-> term()), pos_integer(), keyword()) ::
+          {:ok, term()}
+          | {:error, :timeout}
+          | {:error, :heap_exceeded}
+          | {:error, {:exit, term()}}
+  def run(fun, timeout_ms, opts \\ [])
       when is_function(fun, 0) and is_integer(timeout_ms) and timeout_ms > 0 do
     parent = self()
     ref = make_ref()
+    heap = Keyword.get(opts, :max_heap_words)
 
-    {pid, monitor} = spawn_monitor(fn -> send(parent, {ref, guarded(fun)}) end)
+    {pid, monitor} = spawn_child(fn -> send(parent, {ref, guarded(fun)}) end, heap)
 
     receive do
       {^ref, {:ok, _value} = ok} ->
@@ -19,6 +30,9 @@ defmodule Fablebook.Bundle.Bounded do
         Process.demonitor(monitor, [:flush])
         {:error, {:exit, reason}}
 
+      {:DOWN, ^monitor, :process, ^pid, :killed} when is_integer(heap) ->
+        {:error, :heap_exceeded}
+
       {:DOWN, ^monitor, :process, ^pid, reason} ->
         {:error, {:exit, reason}}
     after
@@ -28,6 +42,15 @@ defmodule Fablebook.Bundle.Bounded do
         flush(ref)
         {:error, :timeout}
     end
+  end
+
+  defp spawn_child(fun, nil), do: spawn_monitor(fun)
+
+  defp spawn_child(fun, heap) when is_integer(heap) and heap > 0 do
+    :erlang.spawn_opt(fun, [
+      :monitor,
+      {:max_heap_size, %{size: heap, kill: true, error_logger: false}}
+    ])
   end
 
   defp guarded(fun) do

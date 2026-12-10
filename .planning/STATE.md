@@ -4,7 +4,7 @@ milestone: v0.16
 milestone_name: Canvas Containment
 current_phase_name: defining requirements
 status: planning
-stopped_at: Completed 22-02-PLAN.md
+stopped_at: Completed 22-03-PLAN.md
 last_updated: "2026-12-10T02:53:26.586Z"
 last_activity: 2026-12-09
 last_activity_desc: Milestone v0.16 started
@@ -13,7 +13,7 @@ progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -126,6 +126,7 @@ Last activity: 2026-12-09 — Milestone v0.16 started
 | Phase 19 P02 | 3h | 3 tasks | 3 files |
 | Phase 19 P03 | about 2h | 3 tasks | 9 files |
 | Phase 22 P01 | 20min | 3 tasks | 9 files |
+| Phase 22 P03 | approx 1h | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -227,7 +228,7 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
 **Last session:** 2026-12-10T02:53:26.567Z
-**Stopped at:** Completed 22-02-PLAN.md
+**Stopped at:** Completed 22-03-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
