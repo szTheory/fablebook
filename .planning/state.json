@@ -21,13 +21,13 @@
     {
       "number": "21",
       "name": "Fast lint job and measured result",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan phase 21)",
-    "reason": "Phase 4 of 4 — needs a plan"
+    "command": "/gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-12-09T23:01:31.169Z"
+  "updated_at": "2026-12-10T00:04:22.147Z"
 }

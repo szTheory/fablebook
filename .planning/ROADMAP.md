@@ -37,7 +37,7 @@ Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton 
 - [x] **Phase 18: Deterministic redaction and catalog tests** - The two wall-clock assertions that flaked on hosted runners are replaced by deterministic proxies that still fail when the property they guard is broken. (completed 2026-12-06)
 - [x] **Phase 19: Receipt memoization and cost profile** - Receipt verification runs once per distinct receipt, and a ranked cost and blind-spot profile of the suite replaces opinion as the basis for trimming. (completed 2026-12-09)
 - [x] **Phase 20: Evidence-based test trimming and lint-ready CI shape pin** - Low-value tests are removed, merged or replaced with a parity record, and the CI shape pin is ready to accept a `lint` job. (completed 2026-12-09)
-- [ ] **Phase 21: Fast lint job and measured result** - A fast `lint` job gives an early failure signal inside the `ci.yml` budget, and the before and after hosted result is recorded honestly.
+- [x] **Phase 21: Fast lint job and measured result** - A fast `lint` job gives an early failure signal inside the `ci.yml` budget, and the before and after hosted result is recorded honestly. (completed 2026-12-09)
 
 ## Phase Details
 
@@ -121,12 +121,12 @@ Activated as `suite-efficiency:21` by INT-20261206-01.
   4. `CI-PERFORMANCE.md` records at least three exact-head hosted runs after the change, compares the critical path with the v0.14 median of 4:33, and states any saving or regression plainly; the final head is green with no `[ci skip]`.
   5. Nothing was released, tagged, published or deployed, and no dependency, gate, lane, job or coverage was removed or lowered.
 
-**Plans**: 0/3 plans complete
+**Plans**: 3/3 plans complete
 
 Plans:
-- [ ] 21-01-PLAN.md — Add the `lint` job (format check, `compile --warnings-as-errors`, `credo --strict`, xref cycles) to `ci.yml` and the `ci-gate` needs inside the 247-line bound the unedited `ci_shape_test` allows, validated locally with actionlint, yamllint, offline zizmor and the four commands; committed, not pushed (SUITE-06)
-- [ ] 21-02-PLAN.md — Publish the head once, record at least three exact-head hosted attempts against the v0.14 median of 4:33 and three same-era baselines, and measure the time to first failure for a deliberate Credo and format error on a closed, unmerged throwaway PR (SUITE-06, SUITE-07)
-- [ ] 21-03-PLAN.md — After the merge, a docs-only PR records the measured result in CI-PERFORMANCE.md, the verification record, the SUITE-07 flip, the delivery receipt and the phase completion (SUITE-06, SUITE-07)
+- [x] 21-01-PLAN.md — Add the `lint` job (format check, `compile --warnings-as-errors`, `credo --strict`, xref cycles) to `ci.yml` and the `ci-gate` needs inside the 247-line bound the unedited `ci_shape_test` allows, validated locally with actionlint, yamllint, offline zizmor and the four commands; committed, not pushed (SUITE-06)
+- [x] 21-02-PLAN.md — Publish the head once, record at least three exact-head hosted attempts against the v0.14 median of 4:33 and three same-era baselines, and measure the time to first failure for a deliberate Credo and format error on a closed, unmerged throwaway PR (SUITE-06, SUITE-07)
+- [x] 21-03-PLAN.md — After the merge, a docs-only PR records the measured result in CI-PERFORMANCE.md, the verification record, the SUITE-07 flip, the delivery receipt and the phase completion (SUITE-06, SUITE-07)
 
 **Delivery rule (ADR 0021):** no `test/contract/**` file changes in a PR that also changes `lib/**` or `.github/**`. Phases 18 to 20 are test-only (Phase 20 carries the `ci_shape_test` rule) and Phase 21 is `.github`-only, so the ordering carries the rule.
 
@@ -151,7 +151,7 @@ Plans:
 | 18. Deterministic redaction and catalog tests | 5/5 | Complete    | 2026-12-06 |
 | 19. Receipt memoization and cost profile | 4/4 | Complete    | 2026-12-09 |
 | 20. Evidence-based test trimming and lint-ready CI shape pin | 4/4 | Complete    | 2026-12-09 |
-| 21. Fast lint job and measured result | 0/0 | Not started | - |
+| 21. Fast lint job and measured result | 3/3 | Complete    | 2026-12-09 |
 
 <details>
 <summary>✅ v0.14 CI Critical Path (Phases 15 to 17) — SHIPPED 2026-12-06</summary>
