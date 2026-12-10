@@ -187,12 +187,12 @@ defmodule Fablebook.ComponentInfoTest do
 
       assert String.trim(actual_sha) == expected_canary_sha
     else
-      assert phoenix == "1.8.17"
-
       if System.get_env("FABLEBOOK_FLOOR") == "1" do
+        assert phoenix == "1.8.17"
         assert Path.basename(lockfile) == "mix.floor.lock"
         assert live_view == "1.2.9"
       else
+        assert phoenix == "1.8.18"
         assert Path.basename(lockfile) == "mix.lock"
         assert live_view == "1.2.16"
       end

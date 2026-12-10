@@ -30,15 +30,15 @@ defmodule Fablebook.Test.SweepEvidence do
     "  \"stream_data\": {:hex, :stream_data, \"1.4.0\", \"026f929db613aabea6208012ae9b8970d3fd5f88b3bdf26831bc536f98c42036\", [:mix], [], \"hexpm\", \"2b0ee3a340dcce1c8cf6302a763ee757d1e01c54d6e16d9069062509d68b1dc9\"},\n"
   ]
   @core_lock_patch [
-    {"1.8.17", "1.8.16"},
-    {"2047c3b0a093f0e6c25b3f18970fbb8410219be739877c82433687e5d8cfbd2e",
+    {"1.8.18", "1.8.16"},
+    {"2651b3039c0fa712ae4ae7afceea65849c185a93fa74cc37ce8d1a2dd775e2fd",
      "6a4742054740496bfabefc95253f978d8f595f07bb601039b7a18b384a873916"},
-    {"21fd4d6a33c6af4e86b95156a49815a59140c2ba4ef8cf19565dbb7be881633e",
+    {"ca4a627c785835c13c645baa45af645271eb7287eae1e57ea6f53e1fe72858b6",
      "e7355c35889305bc539eb09dae2393abcbaf0f65f6874a3f0dcb5f0ec53737fe"},
-    {"1.20.4", "1.20.3"},
-    {"8fca521b31eb586dbb91968dd9fa95be6b60fb40f9ca77b005361e06836aed75",
+    {"1.20.5", "1.20.3"},
+    {"bdeefbcf8cd551ca0e63fef50c15c2b63e9fefee18c9d2e12f2a3772c78f072d",
      "56c480c633ec2ce10140e236e15233bf576e1d323887d7c96711bd02ab5160db"},
-    {"96ee42c0b8b35bcb14e3e65afb85abe9bb7745a8576e8c602802bbb01e5acf72",
+    {"a52c27132d14e7cbbb0aeee2d038cdd74e204a8b3850ef2c16b2bb56369f01d2",
      "be266aee1b8536ef6409d58cf39a3121319f0ec47cfa1b24024485aa0e76ad76"},
     {"1.2.16", "1.2.13"},
     {"ca25a0e6fa2889aacf4fa562b046eff4b1a6962c1d0bc96eaaacde34c5b9030c",
@@ -393,7 +393,7 @@ defmodule Fablebook.Test.SweepEvidence do
       {"core", @core_archive_lock_sha, false} ->
         verify_overlay!("core", bytes, expected_sha, runtime_sha, @core_lock_patch, %{
           overlay:
-            "phoenix-1.8.16-to-1.8.17+plug-1.20.3-to-1.20.4+phoenix_live_view-1.2.13-to-1.2.16+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
+            "phoenix-1.8.16-to-1.8.18+plug-1.20.3-to-1.20.5+phoenix_live_view-1.2.13-to-1.2.16+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
         })
 
       {"floor", @floor_archive_lock_sha, false} ->
@@ -743,7 +743,7 @@ defmodule Fablebook.Test.SweepEvidence do
 
   defp phoenix_1_8_17_router?(evidence, "phoenix", "phoenix/lib/phoenix/router.ex", row) do
     row["sha256"] == Map.fetch!(@archived_phoenix_router_sha, evidence.lane.name) and
-      Application.spec(:phoenix, :vsn) == ~c"1.8.17" and
+      Application.spec(:phoenix, :vsn) in [~c"1.8.17", ~c"1.8.18"] and
       File.regular?(Path.join(evidence.installed["phoenix"], "lib/phoenix/router.ex"))
   end
 

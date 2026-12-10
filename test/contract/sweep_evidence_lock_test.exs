@@ -12,15 +12,15 @@ defmodule Fablebook.Test.SweepEvidenceLockTest do
 
     assert identity == %{
              archive_sha256: @core_archive_lock_sha,
-             runtime_sha256: "fdc0a92a60ac84cf71223541ff176cf41c286f6fb347f8a406186d8b1ae151e1",
+             runtime_sha256: "b2b059564ecd64be8a1bcddd1c44c48317304cb18d8d4e70ff167968b801ef7a",
              overlay:
-               "phoenix-1.8.16-to-1.8.17+plug-1.20.3-to-1.20.4+phoenix_live_view-1.2.13-to-1.2.16+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
+               "phoenix-1.8.16-to-1.8.18+plug-1.20.3-to-1.20.5+phoenix_live_view-1.2.13-to-1.2.16+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
            }
   end
 
   test "rejects a different Phoenix core pin" do
     bytes = File.read!("mix.lock")
-    changed = String.replace(bytes, "\"1.8.17\"", "\"1.8.18\"")
+    changed = String.replace(bytes, "\"1.8.18\"", "\"1.8.19\"")
     refute changed == bytes
 
     assert_raise SweepEvidence.Error, ~r/source evidence lock_patch_identity/, fn ->
@@ -30,7 +30,7 @@ defmodule Fablebook.Test.SweepEvidenceLockTest do
 
   test "rejects a different Plug patch version" do
     bytes = File.read!("mix.lock")
-    changed = String.replace(bytes, "\"1.20.4\"", "\"1.20.5\"")
+    changed = String.replace(bytes, "\"1.20.5\"", "\"1.20.6\"")
     refute changed == bytes
 
     assert_raise SweepEvidence.Error, ~r/source evidence lock_(identity|patch_identity)/, fn ->
