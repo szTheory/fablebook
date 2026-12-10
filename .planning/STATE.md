@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.15
-milestone_name: Test-Suite Efficiency
-status: complete
-stopped_at: v0.15 closeout complete
-last_updated: "2026-12-10T00:28:26.299Z"
+milestone: v0.16
+milestone_name: Canvas Containment
+status: planning
+last_updated: "2026-12-10T01:12:31.211Z"
 last_activity: 2026-12-09
-last_activity_desc: Milestone v0.15 completed and archived
-state_head: 98fdb7d48d0acb6f9f5f5791e2e4eafeb060e16f
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 16
-  completed_plans: 16
-  percent: 100
-current_phase: null
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -54,13 +50,15 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: Milestone v0.15 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-09 — Milestone v0.15 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-09 — Milestone v0.16 started
 
 
 ## Active Handoff
+
+- **v0.16 started 2026-12-09** on branch `gsd/v0.16-canvas-containment` from `main` at `77e8e9c`, after v0.15 closed. The Owner selected Canvas Containment and adopted the recommended Q8 and Q23 answers in [INT-20261209-04](intent/sources/2026-12-09-04-select-v016-canvas-containment.md) after the [milestone-start recommendation](research/2026-12-09-canvas-containment-recommendation.md): Phase 22, no-browser core slice, CTAIN-01 to CTAIN-07. Next: `/gsd-discuss-phase 22`. Unchanged stops: release PR #21, issue #89, Q2/Q17/Q22, the guard aggregate, Walking Skeleton, R9, the local `act` no-retry stop; no tag push, release or deployment is authorized.
 
 - **v0.15 closed 2026-12-09.** Phases 18 to 21 Test-Suite Efficiency are delivered through PRs #146, #147, #149 to #152 and #157 with green exact-head CI; the audit is `tech_debt` with no blockers (8/8 requirements). Open owner decisions are in the [v0.15 closeout](milestones/v0.15-CLOSEOUT.md): Q44 (ADR 0015 amendment), Q43 (`tier_sweep_test.exs:851`), a durable `lint` pin, and duplicated lint on the `mix ci --partitions 4` legs. The critical path did not shrink (median 319 s against 273 s). The local annotated `v0.15` tag is unpushed.
 
