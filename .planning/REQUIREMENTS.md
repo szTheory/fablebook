@@ -10,7 +10,7 @@ The Owner selected this bounded scope in [INT-20261210-01](intent/sources/2026-1
 
 ### CI headroom and runner
 
-- [ ] **FIDEL-01**: A refactor-only PR moves existing `ci.yml` steps into the setup composite or `bin/` scripts so at least 30 lines of headroom exist under the 250-line cap, with no job, gate, pin, `timeout-minutes` or required check removed, and no contract test edited in the same PR (ADR 0017, ADR 0021).
+- [x] **FIDEL-01**: A refactor-only PR moves existing `ci.yml` steps into the setup composite or `bin/` scripts so at least 30 lines of headroom exist under the 250-line cap, with no job, gate, pin, `timeout-minutes` or required check removed, and no contract test edited in the same PR (ADR 0017, ADR 0021).
 - [ ] **FIDEL-02**: A recorded decision (ADR 0011 amendment or new ADR, answering Q1 and Q9) names the browser runner, its exact pin, a guard that fails when a baseline is missing, and the fallback (a generated `@playwright/test` spec) if the spike's criteria fail. Media emulation, viewport sweeps and visual baselines are explicitly out. (ADR 0011, ADR 0018)
 
 ### Browser proofs on `hosts/vanilla`
@@ -46,7 +46,7 @@ The Owner selected this bounded scope in [INT-20261210-01](intent/sources/2026-1
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FIDEL-01 | Phase 23 | Pending |
+| FIDEL-01 | Phase 23 | Complete |
 | FIDEL-02 | Phase 23 | Pending |
 | FIDEL-03 | Phase 24 | Pending |
 | FIDEL-04 | Phase 24 | Pending |

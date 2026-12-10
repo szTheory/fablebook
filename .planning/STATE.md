@@ -2,14 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v0.17
 milestone_name: Canvas Browser Fidelity
+current_phase: 23
+current_phase_name: 1 of 2 in v0.17
 status: planning
-last_updated: "2026-12-10T16:00:00.000Z"
+stopped_at: Completed 23-01-PLAN.md
+last_updated: "2026-12-10T16:22:25.293Z"
 last_activity: 2026-12-10
+last_activity_desc: v0.17 roadmap created (Phases 23 and 24, 8/8 requirements mapped)
+state_head: 8a973110daa10044e28ca355c9a24c50bad91b17
 progress:
   total_phases: 2
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 4
+  completed_plans: 1
   percent: 0
 ---
 
@@ -128,6 +133,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 19 P03 | about 2h | 3 tasks | 9 files |
 | Phase 22 P01 | 20min | 3 tasks | 9 files |
 | Phase 22 P03 | approx 1h | 3 tasks | 9 files |
+| Phase 23 P01 | 40min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -228,8 +234,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-10T02:53:26.567Z
-**Stopped at:** Completed 22-04-PLAN.md
+**Last session:** 2026-12-10T16:22:25.272Z
+**Stopped at:** Completed 23-01-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -288,6 +294,7 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 19]: Receipt cost compared by reductions; wall seconds are observations (core suite run was load-inflated at 668 s)
 - [Phase 19]: Receipt memo key is tag, content digest of lines and lock digests; failures never stored
 - [Phase 19]: 19-03: per-call receipt cost win recorded; no suite wall win claimed because the focused memo test file costs about what it saves
+- [Phase 23]: Host checks dispatch in bin/verify_ci_hosts on MIX_TEST_PARTITION, failing on unset or unknown input
 
 ### Blockers
 
