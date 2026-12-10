@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.16
 milestone_name: Canvas Containment
-current_phase: "22"
-current_phase_name: Canvas containment core
-status: planning
+status: Awaiting next milestone
 stopped_at: Completed 22-05-PLAN.md
-last_updated: "2026-12-10T02:53:26.586Z"
+last_updated: "2026-12-10T04:24:20.757Z"
 last_activity: 2026-12-09
-last_activity_desc: Milestone v0.16 started
-state_head: 6369f55fb0e9e79f74a1ee7249676e1e91bd16ce
+last_activity_desc: Milestone v0.16 completed and archived
+state_head: 07eb992440faa20cdd6ee0c78e2a0e4e87c1e88a
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
   completed_plans: 5
   percent: 0
+current_phase: 22
+current_phase_name: Canvas containment core
 ---
 
 # Project State
@@ -55,11 +55,10 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: 22 (Canvas containment core), all 5 plans executed; 22-05 PR awaiting hosted exact-head CI
-Plan: 22-05 complete locally
-Status: Phase 22 awaiting merge and `/gsd-verify-work 22`
-Last activity: 2026-12-09 — Plan 22-05 event log, catch-alls and verification ledger executed
-
+Phase: Milestone v0.16 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-09 — Milestone v0.16 completed and archived
 
 ## Active Handoff
 

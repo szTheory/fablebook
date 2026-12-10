@@ -14,7 +14,7 @@ The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-1
 
 ### Containment
 
-- [ ] **CTAIN-02**: A Scenario that raises, throws, exits, exceeds a 2 s render timeout or a heap cap, or crashes a LiveComponent in `handle_event` shows a typed error panel in its own canvas, while the workbench and other canvases keep running. Adversarial fixtures prove it server-side, each with a failing control; browser-level isolation is recorded `not-run`. (CANVAS-03, ADR 0003, INT-20261209-04)
+- [x] **CTAIN-02**: A Scenario that raises, throws, exits, exceeds a 2 s render timeout or a heap cap, or crashes a LiveComponent in `handle_event` shows a typed error panel in its own canvas, while the workbench and other canvases keep running. Adversarial fixtures prove it server-side, each with a failing control; browser-level isolation is recorded `not-run`. (CANVAS-03, ADR 0003, INT-20261209-04)
 - [x] **CTAIN-03**: The workbench and canvas talk over a `Phoenix.Token`-signed topic; a forged or expired token is rejected. The event log keeps string names only, truncates payloads to 4 KB, and is scoped to the canvas. A StreamData property shows no atom is created from input. (CANVAS-04, ADR 0004)
 - [x] **CTAIN-04**: The canvas absorbs events and navigation it has no handler for (catch-all `handle_event/3`, `handle_info/2`, `handle_params/3`, `layout: false`) and logs "Event recorded" or "Would navigate to /x" instead of crashing or leaving. (CANVAS-07, ADR 0003, ADR 0004)
 
@@ -48,7 +48,7 @@ The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-1
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | CTAIN-01 | Phase 22 | Complete |
-| CTAIN-02 | Phase 22 | Pending |
+| CTAIN-02 | Phase 22 | Complete (LiveComponent callback residual accepted, INT-20261209-07) |
 | CTAIN-03 | Phase 22 | Complete |
 | CTAIN-04 | Phase 22 | Complete |
 | CTAIN-05 | Phase 22 | Pending |

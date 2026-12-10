@@ -1,5 +1,14 @@
 # Milestone history
 
+## v0.16 Canvas Containment (Shipped: 2026-12-09)
+
+**Phases completed:** 1 phases, 5 plans, 0 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v0.15 Test-Suite Efficiency (Shipped: 2026-12-09)
 
 **Phases completed:** 4 phases, 16 plans, 0 tasks
