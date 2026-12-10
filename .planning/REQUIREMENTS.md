@@ -46,20 +46,20 @@ The Owner selected this bounded scope in [INT-20261210-01](intent/sources/2026-1
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FIDEL-01 | TBD | Pending |
-| FIDEL-02 | TBD | Pending |
-| FIDEL-03 | TBD | Pending |
-| FIDEL-04 | TBD | Pending |
-| FIDEL-05 | TBD | Pending |
-| FIDEL-06 | TBD | Pending |
-| FIDEL-07 | TBD | Pending |
-| FIDEL-08 | TBD | Pending |
+| FIDEL-01 | Phase 23 | Pending |
+| FIDEL-02 | Phase 23 | Pending |
+| FIDEL-03 | Phase 24 | Pending |
+| FIDEL-04 | Phase 24 | Pending |
+| FIDEL-05 | Phase 24 | Pending |
+| FIDEL-06 | Phase 24 | Pending |
+| FIDEL-07 | Phase 24 | Pending |
+| FIDEL-08 | Phase 24 | Pending |
 
 **Coverage:**
 - v0.17 requirements: 8 total
-- Mapped to phases: 0
-- Unmapped: 8 ⚠️
+- Mapped to phases: 8
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-10*
-*Last updated: 2026-12-10 after initial definition*
+*Last updated: 2026-12-10 after roadmap creation*

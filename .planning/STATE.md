@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v0.17
 milestone_name: Canvas Browser Fidelity
 status: planning
-last_updated: "2026-12-10T15:05:21.651Z"
+last_updated: "2026-12-10T16:00:00.000Z"
 last_activity: 2026-12-10
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -46,14 +46,15 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.17 Canvas Browser Fidelity, defining requirements
+**Current focus:** v0.17 Canvas Browser Fidelity, Phase 23 CI headroom and browser runner
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 23 (1 of 2 in v0.17): CI headroom and browser runner, not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-10 — Milestone v0.17 started
+Status: Ready to discuss Phase 23
+Last activity: 2026-12-10 — v0.17 roadmap created (Phases 23 and 24, 8/8 requirements mapped)
+Progress: [░░░░░░░░░░] 0%
 
 
 ## Active Handoff
@@ -301,6 +302,4 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-
-
-- Start the next milestone with /gsd-new-milestone
+- `/gsd-discuss-phase 23` to settle how Phase 23 recovers `ci.yml` headroom and records the browser runner decision.
