@@ -188,6 +188,7 @@ defmodule Fablebook.Router do
 
   defp literal_option(_unknown, _value, _caller), do: nil
 
+  @spec raise_layout_error(Macro.Env.t()) :: no_return()
   defp raise_layout_error(caller),
     do:
       raise_option_error(
@@ -195,6 +196,7 @@ defmodule Fablebook.Router do
         "canvas_root_layout must be false or a literal {module, template} tuple"
       )
 
+  @spec raise_option_error(Macro.Env.t(), String.t()) :: no_return()
   defp raise_option_error(caller, description) do
     raise CompileError,
       file: caller.file,
