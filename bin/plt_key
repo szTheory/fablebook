@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd -- "$(dirname -- "$0")/.."
+
+tools="$(sha256sum .tool-versions | cut -c1-16)"
+echo "key=plt-$RUNNER_OS-$RUNNER_ARCH-$tools-$(sha256sum mix.lock | cut -c1-16)" >> "$GITHUB_OUTPUT"

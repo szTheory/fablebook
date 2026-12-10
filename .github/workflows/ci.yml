@@ -43,8 +43,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Check root dependency policy and changes
-        run: bin/verify_root_dependency_boundary
+      - run: bin/verify_root_dependency_boundary
       - uses: ./.github/actions/setup
       - if: matrix.partition == 3
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -82,8 +81,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Check root dependency policy and changes
-        run: bin/verify_root_dependency_boundary
+      - run: bin/verify_root_dependency_boundary
       - uses: ./.github/actions/setup
         with:
           lane: floor
@@ -116,9 +114,7 @@ jobs:
         with:
           mix-env: dev
       - id: plt-key
-        run: |
-          tools="$(sha256sum .tool-versions | cut -c1-16)"
-          echo "key=plt-$RUNNER_OS-$RUNNER_ARCH-$tools-$(sha256sum mix.lock | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        run: bin/plt_key
       - id: plt
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -185,9 +181,7 @@ jobs:
           mix-env: dev
       - name: Run the mutation floors
         if: github.event.schedule != '17 3 * * *'
-        env:
-          MIX_ENV: test
-        run: mix deps.get --check-locked && mix deps.compile muex && elixir test/mutation_floor.exs
+        run: bin/run_mutation_floors
       - run: bin/smoke_consumer --path .
       - name: Check component reflection against upstream LiveView
         run: bin/verify_component_info_canary
@@ -231,8 +225,6 @@ jobs:
           filter: blob:none
           persist-credentials: false
       - uses: ./.github/actions/setup
-        with:
-          mix-env: test
       - env:
           GH_TOKEN: ${{ github.token }}
         run: bin/ci_health
