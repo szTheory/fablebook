@@ -334,13 +334,15 @@ esac
 | A4 | `ci_health_test.exs` is the only other test pinned to inline `ci.yml` step bodies | CI Headroom | A missed pin shows up in the hosted `core` run; run the three contract tests locally first |
 | A5 | `intent_test.exs` imposes no format rules that an ADR 0011 amendment violates | Decision Record | Doc edit fails a planning test; run `mix test test/planning` after editing |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Is a new ADR needed to justify the `phoenix_test_playwright` dependency, or does the ADR 0011 amendment suffice?**
    - Known: ADR 0018 says every new dependency needs a written justification in a new ADR; ADR 0018 already names ptp as optional; CONTEXT says "amend ADR 0011, add a new ADR only if the spike reverses".
-   - Recommendation: the amendment cites ADR 0018's existing listing and states the host-only placement (`hosts/vanilla`, `only: :test`) as the dependency record; flag for the owner only if the plan-checker disagrees.
-2. **Playwright pin: 1.64.1 or 1.65.2?** Both satisfy ptp 0.19.0 and both browsers are cached. Recommend the one the spike runs; default 1.64.1 (the candidate in CONTEXT/STACK, image digest verified) unless the spike shows a problem.
-3. **Does the 31-line margin survive the real edit?** Simulation gives 219; if the real scripts need one extra YAML line, fall back to the two pin-touching moves via a prior test-only PR.
+   - RESOLVED: the ADR 0011 amendment suffices. It cites ADR 0018's existing optional/dev-test listing of `phoenix_test_playwright` as the dependency justification and records the host-only placement. The dependency is added only in Phase 24, to `hosts/vanilla` (`only: :test, runtime: false`); the spike installs it uncommitted. A separate new ADR is written only if the spike reverses the runner (plan 23-04, Path B). Implemented in plan 23-04 task 1.
+2. **Playwright pin: 1.64.1 or 1.65.2?** Both satisfy ptp 0.19.0 and both browsers are cached.
+   - RESOLVED: 1.64.1 is pinned (the CONTEXT/STACK candidate, image digest verified). Implemented in plan 23-03 (human approves `playwright@1.64.1`; the ledger records the version the spike ran).
+3. **Does the 31-line margin survive the real edit?** Simulation gives 219.
+   - RESOLVED: plan 23-01 task 3 re-measures with `wc -l`/`awk 'END{print NR}'` after the real edit and STOPS AND REPORTS if `ci.yml` is above 220 lines; the fallback is a separate test-only PR merged first (ADR 0021). No contract test is edited in the refactor PR.
 
 ## Environment Availability
 
