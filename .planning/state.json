@@ -6,7 +6,7 @@
     {
       "number": "22",
       "name": "Canvas containment core",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
@@ -14,5 +14,5 @@
     "label": "Advance to the next step (plan phase 22)",
     "reason": "Phase 1 of 1 — needs a plan"
   },
-  "updated_at": "2026-12-10T04:15:42.628Z"
+  "updated_at": "2026-12-10T04:16:08.749Z"
 }

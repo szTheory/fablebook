@@ -2,7 +2,8 @@
 gsd_state_version: "1.0"
 milestone: v0.16
 milestone_name: Canvas Containment
-current_phase_name: defining requirements
+current_phase: "22"
+current_phase_name: Canvas containment core
 status: planning
 stopped_at: Completed 22-05-PLAN.md
 last_updated: "2026-12-10T02:53:26.586Z"
