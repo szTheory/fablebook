@@ -1,20 +1,19 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.15
-milestone_name: Test-Suite Efficiency
-status: complete
-stopped_at: v0.15 closeout complete
-last_updated: "2026-12-10T00:28:26.299Z"
+milestone: v0.16
+milestone_name: Canvas Containment
+current_phase_name: defining requirements
+status: planning
+stopped_at: Completed 22-01-PLAN.md
+last_updated: "2026-12-10T02:43:28.882Z"
 last_activity: 2026-12-09
-last_activity_desc: Milestone v0.15 completed and archived
-state_head: 98fdb7d48d0acb6f9f5f5791e2e4eafeb060e16f
+last_activity_desc: Milestone v0.16 started
+state_head: 7d262a8c02058033d4b65c299a91c29edbe578a2
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 16
-  completed_plans: 16
-  percent: 100
-current_phase: null
+  total_phases: 1
+  completed_phases: 0
+  total_plans: 5
+  completed_plans: 1
 ---
 
 # Project State
@@ -54,13 +53,15 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: Milestone v0.15 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-09 — Milestone v0.15 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-09 — Milestone v0.16 started
 
 
 ## Active Handoff
+
+- **v0.16 started 2026-12-09** on branch `gsd/v0.16-canvas-containment` from `main` at `77e8e9c`, after v0.15 closed. The Owner selected Canvas Containment and adopted the recommended Q8 and Q23 answers in [INT-20261209-04](intent/sources/2026-12-09-04-select-v016-canvas-containment.md) after the [milestone-start recommendation](research/2026-12-09-canvas-containment-recommendation.md): Phase 22, no-browser core slice, CTAIN-01 to CTAIN-07. Next: `/gsd-discuss-phase 22`. Unchanged stops: release PR #21, issue #89, Q2/Q17/Q22, the guard aggregate, Walking Skeleton, R9, the local `act` no-retry stop; no tag push, release or deployment is authorized.
 
 - **v0.15 closed 2026-12-09.** Phases 18 to 21 Test-Suite Efficiency are delivered through PRs #146, #147, #149 to #152 and #157 with green exact-head CI; the audit is `tech_debt` with no blockers (8/8 requirements). Open owner decisions are in the [v0.15 closeout](milestones/v0.15-CLOSEOUT.md): Q44 (ADR 0015 amendment), Q43 (`tier_sweep_test.exs:851`), a durable `lint` pin, and duplicated lint on the `mix ci --partitions 4` legs. The critical path did not shrink (median 319 s against 273 s). The local annotated `v0.15` tag is unpushed.
 
@@ -123,6 +124,7 @@ Last activity: 2026-12-09 — Milestone v0.15 completed and archived
 | Phase 19 P01 | approx 1h | 3 tasks | 6 files |
 | Phase 19 P02 | 3h | 3 tasks | 3 files |
 | Phase 19 P03 | about 2h | 3 tasks | 9 files |
+| Phase 22 P01 | 20min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -223,8 +225,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-06T19:41:42.757Z
-**Stopped at:** Phase 21 complete — all phases complete
+**Last session:** 2026-12-10T02:43:28.861Z
+**Stopped at:** Completed 22-01-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.

@@ -87,7 +87,7 @@ See ADR 0015 for the gates. Rules that make those gates achievable:
 - [ ] Open-in-editor is localhost-only, the path must sit under the project root after realpath, and the editor command comes only from `PLUG_EDITOR` or config.
 - [ ] Every path is escaped (`export --out`, bundle `--out`) and contained in its root.
 - [ ] Markdown and descriptions are escaped by default. Story descriptions are never treated as raw HTML.
-- [ ] CSP: nonces on every inline tag, no `eval` or `new Function`. The iframe uses `sandbox="allow-scripts allow-same-origin allow-forms"`. The workbench sets `frame-ancestors 'self'`.
+- [ ] CSP: nonces on every inline tag, no `eval` or `new Function`. The workbench sets `frame-ancestors 'self'`. No iframe attribute is a security control; the real controls are no eval, the signed topic, the dev-only mount, CSP nonces and `frame-ancestors 'self'`.
 - [ ] The prod guard raises at compile time, and the CI prod build asserts no routes and no story beams.
 - [ ] No prod override in 1.0 (hosted mode is v2). The docs warn that `:live_view` subjects (waiver-only, ADR 0024) run inside the Fablebook session, bypassing host `on_mount` auth.
 - [ ] Bundle redaction strips paths, env values, hosts, secret-shaped strings and CSRF/session tokens.

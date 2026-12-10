@@ -166,7 +166,7 @@ Every item below is a v1.0 commitment.
 **SEC: security**
 - [ ] **SEC-01** No `Code.eval*`, no runtime EEx/HEEx compilation, and no `String.to_atom` on input. Credo bans these, and properties plus mutation-proven tests confirm it. (ADR 0004, INT-20261028-01)
 - [ ] **SEC-02** In prod the router macro raises a `CompileError`, with no override in 1.0. Stories and canon never compile in prod. The CI prod build asserts there are no Fablebook routes and no story beams. (ADR 0006)
-- [ ] **SEC-03** CSP nonces everywhere (`csp_nonce_assign_key`). No `eval` or `new Function`. Iframe sandbox attributes and `frame-ancestors 'self'`. (ADR 0005)
+- [ ] **SEC-03** CSP nonces everywhere (`csp_nonce_assign_key`). No `eval` or `new Function`. The Canvas is a same-origin iframe: `frame-ancestors 'self'` is its framing control, and no iframe attribute is claimed as confinement because same-origin content can undo it. The real controls are no eval, the signed topic, the dev-only mount, CSP nonces and `frame-ancestors 'self'`. (ADR 0005, ADR 0003, INT-20261209-04)
 - [ ] **SEC-04** Bundle redaction strips paths, env values, hosts, secret-shaped strings and session/CSRF tokens. A `redact:` hook is available. (ADR 0010)
 - [ ] **SEC-05** Size caps per control type (`:state_too_large`), path containment for `--out` and the editor (`:path_rejected`), and descriptions/Markdown escaped by default. (ADR 0004)
 
