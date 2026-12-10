@@ -4,7 +4,7 @@ defmodule Fablebook.BookLive do
 
   @unavailable "This screen is unavailable in this Book. Choose an available Scenario from the sidebar."
 
-  alias Fablebook.{Canvas, CatalogComponents, Error, Render, URLState}
+  alias Fablebook.{Canvas, CanvasToken, CatalogComponents, Error, Render, URLState}
   alias Fablebook.Controls.{Cast, DraftScenario}
 
   @impl Phoenix.LiveView
@@ -28,13 +28,95 @@ defmodule Fablebook.BookLive do
   end
 
   @impl Phoenix.LiveView
+  def handle_params(params, uri, %{assigns: %{live_action: :canvas}} = socket) do
+    {token, uri} = CanvasToken.strip(uri)
+
+    case canvas_topic(socket, token) do
+      {:ok, topic} ->
+        socket |> subscribe_canvas(topic) |> resolve_params(params, uri)
+
+      {:error, %Error{} = error} ->
+        {:noreply, reject_canvas_token(socket, error)}
+    end
+  end
+
   def handle_params(params, uri, socket) do
+    socket |> ensure_workbench_topic() |> resolve_params(params, uri)
+  end
+
+  defp resolve_params(socket, params, uri) do
     pending_edit = socket.assigns.scenario_pending_edit
     socket = assign(socket, current_params: params, current_uri: uri)
 
     socket = assign_current_route(socket, params, uri)
     {:noreply, socket |> assign_scenario_url_state(pending_edit) |> assign_canvas_render()}
   end
+
+  defp canvas_topic(_socket, nil), do: {:ok, nil}
+  defp canvas_topic(socket, token), do: CanvasToken.verify(socket.endpoint, token)
+
+  defp subscribe_canvas(socket, nil), do: assign(socket, :canvas_topic, nil)
+
+  defp subscribe_canvas(%{assigns: %{canvas_topic: topic}} = socket, topic), do: socket
+
+  defp subscribe_canvas(socket, topic) do
+    if connected?(socket), do: subscribe(socket, topic)
+    assign(socket, :canvas_topic, topic)
+  end
+
+  defp reject_canvas_token(socket, error) do
+    assign(socket,
+      canvas_render: {:error, error},
+      canvas_topic: nil,
+      scenario_result: nil,
+      selected_entry: nil,
+      unavailable: false
+    )
+  end
+
+  defp ensure_workbench_topic(%{assigns: %{canvas_topic_id: nil}} = socket) do
+    if connected?(socket) and not is_nil(socket.router) and not is_nil(socket.endpoint) do
+      id = CanvasToken.new_id()
+      subscribe(socket, CanvasToken.topic(id))
+
+      assign(socket,
+        canvas_topic_id: id,
+        canvas_signer: %{endpoint: socket.endpoint, router: socket.router, id: id}
+      )
+    else
+      socket
+    end
+  end
+
+  defp ensure_workbench_topic(socket), do: socket
+
+  defp subscribe(socket, topic) do
+    Phoenix.PubSub.subscribe(socket.endpoint.config(:pubsub_server), topic)
+  end
+
+  defp canvas_src(nil, path), do: path
+
+  defp canvas_src(%{endpoint: endpoint, router: router, id: id}, path) do
+    with true <- macro_canvas?(router, path),
+         token when is_binary(token) <- CanvasToken.mint(endpoint, id, []) do
+      path
+      |> URI.parse()
+      |> URI.append_query("#{CanvasToken.query_key()}=#{token}")
+      |> to_string()
+    else
+      _ -> path
+    end
+  end
+
+  defp macro_canvas?(router, path) do
+    case Phoenix.Router.route_info(router, "GET", URI.parse(path).path, nil) do
+      %{phoenix_live_view: {_view, _action, _opts, %{name: :fablebook_canvas}}} -> true
+      _ -> false
+    end
+  end
+
+  defp token_rejected?({:error, %Error{type: :invalid_canvas_token}}), do: true
+  defp token_rejected?(_render), do: false
 
   @impl Phoenix.LiveView
   def handle_info({:fablebook_catalog_reloaded, book_module, membership}, socket)
@@ -469,6 +551,7 @@ defmodule Fablebook.BookLive do
             story={@selected_story}
             selected={@selected_entry}
             book={@book_info}
+            signer={Map.get(assigns, :canvas_signer)}
           />
 
           <section
@@ -591,12 +674,15 @@ defmodule Fablebook.BookLive do
               data-screen={@selected_entry.id}
               title={"#{@book_info.title} — #{@selected_entry.title}"}
               src={
-                canvas_path(
-                  @book_info,
-                  @selected_entry,
-                  @scenario_view_state,
-                  @scenario_overrides,
-                  @scenario_controls
+                canvas_src(
+                  Map.get(assigns, :canvas_signer),
+                  canvas_path(
+                    @book_info,
+                    @selected_entry,
+                    @scenario_view_state,
+                    @scenario_overrides,
+                    @scenario_controls
+                  )
                 )
               }
             />
@@ -773,7 +859,7 @@ defmodule Fablebook.BookLive do
 
     <div :if={@live_action == :canvas} class="canvas-document" data-canvas-document>
       <div
-        :if={!is_nil(@scenario_result)}
+        :if={!is_nil(@scenario_result) and not token_rejected?(Map.get(assigns, :canvas_render))}
         id="canvas-screen"
         phx-hook="FablebookCanvas"
         data-screen={@scenario_id}
@@ -802,6 +888,13 @@ defmodule Fablebook.BookLive do
       <main :if={@unavailable} class="unavailable-page">
         <.unavailable_state book_info={@book_info} />
       </main>
+      <main
+        :if={token_rejected?(Map.get(assigns, :canvas_render))}
+        class="unavailable-page"
+        data-canvas-token-error
+      >
+        <.error_panel error={elem(@canvas_render, 1)} />
+      </main>
     </div>
 
     <main :if={@live_action == :unavailable} class="unavailable-page">
@@ -814,6 +907,7 @@ defmodule Fablebook.BookLive do
   attr :story, :map, required: true
   attr :selected, :map, default: nil
   attr :book, :map, required: true
+  attr :signer, :map, default: nil
 
   defp journey_steps(assigns) do
     entries = Map.new(assigns.story.scenarios, &{&1.id, &1})
@@ -856,7 +950,7 @@ defmodule Fablebook.BookLive do
             class="journey-step-frame"
             loading="lazy"
             title={entry.title}
-            src={canvas_path(@book, entry)}
+            src={canvas_src(@signer, canvas_path(@book, entry))}
           />
           <p :if={!entry} class="journey-step-gap">Screen preview not available.</p>
         </li>
@@ -881,6 +975,9 @@ defmodule Fablebook.BookLive do
       journey_overview: false,
       scenario_result: nil,
       canvas_render: nil,
+      canvas_topic: nil,
+      canvas_topic_id: nil,
+      canvas_signer: nil,
       scenario_base_result: nil,
       scenario_controls: [],
       scenario_render_controls: [],
@@ -1533,7 +1630,7 @@ defmodule Fablebook.BookLive do
       data-canvas-error
       data-error-type={@error.type}
     >
-      <h1>Screen unavailable</h1>
+      <h1>{canvas_error_heading(@error.type)}</h1>
       <p>{canvas_error_copy(@error.type)}</p>
       <p :if={@error.type == :render_failed}>
         Check the Scenario function and its component for errors.
@@ -1541,6 +1638,12 @@ defmodule Fablebook.BookLive do
     </section>
     """
   end
+
+  defp canvas_error_heading(:invalid_canvas_token), do: "This Canvas link has expired"
+  defp canvas_error_heading(_type), do: "Screen unavailable"
+
+  defp canvas_error_copy(:invalid_canvas_token),
+    do: "Reload the UI catalog to refresh this Canvas"
 
   defp canvas_error_copy(:render_failed), do: "This Scenario could not be rendered."
 
