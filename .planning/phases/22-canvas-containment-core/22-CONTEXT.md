@@ -20,8 +20,8 @@ A fresh Phoenix host serves Scenarios in a macro-owned canvas route, and whateve
 
 ### Containment
 - Scenario render runs in a supervised-less monitored process (`spawn_monitor`) with `max_heap_size` and a 2 s timeout, returning a typed `Fablebook.Error` (`:render_failed`, `:render_timeout`, `:render_memory_exceeded`) that the canvas shows as a typed error panel; types already exist in `Fablebook.Error` — **Reversibility:** costly — the closed error-type list is a published contract and the panel's `data-` attributes become test hooks
-- A LiveComponent `handle_event` crash is contained by the canvas being its own LiveView process per iframe; the panel is shown on remount, and the workbench process is unaffected — **Reversibility:** costly — relies on the per-tile iframe default recorded in ADR 0003
-- Heap cap value: 8M words, timeout 2000 ms, as module attributes with a test that pins them — **Reversibility:** costly — changing a cap changes which Scenarios render
+- A LiveComponent `handle_event` crash is contained by the canvas being its own LiveView process per iframe; isolation is proven (crashed canvas pid dies, workbench and a sibling canvas stay alive, a fresh mount renders again), and the typed panel is shown for render-time failures only because ADR 0005 forbids a process or `:persistent_term` to remember a crash (recorded as OPEN-QUESTIONS Q45, decided here) — **Reversibility:** costly — relies on the per-tile iframe default recorded in ADR 0003
+- Heap cap value: `max_heap_size` 8_000_000 words, timeout 2000 ms, as module attributes with a test that pins them — **Reversibility:** costly — changing a cap changes which Scenarios render
 
 ### Token and event log
 - The topic is `Phoenix.Token`-signed by the canvas endpoint secret with `max_age` 300 s and a fixed salt; forged or expired tokens return `:invalid_canvas_token` — **Reversibility:** one-way — the token format crosses the workbench/iframe boundary and any adopter hook that reads it
@@ -32,13 +32,17 @@ A fresh Phoenix host serves Scenarios in a macro-owned canvas route, and whateve
 
 ### Decided autonomously
 - [Canvas route] Q: "Where does the canvas LiveView live?" → Selected: "Keep `Fablebook.BookLive` with `:canvas` live_action, no new module" — the module split can be done later without any public change
-- [Containment] Q: "How are adversarial fixtures laid out?" → Selected: "Scenario modules under `test/support/adversarial/` with one failing control per fixture" — test layout only
+- [Containment] Q: "How are adversarial fixtures laid out?" → Selected: "Scenario modules under `hosts/vanilla/test/support/adversarial/` (they need an endpoint; pure-function fixtures stay in the root suite) with one failing control per fixture" — test layout only
 - [Containment] Q: "Panel markup" → Selected: "Reuse `unavailable_state` styling with a new `error_panel` function component carrying `data-error-type`" — internal component, local to one module
 - [Token and event log] Q: "Where does token minting live?" → Selected: "Private `Fablebook.CanvasToken` module marked `@moduledoc false`" — internal until published
 - [Token and event log] Q: "Catch-all handlers" → Selected: "`handle_event/3`, `handle_info/2`, `handle_params/3` fall-through clauses in `BookLive` log and return `{:noreply, socket}`" — contained to one module
 - [Verification] Q: "How is `not-run` recorded?" → Selected: "Phase VERIFICATION.md rows for iframe fidelity and DOM isolation set to `not-run`" — documentation only
 - [Delivery] Q: "Plan order under ADR 0021" → Selected: "Plan 1 docs and ADR 0003 amendment, then contract pin in its own PR before any `lib/**` change" — ordering only
-- [Delivery] Q: "CTAIN-05 Placement and static render" → Selected: "Plan last; drop to the next milestone if the first four plans use the budget" — roadmap already permits the deferral
+- [Delivery] Q: "CTAIN-05 Placement and static render" → Selected: "Deferred to the next milestone, recorded in plan 1; research shows no placement CSS delivery path and no container support in story.ex or catalog.ex" — roadmap permits the deferral and it is deferred, not weakened
+- [Containment] Q: "Where does containment wrap?" → Selected: "Wrap Render.prepare, overrides, render and Safe.to_iodata in Bundle.Bounded extended with max_heap_size, once per handle_params" — internal module
+- [Canvas route] Q: "Where do live/2 proofs run?" → Selected: "hosts/vanilla mix test, added to bin/verify_vanilla_host so ci.yml stays unchanged" — script change only
+- [Token and event log] Q: "Token delivery" → Selected: "Mint only when the macro marks the canvas session; a missing token means no topic, a forged or expired one is rejected; strip it inside BookLive, not URLState" — operator iframe src tests stay unchanged
+- [Token and event log] Q: "Expired token wording" → Selected: "Panel says Reload the workbench to refresh this Canvas" — copy only
 
 ### Claude's Discretion
 Plan count and wave grouping within the five-plan cap; exact names of internal test helpers.
