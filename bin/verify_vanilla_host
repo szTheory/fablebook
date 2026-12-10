@@ -29,4 +29,6 @@ for mix_env in dev test; do
   run_mix "$mix_env" compile --warnings-as-errors
 done
 
+run_mix test test --warnings-as-errors
+
 printf 'vanilla host verification passed\n'
