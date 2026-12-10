@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- 🚧 **v0.16 Canvas Containment** — Phase 22 in progress. [Requirements](REQUIREMENTS.md) · [recommendation](research/2026-12-09-canvas-containment-recommendation.md) · [selection intent](intent/sources/2026-12-09-04-select-v016-canvas-containment.md)
+- ✅ **v0.16 Canvas Containment** — Phase 22 delivered and archived (CTAIN-05 deferred, CTAIN-06 guide clause not met). [Audit](milestones/v0.16-MILESTONE-AUDIT.md) · [requirements](milestones/v0.16-REQUIREMENTS.md) · [roadmap](milestones/v0.16-ROADMAP.md) · [recommendation](research/2026-12-09-canvas-containment-recommendation.md) · [selection intent](intent/sources/2026-12-09-04-select-v016-canvas-containment.md)
 - ✅ **v0.15 Test-Suite Efficiency** — Phases 18 to 21 delivered and archived. [Closeout](milestones/v0.15-CLOSEOUT.md) · [audit](milestones/v0.15-MILESTONE-AUDIT.md) · [requirements](milestones/v0.15-REQUIREMENTS.md) · [roadmap](milestones/v0.15-ROADMAP.md) · [selection intent](intent/sources/2026-12-06-01-select-v015-test-suite-efficiency.md)
 - ✅ **v0.14 CI Critical Path** — Phases 15 to 17 delivered and archived. [Closeout](milestones/v0.14-CLOSEOUT.md) · [audit](milestones/v0.14-MILESTONE-AUDIT.md) · [requirements](milestones/v0.14-REQUIREMENTS.md) · [roadmap](milestones/v0.14-ROADMAP.md) · [selection intent](intent/sources/2026-12-05-05-approve-ci-critical-path.md)
 - ✅ **v0.13 Fresh-Host Consumer Proof** — Phase 14 delivered and archived. [Closeout](milestones/v0.13-CLOSEOUT.md) · [audit](milestones/v0.13-MILESTONE-AUDIT.md) · [requirements](milestones/v0.13-REQUIREMENTS.md) · [roadmap](milestones/v0.13-ROADMAP.md) · [selection intent](intent/sources/2026-12-05-02-approve-fresh-host-consumer-proof.md)
@@ -25,13 +25,13 @@
 
 **Milestone key:** canvas-containment
 
-v0.16 Canvas Containment is active (selected in INT-20261209-04): one phase, a no-browser core slice that makes the Canvas a macro-owned, contained route served by `hosts/vanilla`. Wider product work stays directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
+v0.16 Canvas Containment shipped 2026-12-09 (selected in INT-20261209-04): one phase, a no-browser core slice that makes the Canvas a macro-owned, contained route served by `hosts/vanilla`. Wider product work stays directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
 
 Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton stays blocked, R9 stays denied and unconsumed, SEC-04 stays limited to the one-Scenario bundle, and the local `act` no-retry stop stays in force. No release, tag push, Hex publish or deployment is authorized.
 
 ## Phases
 
-- [ ] **Phase 22: Canvas containment core** (0/5 plans)
+- [x] **Phase 22: Canvas containment core** (5/5 plans), completed 2026-12-09
 
 ### Phase 22: Canvas containment core
 

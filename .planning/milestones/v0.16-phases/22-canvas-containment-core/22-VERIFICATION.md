@@ -5,6 +5,10 @@ tested_revision: c0151c24698f6d8bed31bd2e9d09f7f17b00eed9
 requirements: [CTAIN-01, CTAIN-02, CTAIN-03, CTAIN-04, CTAIN-06, CTAIN-07]
 status: gaps_found
 accepted: INT-20261209-07
+audit_acknowledged:
+  milestone: v0.16
+  at: 2026-12-09
+  status: gaps_found
 ---
 
 # Phase 22 Verification

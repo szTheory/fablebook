@@ -5,6 +5,10 @@ planted: 2026-12-09
 planted_during: v0.15 closeout, observed on hosted run 48440368958 and three green main runs
 trigger_when: When a milestone is scoped around CI time again, when the hosted critical path regresses past the 293 to 321 s baseline range, or when floor leg 1 or 4 gets within 1.5x of its 10-minute literal.
 scope: Small to medium. Candidate 1 is a local analysis plus a test-file rename or split; candidates 2 and 3 touch `ci.yml` and the `ci_shape_test` pin (ADR 0021 ordering applies); candidates 4 and 5 need an ADR 0017 amendment from the Owner.
+audit_acknowledged:
+  milestone: v0.16
+  at: 2026-12-09
+  status: dormant
 ---
 
 # SEED-261209-ci1: Balance the partition legs and stop repeating per-leg work
