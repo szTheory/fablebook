@@ -1,67 +1,65 @@
 # Requirements: Fablebook
 
-**Milestone:** v0.16 Canvas Containment, continuing the global phase sequence after Phase 21 (`canvas-containment`)
-**Defined:** 2026-12-09
+**Milestone:** v0.17 Canvas Browser Fidelity, continuing the global phase sequence after Phase 22 (`canvas-browser-fidelity`)
+**Defined:** 2026-12-10
 **Core Value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
 
-The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-12-09-04-select-v016-canvas-containment.md) after the [milestone-start recommendation](research/2026-12-09-canvas-containment-recommendation.md), adopting the recommended answers to Q8 and Q23. Wording derives from the product requirements CANVAS-01, CANVAS-03, CANVAS-04, CANVAS-07, CORE-10, CORE-14 and SEC-03 in [PRODUCT-REQUIREMENTS](references/PRODUCT-REQUIREMENTS.md); the `CTAIN` prefix is new. Every phase keeps ADR 0021 ordering: a PR that changes `test/contract/**` must not also change `lib/**` or `.github/**` (amended by INT-20261209-06: added contract files may share a PR with `lib/**`; no existing contract file is edited). ADR 0004 holds throughout: no eval, no atoms from input.
+The Owner selected this bounded scope in [INT-20261210-01](intent/sources/2026-12-10-01-select-v017-canvas-browser-fidelity.md) after the [milestone-start recommendation](research/2026-12-10-canvas-browser-fidelity-recommendation.md). It turns the eight `not-run` rows of the [v0.16 audit](milestones/v0.16-MILESTONE-AUDIT.md) into `pass`, `fail` or an explicit `not-run`. Wording derives from ADR 0003, ADR 0010, ADR 0011, ADR 0017, ADR 0018 and ADR 0021.
 
-## v0.16 Requirements
+## v0.17 Requirements
 
-### Canvas route
+### CI headroom and runner
 
-- [x] **CTAIN-01**: `fablebook/2` defines the canvas route in a `live_session` with no `root_layout` override and accepts `canvas_pipeline` and `canvas_root_layout` options, so `hosts/vanilla` serves a Scenario at a canvas URL through its own pipeline with no hand-written canvas route. `hosts/operator` keeps passing unchanged, and a ConnTest or `live/2` test on each host proves it. (CANVAS-01, ADR 0003, INT-20261209-04)
+- [ ] **FIDEL-01**: A refactor-only PR moves existing `ci.yml` steps into the setup composite or `bin/` scripts so at least 30 lines of headroom exist under the 250-line cap, with no job, gate, pin, `timeout-minutes` or required check removed, and no contract test edited in the same PR (ADR 0017, ADR 0021).
+- [ ] **FIDEL-02**: A recorded decision (ADR 0011 amendment or new ADR, answering Q1 and Q9) names the browser runner, its exact pin, a guard that fails when a baseline is missing, and the fallback (a generated `@playwright/test` spec) if the spike's criteria fail. Media emulation, viewport sweeps and visual baselines are explicitly out. (ADR 0011, ADR 0018)
 
-### Containment
+### Browser proofs on `hosts/vanilla`
 
-- [x] **CTAIN-02**: A Scenario that raises, throws, exits, exceeds a 2 s render timeout or a heap cap, or crashes a LiveComponent in `handle_event` shows a typed error panel in its own canvas, while the workbench and other canvases keep running. Adversarial fixtures prove it server-side, each with a failing control; browser-level isolation is recorded `not-run`. (CANVAS-03, ADR 0003, INT-20261209-04)
-- [x] **CTAIN-03**: The workbench and canvas talk over a `Phoenix.Token`-signed topic; a forged or expired token is rejected. The event log keeps string names only, truncates payloads to 4 KB, and is scoped to the canvas. A StreamData property shows no atom is created from input. (CANVAS-04, ADR 0004)
-- [x] **CTAIN-04**: The canvas absorbs events and navigation it has no handler for (catch-all `handle_event/3`, `handle_info/2`, `handle_params/3`, `layout: false`) and logs "Event recorded" or "Would navigate to /x" instead of crashing or leaving. (CANVAS-07, ADR 0003, ADR 0004)
+- [ ] **FIDEL-03**: A browser opens a Scenario's canvas iframe on `hosts/vanilla` and asserts the host's real `app.css` and fonts apply and the page raises no `securitypolicyviolation` under the nonce CSP. (CTAIN-07 follow-up, ADR 0003)
+- [ ] **FIDEL-04**: A browser asserts a failing Scenario's typed panel and a mutating Scenario's styles and DOM stay inside their own canvas document while the workbench and a sibling canvas keep responding. (CTAIN-02, ADR 0003)
+- [ ] **FIDEL-05**: A browser clicks a link and submits a form inside the canvas and asserts the iframe does not leave its URL and the event log records "Would navigate to /x". (CTAIN-04, ADR 0003)
+- [ ] **FIDEL-06**: A browser asserts the `FablebookCanvas` hook mounts on `hosts/vanilla` and a canvas event reaches the signed-topic event log. (CTAIN-03, ADR 0003)
 
-### Placement and static render
+### CI lane and evidence
 
-- [ ] **CTAIN-05**: Stories and the Book can wrap Scenarios in Containers with `:centered`, `:padded` or `:fullscreen` Placement, and a `render: :static` story is served by a controller with no LiveSocket; a check flags `phx-*` bindings in static stories. Delivered only if it fits within five plans; otherwise it moves to the next milestone and this requirement is deferred, not weakened. (CORE-10, CORE-14, ADR 0002, ADR 0022) Deferred to the next milestone by Phase 22 plan 1 (22-CONTEXT, roadmap permission): the DSL, catalog metadata, Placement CSS delivery path and static controller do not fit five plans; deferred, not weakened and not delivered in v0.16.
-
-### Claims and evidence
-
-- [ ] **CTAIN-06**: `sandbox` is no longer listed as a security control: SEC-03, the security guide and docs say the real controls are no eval, the signed topic, the dev-only mount, CSP nonces and `frame-ancestors 'self'`. ADR 0003 records the per-tile lazy iframe default with its reversal trigger. (SEC-03, Q8, Q23, INT-20261209-04) Partial (INT-20261209-06): SEC-03, the QUALITY-PERF-SRE checklist and ADR 0003 are fixed in Phase 22; the 'security guide' clause is deferred because no security guide exists, and is recorded not met, never pass.
-- [x] **CTAIN-07**: Verification reports only what ran: server-side containment is `pass` with hosted exact-head CI evidence; rendered-iframe fidelity with the real `app.css`, fonts and hooks, and DOM-level isolation, are `not-run`. `ci.yml` stays at or under 250 lines with no new job. (ADR 0010, INT-20261209-04)
+- [ ] **FIDEL-07**: One `e2e` job runs FIDEL-03 to FIDEL-06 on hosted CI in a pinned container and is in `ci-gate`'s `needs`; `ci.yml` stays at or under 250 lines with exactly 3 workflows, SHA-pinned actions and a `timeout-minutes`; the exact-head run's critical path is measured and recorded. (ADR 0017, ADR 0021)
+- [ ] **FIDEL-08**: A verification ledger lists each of v0.16's eight `not-run` rows as `pass` with a hosted CI run link, `fail`, or `not-run` with the reason; nothing is reported as `pass` that did not run. (ADR 0010)
 
 ## Future Requirements (deferred)
 
-- The All-scenarios grid and the grid spike (CANVAS-02), with Workbench UX.
-- Canvas diagnostics, hot reload and Globals (CANVAS-05, CANVAS-06).
-- A browser route and e2e lane; the real-host fidelity receipt.
+- Placement, Containers and `render: :static` (CTAIN-05), the next directional milestone.
+- The All-scenarios grid and Workbench UX (CANVAS-02, WB-*); the security guide clause of CTAIN-06.
+- Media emulation (reduced motion, forced colors, contrast), viewport sweeps, visual baselines, Firefox and WebKit.
+- Real-host Doctor core, canvas diagnostics, hot reload, installer, adopter dogfood.
 
 ## Out of Scope
 
 | Feature | Reason |
 |---|---|
-| Browser or e2e CI lane, any `ci.yml` change | `ci.yml` has 3 lines of headroom; needs its own ADR 0017 planning |
-| Doctor core and installer | Typed prerequisites and owner re-typing at their own start |
-| Render-seam change tracking (Q41) | Published contract; needs its own tests |
-| CI partition rebalance (SEED-261209-ci1) | Dormant; not a milestone |
-| Release PR #21, issue #89, tags, Hex publish, deployment | Owner gates |
+| Visual baselines and screenshot comparison | Never auto-accepted; owner review needed; byte-identical pixels across Apple Silicon and Linux unproven |
+| Media emulation, viewport sweeps, Firefox/WebKit | Not needed for containment; PlaywrightEx lacks the APIs (STACK F6) |
+| Panel styling and visible event log UI | Need a UI-SPEC and owner review, not a lane |
+| Raising the 250-line `ci.yml` cap | Only an owner-signed DECISION citing an INT may lower a gate |
+| Release PR #21, issue #89, tags, Hex publish, deployment | Owner gates; #89 needs re-measuring |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CTAIN-01 | Phase 22 | Complete |
-| CTAIN-02 | Phase 22 | Complete (LiveComponent callback residual accepted, INT-20261209-07) |
-| CTAIN-03 | Phase 22 | Complete |
-| CTAIN-04 | Phase 22 | Complete |
-| CTAIN-05 | Phase 22 | Pending |
-| CTAIN-06 | Phase 22 | Pending |
-| CTAIN-07 | Phase 22 | Complete |
+| FIDEL-01 | TBD | Pending |
+| FIDEL-02 | TBD | Pending |
+| FIDEL-03 | TBD | Pending |
+| FIDEL-04 | TBD | Pending |
+| FIDEL-05 | TBD | Pending |
+| FIDEL-06 | TBD | Pending |
+| FIDEL-07 | TBD | Pending |
+| FIDEL-08 | TBD | Pending |
 
 **Coverage:**
-- v0.16 requirements: 7 total
-- Mapped to phases: 7
-- Unmapped: 0 ✓
-- Deferred to the next milestone: CTAIN-05
-- Partial, guide clause deferred: CTAIN-06
+- v0.17 requirements: 8 total
+- Mapped to phases: 0
+- Unmapped: 8 ⚠️
 
 ---
-*Requirements defined: 2026-12-09*
-*Last updated: 2026-12-09 after milestone start*
+*Requirements defined: 2026-12-10*
+*Last updated: 2026-12-10 after initial definition*
