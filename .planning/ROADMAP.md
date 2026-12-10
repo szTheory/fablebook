@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- 🚧 **v0.17 Canvas Browser Fidelity** — Phases 23 and 24, in progress. [Requirements](REQUIREMENTS.md) · [recommendation](research/2026-12-10-canvas-browser-fidelity-recommendation.md) · [selection intent](intent/sources/2026-12-10-01-select-v017-canvas-browser-fidelity.md)
 - ✅ **v0.16 Canvas Containment** — Phase 22 delivered and archived (CTAIN-05 deferred, CTAIN-06 guide clause not met). [Audit](milestones/v0.16-MILESTONE-AUDIT.md) · [requirements](milestones/v0.16-REQUIREMENTS.md) · [roadmap](milestones/v0.16-ROADMAP.md) · [recommendation](research/2026-12-09-canvas-containment-recommendation.md) · [selection intent](intent/sources/2026-12-09-04-select-v016-canvas-containment.md)
 - ✅ **v0.15 Test-Suite Efficiency** — Phases 18 to 21 delivered and archived. [Closeout](milestones/v0.15-CLOSEOUT.md) · [audit](milestones/v0.15-MILESTONE-AUDIT.md) · [requirements](milestones/v0.15-REQUIREMENTS.md) · [roadmap](milestones/v0.15-ROADMAP.md) · [selection intent](intent/sources/2026-12-06-01-select-v015-test-suite-efficiency.md)
 - ✅ **v0.14 CI Critical Path** — Phases 15 to 17 delivered and archived. [Closeout](milestones/v0.14-CLOSEOUT.md) · [audit](milestones/v0.14-MILESTONE-AUDIT.md) · [requirements](milestones/v0.14-REQUIREMENTS.md) · [roadmap](milestones/v0.14-ROADMAP.md) · [selection intent](intent/sources/2026-12-05-05-approve-ci-critical-path.md)
@@ -21,39 +22,68 @@
 
 ## Current Direction
 
-## v0.16 — Canvas Containment
+## v0.17 — Canvas Browser Fidelity
 
-**Milestone key:** canvas-containment
+**Milestone key:** canvas-browser-fidelity
 
-v0.16 Canvas Containment shipped 2026-12-09 (selected in INT-20261209-04): one phase, a no-browser core slice that makes the Canvas a macro-owned, contained route served by `hosts/vanilla`. Wider product work stays directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
+v0.17 Canvas Browser Fidelity (selected in INT-20261210-01) proves in a real browser, on `hosts/vanilla`, the Canvas claims v0.16 could only test server-side, with one gated `e2e` job and no gate lowered. Two phases: first recover `ci.yml` headroom and record the browser runner, then add the browser proofs, the `e2e` job and an honest ledger for v0.16's eight `not-run` rows. Media emulation, viewport sweeps, visual baselines, Firefox and WebKit, Placement and static render (CTAIN-05), and the All-scenarios grid stay out. Product reality stays at Runnable demo plus a fidelity receipt; it is not dogfood. Wider product work stays directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
 
-Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton stays blocked, R9 stays denied and unconsumed, SEC-04 stays limited to the one-Scenario bundle, and the local `act` no-retry stop stays in force. No release, tag push, Hex publish or deployment is authorized.
+Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton stays blocked, R9 stays denied and unconsumed, SEC-04 stays limited to the one-Scenario bundle, and the local `act` no-retry stop stays in force (local `act` cannot run the pinned amd64 container on this machine, so hosted CI is the only `e2e` receipt). No release, tag push, Hex publish or deployment is authorized; release PR #21 and issue #89 are untouched.
+
+Delivery order follows ADR 0021: any change to `test/contract/ci_shape_test.exs` (or another contract file) lands in its own PR, never with the `.github/**` or `lib/**` change it guards; the `ci.yml` refactor PR is separate from the PR that adds the `e2e` job.
 
 ## Phases
 
-- [x] **Phase 22: Canvas containment core** (5/5 plans), completed 2026-12-09
+- [ ] **Phase 23: CI headroom and browser runner** - Recover at least 30 lines under the `ci.yml` cap without losing a gate, and record the browser runner decision
+- [ ] **Phase 24: Canvas browser proofs and e2e lane** - Prove Canvas fidelity, isolation, navigation interception and the hook in a browser on hosted CI, and settle v0.16's eight `not-run` rows
 
-### Phase 22: Canvas containment core
+## Phase Details
 
-**Goal**: A fresh Phoenix host serves Scenarios in a macro-owned canvas route, and whatever one Scenario does wrong stays inside its own canvas, proven server-side with no browser lane.
+### Phase 23: CI headroom and browser runner
+**Goal**: The CI workflow has room for one more job with every existing gate intact, and the project has a recorded, spike-backed choice of browser runner (with its pin, missing-baseline guard and fallback) that Phase 24 can build on.
 **Mode:** mvp
-**Depends on**: v0.11 Phase 12; Q8 and Q23 resolved by INT-20261209-04
-**Requirements**: CTAIN-01, CTAIN-02, CTAIN-03, CTAIN-04, CTAIN-05, CTAIN-06, CTAIN-07
+**Depends on**: Phase 22
+**Requirements**: FIDEL-01, FIDEL-02
 **Success Criteria** (what must be TRUE):
-  1. `hosts/vanilla` serves a Scenario at a canvas URL through `fablebook/2` and its own pipeline, with no hand-written canvas route, and `hosts/operator` still passes unchanged.
-  2. A Scenario that raises, throws, exits, exceeds 2 s or a heap cap, or crashes a LiveComponent in `handle_event` shows a typed error panel while the workbench and other canvases keep running; each adversarial fixture has a failing control.
-  3. A forged or expired topic token is rejected, the event log keeps string names and 4 KB-truncated payloads, no atom is created from input (property), and unhandled events and navigation log "Event recorded" or "Would navigate to /x".
-  4. `sandbox` is gone as a claimed control in SEC-03 and the docs, ADR 0003 records the per-tile default, and the verification report marks rendered-iframe fidelity and DOM isolation `not-run`.
-  5. `ci.yml` stays at or under 250 lines with no new job; every `test/contract/**` change lands in a PR separate from `lib/**` and `.github/**` changes (ADR 0021); amended by INT-20261209-06: new (added) contract files may share a PR with `lib/**` (ADR 0021), and no existing contract file is edited in a lib or workflow PR.
-**Plans**: 5/5 plans executed
-- [x] 22-01-PLAN.md Docs, claims, CTAIN-05 deferral and contract floor
-- [x] 22-02-PLAN.md Macro-owned canvas route served by hosts/vanilla (tracer)
-- [x] 22-03-PLAN.md Scenario containment and typed error panel
-- [x] 22-04-PLAN.md Signed canvas topic token
-- [x] 22-05-PLAN.md Event log, catch-alls and verification closeout
+  1. `ci.yml` on `main` is at most 220 lines, and every job, gate, SHA pin, `timeout-minutes` and required check that existed before is still present, shown by an unchanged `ci_shape_test` passing on the refactor PR's green exact-head hosted run.
+  2. The refactor-only PR changes no `test/contract/**` file; any shape-pin change needed for the moved steps (or to admit the later `e2e` job) merged earlier in its own test-only PR with a failing control.
+  3. A recorded decision (an ADR 0011 amendment or a new ADR) answers Q1 and Q9: it names the browser runner and its exact pin, a guard that fails when a baseline is missing, and the generated `@playwright/test` fallback, and lists media emulation, viewport sweeps and visual baselines as out of scope.
+  4. The decision cites a local run of the chosen runner opening a `hosts/vanilla` canvas URL, with each spike criterion reported as `pass`, `fail` or `not-run` with a reason; nothing that did not run is reported as `pass`.
+**Plans**: 1/4 plans executed
+- [x] 23-01-PLAN.md
+- [ ] 23-02-PLAN.md
+- [ ] 23-03-PLAN.md
+- [ ] 23-04-PLAN.md
+
+### Phase 24: Canvas browser proofs and e2e lane
+**Goal**: A real browser on hosted CI shows that a Scenario's canvas on `hosts/vanilla` renders with the host's own CSS, fonts, CSP and hook, contains its failures and navigation, and every v0.16 `not-run` row now has an honest verdict.
+**Mode:** mvp
+**Depends on**: Phase 23
+**Requirements**: FIDEL-03, FIDEL-04, FIDEL-05, FIDEL-06, FIDEL-07, FIDEL-08
+**Success Criteria** (what must be TRUE):
+  1. A browser opening a Scenario's canvas iframe on `hosts/vanilla` sees the host's real `app.css` and fonts applied, no `securitypolicyviolation` under the nonce CSP, the `FablebookCanvas` hook mounted, and a canvas event arriving in the signed-topic event log.
+  2. In a browser, a failing Scenario's typed panel and a mutating Scenario's styles and DOM stay inside their own canvas document, while the workbench and a sibling canvas keep responding.
+  3. Clicking a link and submitting a form inside the canvas leaves the iframe on its own URL, and the event log records "Would navigate to /x".
+  4. One `e2e` job runs these browser proofs on hosted CI in a pinned container and is in `ci-gate`'s `needs`; `ci.yml` stays at or under 250 lines with exactly 3 workflows, SHA-pinned actions and `timeout-minutes` on every job, and the exact-head run's critical path is measured and recorded.
+  5. A verification ledger lists each of v0.16's eight `not-run` rows as `pass` with a hosted CI run link, `fail`, or `not-run` with its reason (panel styling and the visible event log stay `not-run` as out of scope); nothing is `pass` that did not run.
+**Plans**: TBD
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 23. CI headroom and browser runner | 1/4 | In Progress | - |
+| 24. Canvas browser proofs and e2e lane | 0/TBD | Not started | - |
+
+<details>
+<summary>✅ v0.16 Canvas Containment (Phase 22) — SHIPPED 2026-12-09</summary>
+
+- [x] Phase 22: Canvas containment core (5/5 plans) — completed 2026-12-09
 
 CTAIN-05 is deferred to the next milestone (Placement and static render); it is not weakened.
-CTAIN-06's security-guide clause is deferred and recorded not met (INT-20261209-06); the other CTAIN-06 claims are fixed in this phase.
+CTAIN-06's security-guide clause is deferred and recorded not met (INT-20261209-06). Eight browser-level rows stayed `not-run`; v0.17 owns their verdicts.
+
+</details>
 
 <details>
 <summary>✅ v0.15 Test-Suite Efficiency (Phases 18 to 21) — SHIPPED 2026-12-09</summary>

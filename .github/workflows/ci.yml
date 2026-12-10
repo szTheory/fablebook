@@ -43,26 +43,15 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Check root dependency policy and changes
-        run: bin/verify_root_dependency_boundary
+      - run: bin/verify_root_dependency_boundary
       - uses: ./.github/actions/setup
       - if: matrix.partition == 3
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/brand_sources
           key: brand-sources-${{ hashFiles('brand_sources.lock.json') }}
-      - name: Check the brand sources and the operator host
-        if: matrix.partition == 3
-        run: |
-          bin/fetch_brand_sources --self-test
-          bin/verify_logistify_source --self-test
-          bin/fetch_brand_sources
-          bin/verify_logistify_source --check-pinned
-          (cd hosts/operator && env MIX_ENV=dev mix deps.get --check-locked && env MIX_ENV=dev mix hex.audit)
-          bin/verify_operator_host
-      - name: Check the vanilla host
-        if: matrix.partition == 2
-        run: bin/verify_vanilla_host
+      - name: Check the brand sources and the host apps
+        run: bin/verify_ci_hosts core
       - run: mix ci --partitions 4
   floor:
     name: floor (${{ matrix.partition }})
@@ -82,8 +71,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Check root dependency policy and changes
-        run: bin/verify_root_dependency_boundary
+      - run: bin/verify_root_dependency_boundary
       - uses: ./.github/actions/setup
         with:
           lane: floor
@@ -93,13 +81,7 @@ jobs:
           path: .cache/brand_sources
           key: brand-sources-${{ hashFiles('brand_sources.lock.json') }}
       - name: Check the operator host against floor pins
-        if: matrix.partition == 3
-        run: |
-          bin/fetch_brand_sources
-          bin/verify_logistify_source --check-pinned
-          (cd hosts/operator && env -u FABLEBOOK_FLOOR MIX_ENV=dev mix deps.get --check-locked)
-          (cd hosts/operator && env MIX_ENV=test mix deps.get --check-locked)
-          bin/verify_operator_host
+        run: bin/verify_ci_hosts floor
       - run: mix compile --warnings-as-errors
       - run: mix compile --no-optional-deps --warnings-as-errors --force
       - run: mix test --warnings-as-errors --include prod_guard --partitions 4
@@ -116,9 +98,7 @@ jobs:
         with:
           mix-env: dev
       - id: plt-key
-        run: |
-          tools="$(sha256sum .tool-versions | cut -c1-16)"
-          echo "key=plt-$RUNNER_OS-$RUNNER_ARCH-$tools-$(sha256sum mix.lock | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        run: bin/plt_key
       - id: plt
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -144,11 +124,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           mix-env: dev
-      - run: mix local.hex 2.6.0 --force
-      - run: |
-          hex="$(mix hex.info | sed -n 's/^Hex: *//p')"
-          test "$(printf '%s\n' 2.5.1 "$hex" | sort -V | head -n 1)" = 2.5.1
-      - run: mix hex.audit
+      - run: bin/verify_hex_audit
       - if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
       - uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
@@ -189,9 +165,7 @@ jobs:
           mix-env: dev
       - name: Run the mutation floors
         if: github.event.schedule != '17 3 * * *'
-        env:
-          MIX_ENV: test
-        run: mix deps.get --check-locked && mix deps.compile muex && elixir test/mutation_floor.exs
+        run: bin/run_mutation_floors
       - run: bin/smoke_consumer --path .
       - name: Check component reflection against upstream LiveView
         run: bin/verify_component_info_canary
@@ -235,8 +209,6 @@ jobs:
           filter: blob:none
           persist-credentials: false
       - uses: ./.github/actions/setup
-        with:
-          mix-env: test
       - env:
           GH_TOKEN: ${{ github.token }}
         run: bin/ci_health

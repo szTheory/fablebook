@@ -16,20 +16,23 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
-## Current Milestone: v0.16 Canvas Containment
+## Current Milestone: v0.17 Canvas Browser Fidelity
 
-**Goal:** Make the Canvas a contained, macro-owned route that a fresh Phoenix host serves, so one failing Scenario cannot take down the workbench, without a browser lane.
+**Goal:** Prove in a real browser, on `hosts/vanilla`, the Canvas claims v0.16 could only test server-side, with one gated e2e job and no gate lowered.
 
 **Target features:**
-- `fablebook/2` owns the canvas route; `hosts/vanilla` serves a Scenario through its own pipeline
-- Contained error panel for raise, throw, exit, timeout, heap and LiveComponent crashes
-- Signed topic, string-only truncated event log, "Event recorded" and "Would navigate to /x"
-- Placement and the `render: :static` controller if they fit in five plans
-- `sandbox` dropped as a security claim; ADR 0003 records the per-tile default (Q8, Q23, INT-20261209-04)
+- `ci.yml` headroom recovered by a separate refactor PR (ADR 0017, ADR 0021), then one `e2e` job in `ci-gate`'s `needs`
+- Browser runner decision recorded (Q1, Q9, ADR 0011), assertions kept runner-agnostic
+- Rendered iframe with the host's real CSS, fonts and hooks under the nonce CSP; DOM-level isolation; navigation and `href` interception; the `FablebookCanvas` hook on `hosts/vanilla`
+- Honest evidence: each of v0.16's eight `not-run` rows ends as `pass`, `fail` or an explicit `not-run`
 
-Scope, evidence and non-goals: [recommendation](research/2026-12-09-canvas-containment-recommendation.md). Product maturity stays at Runnable demo; browser-level isolation is `not-run`.
+Selected in INT-20261210-01. Scope, evidence and non-goals: [recommendation](research/2026-12-10-canvas-browser-fidelity-recommendation.md). Non-goals: media emulation, visual baselines, Firefox/WebKit, Placement and static render (CTAIN-05, next), the grid, release, tag or deployment. Product maturity stays at Runnable demo plus a fidelity receipt; it is not dogfood.
 
-## Last Completed Milestone: v0.15 Test-Suite Efficiency
+## Last Completed Milestone: v0.16 Canvas Containment
+
+Phase 22 made the Canvas a macro-owned route served by `hosts/vanilla`, with typed error panels for Scenario failures, a `Phoenix.Token`-signed topic, a string-only truncated event log and catch-alls (PRs #159 to #163, green exact-head CI). The audit is `tech_debt` without blockers: CTAIN-05 deferred, the CTAIN-06 security-guide clause not met (INT-20261209-06), Q47 residual accepted (INT-20261209-07), Q46 pending, and eight browser-level rows `not-run`. [Audit](milestones/v0.16-MILESTONE-AUDIT.md) · [roadmap](milestones/v0.16-ROADMAP.md) · [requirements](milestones/v0.16-REQUIREMENTS.md)
+
+## Previous Milestone: v0.15 Test-Suite Efficiency
 
 Phases 18 to 21 made the suite cheaper to trust and gave PRs an early lint signal without lowering a gate. Phase 18 replaced four hosted wall-clock assertions (`RedactTest`, `CatalogPerformanceTest`, `MarkupTest`, `EntitiesTest`) with deterministic reductions budgets, each with a failing control, and recorded a disposition for every tight deadline; Phase 19 memoized `verify_receipt_lines!` (warm `assert_receipt!` 6.60 s to 1.19 s on core) and ranked the suite's cost and blind spots; Phase 20 made `ci_shape_test` accept a `lint` job and trimmed on evidence with a parity record; Phase 21 added the `lint` job (`ci.yml` at 247 lines, Credo error fails in a median 40 s). The critical path did not shrink: median 319 s against 273 s, inside the 293 to 321 s range of same-era runs without lint, stated plainly. The audit is `tech_debt` without blockers ([v0.15 audit](milestones/v0.15-MILESTONE-AUDIT.md)); the debt is the ADR 0015 amendment (Q44), the contract-test deadline at `tier_sweep_test.exs:851` (Q43), no durable pin that keeps `lint`, and lint duplicated on each `mix ci --partitions 4` leg. No release, tag push, Hex publish or version bump occurred. [v0.15 closeout](milestones/v0.15-CLOSEOUT.md)
 
@@ -648,4 +651,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-09 after v0.16 milestone start*
+*Last updated: 2026-12-10 after v0.17 milestone start*

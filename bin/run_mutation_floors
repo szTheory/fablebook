@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd -- "$(dirname -- "$0")/.."
+export MIX_ENV=test
+
+mix deps.get --check-locked
+mix deps.compile muex
+elixir test/mutation_floor.exs

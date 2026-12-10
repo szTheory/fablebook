@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd -- "$(dirname -- "$0")/.."
+
+mix local.hex 2.6.0 --force
+hex="$(mix hex.info | sed -n 's/^Hex: *//p')"
+test "$(printf '%s\n' 2.5.1 "$hex" | sort -V | head -n 1)" = 2.5.1
+mix hex.audit

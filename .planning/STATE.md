@@ -1,21 +1,21 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.16
-milestone_name: Canvas Containment
-status: Awaiting next milestone
-stopped_at: Completed 22-05-PLAN.md
-last_updated: "2026-12-10T04:24:20.757Z"
-last_activity: 2026-12-09
-last_activity_desc: Milestone v0.16 completed and archived
-state_head: 07eb992440faa20cdd6ee0c78e2a0e4e87c1e88a
+milestone: v0.17
+milestone_name: Canvas Browser Fidelity
+current_phase: 23
+current_phase_name: 1 of 2 in v0.17
+status: planning
+stopped_at: Completed 23-01-PLAN.md
+last_updated: "2026-12-10T16:22:25.293Z"
+last_activity: 2026-12-10
+last_activity_desc: v0.17 roadmap created (Phases 23 and 24, 8/8 requirements mapped)
+state_head: 8a973110daa10044e28ca355c9a24c50bad91b17
 progress:
-  total_phases: 1
+  total_phases: 2
   completed_phases: 0
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 4
+  completed_plans: 1
   percent: 0
-current_phase: 22
-current_phase_name: Canvas containment core
 ---
 
 # Project State
@@ -51,16 +51,20 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** No milestone active; awaiting the next milestone selection
+**Current focus:** v0.17 Canvas Browser Fidelity, Phase 23 CI headroom and browser runner
 
 ## Current Position
 
-Phase: Milestone v0.16 complete
+Phase: 23 (1 of 2 in v0.17): CI headroom and browser runner, not started
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-09 — Milestone v0.16 completed and archived
+Status: Ready to discuss Phase 23
+Last activity: 2026-12-10 — v0.17 roadmap created (Phases 23 and 24, 8/8 requirements mapped)
+Progress: [░░░░░░░░░░] 0%
+
 
 ## Active Handoff
+
+- **v0.17 started 2026-12-10** on branch `gsd/v0.17-canvas-browser-fidelity` from `main` at `07e8b77`, after v0.16 closed. The Owner selected Canvas Browser Fidelity in [INT-20261210-01](intent/sources/2026-12-10-01-select-v017-canvas-browser-fidelity.md) after the [milestone-start recommendation](research/2026-12-10-canvas-browser-fidelity-recommendation.md). Next: requirements, roadmap, then `/gsd-discuss-phase 23`. Unchanged stops: release PR #21, issue #89 (re-measure before acting), Q2/Q17/Q22, the guard aggregate, Walking Skeleton, R9, the local `act` no-retry stop; no tag push, release or deployment is authorized.
 
 - **22-05 executed 2026-12-09** on `gsd/22-05-event-log`: `Fablebook.CanvasLog`, canvas catch-alls with hidden logs, canvas-scoped broadcast, and `phase 22` [verification ledger](phases/22-canvas-containment-core/22-VERIFICATION.md). CTAIN-03, CTAIN-04 and CTAIN-07 are `local-pass` until the PR's hosted exact-head run; CTAIN-02 residual (LiveComponent callbacks, Q47) is not-met, CTAIN-05 deferred, CTAIN-06 partial. Next: `/gsd-verify-work 22`.
 
@@ -129,6 +133,7 @@ Last activity: 2026-12-09 — Milestone v0.16 completed and archived
 | Phase 19 P03 | about 2h | 3 tasks | 9 files |
 | Phase 22 P01 | 20min | 3 tasks | 9 files |
 | Phase 22 P03 | approx 1h | 3 tasks | 9 files |
+| Phase 23 P01 | 40min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -229,8 +234,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-10T02:53:26.567Z
-**Stopped at:** Completed 22-04-PLAN.md
+**Last session:** 2026-12-10T16:22:25.272Z
+**Stopped at:** Completed 23-01-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -289,6 +294,7 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 19]: Receipt cost compared by reductions; wall seconds are observations (core suite run was load-inflated at 668 s)
 - [Phase 19]: Receipt memo key is tag, content digest of lines and lock digests; failures never stored
 - [Phase 19]: 19-03: per-call receipt cost win recorded; no suite wall win claimed because the focused memo test file costs about what it saves
+- [Phase 23]: Host checks dispatch in bin/verify_ci_hosts on MIX_TEST_PARTITION, failing on unset or unknown input
 
 ### Blockers
 
@@ -303,6 +309,4 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-
-
-- Start the next milestone with /gsd-new-milestone
+- `/gsd-discuss-phase 23` to settle how Phase 23 recovers `ci.yml` headroom and records the browser runner decision.

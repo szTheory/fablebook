@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  printf 'usage: MIX_TEST_PARTITION=<n> %s core|floor\n' "$0" >&2
+  exit 2
+}
+
+[[ $# -eq 1 ]] || usage
+lane="$1"
+partition="${MIX_TEST_PARTITION:?MIX_TEST_PARTITION must name the matrix partition}"
+
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+cd -- "$script_dir/.."
+
+run() {
+  printf '+ %s\n' "$*"
+  [[ -n "${FABLEBOOK_CI_HOSTS_DRY_RUN:-}" ]] || "$@"
+}
+
+in_operator() {
+  printf '+ cd hosts/operator && %s\n' "$*"
+  [[ -n "${FABLEBOOK_CI_HOSTS_DRY_RUN:-}" ]] || (cd hosts/operator && "$@")
+}
+
+case "$lane:$partition" in
+  core:2)
+    run bin/verify_vanilla_host
+    ;;
+  core:3)
+    run bin/fetch_brand_sources --self-test
+    run bin/verify_logistify_source --self-test
+    run bin/fetch_brand_sources
+    run bin/verify_logistify_source --check-pinned
+    in_operator env MIX_ENV=dev mix deps.get --check-locked
+    in_operator env MIX_ENV=dev mix hex.audit
+    run bin/verify_operator_host
+    ;;
+  floor:3)
+    run bin/fetch_brand_sources
+    run bin/verify_logistify_source --check-pinned
+    in_operator env -u FABLEBOOK_FLOOR MIX_ENV=dev mix deps.get --check-locked
+    in_operator env MIX_ENV=test mix deps.get --check-locked
+    run bin/verify_operator_host
+    ;;
+  core:* | floor:*)
+    printf 'no host checks for %s partition %s\n' "$lane" "$partition"
+    ;;
+  *)
+    usage
+    ;;
+esac
