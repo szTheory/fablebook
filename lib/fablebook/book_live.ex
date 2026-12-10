@@ -4,7 +4,7 @@ defmodule Fablebook.BookLive do
 
   @unavailable "This screen is unavailable in this Book. Choose an available Scenario from the sidebar."
 
-  alias Fablebook.{Canvas, CanvasToken, CatalogComponents, Error, Render, URLState}
+  alias Fablebook.{Canvas, CanvasLog, CanvasToken, CatalogComponents, Error, Render, URLState}
   alias Fablebook.Controls.{Cast, DraftScenario}
 
   @impl Phoenix.LiveView
@@ -31,12 +31,17 @@ defmodule Fablebook.BookLive do
   def handle_params(params, uri, %{assigns: %{live_action: :canvas}} = socket) do
     {token, uri} = CanvasToken.strip(uri)
 
-    case canvas_topic(socket, token) do
-      {:ok, topic} ->
-        socket |> subscribe_canvas(topic) |> resolve_params(params, uri)
+    if navigated_away?(socket, uri) do
+      {:noreply,
+       record(socket, CanvasLog.navigation(URI.parse(uri).path, canvas_scenario(socket)))}
+    else
+      case canvas_topic(socket, token) do
+        {:ok, topic} ->
+          socket |> subscribe_canvas(topic) |> resolve_params(params, uri)
 
-      {:error, %Error{} = error} ->
-        {:noreply, reject_canvas_token(socket, error)}
+        {:error, %Error{} = error} ->
+          {:noreply, reject_canvas_token(socket, error)}
+      end
     end
   end
 
@@ -49,7 +54,42 @@ defmodule Fablebook.BookLive do
     socket = assign(socket, current_params: params, current_uri: uri)
 
     socket = assign_current_route(socket, params, uri)
-    {:noreply, socket |> assign_scenario_url_state(pending_edit) |> assign_canvas_render()}
+
+    {:noreply,
+     socket
+     |> assign_scenario_url_state(pending_edit)
+     |> assign_canvas_render()
+     |> assign_canvas_home(uri)}
+  end
+
+  defp assign_canvas_home(%{assigns: %{live_action: :canvas, unavailable: false}} = socket, uri) do
+    if Map.get(socket.assigns, :canvas_home),
+      do: socket,
+      else: assign(socket, :canvas_home, URI.parse(uri).path)
+  end
+
+  defp assign_canvas_home(socket, _uri), do: socket
+
+  defp navigated_away?(%{assigns: %{canvas_home: home}}, uri) when is_binary(home),
+    do: URI.parse(uri).path != home
+
+  defp navigated_away?(_socket, _uri), do: false
+
+  defp canvas_scenario(socket), do: socket.assigns.scenario_id
+
+  defp record(socket, entry) do
+    socket =
+      assign(socket, :canvas_event_log, CanvasLog.push(socket.assigns.canvas_event_log, entry))
+
+    case socket.assigns do
+      %{canvas_topic: topic} when is_binary(topic) ->
+        CanvasLog.broadcast_from(socket.endpoint, topic, entry)
+
+      _ ->
+        :ok
+    end
+
+    socket
   end
 
   defp canvas_topic(_socket, nil), do: {:ok, nil}
@@ -147,9 +187,30 @@ defmodule Fablebook.BookLive do
     end
   end
 
+  def handle_info(
+        {:fablebook_canvas_event, _entry},
+        %{assigns: %{live_action: :canvas}} = socket
+      ),
+      do: {:noreply, socket}
+
+  def handle_info({:fablebook_canvas_event, entry}, socket) do
+    if CanvasLog.valid_entry?(entry) do
+      log = CanvasLog.push(Map.get(socket.assigns, :canvas_event_log, []), entry)
+      {:noreply, assign(socket, :canvas_event_log, log)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_info(message, %{assigns: %{live_action: :canvas}} = socket),
+    do: {:noreply, record(socket, CanvasLog.info(message, canvas_scenario(socket)))}
+
   def handle_info(_message, socket), do: {:noreply, socket}
 
   @impl Phoenix.LiveView
+  def handle_event(event, params, %{assigns: %{live_action: :canvas}} = socket),
+    do: {:noreply, record(socket, CanvasLog.event(event, params, canvas_scenario(socket)))}
+
   def handle_event(
         "catalog_component_preview",
         %{"component" => id, "control" => control_name, "option" => option},
@@ -686,6 +747,15 @@ defmodule Fablebook.BookLive do
                 )
               }
             />
+            <ol
+              :if={Map.get(assigns, :canvas_event_log, []) != []}
+              id="workbench-event-log"
+              hidden
+              role="log"
+              data-workbench-event-log
+            >
+              <li :for={entry <- @canvas_event_log}>{CanvasLog.text(entry)}</li>
+            </ol>
           </section>
 
           <button
@@ -885,6 +955,14 @@ defmodule Fablebook.BookLive do
             <.unavailable_state book_info={@book_info} />
         <% end %>
       </div>
+      <div
+        :if={Map.get(assigns, :canvas_event_log, []) != []}
+        id="canvas-event-log"
+        hidden
+        data-canvas-event-log
+      >
+        <p :for={entry <- @canvas_event_log}>{CanvasLog.text(entry)}</p>
+      </div>
       <main :if={@unavailable} class="unavailable-page">
         <.unavailable_state book_info={@book_info} />
       </main>
@@ -978,6 +1056,8 @@ defmodule Fablebook.BookLive do
       canvas_topic: nil,
       canvas_topic_id: nil,
       canvas_signer: nil,
+      canvas_event_log: [],
+      canvas_home: nil,
       scenario_base_result: nil,
       scenario_controls: [],
       scenario_render_controls: [],

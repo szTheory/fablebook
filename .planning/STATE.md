@@ -2,9 +2,10 @@
 gsd_state_version: "1.0"
 milestone: v0.16
 milestone_name: Canvas Containment
-current_phase_name: defining requirements
+current_phase: "22"
+current_phase_name: Canvas containment core
 status: planning
-stopped_at: Completed 22-04-PLAN.md
+stopped_at: Completed 22-05-PLAN.md
 last_updated: "2026-12-10T02:53:26.586Z"
 last_activity: 2026-12-09
 last_activity_desc: Milestone v0.16 started
@@ -13,7 +14,7 @@ progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -54,13 +55,15 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-09 — Milestone v0.16 started
+Phase: 22 (Canvas containment core), all 5 plans executed; 22-05 PR awaiting hosted exact-head CI
+Plan: 22-05 complete locally
+Status: Phase 22 awaiting merge and `/gsd-verify-work 22`
+Last activity: 2026-12-09 — Plan 22-05 event log, catch-alls and verification ledger executed
 
 
 ## Active Handoff
+
+- **22-05 executed 2026-12-09** on `gsd/22-05-event-log`: `Fablebook.CanvasLog`, canvas catch-alls with hidden logs, canvas-scoped broadcast, and `phase 22` [verification ledger](phases/22-canvas-containment-core/22-VERIFICATION.md). CTAIN-03, CTAIN-04 and CTAIN-07 are `local-pass` until the PR's hosted exact-head run; CTAIN-02 residual (LiveComponent callbacks, Q47) is not-met, CTAIN-05 deferred, CTAIN-06 partial. Next: `/gsd-verify-work 22`.
 
 - **v0.16 started 2026-12-09** on branch `gsd/v0.16-canvas-containment` from `main` at `77e8e9c`, after v0.15 closed. The Owner selected Canvas Containment and adopted the recommended Q8 and Q23 answers in [INT-20261209-04](intent/sources/2026-12-09-04-select-v016-canvas-containment.md) after the [milestone-start recommendation](research/2026-12-09-canvas-containment-recommendation.md): Phase 22, no-browser core slice, CTAIN-01 to CTAIN-07. Next: `/gsd-discuss-phase 22`. Unchanged stops: release PR #21, issue #89, Q2/Q17/Q22, the guard aggregate, Walking Skeleton, R9, the local `act` no-retry stop; no tag push, release or deployment is authorized.
 

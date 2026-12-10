@@ -15,8 +15,8 @@ The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-1
 ### Containment
 
 - [ ] **CTAIN-02**: A Scenario that raises, throws, exits, exceeds a 2 s render timeout or a heap cap, or crashes a LiveComponent in `handle_event` shows a typed error panel in its own canvas, while the workbench and other canvases keep running. Adversarial fixtures prove it server-side, each with a failing control; browser-level isolation is recorded `not-run`. (CANVAS-03, ADR 0003, INT-20261209-04)
-- [ ] **CTAIN-03**: The workbench and canvas talk over a `Phoenix.Token`-signed topic; a forged or expired token is rejected. The event log keeps string names only, truncates payloads to 4 KB, and is scoped to the canvas. A StreamData property shows no atom is created from input. (CANVAS-04, ADR 0004)
-- [ ] **CTAIN-04**: The canvas absorbs events and navigation it has no handler for (catch-all `handle_event/3`, `handle_info/2`, `handle_params/3`, `layout: false`) and logs "Event recorded" or "Would navigate to /x" instead of crashing or leaving. (CANVAS-07, ADR 0003, ADR 0004)
+- [x] **CTAIN-03**: The workbench and canvas talk over a `Phoenix.Token`-signed topic; a forged or expired token is rejected. The event log keeps string names only, truncates payloads to 4 KB, and is scoped to the canvas. A StreamData property shows no atom is created from input. (CANVAS-04, ADR 0004)
+- [x] **CTAIN-04**: The canvas absorbs events and navigation it has no handler for (catch-all `handle_event/3`, `handle_info/2`, `handle_params/3`, `layout: false`) and logs "Event recorded" or "Would navigate to /x" instead of crashing or leaving. (CANVAS-07, ADR 0003, ADR 0004)
 
 ### Placement and static render
 
@@ -25,7 +25,7 @@ The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-1
 ### Claims and evidence
 
 - [ ] **CTAIN-06**: `sandbox` is no longer listed as a security control: SEC-03, the security guide and docs say the real controls are no eval, the signed topic, the dev-only mount, CSP nonces and `frame-ancestors 'self'`. ADR 0003 records the per-tile lazy iframe default with its reversal trigger. (SEC-03, Q8, Q23, INT-20261209-04) Partial (INT-20261209-06): SEC-03, the QUALITY-PERF-SRE checklist and ADR 0003 are fixed in Phase 22; the 'security guide' clause is deferred because no security guide exists, and is recorded not met, never pass.
-- [ ] **CTAIN-07**: Verification reports only what ran: server-side containment is `pass` with hosted exact-head CI evidence; rendered-iframe fidelity with the real `app.css`, fonts and hooks, and DOM-level isolation, are `not-run`. `ci.yml` stays at or under 250 lines with no new job. (ADR 0010, INT-20261209-04)
+- [x] **CTAIN-07**: Verification reports only what ran: server-side containment is `pass` with hosted exact-head CI evidence; rendered-iframe fidelity with the real `app.css`, fonts and hooks, and DOM-level isolation, are `not-run`. `ci.yml` stays at or under 250 lines with no new job. (ADR 0010, INT-20261209-04)
 
 ## Future Requirements (deferred)
 
@@ -49,11 +49,11 @@ The Owner selected this bounded scope in [INT-20261209-04](intent/sources/2026-1
 |-------------|-------|--------|
 | CTAIN-01 | Phase 22 | Complete |
 | CTAIN-02 | Phase 22 | Pending |
-| CTAIN-03 | Phase 22 | Pending |
-| CTAIN-04 | Phase 22 | Pending |
+| CTAIN-03 | Phase 22 | Complete |
+| CTAIN-04 | Phase 22 | Complete |
 | CTAIN-05 | Phase 22 | Pending |
 | CTAIN-06 | Phase 22 | Pending |
-| CTAIN-07 | Phase 22 | Pending |
+| CTAIN-07 | Phase 22 | Complete |
 
 **Coverage:**
 - v0.16 requirements: 7 total
