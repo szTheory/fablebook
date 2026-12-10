@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.16 — Canvas Containment",
+  "milestone": "v0.17",
   "phases": [
     {
       "number": "22",
@@ -10,9 +10,9 @@
     }
   ],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-10T04:24:41.453Z"
+  "updated_at": "2026-12-10T15:05:21.655Z"
 }
