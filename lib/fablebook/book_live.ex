@@ -779,7 +779,7 @@ defmodule Fablebook.BookLive do
         data-screen={@scenario_id}
         data-render-mode={Render.mode(@selected_entry)}
       >
-        <%= case @canvas_render do %>
+        <%= case Map.get(assigns, :canvas_render, :inline) do %>
           <% {:markup, html} -> %>
             {Phoenix.HTML.raw(html)}
 
