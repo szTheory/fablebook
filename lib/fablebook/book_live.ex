@@ -4,7 +4,7 @@ defmodule Fablebook.BookLive do
 
   @unavailable "This screen is unavailable in this Book. Choose an available Scenario from the sidebar."
 
-  alias Fablebook.{CatalogComponents, Error, Render, URLState}
+  alias Fablebook.{Canvas, CatalogComponents, Error, Render, URLState}
   alias Fablebook.Controls.{Cast, DraftScenario}
 
   @impl Phoenix.LiveView
@@ -33,7 +33,7 @@ defmodule Fablebook.BookLive do
     socket = assign(socket, current_params: params, current_uri: uri)
 
     socket = assign_current_route(socket, params, uri)
-    {:noreply, assign_scenario_url_state(socket, pending_edit)}
+    {:noreply, socket |> assign_scenario_url_state(pending_edit) |> assign_canvas_render()}
   end
 
   @impl Phoenix.LiveView
@@ -55,7 +55,9 @@ defmodule Fablebook.BookLive do
             )
 
           {:noreply,
-           assign_current_route(socket, socket.assigns.current_params, socket.assigns.current_uri)}
+           socket
+           |> assign_current_route(socket.assigns.current_params, socket.assigns.current_uri)
+           |> assign_canvas_render()}
 
         {:error, _reason} ->
           {:noreply, unavailable_socket(socket)}
@@ -777,11 +779,23 @@ defmodule Fablebook.BookLive do
         data-screen={@scenario_id}
         data-render-mode={Render.mode(@selected_entry)}
       >
-        <%= case render_canvas(@selected_entry, @scenario_result) do %>
-          <% {:ok, rendered} -> %>
-            {rendered}
+        <%= case @canvas_render do %>
+          <% {:markup, html} -> %>
+            {Phoenix.HTML.raw(html)}
 
-          <% {:error, _error} -> %>
+          <% :inline -> %>
+            <%= case render_canvas(@selected_entry, @scenario_result) do %>
+              <% {:ok, rendered} -> %>
+                {rendered}
+
+              <% {:error, _error} -> %>
+                <.unavailable_state book_info={@book_info} />
+            <% end %>
+
+          <% {:error, %Error{type: type} = error} when type in [:render_failed, :render_timeout, :render_memory_exceeded] -> %>
+            <.error_panel error={error} />
+
+          <% _other -> %>
             <.unavailable_state book_info={@book_info} />
         <% end %>
       </div>
@@ -866,6 +880,7 @@ defmodule Fablebook.BookLive do
       book_view: nil,
       journey_overview: false,
       scenario_result: nil,
+      canvas_render: nil,
       scenario_base_result: nil,
       scenario_controls: [],
       scenario_render_controls: [],
@@ -1478,11 +1493,62 @@ defmodule Fablebook.BookLive do
   end
 
   defp prepare_canvas(entry) do
-    case Render.prepare(entry, %{}) do
+    case Canvas.prepare(entry) do
       {:error, %Error{} = error} -> error
       prepared -> prepared
     end
   end
+
+  defp assign_canvas_render(%{assigns: %{live_action: :canvas}} = socket) do
+    assign(
+      socket,
+      :canvas_render,
+      canvas_render_for(socket.assigns.selected_entry, socket.assigns.scenario_result)
+    )
+  end
+
+  defp assign_canvas_render(socket), do: socket
+
+  defp canvas_render_for(_entry, nil), do: nil
+  defp canvas_render_for(nil, _scenario), do: :inline
+  defp canvas_render_for(_entry, %Error{} = error), do: {:error, error}
+  defp canvas_render_for(_entry, {:error, %Error{}} = error), do: error
+
+  defp canvas_render_for(_entry, {:ok, prepared}) do
+    case Canvas.render(prepared) do
+      {:ok, rendered} -> rendered
+      {:error, %Error{}} = error -> error
+    end
+  end
+
+  defp canvas_render_for(_entry, _result), do: invalid_scenario()
+
+  attr :error, Error, required: true
+
+  defp error_panel(assigns) do
+    ~H"""
+    <section
+      class="unavailable-state canvas-error"
+      role="alert"
+      data-canvas-error
+      data-error-type={@error.type}
+    >
+      <h1>Screen unavailable</h1>
+      <p>{canvas_error_copy(@error.type)}</p>
+      <p :if={@error.type == :render_failed}>
+        Check the Scenario function and its component for errors.
+      </p>
+    </section>
+    """
+  end
+
+  defp canvas_error_copy(:render_failed), do: "This Scenario could not be rendered."
+
+  defp canvas_error_copy(:render_timeout),
+    do: "This Scenario took longer than 2 seconds to render."
+
+  defp canvas_error_copy(:render_memory_exceeded),
+    do: "This Scenario used more memory than the render limit allows."
 
   defp render_canvas(nil, scenario) do
     case Render.render(scenario, %{}, :canvas) do
