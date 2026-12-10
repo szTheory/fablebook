@@ -49,9 +49,9 @@ Delivery order follows ADR 0021: any change to `test/contract/ci_shape_test.exs`
   2. The refactor-only PR changes no `test/contract/**` file; any shape-pin change needed for the moved steps (or to admit the later `e2e` job) merged earlier in its own test-only PR with a failing control.
   3. A recorded decision (an ADR 0011 amendment or a new ADR) answers Q1 and Q9: it names the browser runner and its exact pin, a guard that fails when a baseline is missing, and the generated `@playwright/test` fallback, and lists media emulation, viewport sweeps and visual baselines as out of scope.
   4. The decision cites a local run of the chosen runner opening a `hosts/vanilla` canvas URL, with each spike criterion reported as `pass`, `fail` or `not-run` with a reason; nothing that did not run is reported as `pass`.
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 - [x] 23-01-PLAN.md
-- [ ] 23-02-PLAN.md
+- [x] 23-02-PLAN.md
 - [ ] 23-03-PLAN.md
 - [ ] 23-04-PLAN.md
 
@@ -72,7 +72,7 @@ Delivery order follows ADR 0021: any change to `test/contract/ci_shape_test.exs`
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 23. CI headroom and browser runner | 1/4 | In Progress | - |
+| 23. CI headroom and browser runner | 2/4 | In Progress | - |
 | 24. Canvas browser proofs and e2e lane | 0/TBD | Not started | - |
 
 <details>
