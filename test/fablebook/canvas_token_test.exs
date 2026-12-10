@@ -1,5 +1,5 @@
 defmodule Fablebook.CanvasTokenTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias Fablebook.CanvasToken
@@ -119,5 +119,191 @@ defmodule Fablebook.CanvasTokenTest do
   defp flip(token) do
     <<head::binary-size(10), char, rest::binary>> = token
     <<head::binary, if(char == ?A, do: ?B, else: ?A), rest::binary>>
+  end
+end
+
+defmodule Fablebook.CanvasTokenTest.Subject do
+  use Phoenix.Component
+
+  def render(assigns), do: ~H"<p>probe</p>"
+end
+
+defmodule Fablebook.CanvasTokenTest.Book.Stories.Probe do
+  alias Fablebook.CanvasTokenTest.Subject
+
+  use Fablebook.Story, subject: &Subject.render/1, tier: :screen
+
+  @scenario title: "Probe", desc: "Reports when its Scenario function runs."
+  def primary do
+    if pid = Process.whereis(:canvas_token_probe), do: send(pid, :scenario_ran)
+    %{attrs: %{}}
+  end
+end
+
+defmodule Fablebook.CanvasTokenTest.Book do
+  def __fablebook_book__ do
+    %{
+      id: "canvas_token",
+      title: "Canvas token",
+      description: "A compiled Book for canvas token tests.",
+      path: "/admin/dev/fablebook",
+      story_modules: [Fablebook.CanvasTokenTest.Book.Stories.Probe]
+    }
+  end
+end
+
+defmodule Fablebook.CanvasTokenTest.MacroRouter do
+  use Phoenix.Router
+  import Fablebook.Router
+
+  pipeline :browser do
+    plug :accepts, ["html"]
+  end
+
+  scope "/" do
+    pipe_through :browser
+    fablebook "/admin/dev/fablebook", Fablebook.CanvasTokenTest.Book
+  end
+end
+
+defmodule Fablebook.CanvasTokenTest.HandWrittenRouter do
+  use Phoenix.Router
+  import Phoenix.LiveView.Router
+
+  live_session :operator_book do
+    live "/admin/dev/fablebook/canvas/:book_id/:story_id/:scenario_id",
+         Fablebook.BookLive,
+         :canvas
+  end
+end
+
+defmodule Fablebook.CanvasTokenTest.BoundaryTest do
+  use ExUnit.Case, async: false
+  use ExUnitProperties
+
+  import Phoenix.Component, only: [assign: 3]
+  import StreamData
+
+  alias Fablebook.BookLive
+  alias Fablebook.CanvasToken
+  alias Fablebook.CanvasTokenTest.{Book, HandWrittenRouter, MacroRouter}
+  alias Fablebook.Error
+  alias Phoenix.HTML.Safe
+
+  @secret String.duplicate("k", 64)
+  @book_uri "http://localhost/admin/dev/fablebook"
+
+  setup_all do
+    {:ok, catalog} = Fablebook.Catalog.load(Book, "compile")
+    [story] = catalog.stories
+    [scenario] = story.scenarios
+
+    {:ok,
+     story_id: story.id,
+     scenario_id: scenario.id,
+     params: %{"book_id" => "canvas_token", "story_id" => story.id, "scenario_id" => scenario.id}}
+  end
+
+  setup %{story_id: story_id, scenario_id: scenario_id} do
+    Process.register(self(), :canvas_token_probe)
+    {:ok, path: "/admin/dev/fablebook/canvas/canvas_token/#{story_id}/#{scenario_id}"}
+  end
+
+  defp canvas_socket do
+    {:ok, socket} = BookLive.mount(%{}, %{"book" => Book}, %Phoenix.LiveView.Socket{})
+    assign(socket, :live_action, :canvas)
+  end
+
+  defp workbench_src(signer, %{story_id: story_id, scenario_id: scenario_id}) do
+    {:ok, socket} = BookLive.mount(%{}, %{"book" => Book}, %Phoenix.LiveView.Socket{})
+    params = %{"book_id" => "canvas_token", "story_id" => story_id, "scenario" => scenario_id}
+    uri = "#{@book_uri}/book/canvas_token/journey/#{story_id}?scenario=#{scenario_id}"
+
+    {:noreply, socket} =
+      BookLive.handle_params(params, uri, assign(socket, :live_action, :journey))
+
+    html =
+      socket.assigns
+      |> Map.put(:canvas_signer, signer)
+      |> BookLive.render()
+      |> Safe.to_iodata()
+      |> IO.iodata_to_binary()
+
+    html
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query("iframe#book-canvas")
+    |> LazyHTML.attribute("src")
+    |> List.first()
+  end
+
+  test "an invalid token on a socket with no endpoint fails closed without running the Scenario",
+       %{params: params, path: path} do
+    {:noreply, socket} =
+      BookLive.handle_params(params, "http://localhost#{path}?fbt=anything", canvas_socket())
+
+    assert {:error, %Error{type: :invalid_canvas_token}} = socket.assigns.canvas_render
+    assert socket.assigns.scenario_result == nil
+    assert socket.assigns.canvas_topic == nil
+    refute_received :scenario_ran
+  end
+
+  test "no token proceeds and has no topic", %{params: params, path: path} do
+    {:noreply, socket} =
+      BookLive.handle_params(params, "http://localhost#{path}", canvas_socket())
+
+    assert socket.assigns.canvas_topic == nil
+    assert socket.assigns.scenario_result != nil
+    assert_receive :scenario_ran, 500
+  end
+
+  describe "workbench iframe src" do
+    test "has no token on a socket with no router", ctx do
+      refute workbench_src(nil, ctx) =~ "fbt="
+    end
+
+    test "carries a verifiable token for the macro-owned canvas live_session", ctx do
+      id = CanvasToken.new_id()
+      src = workbench_src(%{endpoint: @secret, router: MacroRouter, id: id}, ctx)
+
+      assert [path, query] = String.split(src, "?")
+      assert path =~ "/admin/dev/fablebook/canvas/canvas_token/"
+      %{"fbt" => token} = URI.decode_query(query)
+      assert {:ok, "fablebook:canvas:" <> ^id} = CanvasToken.verify(@secret, token)
+    end
+
+    test "has no token when the route resolves to a hand-written live_session", ctx do
+      id = CanvasToken.new_id()
+      refute workbench_src(%{endpoint: @secret, router: HandWrittenRouter, id: id}, ctx) =~ "fbt="
+    end
+  end
+
+  property "arbitrary tokens, keys and extra pairs never raise or allocate atoms",
+           %{params: params, path: path} do
+    for token <- ["", "x", String.duplicate("z", 400)] do
+      {:noreply, _} =
+        BookLive.handle_params(
+          params,
+          "http://localhost#{path}?fbt=#{URI.encode_www_form(token)}",
+          canvas_socket()
+        )
+    end
+
+    check all(
+            token <- binary(max_length: 128),
+            key <- binary(max_length: 24),
+            extra <- binary(max_length: 48),
+            max_runs: 120
+          ) do
+      uri =
+        "http://localhost#{path}?fbt=#{URI.encode_www_form(token)}&#{URI.encode_www_form(key)}=#{URI.encode_www_form(extra)}"
+
+      socket = canvas_socket()
+      before = :erlang.system_info(:atom_count)
+
+      assert {:noreply, socket} = BookLive.handle_params(params, uri, socket)
+
+      assert :erlang.system_info(:atom_count) == before
+      assert {:error, %Error{type: :invalid_canvas_token}} = socket.assigns.canvas_render
+    end
   end
 end
