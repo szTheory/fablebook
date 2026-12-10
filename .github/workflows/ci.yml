@@ -144,11 +144,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           mix-env: dev
-      - run: mix local.hex 2.6.0 --force
-      - run: |
-          hex="$(mix hex.info | sed -n 's/^Hex: *//p')"
-          test "$(printf '%s\n' 2.5.1 "$hex" | sort -V | head -n 1)" = 2.5.1
-      - run: mix hex.audit
+      - run: bin/verify_hex_audit
       - if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
       - uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
