@@ -343,7 +343,7 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 - [ ] **SKILL-02** Rules live in checks with stable ids, and bundles carry a short, credited digest for each focus. Upstream skills (impeccable, ux-writing, review-animations, emil-design-eng) are named when installed and suggested as optional otherwise. They are never installed silently. (ADR 0010, INT-20261028-13)
 
 **SEC: security**
-- [ ] **SEC-03** CSP nonces everywhere (`csp_nonce_assign_key`). No `eval` or `new Function`. Iframe sandbox attributes and `frame-ancestors 'self'`. (ADR 0005)
+- [ ] **SEC-03** CSP nonces everywhere (`csp_nonce_assign_key`). No `eval` or `new Function`. The Canvas is a same-origin iframe: `frame-ancestors 'self'` is its framing control, and no iframe attribute is claimed as confinement because same-origin content can undo it. The real controls are no eval, the signed topic, the dev-only mount, CSP nonces and `frame-ancestors 'self'`. (ADR 0005, ADR 0003, INT-20261209-04)
 - [ ] **SEC-04** (delivered for the one-Scenario bundle in v0.12; reaffirm for wider selectors) Bundle redaction strips paths, env values, hosts, secret-shaped strings and session/CSRF tokens. A `redact:` hook is available. (ADR 0010)
 - [ ] **SEC-05** Size caps per control type (`:state_too_large`), path containment for `--out` and the editor (`:path_rejected`), and descriptions/Markdown escaped by default. (ADR 0004)
 

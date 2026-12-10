@@ -1,6 +1,6 @@
 # 0003. The canvas is always an iframe rendered through the host's pipeline and root layout
 
-**Status:** Accepted · **Cites:** INT-20261028-01, INT-20261028-04
+**Status:** Accepted · Amended 2026-12-09 (INT-20261209-04) · **Cites:** INT-20261028-01, INT-20261028-04, INT-20261209-04
 
 ## Context
 The biggest group of phoenix_storybook complaints comes from rendering inline in a shared DOM:
@@ -13,7 +13,7 @@ Colocated hooks and colocated CSS (LiveView 1.1/1.2) work only when the host's `
 ## Decision
 - The router macro defines a **canvas** `live_session` with no `root_layout` override, so it inherits the host pipeline's root layout. That brings the host's `app.css`, `app.js`, colocated hooks, LiveSocket, CSRF, CSP and fonts.
 - The workbench embeds the canvas in a same-origin iframe. Phoenix 1.8's default `frame-ancestors 'self'` already permits this.
-- The grid ("All scenarios") renders a story's scenarios stacked in a single iframe and lazy-renders tiles. "One scenario" uses its own iframe.
+- The grid ("All scenarios") renders one lazy iframe per Scenario tile; "One scenario" uses the same render path in its own iframe. See Amendments.
 - Fablebook injects no JS into the canvas except the opt-in probe.
 - Options: `canvas_pipeline` and `canvas_root_layout` overrides, for hosts whose root layout carries analytics or other side effects.
 
@@ -28,3 +28,11 @@ Colocated hooks and colocated CSS (LiveView 1.1/1.2) work only when the host's `
 
 ## Reversal trigger
 A grid of 40 scenarios exceeds the render budget in ADR 0015, even with stacked rendering and lazy loading.
+
+## Amendments (Canvas containment, 2026-12-09)
+- Per-tile `loading="lazy"` iframes are the default for Area, Screen and fullscreen Placement (Q8, INT-20261209-04). The grid tile and the single view share one render path.
+- One stacked document is allowed only for Primitive and Pattern, and only after a spike passes these cases: duplicate ids, a hook, a portal, a modal, `min-h-screen` and a LiveComponent crash in `handle_event`.
+- Past about 12 live tiles, the grid uses static-render tiles.
+- `canvas_pipeline` names an additional pipeline piped through the canvas routes only, because the canvas inherits the enclosing scope's pipeline and Phoenix rejects a repeated `pipe_through`. `canvas_root_layout` sets the canvas session root layout.
+- The iframe carries no attribute-based confinement claim, because same-origin content can undo it (Q23). The real controls are no eval, the signed topic, the dev-only mount, CSP nonces and `frame-ancestors 'self'`.
+- The reversal trigger above is unchanged and also covers this amendment.
