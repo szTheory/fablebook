@@ -496,6 +496,16 @@
       "depends_on": [
         "suite-efficiency:20"
       ]
+    },
+    {
+      "milestone_key": "canvas-containment",
+      "milestone_name": "Canvas Containment",
+      "phase": 22,
+      "name": "Canvas containment core",
+      "status": "active",
+      "depends_on": [
+        "suite-efficiency:21"
+      ]
     }
   ],
   "created_for_milestone": "v0.2",

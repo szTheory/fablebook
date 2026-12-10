@@ -21,6 +21,10 @@
 
 ## Current Direction
 
+## v0.16 — Canvas Containment
+
+**Milestone key:** canvas-containment
+
 v0.16 Canvas Containment is active (selected in INT-20261209-04): one phase, a no-browser core slice that makes the Canvas a macro-owned, contained route served by `hosts/vanilla`. Wider product work stays directional in the [rolling product roadmap](references/PRODUCT-ROADMAP.md).
 
 Inherited stops are unchanged: the guard aggregate stays open, Walking Skeleton stays blocked, R9 stays denied and unconsumed, SEC-04 stays limited to the one-Scenario bundle, and the local `act` no-retry stop stays in force. No release, tag push, Hex publish or deployment is authorized.
