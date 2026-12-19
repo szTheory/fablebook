@@ -33,7 +33,9 @@ defmodule VanillaWeb.CanvasBrowserFidelityTest do
     window.addEventListener("message", (event) => {
       const data = event.data
       if (data && data.type === "fablebook:canvas") {
-        window.__fablebookMessages.push({ type: data.type, state: data.state, screen: data.screen })
+        let search = ""
+        try { search = (event.source && event.source.location && event.source.location.search) || "" } catch (_error) {}
+        window.__fablebookMessages.push({ type: data.type, state: data.state, screen: data.screen, search })
       }
     })
   })()
@@ -98,6 +100,40 @@ defmodule VanillaWeb.CanvasBrowserFidelityTest do
     assert_positive_control(conn)
   end
 
+  test "the real hook ready message and an independent canvas event reach the signed-topic log", %{
+    conn: conn
+  } do
+    conn = install_init_scripts(conn)
+    conn = conn |> visit(@workbench) |> assert_has("iframe#book-canvas")
+
+    assert_canvas_ready_signed(conn)
+
+    ready =
+      js(conn, """
+      () => (window.__fablebookMessages || []).filter(
+        (message) => message.type === "fablebook:canvas" && message.state === "ready" &&
+          message.screen === "browser_proofs" && message.search.includes("fbt="))
+      """)
+
+    assert [_ | _] = ready
+
+    within(conn, @canvas_selector, fn canvas_conn ->
+      click(canvas_conn, "#canvas-probe", "Probe")
+    end)
+
+    wait_for_workbench_log(conn, "Event recorded: canvas_probe")
+
+    log =
+      js(conn, """
+      () => {
+        const region = document.querySelector("#workbench-event-log")
+        return region ? region.textContent : ""
+      }
+      """)
+
+    assert log =~ "Event recorded: canvas_probe"
+  end
+
   defp install_init_scripts(conn) do
     PhoenixTest.Playwright.unwrap(conn, fn %{context_id: context_id} ->
       {:ok, _} =
@@ -128,6 +164,53 @@ defmodule VanillaWeb.CanvasBrowserFidelityTest do
            ) do
         {:ok, _} -> :ok
         {:error, error} -> flunk("canvas never announced ready: #{inspect(error)}")
+      end
+    end)
+  end
+
+  # The workbench first renders the canvas without a token, then re-signs the
+  # src on connect, so the canvas reloads once. Wait for the signed document's
+  # own ready message (source URL carries `fbt=`) before any interaction.
+  defp assert_canvas_ready_signed(conn) do
+    PhoenixTest.Playwright.unwrap(conn, fn %{frame_id: frame_id} ->
+      expression = """
+      () => {
+        const frame = document.querySelector("#book-canvas")
+        const doc = frame && frame.contentDocument
+        if (!doc || !doc.location || !doc.location.search.includes("fbt=")) return false
+        return (window.__fablebookMessages || []).some(
+          (message) => message.type === "fablebook:canvas" && message.state === "ready" &&
+            message.search.includes("fbt="))
+      }
+      """
+
+      case PlaywrightEx.Frame.wait_for_function(frame_id,
+             expression: expression,
+             is_function: true,
+             timeout: 15_000
+           ) do
+        {:ok, _} -> :ok
+        {:error, error} -> flunk("canvas never announced ready: #{inspect(error)}")
+      end
+    end)
+  end
+
+  defp wait_for_workbench_log(conn, text) do
+    PhoenixTest.Playwright.unwrap(conn, fn %{frame_id: frame_id} ->
+      expression = """
+      () => {
+        const log = document.querySelector("#workbench-event-log")
+        return !!log && log.textContent.includes(#{inspect(text)})
+      }
+      """
+
+      case PlaywrightEx.Frame.wait_for_function(frame_id,
+             expression: expression,
+             is_function: true,
+             timeout: 10_000
+           ) do
+        {:ok, _} -> :ok
+        {:error, error} -> flunk("the event log never recorded #{inspect(text)}: #{inspect(error)}")
       end
     end)
   end
