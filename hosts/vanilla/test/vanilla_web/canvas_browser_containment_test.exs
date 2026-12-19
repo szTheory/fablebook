@@ -144,7 +144,9 @@ defmodule VanillaWeb.CanvasBrowserContainmentTest do
       )
 
       assert frame_eval(failing, "() => document.querySelectorAll('[data-counter]').length") == 0
-      assert frame_eval(sibling, "() => document.querySelectorAll('[data-canvas-error]').length") == 0
+
+      assert frame_eval(sibling, "() => document.querySelectorAll('[data-canvas-error]').length") ==
+               0
 
       assert js(conn, """
              () => {
