@@ -46,8 +46,8 @@ PR 166 delivered the 23-01 CI headroom refactor: the exact-head hosted run (http
 
 **1. [Rule 3 - Blocking] Planning state needed a registry fix, not only a refresh**
 - **Found during:** Task 1
-- **Issue:** `bin/refresh_planning_state` left errors: no Phase 22 delivery receipt, Phases 23 and 24 unregistered in `PHASE-MAP.json`, and the intent citation test rejected the not-yet-existing ADR 0031.
-- **Fix:** appended the observed Phase 22 receipt (PR 163), set Phase 22 delivered, registered Phases 23 and 24 (as the v0.16 start did for 22), reworded "ADR 0031" prose to "the new runner ADR" in 23-01-SUMMARY, 23-04-PLAN and the 23-01 evidence note. No gate lowered.
+- **Issue:** `bin/refresh_planning_state` left errors: no Phase 22 delivery receipt, Phases 23 and 24 unregistered in `PHASE-MAP.json`, and the intent citation test rejected a citation to the not-yet-written runner ADR.
+- **Fix:** appended the observed Phase 22 receipt (PR 163), set Phase 22 delivered, registered Phases 23 and 24 (as the v0.16 start did for 22), reworded the runner-ADR placeholder to "the new runner ADR" in 23-01-SUMMARY, 23-04-PLAN and the 23-01 evidence note. No gate lowered.
 - **Commit:** e4471d0
 
 **2. [Process] gh login vanished mid-run**; owner re-authenticated and execution resumed at task 2 step 4. Documented as an interruption, not a plan change.

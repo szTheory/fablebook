@@ -170,7 +170,7 @@ None - no external service configuration required.
 
 ## Self-Check: PASSED
 
-All five evidence files and this SUMMARY exist; commits `571d02f`, `090aaf8` and `877df16` are ancestors of HEAD; the ledger and revert gates printed `ledger-ok` and `reverted-ok`.
+All five evidence files and this SUMMARY exist; commits `571d02f`, `090aaf8` and `f2cb7a4` are ancestors of HEAD; the ledger and revert gates printed `ledger-ok` and `reverted-ok`.
 
 ---
 
