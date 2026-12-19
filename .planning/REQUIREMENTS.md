@@ -22,7 +22,7 @@ The Owner selected this bounded scope in [INT-20261210-01](intent/sources/2026-1
 
 ### CI lane and evidence
 
-- [ ] **FIDEL-07**: One `e2e` job runs FIDEL-03 to FIDEL-06 on hosted CI in a pinned container and is in `ci-gate`'s `needs`; `ci.yml` stays at or under 250 lines with exactly 3 workflows, SHA-pinned actions and a `timeout-minutes`; the exact-head run's critical path is measured and recorded. (ADR 0017, ADR 0021)
+- [x] **FIDEL-07**: One `e2e` job runs FIDEL-03 to FIDEL-06 on hosted CI in a pinned container and is in `ci-gate`'s `needs`; `ci.yml` stays at or under 250 lines with exactly 3 workflows, SHA-pinned actions and a `timeout-minutes`; the exact-head run's critical path is measured and recorded. (ADR 0017, ADR 0021)
 - [ ] **FIDEL-08**: A verification ledger lists each of v0.16's eight `not-run` rows as `pass` with a hosted CI run link, `fail`, or `not-run` with the reason; nothing is reported as `pass` that did not run. (ADR 0010)
 
 ## Future Requirements (deferred)
@@ -52,7 +52,7 @@ The Owner selected this bounded scope in [INT-20261210-01](intent/sources/2026-1
 | FIDEL-04 | Phase 24 | Pending |
 | FIDEL-05 | Phase 24 | Pending |
 | FIDEL-06 | Phase 24 | Pending |
-| FIDEL-07 | Phase 24 | Pending |
+| FIDEL-07 | Phase 24 | Complete |
 | FIDEL-08 | Phase 24 | Pending |
 
 **Coverage:**

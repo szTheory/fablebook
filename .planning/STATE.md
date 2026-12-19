@@ -4,18 +4,19 @@ milestone: v0.17
 milestone_name: Canvas Browser Fidelity
 current_phase: 24
 current_phase_name: Canvas browser proofs and e2e lane
+current_plan: 2 of 5
 status: executing
-stopped_at: Phase 23 complete, ready to plan Phase 24
-last_updated: "2026-12-19T21:50:47.606Z"
+stopped_at: Completed 24-01-PLAN.md
+last_updated: "2026-12-19T22:03:13.109Z"
 last_activity: 2026-12-19
 last_activity_desc: Phase 23 complete, transitioned to Phase 24
-state_head: 54c637377f54c40284b200b875f8e7e1c7785eba
+state_head: 47e0a859a3cc164679d72bdbd55aedb251d412d9
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 9
-  completed_plans: 4
-  percent: 44
+  completed_plans: 5
+  percent: 50
 ---
 
 # Project State
@@ -55,11 +56,12 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: 24 (Canvas browser proofs and e2e lane) — READY TO EXECUTE
-Plan: Not started
+Current Plan: 2 of 5
+Phase: 24 (Canvas browser proofs and e2e lane) — IN PROGRESS
+Plan: 24-01 complete
 Status: Ready to execute
-Last activity: 2026-12-19 — Phase 23 complete, transitioned to Phase 24
-Progress: [████░░░░░░] 44%
+Last activity: 2026-12-19 — Completed 24-01
+Progress: [█████░░░░░] 50%
 
 
 ## Active Handoff
@@ -135,6 +137,7 @@ Progress: [████░░░░░░] 44%
 | Phase 22 P03 | approx 1h | 3 tasks | 9 files |
 | Phase 23 P01 | 40min | 3 tasks | 6 files |
 | Phase 23 P02 | 75 min | 3 tasks | 4 files |
+| Phase 24 P01 | 9min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -235,8 +238,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-10T17:24:43.877Z
-**Stopped at:** Phase 23 complete, ready to plan Phase 24
+**Last session:** 2026-12-19T22:03:12.969Z
+**Stopped at:** Completed 24-01-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -297,6 +300,7 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 19]: 19-03: per-call receipt cost win recorded; no suite wall win claimed because the focused memo test file costs about what it saves
 - [Phase 23]: Host checks dispatch in bin/verify_ci_hosts on MIX_TEST_PARTITION, failing on unset or unknown input
 - [Phase 23]: Receipt and SUMMARY for 23-02 stay off the PR branch so the exact-head run is not made stale
+- [Phase 24]: Browser tests tag with browser: :chromium because the pinned runner validates the :browser tag as its engine option; click inside the frame uses the text-scoped click/3 because click/2 ignores within.
 
 ### Blockers
 
