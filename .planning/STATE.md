@@ -5,17 +5,17 @@ milestone_name: Canvas Browser Fidelity
 current_phase: 24
 current_phase_name: Canvas browser proofs and e2e lane
 current_plan: 5 of 5
-status: executing
-stopped_at: Completed 24-04-PLAN.md
-last_updated: "2026-12-19T22:59:38.988Z"
+status: verifying
+stopped_at: Completed 24-05-PLAN.md
+last_updated: "2026-12-19T23:28:05.233Z"
 last_activity: 2026-12-19
 last_activity_desc: Phase 23 complete, transitioned to Phase 24
-state_head: 9c00cf78725fe6c011378ac303c1483a16ce35f8
+state_head: 2ff3d552be7c2f9212554a75a886e9dbc2fc069d
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 9
-  completed_plans: 8
+  completed_plans: 9
   percent: 50
 ---
 
@@ -59,7 +59,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 Current Plan: 5 of 5
 Phase: 24 (Canvas browser proofs and e2e lane) — IN PROGRESS
 Plan: 24-01 complete
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-19 — Completed 24-01
 Progress: [█████░░░░░] 50%
 
@@ -141,6 +141,7 @@ Progress: [█████░░░░░] 50%
 | Phase 24 P02 | 10min | 2 tasks | 9 files |
 | Phase 24 P03 | 30min | 2 tasks | 4 files |
 | Phase 24 P04 | 4min | 2 tasks | 2 files |
+| Phase 24 P05 | 9min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -241,8 +242,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-19T22:59:38.792Z
-**Stopped at:** Completed 24-04-PLAN.md
+**Last session:** 2026-12-19T23:27:58.237Z
+**Stopped at:** Completed 24-05-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -309,6 +310,10 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 24]: Browser tests wait for the signed canvas document's ready (source URL carries fbt), because the iframe loads once unsigned and again token-signed on connect
 - [Phase 24]: Navigation interception logs only url.pathname and never navigates the server, so the canvas keeps its URL
 - [Phase 24]: 24-04: browser containment opens sibling and failing canvases as real second pages in one browser context, and the reload observation records distinct iframe src values via a context-level MutationObserver
+- [Phase 24]: 24-05: the ledger and receipt cite code-head run 50552380412 (head 77521a4); the final-head link belongs in the PR description
+- [Phase 24]: 24-05: rows 5 and 6 stay not-run as out of scope per roadmap criterion 5; row 7 is pass annotated hosted core partition 3
+- [Phase 24]: 24-05: the vanilla font proof is the host's configured sans stack; a font-file proof is not-run because vanilla ships no @font-face
+- [Phase 24]: 24-05: the e2e lane is 133 s and parallel under floor (1) at 363 s, so it adds no wall time and no safe CI change is identified
 
 ### Blockers
 
