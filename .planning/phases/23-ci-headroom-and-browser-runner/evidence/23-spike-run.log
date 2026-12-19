@@ -1,0 +1,30 @@
+# Phase 23 browser runner spike - full run log
+tested_commit: 571d02f8465350b6960edf47064073328cd222f8
+date: 2026-12-19T15:42:03Z
+machine: Darwin arm64
+node: v26.10.0
+playwright_driver: 1.64.1 (npm playwright@1.64.1)
+chromium_revision: 1248 (Chrome for Testing 156.0.8078.4, cached)
+resolved: phoenix_test_playwright 0.19.0, playwright_ex 0.16.0, phoenix_test 0.14.0
+command: PORT=4017 MIX_ENV=test mix test test/spike_runner_test.exs   (run in hosts/vanilla)
+per_probe: --only spike_navigation | --only spike_csp | --only spike_hook
+workaround_lines: 5 (against the 50-line reversal budget)
+stock_csp_header: base-uri 'self'; frame-ancestors 'self';
+
+Running ExUnit with seed: 691515, max_cases: 36
+
+SPIKE|C2|pass|the throwaway FablebookCanvas hook set data-spike-mounted=true on #canvas-screen
+.10:41:49.963 [error] unknown hook found for "FablebookCopyScenario" {el: button#scenario-copy-action.scenario-copy-action, hookName: FablebookCopyScenario} (http://localhost:4017/assets/js/app.js:2154)
+10:41:49.965 [error] unknown hook found for "FablebookCopyScenario" {el: button#scenario-copy-action.scenario-copy-action, hookName: FablebookCopyScenario} (http://localhost:4017/assets/js/app.js:2154)
+OBS|child_frame_canvas_screen|true
+CSP|"base-uri 'self'; frame-ancestors 'self';"
+SPIKE|C1|pass|iframe src /dev/fablebook/canvas/vanilla/adversarial/ok_control?fbt=SFMyNTY.g2gDbQAAABZjRHVFcllMV2VqYm9ZcGs3YTZBcUNnbgYA4Kr2jqIBYgABUYA.hJn65u2H0BoJvGlVeL8U4WTS73suAKgNwZ_Hl7EZlPU served #canvas-screen text "probe ok"; child_document_screen=true
+.10:41:50.126 [error] unknown hook found for "FablebookCopyScenario" {el: button#scenario-copy-action.scenario-copy-action, hookName: FablebookCopyScenario} (http://localhost:4017/assets/js/app.js:2154)
+10:41:50.126 [error] unknown hook found for "FablebookCopyScenario" {el: button#scenario-copy-action.scenario-copy-action, hookName: FablebookCopyScenario} (http://localhost:4017/assets/js/app.js:2154)
+CSP|"base-uri 'self'; frame-ancestors 'self';"
+10:41:50.184 [error] Setting the document's base URI to 'https://example.invalid/' violates the following Content Security Policy directive: "base-uri 'self'". The action has been blocked.
+SPIKE|3|pass|clean load recorded zero violations; a provoked base href recorded ["base-uri"]; header "base-uri 'self'; frame-ancestors 'self';"
+.
+Finished in 1.4 seconds (0.00s async, 1.4s sync)
+
+Result: 3 passed

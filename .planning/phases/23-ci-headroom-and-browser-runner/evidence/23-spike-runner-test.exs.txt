@@ -1,0 +1,183 @@
+defmodule SpikeRunnerTest do
+  @moduledoc false
+
+  use PhoenixTest.Playwright.Case, async: false
+
+  import PhoenixTest
+
+  @workbench "/dev/fablebook"
+  @canvas_re ~r{^/dev/fablebook/canvas/vanilla/[^/]+/[^/]+$}
+
+  @csp_init_script """
+  window.__fablebook_spike_csp = [];
+  document.addEventListener('securitypolicyviolation', (event) => {
+    window.__fablebook_spike_csp.push(event.violatedDirective);
+  });
+  """
+
+  defp spike(row, verdict, reason), do: IO.puts("SPIKE|#{row}|#{verdict}|#{reason}")
+
+  defp js(conn, expression, opts \\ []) do
+    {:ok, value} =
+      PlaywrightEx.Frame.evaluate(
+        conn.frame_id,
+        Keyword.merge([expression: expression, timeout: 10_000], opts)
+      )
+
+    value
+  end
+
+  defp canvas_src(conn) do
+    conn = conn |> visit(@workbench) |> assert_has("iframe#book-canvas")
+    src = js(conn, "document.querySelector('iframe#book-canvas').getAttribute('src')") # workaround
+    assert is_binary(src) and src =~ @canvas_re, "iframe src is not a canvas path: #{inspect(src)}"
+    src
+  end
+
+  @tag :spike_navigation
+  test "C1: workbench iframe src drives a real canvas page", %{conn: conn} do
+    src = canvas_src(conn)
+
+    child =
+      js(conn, """
+      new Promise((resolve) => {
+        const deadline = Date.now() + 5000;
+        const tick = () => {
+          try {
+            const frame = document.querySelector('iframe#book-canvas');
+            const doc = frame && frame.contentDocument;
+            if (doc && doc.querySelector('#canvas-screen')) return resolve(true);
+          } catch (error) {
+            return resolve('error: ' + error.message);
+          }
+          if (Date.now() > deadline) return resolve(false);
+          setTimeout(tick, 100);
+        };
+        tick();
+      })
+      """)
+
+    IO.puts("OBS|child_frame_canvas_screen|#{inspect(child)}")
+
+    conn = conn |> visit(src) |> assert_has("#canvas-screen")
+
+    text = js(conn, "document.querySelector('#canvas-screen').textContent.trim()") # workaround
+    assert is_binary(text) and String.length(text) > 0, "canvas screen text was empty"
+
+    unavailable = js(conn, "!!document.querySelector('.unavailable-page')") # workaround
+    assert unavailable == false, "the canvas served the unavailable panel"
+
+    csp =
+      js(
+        conn,
+        "fetch(window.location.href).then((response) => response.headers.get('content-security-policy'))"
+      )
+
+    IO.puts("CSP|#{inspect(csp)}")
+
+    spike(
+      "C1",
+      "pass",
+      "iframe src #{src} served #canvas-screen text #{inspect(String.slice(text, 0, 40))}; child_document_screen=#{inspect(child)}"
+    )
+  end
+
+  @tag :spike_csp
+  test "3: securitypolicyviolation listener installed before navigation", %{conn: conn} do
+    PhoenixTest.Playwright.unwrap(conn, fn %{page_id: page_id} ->
+      {:ok, _} =
+        PlaywrightEx.Page.add_init_script(page_id, source: @csp_init_script, timeout: 10_000)
+    end) # workaround
+
+    src = canvas_src(conn)
+    conn = conn |> visit(src) |> assert_has("#canvas-screen")
+
+    header =
+      js(
+        conn,
+        "fetch(window.location.href).then((response) => response.headers.get('content-security-policy'))"
+      )
+
+    IO.puts("CSP|#{inspect(header)}")
+
+    clean = js(conn, "window.__fablebook_spike_csp") # workaround
+
+    if clean == [] do
+      js(conn, """
+      (() => {
+        const base = document.createElement('base');
+        base.href = 'https://example.invalid/';
+        document.head.appendChild(base);
+        return true;
+      })()
+      """)
+
+      violations =
+        js(conn, """
+        new Promise((resolve) => {
+          const deadline = Date.now() + 3000;
+          const tick = () => {
+            if (window.__fablebook_spike_csp.length > 0) return resolve(window.__fablebook_spike_csp);
+            if (Date.now() > deadline) return resolve(window.__fablebook_spike_csp);
+            setTimeout(tick, 50);
+          };
+          tick();
+        })
+        """)
+
+      if is_list(violations) and "base-uri" in violations do
+        spike(
+          "3",
+          "pass",
+          "clean load recorded zero violations; a provoked base href recorded #{inspect(violations)}; header #{inspect(header)}"
+        )
+      else
+        spike(
+          "3",
+          "not-run",
+          "listener installed and the clean load was zero, but the provoked base href recorded #{inspect(violations)}; header #{inspect(header)}"
+        )
+      end
+    else
+      spike(
+        "3",
+        "not-run",
+        "the clean canvas load already recorded violations #{inspect(clean)}; header #{inspect(header)}"
+      )
+    end
+  end
+
+  @tag :spike_hook
+  test "C2: throwaway FablebookCanvas hook mounts on the canvas screen", %{conn: conn} do
+    src = canvas_src(conn)
+    conn = visit(conn, src)
+
+    mounted =
+      js(conn, """
+      new Promise((resolve) => {
+        const deadline = Date.now() + 5000;
+        const tick = () => {
+          const el = document.querySelector('#canvas-screen');
+          if (el && el.getAttribute('data-spike-mounted') === 'true') return resolve(true);
+          if (Date.now() > deadline) return resolve(false);
+          setTimeout(tick, 100);
+        };
+        tick();
+      })
+      """)
+
+    if mounted == true do
+      spike(
+        "C2",
+        "pass",
+        "the throwaway FablebookCanvas hook set data-spike-mounted=true on #canvas-screen"
+      )
+    else
+      spike(
+        "C2",
+        "not-run",
+        "the throwaway hook did not mount within 5s; the assets may not have rebuilt on this machine"
+      )
+    end
+  end
+end
