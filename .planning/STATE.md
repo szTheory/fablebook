@@ -4,18 +4,18 @@ milestone: v0.17
 milestone_name: Canvas Browser Fidelity
 current_phase: 24
 current_phase_name: Canvas browser proofs and e2e lane
-current_plan: 3 of 5
+current_plan: 4 of 5
 status: executing
-stopped_at: Completed 24-02-PLAN.md
-last_updated: "2026-12-19T22:17:46.456Z"
+stopped_at: Completed 24-03-PLAN.md
+last_updated: "2026-12-19T22:49:35.182Z"
 last_activity: 2026-12-19
 last_activity_desc: Phase 23 complete, transitioned to Phase 24
-state_head: 2382142ec302694afc385905607097f69da68c9f
+state_head: 3f31fa56952b8ee62ce690ae9328316d16665f63
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 9
-  completed_plans: 6
+  completed_plans: 7
   percent: 50
 ---
 
@@ -56,7 +56,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Current Plan: 3 of 5
+Current Plan: 4 of 5
 Phase: 24 (Canvas browser proofs and e2e lane) — IN PROGRESS
 Plan: 24-01 complete
 Status: Ready to execute
@@ -139,6 +139,7 @@ Progress: [█████░░░░░] 50%
 | Phase 23 P02 | 75 min | 3 tasks | 4 files |
 | Phase 24 P01 | 9min | 2 tasks | 8 files |
 | Phase 24 P02 | 10min | 2 tasks | 9 files |
+| Phase 24 P03 | 30min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -239,8 +240,8 @@ immutable-source acknowledgement exception are in [v0.2-CLOSEOUT.md](milestones/
 ## Session Continuity
 
 **Reached:** Phase 12 shipped through PR #120; archive PR #121 merged after exact-head CI [47466034011](https://github.com/szTheory/fablebook/actions/runs/47466034011), with main CI [47467439211](https://github.com/szTheory/fablebook/actions/runs/47467439211) green on the same tree. The scoped audit records 4/4 requirements, 1/1 phase, 6/6 wired paths, and 4/4 flows with no blockers. UAT has 12 automated passes and one Owner-accepted responsive/long-content check remains unobserved; no visual pass is claimed. Nine previously acknowledged artifacts remain carried forward and none were newly acknowledged. The release-please publish job was skipped, and the local annotated `v0.11` tag is unpushed. The generated state projection and between-milestone health check pass. The closeout receipt and CI performance review are recorded; no user action or next-milestone work is pending.
-**Last session:** 2026-12-19T22:17:46.316Z
-**Stopped at:** Completed 24-02-PLAN.md
+**Last session:** 2026-12-19T22:49:26.903Z
+**Stopped at:** Completed 24-03-PLAN.md
 **Resume file:** None
 
 Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash local planning history and do not resume the old dirty historical checkout.
@@ -304,6 +305,8 @@ Keep this closeout branch based on merged `origin/main`. Preserve the pre-squash
 - [Phase 24]: Browser tests tag with browser: :chromium because the pinned runner validates the :browser tag as its engine option; click inside the frame uses the text-scoped click/3 because click/2 ignores within.
 - [Phase 24]: 24-02: the canvas nonce CSP is a runtime no-op unless FABLEBOOK_E2E=1; the plug assigns :csp_nonce and replaces the stock header, and BookLive adopts it with assign_new(:csp_nonce, fn -> nil end).
 - [Phase 24]: 24-02: the browser fidelity proof reads styleSheets, computed styles and violations through iframe.contentDocument because PhoenixTest evaluate always targets the main frame.
+- [Phase 24]: Browser tests wait for the signed canvas document's ready (source URL carries fbt), because the iframe loads once unsigned and again token-signed on connect
+- [Phase 24]: Navigation interception logs only url.pathname and never navigates the server, so the canvas keeps its URL
 
 ### Blockers
 

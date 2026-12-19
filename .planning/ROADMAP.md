@@ -66,7 +66,7 @@ Delivery order follows ADR 0021: any change to `test/contract/ci_shape_test.exs`
   3. Clicking a link and submitting a form inside the canvas leaves the iframe on its own URL, and the event log records "Would navigate to /x".
   4. One `e2e` job runs these browser proofs on hosted CI in a pinned container and is in `ci-gate`'s `needs`; `ci.yml` stays at or under 250 lines with exactly 3 workflows, SHA-pinned actions and `timeout-minutes` on every job, and the exact-head run's critical path is measured and recorded.
   5. A verification ledger lists each of v0.16's eight `not-run` rows as `pass` with a hosted CI run link, `fail`, or `not-run` with its reason (panel styling and the visible event log stay `not-run` as out of scope); nothing is `pass` that did not run.
-**Plans**: 2/5 plans executed
+**Plans**: 3/5 plans executed
 **Wave 1**
 - [x] 24-01-PLAN.md — Browser harness, the Wave 0 smoke and the digest-pinned `e2e` job with `bin/verify_e2e`
 
@@ -74,7 +74,7 @@ Delivery order follows ADR 0021: any change to `test/contract/ci_shape_test.exs`
 - [x] 24-02-PLAN.md — Nonce CSP wiring, the library nonce adoption, the docs/ADR amendments and FIDEL-03 fidelity
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 24-03-PLAN.md — Navigation interception, the server clause and FIDEL-05/FIDEL-06
+- [x] 24-03-PLAN.md — Navigation interception, the server clause and FIDEL-05/FIDEL-06
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 24-04-PLAN.md — FIDEL-04 isolation, the sibling and failing canvases, and the one-reload observation
@@ -87,7 +87,7 @@ Delivery order follows ADR 0021: any change to `test/contract/ci_shape_test.exs`
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 23. CI headroom and browser runner | 4/4 | Complete    | 2026-12-19 |
-| 24. Canvas browser proofs and e2e lane | 2/5 | In Progress | - |
+| 24. Canvas browser proofs and e2e lane | 3/5 | In Progress | - |
 
 <details>
 <summary>✅ v0.16 Canvas Containment (Phase 22) — SHIPPED 2026-12-09</summary>
