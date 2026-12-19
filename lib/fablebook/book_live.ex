@@ -1038,7 +1038,8 @@ defmodule Fablebook.BookLive do
   end
 
   defp assign_defaults(socket, book_module) do
-    assign(socket,
+    socket
+    |> assign(
       book_module: book_module,
       book_info: nil,
       catalog: nil,
@@ -1080,6 +1081,7 @@ defmodule Fablebook.BookLive do
       current_uri: nil,
       page_title: "UI catalog"
     )
+    |> assign_new(:csp_nonce, fn -> nil end)
   end
 
   defp load_initial_catalog(%{assigns: %{book_module: book_module}} = socket)
