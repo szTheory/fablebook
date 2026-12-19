@@ -11,13 +11,13 @@
     {
       "number": "24",
       "name": "Canvas browser proofs and e2e lane",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step",
-    "reason": "Phase 2 of 2 · 44% · executing"
+    "reason": "Phase 2 of 2 · 50% · executing"
   },
-  "updated_at": "2026-12-19T21:50:47.742Z"
+  "updated_at": "2026-12-19T22:03:12.256Z"
 }
