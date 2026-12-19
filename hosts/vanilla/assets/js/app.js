@@ -25,11 +25,29 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/vanilla"
 import topbar from "../vendor/topbar"
 
+const announceCanvasState = (state, screen) => {
+  if (window.parent === window) return
+
+  try {
+    window.parent.postMessage({type: "fablebook:canvas", state, screen}, window.location.origin)
+  } catch (_error) {
+    // A parent that is no longer available keeps its own loading status.
+  }
+}
+
+const fablebookHooks = {
+  FablebookCanvas: {
+    mounted() {
+      announceCanvasState("ready", this.el.dataset.screen)
+    }
+  }
+}
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks},
+  hooks: {...colocatedHooks, ...fablebookHooks},
 })
 
 // Show progress bar on live navigation and form submits
