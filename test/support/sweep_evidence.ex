@@ -40,10 +40,10 @@ defmodule Fablebook.Test.SweepEvidence do
      "56c480c633ec2ce10140e236e15233bf576e1d323887d7c96711bd02ab5160db"},
     {"a52c27132d14e7cbbb0aeee2d038cdd74e204a8b3850ef2c16b2bb56369f01d2",
      "be266aee1b8536ef6409d58cf39a3121319f0ec47cfa1b24024485aa0e76ad76"},
-    {"1.2.16", "1.2.13"},
-    {"ca25a0e6fa2889aacf4fa562b046eff4b1a6962c1d0bc96eaaacde34c5b9030c",
+    {"1.2.18", "1.2.13"},
+    {"fbc7cbb8316701058a3a27690a610e4b5e4da9b0ac1817c009e057a722403e02",
      "850284c529f013e82d9596325bd92cb5859c0872176616b6e2ec4294e2ef616e"},
-    {"791e7a36c8c3288366362f515a2fe52e561a31fcb20ea6e1e8c12e108028ed5d",
+    {"c9f00643b82eb62ffb5c97f2c95ddfb79a1114aebc89d811e04672d2a78a1cbf",
      "a5cd2a3df10552bce6b7e68e5d376ff3b46cca3ca62d6c43bd4398d80c197fbe"},
     {"\"1.4.3\"", "\"1.4.2\""},
     {"d0333fa869361e6833d6ff8e806ff4d8553fe1332fcce0af86c7381951a1dc2f",
@@ -393,7 +393,7 @@ defmodule Fablebook.Test.SweepEvidence do
       {"core", @core_archive_lock_sha, false} ->
         verify_overlay!("core", bytes, expected_sha, runtime_sha, @core_lock_patch, %{
           overlay:
-            "phoenix-1.8.16-to-1.8.18+plug-1.20.3-to-1.20.5+phoenix_live_view-1.2.13-to-1.2.16+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
+            "phoenix-1.8.16-to-1.8.18+plug-1.20.3-to-1.20.5+phoenix_live_view-1.2.13-to-1.2.18+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
         })
 
       {"floor", @floor_archive_lock_sha, false} ->

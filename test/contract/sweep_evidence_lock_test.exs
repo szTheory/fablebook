@@ -12,9 +12,9 @@ defmodule Fablebook.Test.SweepEvidenceLockTest do
 
     assert identity == %{
              archive_sha256: @core_archive_lock_sha,
-             runtime_sha256: "b2b059564ecd64be8a1bcddd1c44c48317304cb18d8d4e70ff167968b801ef7a",
+             runtime_sha256: "ea070f26c73478131134ef0522fae8e89d32b69a92212f547b0dbc72aa6d1910",
              overlay:
-               "phoenix-1.8.16-to-1.8.18+plug-1.20.3-to-1.20.5+phoenix_live_view-1.2.13-to-1.2.16+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
+               "phoenix-1.8.16-to-1.8.18+plug-1.20.3-to-1.20.5+phoenix_live_view-1.2.13-to-1.2.18+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
            }
   end
 
@@ -40,7 +40,7 @@ defmodule Fablebook.Test.SweepEvidenceLockTest do
 
   test "rejects a different LiveView patch version" do
     bytes = File.read!("mix.lock")
-    changed = String.replace(bytes, "\"1.2.16\"", "\"1.2.17\"")
+    changed = String.replace(bytes, "\"1.2.18\"", "\"1.2.19\"")
     refute changed == bytes
 
     assert_raise SweepEvidence.Error, ~r/source evidence lock_(identity|patch_identity)/, fn ->
