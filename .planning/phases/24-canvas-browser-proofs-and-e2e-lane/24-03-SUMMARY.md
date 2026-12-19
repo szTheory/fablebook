@@ -22,9 +22,9 @@ affects: [24-04, 24-05]
 actuals:
   tokens: 3015
   tasks: 2
-  commits: 2
+  commits: 5
   plan_head_before: f4966312034007375683d1f1f4b934295fec316a
-  plan_head_after: 3f31fa56952b8ee62ce690ae9328316d16665f63
+  plan_head_after: caff71aeefb0fa3f365058d7610dadd9b91f074f
 
 tech-stack:
   added: []
@@ -108,6 +108,9 @@ Each task was committed atomically:
 
 1. **Task 1: End-to-end navigation interception - hook listener, server clause, signed-topic log** - `a5358b9` (feat)
 2. **Task 2: FIDEL-06 - real hook ready message and an independent canvas event on the signed topic** - `3f31fa5` (test)
+3. **Task 1 hardening: assert the canvas URL path across the token bucket** - `caff71a` (fix)
+
+The measured range `plan_head_before..plan_head_after` (5 commits) also contains two planning-metadata commits (`aad4d96` SUMMARY/state/roadmap/requirements, `ec3ba43` state projection).
 
 **Plan metadata:** committed with the planning update after this SUMMARY.
 
@@ -136,10 +139,18 @@ Each task was committed atomically:
 - **Verification:** navigation test passed 3 consecutive runs; fidelity tests passed 3 runs; full browser lane 4 passed.
 - **Committed in:** `a5358b9`, `3f31fa5`
 
+**2. [Rule 1 - Bug] Full-src comparison could flake across the token bucket**
+- **Found during:** Task 1 (navigation test)
+- **Issue:** The plan said to assert the iframe `src` is unchanged. The `fbt` token is signed with a 60-second bucket, and the workbench re-mints it on every event re-render, so comparing the full `src` across a minute boundary could fail even though the canvas never navigated.
+- **Fix:** compare the canvas document's URL pathname (the stable identity) before and after each click; this is the honest "keeps its URL" proof and is immune to the bucket boundary.
+- **Files modified:** `hosts/vanilla/test/vanilla_web/canvas_browser_navigation_test.exs`
+- **Verification:** navigation test passed 3 consecutive runs.
+- **Committed in:** `caff71a`
+
 ---
 
-**Total deviations:** 1 auto-fixed (1 test-correctness bug)
-**Impact on plan:** No scope change. The product behavior matches the plan; only the readiness wait in the browser tests is stronger than the plan's literal "wait for the ready message".
+**Total deviations:** 2 auto-fixed (2 test-correctness bugs)
+**Impact on plan:** No scope change. The product behavior matches the plan; both fixes harden the browser tests against the canvas token-reload timing.
 
 ## Issues Encountered
 
