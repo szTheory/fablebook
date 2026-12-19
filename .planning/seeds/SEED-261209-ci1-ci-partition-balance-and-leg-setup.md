@@ -28,6 +28,23 @@ v0.15 added a fast `lint` job but the critical path did not move (median 319 s),
 | core 3 | 148, 197, 146 (plus a 59 s host check) |
 | core 4 | 187, 201, 195 |
 
+**2026-12-19 re-measurement** (v0.17 Phase 24 PR run 50551138676, `main` baseline run 50532305222):
+
+| Leg | 2026-12-19 PR run (s) | 2026-12-19 main run (s) |
+|---|---|---|
+| floor 1 | 347 | 278 |
+| floor 2 | 151 | 136 |
+| floor 3 | 284 | 345 |
+| floor 4 | 178 | 328 |
+| core 1 | 299 | 180 |
+| core 2 | 163 | 158 |
+| core 3 | 265 | 314 |
+| core 4 | 195 | 196 |
+
+The spread is now roughly 136 to 347 s, and the slowest leg alternates between runs rather than staying fixed — consistent with a stable hash assignment plus per-run variance in the slowest modules. The critical path is still set by one partition leg, so candidates 1–3 remain the lever.
+
+Also measured on 2026-12-19: `lint` 39 s, `security` 26 s, `dialyzer` 26 s (warm cache). The heavy jobs carry no `needs: [lint]`, so a formatting-only failure still burns the full partition path (~347 s) before the run turns red. A `needs: [lint]` gate would cap that at ~39 s at the cost of ~39 s on every green run; a cheaper variant gates only `e2e` and `dialyzer`. Evaluate with a measured run before changing the shape.
+
 The skew is stable across runs, so it is a property of how ExUnit assigns modules (a hash of the module name), not noise. Total leg time is about 140 to 315 s, so two legs finish well before the slowest one.
 
 ## Candidates, ranked by expected value
@@ -43,6 +60,20 @@ The skew is stable across runs, so it is a property of how ExUnit assigns module
 - `paths:` filters or skipping lanes for `.planning`-only PRs (this closeout PR runs the full suite). Banned by ADR 0017.
 - `fail-fast: true` on the matrices: it saves runner minutes after a failure but hides which other legs fail, and it does not change time to first failure for the leg that fails.
 - More partitions without rebalancing: each extra leg repeats the 40 to 60 s setup, so the gain shrinks quickly.
+
+## Cross-project mechanisms evaluated (2026-12-19)
+
+Two read-only scans covered the owner's actively developed projects (Elixir: threadline, mailglass, scrypath, sigra, rendro, rindle, chimeway, crosswake; non-Elixir: gsd-core, gabbaboy, schway, cogmaster, muhtari, nesturbator, playstead, libfuturo). Ranked by expected value for Fablebook:
+
+1. **Docs/planning classification with step-level gating.** A fail-open `changes` job classifies the PR diff; heavy *steps* gate on `if:`, not whole jobs, because `ci-gate` requires `result == "success"` and a job-level skip would fail it. Planning-only PRs currently pay 9–11 minutes for both suites. `.planning/**` is not docs-only here (ExUnit validates planning prose), so classify it as code or run the planning contract subset as the cheap step. Needs an ADR 0017 amendment plus a `ci_shape_test` PR first (ADR 0021).
+2. **Stop re-running lint in every core shard.** `lint` runs format/credo/compile/xref, then each of the four `core` legs runs `mix ci`, which runs the same four again. Split the alias into `ci.lint` and `ci.test`; keep `mix ci` as the union for local parity. The `mix ci` invocation is pinned by `ci_shape_test`, so the pin PR ships first.
+3. **Gate `e2e` behind `lint`; `fail-fast` on PRs only.** A formatting red currently burns the full partition path (~347 s). Gating `e2e` (and optionally `dialyzer`) on `lint` caps that at ~39 s. Keep `fail-fast: false` on push so a merge still yields every leg.
+4. **Cost-balanced partitioning plus a completeness guard.** Matches candidates 1–2 above. The guard (schway's `shard-completeness` shape) fails the run unless every partition reported and no test was dropped or doubled; it is what makes a rebalance safe.
+5. **Per-run observability summary.** Append cache hit/miss, toolchain, scheduler count and `mix test --slowest 10` to `$GITHUB_STEP_SUMMARY`, and extend `bin/ci_health` to persist per-job wall clock against `timeout-minutes`. Turns the owner's standing review duty into a measured artifact.
+6. **Fail-open mergeability preflight.** A ~2-minute unconditional job that no-ops on non-PR events; a conflicted PR currently provisions the whole matrix. Needs `pull-requests: read`.
+7. **Duplicated per-leg work.** `bin/verify_root_dependency_boundary` runs on all four core legs; `bin/verify_ci_hosts` is already partition-dispatched. Gate the first to one partition.
+
+Anti-patterns confirmed across projects: workflow-level `paths:` on a required check (PR hangs "Expected — Waiting"); splitting the deps/`_build` cache or adding a serial producer stage (chimeway 373 s → 648 s, reverted); caching the Hex registry ETS (`:badfile`); gratuitous `needs:` edges that serialize independent lanes; unconditional `cancel-in-progress` on main/release; auto-retry as a flake fix; and rewriting a contract test to bless a replacement topology (directly relevant to ADR 0021).
 
 ## Guardrails
 
