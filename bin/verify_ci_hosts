@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  printf 'usage: MIX_TEST_PARTITION=<n> %s core|floor\n' "$0" >&2
+  printf 'usage: MIX_TEST_PARTITION={1,2,3,4} %s core|floor\n' "$0" >&2
   exit 2
 }
 
@@ -10,20 +10,40 @@ usage() {
 lane="$1"
 partition="${MIX_TEST_PARTITION:?MIX_TEST_PARTITION must name the matrix partition}"
 
+dry_run=0
+case "${FABLEBOOK_CI_HOSTS_DRY_RUN:-}" in
+  '') ;;
+  1)
+    if [[ "${CI:-}" == true || "${GITHUB_ACTIONS:-}" == true ]]; then
+      printf 'refusing FABLEBOOK_CI_HOSTS_DRY_RUN=1 under CI\n' >&2
+      exit 2
+    fi
+    printf 'DRY RUN: host checks are printed, not executed\n' >&2
+    dry_run=1
+    ;;
+  *)
+    printf 'FABLEBOOK_CI_HOSTS_DRY_RUN must be 1 or unset, got %q\n' "$FABLEBOOK_CI_HOSTS_DRY_RUN" >&2
+    exit 2
+    ;;
+esac
+
 script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
 cd -- "$script_dir/.."
 
 run() {
   printf '+ %s\n' "$*"
-  [[ -n "${FABLEBOOK_CI_HOSTS_DRY_RUN:-}" ]] || "$@"
+  (( dry_run )) || "$@"
 }
 
 in_operator() {
   printf '+ cd hosts/operator && %s\n' "$*"
-  [[ -n "${FABLEBOOK_CI_HOSTS_DRY_RUN:-}" ]] || (cd hosts/operator && "$@")
+  (( dry_run )) || (cd hosts/operator && "$@")
 }
 
 case "$lane:$partition" in
+  core:1 | core:4 | floor:1 | floor:2 | floor:4)
+    printf 'no host checks for %s partition %s\n' "$lane" "$partition"
+    ;;
   core:2)
     run bin/verify_vanilla_host
     ;;
@@ -43,10 +63,8 @@ case "$lane:$partition" in
     in_operator env MIX_ENV=test mix deps.get --check-locked
     run bin/verify_operator_host
     ;;
-  core:* | floor:*)
-    printf 'no host checks for %s partition %s\n' "$lane" "$partition"
-    ;;
   *)
+    printf 'no host check dispatch for %s partition %s\n' "$lane" "$partition" >&2
     usage
     ;;
 esac
