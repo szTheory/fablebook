@@ -816,27 +816,27 @@ printf 'e2e verification passed\n'
 | A8 | `PORT` default 4017 is free in the container | Code Example 8 | Pick any free port; the value is local and cheap to change. |
 | A9 | If the one-line library `assign_new` is rejected, an external non-deferred `theme.js` preserves the no-flash theme bootstrap | Pitfall 5 / Open Question 1 | A deferred script could flash the wrong theme on first paint; a second esbuild entry costs ~8 host lines. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **How does the nonce reach the root layout, given that `conn.assigns` is only copied by an explicit `assign_new/3`?**
    - What we know: the plug can assign the nonce and replace the header; LiveView stores conn assigns for lazy lookup; `BookLive` never calls `assign_new`; the layout sees only socket assigns (all verified in source). The operator host sidesteps this by having no inline script.
    - What's unclear: whether the planner accepts a one-line library change (`assign_new(socket, :csp_nonce, fn -> nil end)` in `BookLive.assign_defaults/2`) or prefers the host-only external-script route.
-   - Recommendation: take the one-line library change — it keeps the inline theme script (and its no-flash behavior), it is inert when no host assigns a nonce, and it is the foundation for the documented `csp_nonce_assign_key` router option later. Record it in the plan as a deliberate addition to the locked mechanism, with the goal (nonce CSP enforced, zero clean-load violations) unchanged.
+   - **Resolved:** take the one-line library change — `assign_new(socket, :csp_nonce, fn -> nil end)` in `BookLive.assign_defaults/2`. It keeps the inline theme script (and its no-flash behavior), it is inert when no host assigns a nonce, and it is the foundation for the documented `csp_nonce_assign_key` router option later. Plan 24-02 implemented it and proved the dead render adopts the host nonce (goal unchanged: nonce CSP enforced, zero clean-load violations).
 
 2. **Does `setup-beam` inside the pinned Playwright container work on hosted runners?**
    - What we know: container jobs mount the tool cache at `/__t`, `HOME` at `/github/home`; the image runs as root and includes `curl`, `wget`, `git`, `zstd`; `erlef/setup-beam` downloads glibc builds.
    - What's unclear: the first hosted run is the only receipt; local `act` cannot run the pinned amd64 container (recorded Phase 23 stop).
-   - Recommendation: keep the locked job shape, run the exact affected steps locally (`bin/verify_e2e` on the host) and let the first hosted run be the receipt. If setup fails, the failure is `fail` in the ledger with the run link, not a lowered gate.
+   - **Resolved:** keep the locked job shape, run the exact affected steps locally (`bin/verify_e2e` on the host) and let the first hosted run be the receipt. Two container fixes were needed before the green run: `ImageOS: ubuntu24` so `erlef/setup-beam` can map a target OS, and `unzip` in the apt step so it can install Elixir. Hosted run 50552380412 then passed with the `e2e` job green; a failure would have been `fail` in the ledger with the run link, not a lowered gate.
 
 3. **Does `within(... enter-frame ...)` survive the `assert_has` `visible=true` concatenation for a hidden target?**
    - What we know: `found?` appends `visible=true` after the within scope; hidden regions are invisible by design.
    - What's unclear: nothing for hidden regions — they are excluded by rule.
-   - Recommendation: never assert hidden regions; use `evaluate`.
+   - **Resolved:** never assert hidden regions; use `evaluate`. Plan 24-03 and 24-04 read `#workbench-event-log`, computed styles and the iframe `src` history through `evaluate` from the parent.
 
 4. **Should the operator host's `FablebookCanvas` copy also gain navigation interception?**
    - What we know: CONTEXT scopes FIDEL-05 to `hosts/vanilla`; the operator copy has the full status protocol and no browser navigation proof.
    - What's unclear: whether the divergence is acceptable product-wise.
-   - Recommendation: keep vanilla-only for this phase and record the operator divergence in the ledger's `not-run` notes; the install/DX follow-up owns a single shipped hook.
+   - **Resolved:** keep vanilla-only for this phase and record the operator divergence in the ledger's `not-run` notes; the install/DX follow-up owns a single shipped hook. ADR 0020's Phase 24 amendment records the absent library registration and the installer follow-up.
 
 ## Environment Availability
 

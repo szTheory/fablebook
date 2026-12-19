@@ -59,7 +59,8 @@ created: "2026-12-19"
 
 - [ ] `hosts/vanilla/test/vanilla_web/canvas_csp_test.exs` — FIDEL-03 header/nonce/gate proof.
 - [ ] `lib/fablebook/book_live.ex` — `assign_new(:csp_nonce, fn -> nil end)` in `assign_defaults/2`, covered by `test/fablebook/book_live_csp_nonce_test.exs`.
-- [ ] `hosts/vanilla/test/vanilla_web/canvas_browser_fidelity_test.exs` — FIDEL-03 + FIDEL-06 + row 8.
+- [ ] `hosts/vanilla/test/vanilla_web/canvas_browser_fidelity_test.exs` — FIDEL-03 + FIDEL-06.
+- [ ] `hosts/vanilla/test/vanilla_web/canvas_browser_reload_test.exs` — row 8 one-reload observation of `iframe#book-canvas[src]`.
 - [ ] `hosts/vanilla/test/vanilla_web/canvas_browser_containment_test.exs` — FIDEL-04.
 - [ ] `hosts/vanilla/test/vanilla_web/canvas_browser_navigation_test.exs` — FIDEL-05.
 - [ ] A Wave 0 smoke test (may be folded into the fidelity module): `visit`, wait for the `fablebook:canvas` ready message, `within(... enter-frame ...)` `assert_has("#canvas-screen")`, click one element.

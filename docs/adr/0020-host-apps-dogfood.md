@@ -30,3 +30,14 @@ A **skeleton** `hosts/operator` exists from phase 1 (nested `/admin/dev/fableboo
 3. then scrypath_ops and threadline.
 
 The LiveView 1.2 upgrade comes first (ADR 0007). Clearance is defined in `.planning/intent/CLEARANCE.md`.
+
+## Amendment (Phase 24 canvas browser proofs, 2026-12-19)
+Phase 24 added the real-browser canvas proofs on `hosts/vanilla`. Each item below is a test-only fixture deviation, not a lowered gate: the host keeps its production shape, and the normal host suite still runs without Node.
+
+- **Host-only browser runner.** `hosts/vanilla/mix.exs` declares `{:phoenix_test_playwright, "== 0.19.0", only: :test, runtime: false}` with the resulting `hosts/vanilla/mix.lock` entries. The root `mix.exs`, `mix.lock`, `mix.floor.lock` and the dependency budget are untouched. ADR 0011's Phase 23 amendment owns the pin and placement; ADR 0018 is the dependency justification.
+- **Test-only nonce CSP.** `lib/vanilla_web/plugs/browser_csp.ex` assigns a nonce and replaces Phoenix's stock header, but only when `FABLEBOOK_E2E=1`; the dev host and the normal host suite keep the stock CSP. The `:browser_csp` pipeline is passed as the `canvas_pipeline` mount option so it applies to canvas routes only.
+- **Nonce on the inline theme script.** `root.html.heex` carries `nonce={assigns[:csp_nonce]}` so the existing no-flash theme bootstrap is allowed under the test policy.
+- **Copied hook.** `assets/js/app.js` carries the `FablebookCanvas` hook and `announceCanvasState`, copied from `hosts/operator` per ADR 0018's copy-paste rule rather than imported from a shipped asset.
+- **Gated test configuration.** `config/test.exs` and `test/test_helper.exs` enable the server, the Playwright supervisor and `:phoenix_test` `base_url` only when `FABLEBOOK_E2E=1`; otherwise `ExUnit.start(exclude: [:browser])` keeps the browser modules out of the normal host suite.
+
+**The install/DX follow-up.** The library emits `phx-hook="FablebookCanvas"` but ships no registration, so an adopter must copy the hook or run the installer. A shipped hook asset and installer wiring are a follow-up, not part of this phase. The vanilla workbench also has no `#canvas-status` consumer, so the operator host's full parent status protocol is intentionally absent here; that is a known vanilla gap, not a regression.

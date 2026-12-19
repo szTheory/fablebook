@@ -23,6 +23,8 @@
 | `hosts/vanilla/test/vanilla_web/canvas_browser_fidelity_test.exs` (new) | test (browser) | request-response | `23-spike-runner-test.exs.txt` + `canvas_containment_test.exs` | role-match |
 | `hosts/vanilla/test/vanilla_web/canvas_browser_containment_test.exs` (new) | test (browser) | request-response | `hosts/vanilla/test/vanilla_web/canvas_containment_test.exs` | role-match |
 | `hosts/vanilla/test/vanilla_web/canvas_browser_navigation_test.exs` (new) | test (browser) | event-driven | `canvas_events_test.exs` + `23-spike-runner-test.exs.txt` | role-match |
+| `hosts/vanilla/test/vanilla_web/canvas_browser_smoke_test.exs` (new) | test (browser) | event-driven | `23-spike-runner-test.exs.txt` + `canvas_browser_fidelity_test.exs` | role-match |
+| `hosts/vanilla/test/vanilla_web/canvas_browser_reload_test.exs` (new) | test (browser) | event-driven | `canvas_browser_fidelity_test.exs` + context-level `MutationObserver` | role-match |
 | `hosts/vanilla/test/vanilla_web/canvas_csp_test.exs` (new) | test (ConnCase) | request-response | `hosts/vanilla/test/vanilla_web/canvas_route_test.exs` | exact |
 | `test/fablebook/book_live_csp_nonce_test.exs` (new) | test (unit, dead render) | request-response | `test/fablebook/canvas_token_test.exs:212-215` + `story_test.exs:556-585` | role-match |
 | `README.md` (modify: router fence + prose) | docs | n/a | itself lines 7-19 + `test/fablebook/install_docs_test.exs` | exact (drift-pinned) |
