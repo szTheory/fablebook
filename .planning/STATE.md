@@ -3,13 +3,13 @@ gsd_state_version: "1.0"
 milestone: v0.17
 milestone_name: Canvas Browser Fidelity
 current_phase: 23
-current_phase_name: 1 of 2 in v0.17
-status: planning
+current_phase_name: CI headroom and browser runner
+status: executing
 stopped_at: Completed 23-02-PLAN.md
-last_updated: "2026-12-10T17:24:43.916Z"
-last_activity: 2026-12-10
-last_activity_desc: v0.17 roadmap created (Phases 23 and 24, 8/8 requirements mapped)
-state_head: a01a607cb9ed5952543d448a89d3941233055f60
+last_updated: "2026-12-19T15:35:08.993Z"
+last_activity: 2026-12-19
+last_activity_desc: Phase 23 execution started
+state_head: 571d02f8465350b6960edf47064073328cd222f8
 progress:
   total_phases: 2
   completed_phases: 0
@@ -51,14 +51,14 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.17 Canvas Browser Fidelity, Phase 23 CI headroom and browser runner
+**Current focus:** Phase 23 — CI headroom and browser runner
 
 ## Current Position
 
-Phase: 23 (1 of 2 in v0.17): CI headroom and browser runner, in progress
-Plan: 2 of 4 complete (23-01 headroom refactor, 23-02 delivered as PR 166)
-Status: Ready to execute plan 23-03 (browser runner spike) on gsd/v0.17-23-runner-decision
-Last activity: 2026-12-10 — v0.17 roadmap created (Phases 23 and 24, 8/8 requirements mapped)
+Phase: 23 (CI headroom and browser runner) — EXECUTING
+Plan: 3 of 4
+Status: Executing Phase 23
+Last activity: 2026-12-19 — Phase 23 execution started
 Progress: [░░░░░░░░░░] 0%
 
 
