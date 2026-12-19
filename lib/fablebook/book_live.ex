@@ -208,6 +208,14 @@ defmodule Fablebook.BookLive do
   def handle_info(_message, socket), do: {:noreply, socket}
 
   @impl Phoenix.LiveView
+  def handle_event(
+        "fablebook_navigate",
+        %{"path" => path},
+        %{assigns: %{live_action: :canvas}} = socket
+      )
+      when is_binary(path),
+      do: {:noreply, record(socket, CanvasLog.navigation(path, canvas_scenario(socket)))}
+
   def handle_event(event, params, %{assigns: %{live_action: :canvas}} = socket),
     do: {:noreply, record(socket, CanvasLog.event(event, params, canvas_scenario(socket)))}
 

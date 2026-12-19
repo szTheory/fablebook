@@ -38,7 +38,52 @@ const announceCanvasState = (state, screen) => {
 const fablebookHooks = {
   FablebookCanvas: {
     mounted() {
+      const intercept = (event) => {
+        if (event.defaultPrevented) return
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+        const target = event.target instanceof Element ? event.target : null
+        if (!target) return
+
+        const anchor = target.closest("a[href]")
+        const form = target.closest("form[action]")
+
+        if (anchor && event.type === "click") {
+          if (anchor.hasAttribute("download") || anchor.hasAttribute("data-phx-link")) return
+          if (anchor.hasAttribute("phx-click") || anchor.closest("[phx-click]")) return
+          if (anchor.target && anchor.target !== "_self") return
+
+          const url = new URL(anchor.href, document.baseURI)
+          if (url.protocol !== "http:" && url.protocol !== "https:") return
+          if (url.origin !== window.location.origin) return
+
+          event.preventDefault()
+          this.pushEvent("fablebook_navigate", {path: url.pathname})
+          return
+        }
+
+        if (form && event.type === "submit") {
+          if (form.hasAttribute("phx-submit")) return
+          if (form.target && form.target !== "_self") return
+
+          const url = new URL(form.action || window.location.href, document.baseURI)
+          if (url.protocol !== "http:" && url.protocol !== "https:") return
+          if (url.origin !== window.location.origin) return
+
+          event.preventDefault()
+          this.pushEvent("fablebook_navigate", {path: url.pathname})
+        }
+      }
+
+      this.intercept = intercept
+      this.el.addEventListener("click", intercept, true)
+      this.el.addEventListener("submit", intercept, true)
+
       announceCanvasState("ready", this.el.dataset.screen)
+    },
+    destroyed() {
+      this.el.removeEventListener("click", this.intercept, true)
+      this.el.removeEventListener("submit", this.intercept, true)
     }
   }
 }
