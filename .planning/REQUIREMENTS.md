@@ -15,7 +15,7 @@ The Owner selected this bounded scope in [INT-20261210-01](intent/sources/2026-1
 
 ### Browser proofs on `hosts/vanilla`
 
-- [ ] **FIDEL-03**: A browser opens a Scenario's canvas iframe on `hosts/vanilla` and asserts the host's real `app.css` and fonts apply and the page raises no `securitypolicyviolation` under the nonce CSP. (CTAIN-07 follow-up, ADR 0003)
+- [x] **FIDEL-03**: A browser opens a Scenario's canvas iframe on `hosts/vanilla` and asserts the host's real `app.css` and fonts apply and the page raises no `securitypolicyviolation` under the nonce CSP. (CTAIN-07 follow-up, ADR 0003)
 - [ ] **FIDEL-04**: A browser asserts a failing Scenario's typed panel and a mutating Scenario's styles and DOM stay inside their own canvas document while the workbench and a sibling canvas keep responding. (CTAIN-02, ADR 0003)
 - [ ] **FIDEL-05**: A browser clicks a link and submits a form inside the canvas and asserts the iframe does not leave its URL and the event log records "Would navigate to /x". (CTAIN-04, ADR 0003)
 - [ ] **FIDEL-06**: A browser asserts the `FablebookCanvas` hook mounts on `hosts/vanilla` and a canvas event reaches the signed-topic event log. (CTAIN-03, ADR 0003)
@@ -48,7 +48,7 @@ The Owner selected this bounded scope in [INT-20261210-01](intent/sources/2026-1
 |-------------|-------|--------|
 | FIDEL-01 | Phase 23 | Complete |
 | FIDEL-02 | Phase 23 | Complete |
-| FIDEL-03 | Phase 24 | Pending |
+| FIDEL-03 | Phase 24 | Complete |
 | FIDEL-04 | Phase 24 | Pending |
 | FIDEL-05 | Phase 24 | Pending |
 | FIDEL-06 | Phase 24 | Pending |
