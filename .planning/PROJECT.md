@@ -651,4 +651,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-10 after v0.17 milestone start*
+*Last updated: 2026-12-19 after Phase 23 (CI headroom and browser runner)*
