@@ -67,10 +67,19 @@ Delivery order follows ADR 0021: any change to `test/contract/ci_shape_test.exs`
   4. One `e2e` job runs these browser proofs on hosted CI in a pinned container and is in `ci-gate`'s `needs`; `ci.yml` stays at or under 250 lines with exactly 3 workflows, SHA-pinned actions and `timeout-minutes` on every job, and the exact-head run's critical path is measured and recorded.
   5. A verification ledger lists each of v0.16's eight `not-run` rows as `pass` with a hosted CI run link, `fail`, or `not-run` with its reason (panel styling and the visible event log stay `not-run` as out of scope); nothing is `pass` that did not run.
 **Plans**: 5 plans
+**Wave 1**
 - [ ] 24-01-PLAN.md — Browser harness, the Wave 0 smoke and the digest-pinned `e2e` job with `bin/verify_e2e`
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 24-02-PLAN.md — Nonce CSP wiring, the library nonce adoption, the docs/ADR amendments and FIDEL-03 fidelity
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 24-03-PLAN.md — Navigation interception, the server clause and FIDEL-05/FIDEL-06
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 24-04-PLAN.md — FIDEL-04 isolation, the sibling and failing canvases, and the one-reload observation
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 24-05-PLAN.md — The eight-row ledger, the exact-head critical-path measurement and the CI performance entry
 
 ## Progress
