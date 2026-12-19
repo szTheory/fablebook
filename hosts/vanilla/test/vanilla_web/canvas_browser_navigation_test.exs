@@ -35,21 +35,21 @@ defmodule VanillaWeb.CanvasBrowserNavigationTest do
 
     assert_canvas_ready(conn)
 
-    src = canvas_src(conn)
+    src_path = canvas_url_path(conn)
 
     within(conn, @canvas_selector, fn canvas_conn ->
       click(canvas_conn, "#canvas-link", "Go somewhere")
     end)
 
     wait_for_event_log(conn, "Would navigate to /somewhere")
-    assert canvas_src(conn) == src
+    assert canvas_url_path(conn) == src_path
 
     within(conn, @canvas_selector, fn canvas_conn ->
       click(canvas_conn, "#canvas-submit", "Submit")
     end)
 
     wait_for_event_log(conn, "Would navigate to /submitted")
-    assert canvas_src(conn) == src
+    assert canvas_url_path(conn) == src_path
 
     log = event_log_text(conn)
     assert log =~ "Would navigate to /somewhere"
@@ -114,9 +114,16 @@ defmodule VanillaWeb.CanvasBrowserNavigationTest do
     end)
   end
 
-  defp canvas_src(conn) do
+  # The canvas document's own URL path. The `fbt` token is signed with a
+  # 60-second bucket, so a re-render can re-mint it; the path is the stable
+  # identity and the honest "keeps its URL" proof.
+  defp canvas_url_path(conn) do
     js(conn, """
-    () => document.querySelector("#book-canvas").getAttribute("src")
+    () => {
+      const frame = document.querySelector("#book-canvas")
+      const doc = frame && frame.contentDocument
+      return doc && doc.location ? doc.location.pathname : null
+    }
     """)
   end
 
