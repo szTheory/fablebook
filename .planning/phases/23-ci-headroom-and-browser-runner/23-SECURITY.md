@@ -30,7 +30,7 @@ created: "2026-12-19"
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-23-01 | Tampering | `bin/verify_ci_hosts` | high | mitigate | Dispatcher exits non-zero when `MIX_TEST_PARTITION` is unset or the lane is unknown; dry-run counts prove core 1/2/3/4 = 0/1/7/0 and floor 1/2/3/4 = 0/0/5/0; hosted step logs confirm the moved checks ran. Review finding WR-01 (unexpected partition falls through to a zero-check no-op) is recorded open as a robustness follow-up, below the current matrix's behavior | closed |
+| T-23-01 | Tampering | `bin/verify_ci_hosts` | high | mitigate | Dispatcher fails closed: unset `MIX_TEST_PARTITION` exits 1, unknown partition or lane exits 2, `FABLEBOOK_CI_HOSTS_DRY_RUN` accepts only `1` and refuses under `CI`/`GITHUB_ACTIONS`. The explicit no-op set is core 1/4 and floor 1/2/4; dry-run counts prove core 1/2/3/4 = 0/1/7/0 and floor 1/2/3/4 = 0/0/5/0; hosted step logs confirm the moved checks ran. Review findings WR-01 and WR-02 fixed in PR #170 and pinned by `test/contract/ci_scripts_test.exs` | closed |
 | T-23-02 | Tampering | `ci.yml` line trims | medium | mitigate | Before/after equality of job ids and counts of `uses:`, `timeout-minutes:`, `needs:`, `runs-on:`; the four pinned contract files pass unchanged (265 passed, 1 excluded) | closed |
 | T-23-03 | Elevation of Privilege | scripts and workflow | low | accept | No new permissions, secrets or `${{ }}` interpolation into `run:`; scripts take only the lane argument and existing job env; zizmor and actionlint still scan the edited file | closed |
 | T-23-04 | Tampering | squash merge | high | mitigate | `gh pr merge --squash --match-head-commit <reviewed SHA>` only after `ci-gate` succeeded on that exact head; no `--admin`, no protection or queue bypass | closed |
@@ -65,6 +65,7 @@ created: "2026-12-19"
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-12-19 | 13 | 13 | 0 | claude (secure-phase, L1) |
+| 2026-12-19 | 13 | 13 | 0 | claude (secure-phase, L1 re-run after PR #170/#171; register re-checked against the hardened dispatcher) |
 
 ---
 
