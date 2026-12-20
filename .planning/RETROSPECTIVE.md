@@ -451,6 +451,52 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 - Model mix, session count and billed-token cost were not recorded.
 - Exact-head hosted critical path median 319 s against 273 s for v0.14, inside the 293 to 321 s baseline range.
 
+## Milestone: v0.17 — Canvas Browser Fidelity
+
+**Shipped:** 2026-12-19
+**Phases:** 2 | **Plans:** 9 | **Tasks:** 23
+
+### What Was Built
+
+- `ci.yml` recovered 28 lines of headroom (247 → 219) by moving step bodies into four `bin/` scripts, with every job, pin, timeout and contract test unchanged.
+- ADR 0011 amended with the pinned `phoenix_test_playwright == 0.19.0` runner, a missing-baseline guard and the `@playwright/test` fallback.
+- One digest-pinned `e2e` job in `ci-gate.needs` runs six real-browser proofs on `hosts/vanilla`: fidelity and nonce CSP, containment and a live sibling, link/form navigation interception, the hook ready message and a signed-topic event, and the one-reload `src` observation.
+- A runtime-gated nonce CSP wired through the macro's existing `canvas_pipeline` option and one library line that adopts the host nonce on the dead render.
+- v0.16's eight `not-run` rows settled in an honest ledger: six `pass` with hosted links, two `not-run` by recorded scope.
+
+### What Worked
+
+- Fanning out three research lenses plus an adversarial pass before planning caught two scope-defining facts the roadmap assumed away: vanilla has no nonce CSP and no registered canvas hook. The plan started corrected.
+- The plan checker's two blockers were real (wrong default Scenario, invalid `Socket` literal); the revision loop fixed them before any code was written.
+- Driving the hosted run early surfaced the two container gaps (`ImageOS`, `unzip`) as 56–63 s failures rather than late-phase surprises.
+- The phase ledger and the final-head receipt made the "code head vs final head" honesty rule concrete instead of aspirational.
+
+### What Was Inefficient
+
+- Two wasted hosted runs on container bootstrap gaps that a local `act` run could not catch (the recorded ARM64/amd64 stop) and that prose could not settle.
+- The verification report went stale twice on cross-phase file changes (`ci.yml`), requiring a re-verification and then an explicit override at milestone close.
+- The first e2e lane design omitted `bin/verify_vanilla_host`'s env hardening, so a leaked `FABLEBOOK_E2E` could have made the core lane Node-dependent.
+
+### Patterns Established
+
+- A stale verification caused by another phase's deliberate change to a shared file is a cross-phase supersession, recorded as an override with a precise reason — not a reason to re-run a verifier against a file it no longer describes.
+- The `e2e` lane is measured as parallel and off the critical path; the partition legs remain the lever.
+- Container jobs need `ImageOS` and `unzip` on top of the Playwright image; record both in the ADR rather than rediscovering them.
+
+### Key Lessons
+
+- Research the fixture's real state before accepting a success criterion at face value; two of Phase 24's criteria needed new host wiring to be honestly provable.
+- The cheapest honest evidence for "fonts applied" on a fixture with no font files is the configured stack, recorded as such — not a claim of a font-file load.
+- Every CI run is an efficiency review: this milestone added the run-review duty to `.planning/VERIFICATION.md` and a durable seed.
+
+### Cost Observations
+
+- Model mix: predominantly sonnet for research, planning, execution and verification; haiku for plan checking.
+- Sessions: one autonomous run spanning discuss → plan → execute → verify → audit → complete.
+- Notable: the e2e lane added 101–133 s of parallel wall time and no critical-path time.
+
+---
+
 ## Cross-Milestone Trends
 
 | Cycle | Outcome | Process change |
@@ -467,5 +513,6 @@ Recorded implementation intervals total 219 minutes; source summaries use diff-s
 | v0.13 | Fresh-host consumer proof delivered with 4/4 requirements and green exact-head CI on three PRs; release-lane smoke and browser render remain `not-run` | Dispatch scheduled-only lanes pre-merge; negative controls for every checker; verdict lines list `not-run` steps |
 | v0.14 | Critical path cut from a median 11:21 to 4:33 with 5/5 requirements and every gate kept; two wall-clock test flakes and floor leg 3 headroom remain | Measure before changing, split before partitioning, name the next bottleneck |
 | v0.15 | Wall-clock assertions replaced, receipt verification memoized, `lint` job added with 8/8 requirements and every gate kept; critical path unchanged (median 319 s against 273 s, in the baseline range) | Reductions budgets with controls, measure time to first failure on a throwaway head, and claim a saving only from suite-level numbers |
+| v0.17 | Canvas browser fidelity proved on hosted CI with one pinned `e2e` lane and v0.16's eight `not-run` rows settled; the lane is parallel and off the critical path, and the install/DX hook follow-up remains | Research the fixture's real state before trusting a criterion, drive the hosted lane early to settle container facts, and record cross-phase verification supersession as an explicit override |
 
 The shared lesson is to keep scope, delivery evidence and unresolved gates explicit. The available CI timings are useful for per-run bottleneck decisions but do not establish a statistically meaningful performance trend.

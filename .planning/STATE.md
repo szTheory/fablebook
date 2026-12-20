@@ -2,14 +2,12 @@
 gsd_state_version: "1.0"
 milestone: v0.17
 milestone_name: Canvas Browser Fidelity
-current_phase: 24
-current_plan: Not started
-status: completed
-stopped_at: Phase 24 complete — all phases complete
-last_updated: "2026-12-20T00:51:53.573Z"
+status: complete
+stopped_at: Milestone v0.17 completed and archived
+last_updated: "2026-12-20T01:19:28.432Z"
 last_activity: 2026-12-19
-last_activity_desc: Phase 24 complete
-state_head: 0dcb3f9f896231a70176864ad8409538af651a62
+last_activity_desc: Milestone v0.17 completed and archived
+state_head: 58b1c2ac9aa091268638de73bb8634d05bdfdd54
 progress:
   total_phases: 2
   completed_phases: 2
@@ -51,17 +49,14 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 24 — Canvas browser proofs and e2e lane
+**Current focus:** Awaiting next milestone — v0.17 shipped 2026-12-19
 
 ## Current Position
 
-Current Plan: Not started
-Phase: 24
-Plan: 24-01 complete
-Status: All phases complete
-Last activity: 2026-12-19 — Phase 24 complete
-Progress: [██████████] 100%
-
+Phase: Milestone v0.17 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-19 — Milestone v0.17 completed and archived
 
 ## Active Handoff
 
@@ -327,4 +322,5 @@ The [Phase 10 feedback map](references/PRODUCT-ROADMAP.md#phase-10-feedback-foll
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 23` to settle how Phase 23 recovers `ci.yml` headroom and records the browser runner decision.
+
+- Start the next milestone with /gsd-new-milestone
