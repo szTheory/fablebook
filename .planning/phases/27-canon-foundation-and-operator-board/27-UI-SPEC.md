@@ -1,10 +1,11 @@
 ---
 phase: "27"
 slug: "canon-foundation-and-operator-board"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-12-20"
+reviewed_at: "2026-12-20"
 ---
 
 # Phase 27 — UI Design Contract
@@ -248,21 +249,27 @@ The window text matches each shipment's source `window` field, not `deliveryWind
 
 ## UI Considerations
 
-Applicable state considerations resolved: **6 covered, 3 backstop, 0 unresolved (2 dismissed)**.
+Probe: 21 applicable categories across 6 elements, 2 of them unclassified and reviewed manually.
+Resolution: **11 explicit, 3 backstop, 7 dismissed with reason, 0 unresolved.** Phase 27 renders
+only the happy state; the empty, loading and error states are Phase 28 Scenarios and are
+backstops here, not omissions.
 
-| Category | Element(s) | Status | Resolution / Reason |
-|----------|------------|--------|---------------------|
-| populated | shipment table | ✅ covered | Five literal source rows render in source order with the source's status words, ids, routes, drivers, windows and weights; two rows carry `aria-selected="true"`. |
-| partial | shipment table | ✅ covered | Every one of the five source rows has all six visible fields; no field renders an empty placeholder or dash in Phase 27. |
-| overflow | shipment table, top bar, rail | ✅ covered | `minmax(0,1fr)` tracks, `min-width:0` on flex children, nowrap cells with ellipsis; `documentElement.scrollWidth <= clientWidth` is the local measurement. |
-| zero-one-many | shipment table | ✅ covered | The board is fixed at five rows; the only count copy is the bulk bar's `2 selected`. |
-| long-text | shipment table, rail, filters, bulk bar | ✅ covered | Window cells at 88% width; ids never wrap; rail and filter labels ellipsize or wrap inside their tracks; bulk count is fixed copy. |
-| long-text | static chrome (wordmark, title, column heads) | ✅ covered | Fixed strings, each short enough for its track at the 496px Canvas minimum. |
-| empty | shipment table | 🧪 backstop | Phase 27 renders exactly one happy-state Scenario; no empty-state markup exists in the board module. Empty is a Phase 28 Scenario. |
-| loading | shipment table | 🧪 backstop | No skeleton or spinner markup exists in Phase 27. Loading is a Phase 28 Scenario; the shared skeleton values are reserved below. |
-| error | shipment table | 🧪 backstop | No error block exists in Phase 27. Error is a Phase 28 Scenario; the reserved copy and the shared message values are below. |
-| empty, loading, error | search field | dismissed | The search field is a static depiction with fixed text; it never loads or fails. |
-| long-text | status chips | dismissed | Four fixed words, each 10 characters or fewer, `nowrap`. |
+| Category | Element(s) | Count | Status | Resolution / Reason |
+|----------|------------|-------|--------|---------------------|
+| populated | shipment table, rail | 2 | ✅ explicit | Five literal source rows render in source order with the source's status words, ids, routes, drivers, windows and weights, two with `aria-selected="true"`; the rail renders its fixed four groups and four items. |
+| partial | shipment table, rail | 2 | ✅ explicit | Every one of the five rows has all six visible fields and every rail item has a label; no field renders an empty placeholder or dash. |
+| overflow | shipment table, rail, title and filters | 3 | ✅ explicit | `minmax(0,1fr)` tracks, `min-width:0` on flex children, nowrap cells with ellipsis, wrapping filters; `documentElement.scrollWidth <= clientWidth` is the local measurement. |
+| zero-one-many | shipment table, rail | 2 | ✅ explicit | The table is fixed at five rows and the rail at four items; the only count copy is the bulk bar's `2 selected`. |
+| long-text | title and filters, bulk bar | 2 | ✅ explicit | Title and filter labels are fixed short strings; filters wrap; the bulk bar wraps below 560px. |
+| empty | shipment table | 1 | 🧪 backstop | Phase 27 renders exactly one happy-state Scenario; no empty markup exists. Empty is a Phase 28 Scenario with reserved copy. |
+| loading | shipment table | 1 | 🧪 backstop | No skeleton or spinner markup exists in Phase 27. Loading is a Phase 28 Scenario; shared skeleton values are reserved in the Shared Visual System. |
+| error | shipment table | 1 | 🧪 backstop | No error block exists in Phase 27. Error is a Phase 28 Scenario with reserved copy. |
+| empty | rail | 1 | ⛔ dismissed | The rail is a static navigation depiction with a fixed item list; it never has zero data. |
+| loading | rail, bulk bar | 2 | ⛔ dismissed | Neither the static rail nor the bulk bar (which exists only while rows are selected) has a loading state. |
+| error | rail, bulk bar | 2 | ⛔ dismissed | Neither the static rail nor the bulk bar has a load or submit failure path. |
+| unclassified | top bar | 1 | ⛔ dismissed | Manual review: the top bar is a static depiction with fixed text; no data-dependent state applies. |
+| unclassified | status chips | 1 | ⛔ dismissed | Manual review: four fixed status words; a chip has no state of its own. |
+
 
 ---
 
@@ -440,12 +447,12 @@ unrun is `not-run`, never `pass`.
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-12-20
