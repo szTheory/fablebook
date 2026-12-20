@@ -38,7 +38,7 @@ Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
-No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remain in [MILESTONES.md](MILESTONES.md) and the [v0.17 archive](milestones/v0.17-ROADMAP.md).
+Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 implementation, #179 review fixes), each with a green hosted exact-head CI run. Per-plan durations below; prior milestone velocity remains in [MILESTONES.md](MILESTONES.md).
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -75,10 +75,10 @@ None yet.
 
 ### Blockers and concerns
 
-- `hosts/operator/priv/static/assets/app.css` mixes host styling (`:root`, fonts, body) with Fablebook chrome (`.ui-catalog`, `.catalog-sidebar`, `.scenario-link`, …); the extraction must move only the chrome.
-- `hosts/vanilla/assets/css/app.css` defines no chrome classes today, so its catalog is unstyled until Phase 26.
-- The operator hook copy lacks Phase 24's navigation interception; the shipped bundle must be the source of truth.
-- The `tarball_test` sequencing must keep every PR green while the contract change and the implementation stay in separate PRs.
+- `hosts/vanilla` and `hosts/operator` still carry hand-written hook copies and their own chrome CSS; Phase 26 must remove the copies, load the shipped stylesheet and register `window.FablebookHooks`.
+- The operator hook copy lacks Phase 24's navigation interception; the shipped bundle is now the source of truth and Phase 26 must consume it.
+- The mobile Browse/Attrs disclosure JS is host-only today; the UI review records it as the highest-priority Phase 26 warning because a package-only host cannot open the mobile inspector.
+- The tarball test derives its expected asset set from `mix.exs` `files:`; hardening it to assert the two paths unconditionally is a test-only follow-up under ADR 0021, currently backstopped by `bin/verify_root_dependency_boundary`.
 
 ## Deferred Items
 
@@ -93,6 +93,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T06:47:42.872Z
+Last session: 2026-12-20T08:00:00.000Z
 Stopped at: Phase 25 complete, ready to plan Phase 26
 Resume file: None
