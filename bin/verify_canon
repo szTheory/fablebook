@@ -1,0 +1,449 @@
+#!/usr/bin/env elixir
+
+repo_root = Path.expand("..", __DIR__)
+
+paths =
+  for env <- ["dev", "test"] do
+    Path.join([repo_root, "_build", env, "lib", "fablebook", "ebin"])
+  end
+  |> Enum.filter(&File.dir?/1)
+
+Enum.each(Enum.reverse(paths), &Code.prepend_path/1)
+
+library = [
+  Fablebook.Canon,
+  Fablebook.Canon.Contrast,
+  Fablebook.Canon.Entry,
+  Fablebook.Canon.Frontmatter,
+  Fablebook.Canon.Provenance,
+  Fablebook.Canon.Tokens,
+  Fablebook.Error
+]
+
+unless Enum.all?(library, &Code.ensure_loaded?/1) do
+  IO.puts(:stderr, "Fablebook.Canon is not loadable. Run `mix compile` first.")
+  System.halt(2)
+end
+
+defmodule Fablebook.CanonVerifier do
+  @moduledoc false
+
+  alias Fablebook.Canon
+  alias Fablebook.Canon.{Contrast, Entry, Frontmatter, Provenance, Tokens}
+  alias Fablebook.Error
+
+  @repo_root Path.expand("..", __DIR__)
+  @host_root Path.join(@repo_root, "hosts/operator")
+  @brand_root Path.join(@host_root, "design/brand")
+  @token_file Path.join(@brand_root, "tokens/logistify.tokens.json")
+  @cache_root Path.join([@repo_root, ".cache", "brand_sources", "logistify-brand"])
+  @pinned_commit "6189eb2f013496644ece948f287d69a6695c1156"
+  @pinned_tag "v1.0"
+  @pinned_repository "https://github.com/szTheory/logistify-brand"
+  @token_sha "dd923fffd0ed104d664f3178d4beed106131c697d3c2601b54a7efdfa8b8a563"
+
+  @declaration %{
+    brand: "hosts/operator/design/brand",
+    product: "hosts/operator/design/product"
+  }
+
+  @source_files [
+    {"tokens.json", "design/brand/tokens/logistify.tokens.json"},
+    {"assets/fonts/web/Archivo-normal-400-700.woff2",
+     "priv/static/assets/fonts/logistify/Archivo-normal-400-700.woff2"},
+    {"assets/fonts/web/RedHatMono-normal-400.woff2",
+     "priv/static/assets/fonts/logistify/RedHatMono-normal-400.woff2"},
+    {"assets/fonts/OFL-Archivo.txt", "priv/static/assets/fonts/logistify/OFL-Archivo.txt"},
+    {"assets/fonts/OFL-RedHatMono.txt", "priv/static/assets/fonts/logistify/OFL-RedHatMono.txt"}
+  ]
+
+  def main(args) do
+    code =
+      case args do
+        ["--check-canon"] -> check_canon()
+        ["--check-source"] -> check_source()
+        ["--self-test"] -> self_test()
+        _ -> usage()
+      end
+
+    System.halt(code)
+  end
+
+  defp usage do
+    IO.puts(:stderr, "Usage: bin/verify_canon --check-canon | --check-source | --self-test")
+    2
+  end
+
+  defp check_canon do
+    File.cd!(@repo_root)
+
+    case Canon.load(@declaration) do
+      {:ok, canon} ->
+        checks =
+          [
+            entries_check(canon.entries),
+            fields_check(canon.entries),
+            token_hash_check(),
+            scheme_check(canon.scheme),
+            contrast_check(canon.contrast)
+          ] ++ provenance_checks(canon.provenance)
+
+        summarize(checks)
+
+      {:error, %Error{} = error} ->
+        IO.puts(render_error(error))
+        IO.puts("canon check: 0 checks passed")
+        1
+    end
+  end
+
+  defp entries_check(entries) do
+    kinds = entries |> Enum.map(& &1.kind) |> Enum.uniq() |> Enum.sort()
+    unknown = Enum.reject(kinds, &(&1 in Entry.kinds()))
+    label = "entries: #{length(entries)} entries across kinds: #{Enum.join(kinds, ", ")}"
+
+    if entries != [] and unknown == [] do
+      {label, :pass}
+    else
+      {label, {:fail, "unknown kinds: #{inspect(unknown)}"}}
+    end
+  end
+
+  defp fields_check(entries) do
+    missing =
+      for entry <- entries,
+          field <- [:id, :kind, :status, :owner, :reviewed],
+          Map.get(entry, field) in [nil, ""],
+          do: {entry.file, field}
+
+    label = "entry fields: every entry declares id, kind, status, owner and reviewed"
+
+    if missing == [] do
+      {label, :pass}
+    else
+      {label, {:fail, "missing #{inspect(missing)}"}}
+    end
+  end
+
+  defp token_hash_check do
+    label = "token file hash: #{Path.relative_to(@token_file, @repo_root)}"
+
+    case File.read(@token_file) do
+      {:ok, bytes} ->
+        actual = sha256(bytes)
+
+        if actual == @token_sha do
+          {label, :pass}
+        else
+          {label, {:fail, "expected #{@token_sha}, got #{actual}"}}
+        end
+
+      {:error, reason} ->
+        {label, {:fail, "cannot read: #{inspect(reason)}"}}
+    end
+  end
+
+  defp scheme_check(%{schemes: schemes}) do
+    parts =
+      for name <- ["light", "dark"] do
+        case Map.fetch(schemes, name) do
+          {:ok, groups} when is_map(groups) ->
+            roles = groups |> Map.values() |> Enum.map(&map_size/1) |> Enum.sum()
+            {name, map_size(groups), roles}
+
+          _ ->
+            {name, :invalid, :invalid}
+        end
+      end
+
+    label =
+      "scheme roles: " <>
+        Enum.map_join(parts, ", ", fn {name, groups, roles} ->
+          "#{name} (#{inspect(groups)} groups, #{inspect(roles)} roles)"
+        end)
+
+    if Enum.all?(parts, fn {_name, groups, roles} -> groups == 6 and is_integer(roles) end) do
+      {label, :pass}
+    else
+      {label, {:fail, "a scheme is missing, empty or has the wrong group count"}}
+    end
+  end
+
+  defp contrast_check(report) do
+    pairs = report |> Map.keys() |> Enum.sort()
+
+    bad =
+      for {pair, schemes} <- report,
+          {scheme, entry} <- schemes,
+          entry.ok? != true,
+          do: {pair, scheme}
+
+    label = "contrast pairs: #{length(pairs)} pairs meet their minimums in both schemes"
+
+    if length(pairs) == 8 and bad == [] do
+      {label, :pass}
+    else
+      {label, {:fail, "bad pairs: #{inspect(bad)}"}}
+    end
+  end
+
+  defp provenance_checks(provenance) do
+    source = provenance["source"] || %{}
+
+    source_check =
+      if source["repository"] == @pinned_repository and source["tag"] == @pinned_tag and
+           source["commit"] == @pinned_commit do
+        {"provenance source: #{source["tag"]} at #{source["commit"]}", :pass}
+      else
+        {"provenance source", {:fail, "source identity differs from the pin"}}
+      end
+
+    files = provenance["files"] || []
+    file_checks = Enum.map(files, &provenance_file_check/1)
+    present = Enum.map(files, & &1["path"])
+    required = Enum.map(@source_files, &elem(&1, 1))
+
+    required_check =
+      if Enum.all?(required, &(&1 in present)) do
+        {"provenance files: token, two woff2 and both OFL texts are listed", :pass}
+      else
+        {"provenance files", {:fail, "missing #{inspect(required -- present)}"}}
+      end
+
+    [source_check | file_checks] ++ [required_check]
+  end
+
+  defp provenance_file_check(%{"path" => relative, "sha256" => expected}) do
+    label = "provenance file: #{relative}"
+
+    case File.read(Path.join(@host_root, relative)) do
+      {:ok, bytes} ->
+        if sha256(bytes) == expected do
+          {label, :pass}
+        else
+          {label, {:fail, "hash mismatch"}}
+        end
+
+      {:error, reason} ->
+        {label, {:fail, "cannot read: #{inspect(reason)}"}}
+    end
+  end
+
+  defp provenance_file_check(entry) do
+    {"provenance file: #{inspect(entry)}", {:fail, "invalid entry"}}
+  end
+
+  defp summarize(checks, noun \\ "canon check") do
+    Enum.each(checks, fn
+      {label, :pass} -> IO.puts("pass  #{label}")
+      {label, {:fail, reason}} -> IO.puts("fail  #{label} — #{reason}")
+    end)
+
+    passed = Enum.count(checks, fn {_label, status} -> status == :pass end)
+    IO.puts("#{noun}: #{passed}/#{length(checks)} passed")
+
+    if passed == length(checks), do: 0, else: 1
+  end
+
+  defp check_source do
+    File.cd!(@repo_root)
+
+    cond do
+      not File.dir?(@cache_root) ->
+        IO.puts("not-run: pinned source cache is absent at .cache/brand_sources/logistify-brand")
+        0
+
+      true ->
+        case cache_commit() do
+          {:ok, @pinned_commit} ->
+            source_comparisons()
+
+          {:ok, other} ->
+            IO.puts(
+              "not-run: pinned source cache is at commit #{other}, expected #{@pinned_commit}"
+            )
+
+            0
+
+          {:error, reason} ->
+            IO.puts("not-run: #{reason}")
+            0
+        end
+    end
+  end
+
+  defp cache_commit do
+    case System.cmd("git", ["-C", @cache_root, "rev-parse", "HEAD"], stderr_to_stdout: true) do
+      {output, 0} -> {:ok, String.trim(output)}
+      {_output, _status} -> {:error, "pinned source cache commit cannot be read"}
+    end
+  end
+
+  defp source_comparisons do
+    checks =
+      Enum.map(@source_files, fn {source_relative, host_relative} ->
+        source_file_check(source_relative, host_relative)
+      end)
+
+    summarize(checks, "source check")
+  end
+
+  defp source_file_check(source_relative, host_relative) do
+    label = "source copy: #{host_relative} matches #{source_relative}"
+
+    with {:ok, source_bytes} <- File.read(Path.join(@cache_root, source_relative)),
+         {:ok, host_bytes} <- File.read(Path.join(@host_root, host_relative)) do
+      if source_bytes == host_bytes do
+        {label, :pass}
+      else
+        {label, {:fail, "bytes differ"}}
+      end
+    else
+      {:error, reason} -> {label, {:fail, "cannot read: #{inspect(reason)}"}}
+    end
+  end
+
+  defp self_test do
+    File.cd!(@repo_root)
+
+    parent =
+      Path.join(System.tmp_dir!(), "fablebook-canon-self-test-#{System.unique_integer([:positive])}")
+
+    try do
+      results = [
+        self_case("malformed entry", fn -> self_malformed() end),
+        self_case("missing required field", fn -> self_missing_field() end),
+        self_case("invalid token value", fn -> self_invalid_token(parent) end),
+        self_case("bad contrast pair", fn -> self_bad_contrast() end),
+        self_case("bad provenance hash", fn -> self_bad_provenance(parent) end)
+      ]
+
+      Enum.each(results, fn
+        {:pass, label, rendered} -> IO.puts("pass  #{label}: #{rendered}")
+        {:fail, label, reason} -> IO.puts("fail  #{label}: #{reason}")
+      end)
+
+      passed = Enum.count(results, fn {status, _label, _payload} -> status == :pass end)
+      IO.puts("self-test: #{passed}/#{length(results)} passed")
+
+      if passed == length(results), do: 0, else: 1
+    after
+      File.rm_rf(parent)
+    end
+  end
+
+  defp self_case(label, fun) do
+    try do
+      case fun.() do
+        {:ok, rendered} -> {:pass, label, rendered}
+        {:error, reason} -> {:fail, label, reason}
+      end
+    rescue
+      error -> {:fail, label, Exception.message(error)}
+    end
+  end
+
+  defp self_malformed do
+    case Frontmatter.parse("---\nkind: term\nreviewed: 2026-12-20\n---\n", "self/malformed.md") do
+      {:error, %Error{} = error} ->
+        assert_render(error, ["file=", "line=", "key=", "value=", "fix="])
+
+      {:ok, _parsed} ->
+        {:error, "unquoted date was accepted"}
+    end
+  end
+
+  defp self_missing_field do
+    bytes = "---\nkind: term\nid: missing\nstatus: assumed\nreviewed: \"2026-12-20\"\n---\n"
+
+    with {:ok, parsed} <- Frontmatter.parse(bytes, "self/missing.md"),
+         {:error, %Error{} = error} <- Entry.from_frontmatter(parsed, "self/missing.md") do
+      assert_render(error, ["file=", "line=", "key=", "value=", "fix="])
+    else
+      {:ok, _entry} -> {:error, "entry without an owner was accepted"}
+      other -> {:error, "unexpected result: #{inspect(other)}"}
+    end
+  end
+
+  defp self_invalid_token(parent) do
+    dir = Path.join(parent, "tokens")
+    File.mkdir_p!(dir)
+    path = Path.join(dir, "bad.tokens.json")
+
+    File.write!(
+      path,
+      ~s({"color":{"bad":{"$type":"color","$value":{"colorSpace":"srgb","components":[2,0,0]}}}})
+    )
+
+    case Tokens.load([path], []) do
+      {:error, %Error{} = error} -> assert_render(error, ["file=", "path=", "value=", "fix="])
+      {:ok, _loaded} -> {:error, "out-of-range srgb component was accepted"}
+    end
+  end
+
+  defp self_bad_contrast do
+    tokens = %{
+      "color.contrast-pairs.body.light.text" => %{value: %{components: [0.0, 0.0, 0.0]}},
+      "color.contrast-pairs.body.light.ground" => %{value: %{components: [1.0, 1.0, 1.0]}},
+      "color.contrast-pairs.body.dark.text" => %{value: %{components: [0.0, 0.0, 0.0]}},
+      "color.contrast-pairs.body.dark.ground" => %{value: %{components: [1.0, 1.0, 1.0]}}
+    }
+
+    raw = %{
+      "color" => %{
+        "contrast-pairs" => %{
+          "body" => %{
+            "light" => %{"contrast" => 3.0},
+            "dark" => %{"contrast" => 3.0}
+          }
+        }
+      }
+    }
+
+    case Contrast.check(%{tokens: tokens, raw: raw}) do
+      {:error, %Error{} = error} -> assert_render(error, ["failures=", "fix="])
+      {:ok, _report} -> {:error, "a wrong stated ratio was accepted"}
+    end
+  end
+
+  defp self_bad_provenance(parent) do
+    dir = Path.join(parent, "provenance")
+    File.mkdir_p!(dir)
+    File.write!(Path.join(dir, "file.txt"), "hello")
+
+    provenance = %{
+      "files" => [%{"path" => "file.txt", "sha256" => String.duplicate("0", 64)}]
+    }
+
+    case Provenance.verify(provenance, dir) do
+      {:error, %Error{} = error} -> assert_render(error, ["file=", "expected=", "actual=", "fix="])
+      :ok -> {:error, "a bad provenance hash was accepted"}
+    end
+  end
+
+  defp assert_render(%Error{} = error, labels) do
+    rendered = render_error(error)
+    missing = Enum.reject(labels, &String.contains?(rendered, &1))
+
+    if missing == [] do
+      {:ok, rendered}
+    else
+      {:error, "rendered error is missing #{inspect(missing)}: #{rendered}"}
+    end
+  end
+
+  defp render_error(%Error{} = error) do
+    details = error.details || %{}
+
+    rendered =
+      details
+      |> Enum.sort_by(fn {key, _value} -> to_string(key) end)
+      |> Enum.map_join(" ", fn {key, value} -> "#{key}=#{inspect(value)}" end)
+
+    "fail  #{error.type}: #{error.message} #{rendered}"
+  end
+
+  defp sha256(bytes), do: Base.encode16(:crypto.hash(:sha256, bytes), case: :lower)
+end
+
+Fablebook.CanonVerifier.main(System.argv())
