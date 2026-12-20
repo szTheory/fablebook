@@ -148,24 +148,6 @@ defmodule VanillaWeb.CanvasBrowserFidelityTest do
     end)
   end
 
-  defp assert_canvas_ready(conn) do
-    PhoenixTest.Playwright.unwrap(conn, fn %{frame_id: frame_id} ->
-      expression = """
-      () => (window.__fablebookMessages || []).some(
-        (message) => message.type === "fablebook:canvas" && message.state === "ready")
-      """
-
-      case PlaywrightEx.Frame.wait_for_function(frame_id,
-             expression: expression,
-             is_function: true,
-             timeout: 10_000
-           ) do
-        {:ok, _} -> :ok
-        {:error, error} -> flunk("canvas never announced ready: #{inspect(error)}")
-      end
-    end)
-  end
-
   # The workbench first renders the canvas without a token, then re-signs the
   # src on connect, so the canvas reloads once. Wait for the signed document's
   # own ready message (source URL carries `fbt=`) before any interaction.
