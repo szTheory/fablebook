@@ -64,6 +64,7 @@ defmodule OperatorHost.SecurityHeaders do
     nonce = Base.url_encode64(:crypto.strong_rand_bytes(18), padding: false)
 
     conn
+    |> assign(:csp_nonce, nonce)
     |> put_resp_header(
       "content-security-policy",
       "default-src 'none'; base-uri 'self'; form-action 'self'; " <>
@@ -139,6 +140,9 @@ defmodule OperatorHost.Router do
   if Application.compile_env(:operator_host, :dev_routes, false) do
     scope "/admin/dev" do
       pipe_through(:browser)
+
+      get("/fablebook/assets/css-:digest", Fablebook.Assets, :css, as: :fablebook_asset_css)
+      get("/fablebook/assets/js-:digest", Fablebook.Assets, :js, as: :fablebook_asset_js)
 
       live_session :operator_book, session: {OperatorHost.Book.JourneyPreview, :session, []} do
         live("/fablebook", Fablebook.BookLive, :catalog)

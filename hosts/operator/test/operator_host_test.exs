@@ -765,16 +765,25 @@ defmodule OperatorHost.OperatorBookTest do
   end
 
   test "the host serves same-origin assets used by the root layout" do
+    css_asset = "/admin/dev/fablebook/assets/css-#{Fablebook.Assets.current_hash(:css)}"
+    js_asset = "/admin/dev/fablebook/assets/js-#{Fablebook.Assets.current_hash(:js)}"
+
     for path <- [
           "/assets/app.css",
           "/assets/app.js",
           "/phoenix/phoenix.js",
-          "/phoenix_live_view/phoenix_live_view.js"
+          "/phoenix_live_view/phoenix_live_view.js",
+          css_asset,
+          js_asset
         ] do
       conn = get(build_conn(), path)
       assert conn.status == 200
       assert get_resp_header(conn, "content-type") != []
     end
+
+    catalog = get(build_conn(), @root) |> html_response(200)
+    assert catalog =~ css_asset
+    assert catalog =~ js_asset
   end
 
   test "unknown host paths return a normal local 404" do
