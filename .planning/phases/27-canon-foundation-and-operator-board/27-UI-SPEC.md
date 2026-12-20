@@ -35,8 +35,10 @@ so Phase 28 adds Scenarios without changing the visual system.
 | Token source | Logistify brand canon (DTCG tokens plus `fablebook-scheme/v1` role manifest); CSS role namespace `--lx-*` |
 | Registry | none |
 
-Font files, copied verbatim from `.cache/brand_sources/logistify-brand/assets/fonts/` into
-`hosts/operator/priv/static/assets/fonts/` with provenance in `design/provenance.json`:
+Font files, copied verbatim from `.cache/brand_sources/logistify-brand/assets/fonts/web/` (the two
+`.woff2` files) and `.cache/brand_sources/logistify-brand/assets/fonts/` (the two OFL texts) into the
+dedicated `hosts/operator/priv/static/assets/fonts/logistify/` subdirectory with provenance in
+`design/provenance.json`. The pre-existing Schibsted Grotesk files in `fonts/` are untouched:
 
 | File | Bytes | Serves |
 |------|-------|--------|
@@ -49,8 +51,8 @@ Font files, copied verbatim from `.cache/brand_sources/logistify-brand/assets/fo
 (the Phase 29 browser leg waits on `document.fonts.ready`):
 
 ```css
-@font-face{font-family:"Archivo";src:url("/assets/fonts/Archivo-normal-400-700.woff2") format("woff2");font-weight:400 700;font-stretch:62% 125%;font-style:normal;font-display:swap}
-@font-face{font-family:"Red Hat Mono";src:url("/assets/fonts/RedHatMono-normal-400.woff2") format("woff2");font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:"Archivo";src:url("/assets/fonts/logistify/Archivo-normal-400-700.woff2") format("woff2");font-weight:400 700;font-stretch:62% 125%;font-style:normal;font-display:swap}
+@font-face{font-family:"Red Hat Mono";src:url("/assets/fonts/logistify/RedHatMono-normal-400.woff2") format("woff2");font-weight:400 500;font-style:normal;font-display:swap}
 ```
 
 ---
