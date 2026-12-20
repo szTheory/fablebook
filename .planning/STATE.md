@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 27
 current_phase_name: Canon foundation and operator board
 status: executing
-stopped_at: Completed 27-02-PLAN.md
-last_updated: "2026-12-20T22:08:55.940Z"
+stopped_at: Completed 27-03-PLAN.md
+last_updated: "2026-12-20T22:53:15.807Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 27 execution started
-state_head: aca433e7da0133d9cb0cd1c94bf973f814557d93
+state_head: 2c2055d8d272d24e237b86fdc297e1a96d74d888
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 5
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 27 (Canon foundation and operator board) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 27 execution started
 
@@ -51,6 +51,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 26 P03 | 9min | 3 tasks | 5 files |
 | Phase 26 P04 | 12min | 3 tasks | 7 files |
 | Phase 27 P02 | 15min | 3 tasks | 11 files |
+| Phase 27 P03 | 32min | 4 tasks | 61 files |
 
 ## Accumulated Context
 
@@ -64,6 +65,8 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - Pure canon tests go in the root `mix ci` lane, rendered screens in the operator host suite (`bin/verify_operator_host`), and the browser proof in the existing `e2e` lane; no new CI job, `ci.yml` stays within its 250-line cap and exactly three workflows.
 - ADR 0012 is stale on DTCG (resolver file naming and object color `$value`) and is amended by the phase that reads tokens; the amendment corrects the record and lowers no rule.
 - v0.18 is complete and archived; the operator host and `hosts/vanilla` consume the shipped digest-addressed chrome assets, and Phase 26's four UI-contract backstops are automated.
+- [Phase 27]: Canon.load/1 is the only runtime reader; a source scan forbids cache references and every write call in lib/fablebook/canon.
+- [Phase 27]: Product overrides require a Markdown waiver for entries and a product/waivers.json reason for token paths.
 
 ### Pending Todos
 
@@ -90,8 +93,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T22:08:55.900Z
-Stopped at: Completed 27-02-PLAN.md
+Last session: 2026-12-20T22:53:15.770Z
+Stopped at: Completed 27-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
