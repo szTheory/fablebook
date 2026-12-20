@@ -5,16 +5,16 @@ milestone_name: Chrome Asset Delivery
 current_phase: 25
 current_phase_name: Shipped asset contract and delivery channel
 status: executing
-stopped_at: Completed 25-01-PLAN.md
-last_updated: "2026-12-20T06:07:21.784Z"
+stopped_at: Completed 25-02-PLAN.md
+last_updated: "2026-12-20T06:13:38.903Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 25 execution started
-state_head: b40e6729ea206141d8e6f623f4006810a80f69d4
+state_head: 9d19d5556ee9cb3209760c4b273931bad649077e
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 5
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 25 (Shipped asset contract and delivery channel) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 25 execution started
 
@@ -44,6 +44,7 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 25 P01 | 3 | 2 tasks | 3 files |
+| Phase 25 P02 | 3min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -56,6 +57,8 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 - The existing `e2e` lane carries the browser proof; no new CI job is added, `ci.yml` stays at 239/250 lines, and the setup action stays at its 60-line cap.
 - ASSET-08 is `pass` only with a real browser capture of computed chrome styles, mounted hooks and empty console/page errors; server-side asset presence alone is not that claim (ADR 0010).
 - [Phase 25]: ADR 0005 records authored assets/ copied byte-for-byte to priv/static with a drift test and no build tool; ADR 0003 records the digest-addressed placement-CSS link; ADR 0019 records the window.FablebookHooks notice.
+- [Phase 25]: The tarball allowlist is gated on mix.exs package files:, not file existence, so the sequencing test is green before the shipped assets exist and strict once listed.
+- [Phase 25]: ASSET-01 and ASSET-04 stay Pending in REQUIREMENTS.md: plan 25-02 prepares their contract tests and plan 25-04 ships the assets, digest routes and nonce tags that satisfy them.
 
 ### Pending Todos
 
@@ -81,6 +84,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T06:07:21.757Z
-Stopped at: Completed 25-01-PLAN.md
+Last session: 2026-12-20T06:13:38.874Z
+Stopped at: Completed 25-02-PLAN.md
 Resume file: None
