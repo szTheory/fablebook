@@ -9,6 +9,7 @@ defmodule OperatorHost.OperatorBookTest do
   @commit "6189eb2f013496644ece948f287d69a6695c1156"
   @scenario "/admin/dev/fablebook/canvas/operator/dispatcher_recovery/failed_shipment"
   @app_css Path.expand("../priv/static/assets/app.css", __DIR__)
+  @shipped_css Path.expand("../../../priv/static/fablebook.css", __DIR__)
   @source_manifest Path.expand(
                      "../../../.planning/milestones/v0.7-phases/08-first-inspectable-book-and-local-host-path/08-LOGISTIFY-SOURCE.json",
                      __DIR__
@@ -218,7 +219,8 @@ defmodule OperatorHost.OperatorBookTest do
   end
 
   test "catalog chrome meets the approved contrast, target, type, and spacing scales" do
-    css = File.read!(@app_css)
+    css = File.read!(@shipped_css)
+    host_css = File.read!(@app_css)
     declared_colors = ["#f6f4ef", "#ffffff", "#17181c", "#d9d6ce", "#b42318"]
 
     contrast_boundaries = [
@@ -260,10 +262,10 @@ defmodule OperatorHost.OperatorBookTest do
       assert border_color == "#d9d6ce"
     end
 
-    focus_color = css_declaration(css, "a:focus-visible", "outline") |> css_hex_color()
+    focus_color = css_declaration(host_css, "a:focus-visible", "outline") |> css_hex_color()
     focus_backgrounds = [".catalog-sidebar", ".catalog-main"]
 
-    assert css_declaration(css, "a:focus-visible", "outline-offset") == "4px"
+    assert css_declaration(host_css, "a:focus-visible", "outline-offset") == "4px"
 
     for selector <- focus_backgrounds do
       background_color = css_declaration(css, selector, "background") |> css_hex_color()
@@ -369,7 +371,7 @@ defmodule OperatorHost.OperatorBookTest do
 
     assert body =~ "Loading screen: A failed shipment…"
 
-    css = File.read!(@app_css)
+    css = File.read!(@shipped_css)
     assert css =~ ~r/\.visually-hidden\s*\{[^}]*clip:\s*rect\(0,\s*0,\s*0,\s*0\)/s
 
     app_js = File.read!(Path.expand("../priv/static/assets/app.js", __DIR__))
@@ -504,7 +506,7 @@ defmodule OperatorHost.OperatorBookTest do
   end
 
   test "main surfaces stay white and selected sidebar items keep the bookmark marker" do
-    css = File.read!(@app_css)
+    css = File.read!(@shipped_css)
 
     assert css =~ ~r/\.catalog-main\s*\{[^}]*background:\s*#fff;/s
     assert css =~ ~r/\.canvas-document\s*\{[^}]*background:\s*#fff;/s
