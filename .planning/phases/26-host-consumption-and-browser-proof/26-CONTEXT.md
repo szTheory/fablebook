@@ -88,6 +88,7 @@ Both host apps consume the shipped stylesheet and hooks with no hand-written hoo
 ## Deferred Ideas
 
 - Moving the operator host onto the router macro is not required and would lose its custom session and reloader.
+- The `fablebook` router macro defines only the catalog and canvas routes; a host hand-wires the `:book`, `:journey`, `:screen` and `:unavailable` workbench sub-routes (the operator precedent, now followed by `hosts/vanilla`). Extending the macro to emit those workbench routes is a deferred follow-up, not a Phase 26 library change.
 - Shipping the mobile Browse/Attrs disclosure JS from the package is a separate install/DX decision; the UI review records it as a Phase 26 warning to close by keeping the host behavior and documenting it.
 - Hardening the tarball test's expected-set derivation remains a test-only follow-up under ADR 0021.
 
