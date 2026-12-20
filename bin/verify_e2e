@@ -21,14 +21,14 @@ command -v npm >/dev/null 2>&1 || fail "npm is required for the browser runner"
 
 run_mix() {
   (
-    cd -- "$host_dir"
+    cd -- "$host_dir" || exit 1
     env -u MIX_EXS -u MIX_LOCKFILE -u MIX_DEPS_PATH -u MIX_BUILD_PATH -u FABLEBOOK_FLOOR \
       MIX_ENV=test mix "$@"
   )
 }
 
 (
-  cd -- "$host_dir/assets"
+  cd -- "$host_dir/assets" || exit 1
   npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1
 ) || fail "npm install of playwright@1.64.1 failed"
 
