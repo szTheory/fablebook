@@ -8,6 +8,7 @@ defmodule Fablebook.Contract.TarballTest do
   @moduletag timeout: 180_000
 
   @top_level ~w(mix.exs .formatter.exs README.md LICENSE CHANGELOG.md usage-rules.md)
+  @assets ~w(priv/static/fablebook.css priv/static/fablebook.js)
   @denied_prefixes ~w(storybook/ design/ hosts/ test/ bench/ docs/ .planning/ priv/)
   @denied_extensions ~w(.beam .tar)
 
@@ -34,12 +35,17 @@ defmodule Fablebook.Contract.TarballTest do
     assert pii_hits(Enum.map(files, &{&1, File.read!(Path.join(out, &1))})) == []
   end
 
+  @tag :fast
   test "the file checker rejects unlisted and denied files" do
-    files = expected_files() ++ ["test/x.exs", ".DS_Store", "priv/static/app.js", "lib/x.beam"]
-    found = file_violations(files, expected_files())
+    rejected = ["test/x.exs", ".DS_Store", "priv/static/app.js", "lib/x.beam"]
+    found = file_violations(Enum.uniq(expected_files() ++ rejected ++ @assets), expected_files())
 
-    for file <- ["test/x.exs", ".DS_Store", "priv/static/app.js", "lib/x.beam"] do
+    for file <- rejected do
       assert {:denied, file} in found
+    end
+
+    for file <- @assets do
+      refute {:denied, file} in found
     end
 
     assert {:missing, "LICENSE"} in file_violations(
@@ -93,8 +99,18 @@ defmodule Fablebook.Contract.TarballTest do
   end
 
   defp expected_files do
-    lib = for path <- Path.wildcard("lib/**", match_dot: true), File.regular?(path), do: path
-    Enum.sort(lib ++ @top_level ++ ["hex_metadata.config"])
+    lib =
+      for path <- Path.wildcard("lib/**", match_dot: true),
+          File.regular?(path),
+          Path.basename(path) != ".DS_Store",
+          do: path
+
+    Enum.sort(lib ++ @top_level ++ packaged_assets() ++ ["hex_metadata.config"])
+  end
+
+  defp packaged_assets do
+    files = Mix.Project.config()[:package][:files] || []
+    Enum.filter(@assets, &(&1 in files))
   end
 
   defp relative_files(root) do
@@ -112,6 +128,10 @@ defmodule Fablebook.Contract.TarballTest do
   end
 
   defp denied?(file) do
+    file not in @assets and denied_path?(file)
+  end
+
+  defp denied_path?(file) do
     base = Path.basename(file)
 
     String.starts_with?(file, @denied_prefixes) or Path.extname(file) in @denied_extensions or
@@ -137,7 +157,8 @@ defmodule Fablebook.Contract.TarballTest do
   end
 
   defp packaged?(file),
-    do: file == "lib" or String.starts_with?(file, "lib/") or file in @top_level
+    do:
+      file in @assets or file == "lib" or String.starts_with?(file, "lib/") or file in @top_level
 
   defp banned?(app),
     do: app in @banned or Regex.match?(Regex.compile!(@banned_pattern), app)
