@@ -1,13 +1,16 @@
 defmodule Fablebook.Canon.Tokens do
   @moduledoc false
 
+  alias Fablebook.Bundle.JSON, as: BundleJSON
   alias Fablebook.Error
 
   @max_file_bytes 1_048_576
   @max_depth 32
   @max_tokens 10_000
+  @max_alias_links 16
 
   @types ~w(color dimension duration cubicBezier fontFamily typography number boolean string)
+  @group_keys ["$type", "$description", "$extensions", "$deprecated"]
 
   @spec load([String.t()], keyword()) ::
           {:ok, %{tokens: map(), raw: map(), digests: map()}} | {:error, Error.t()}
@@ -15,8 +18,9 @@ defmodule Fablebook.Canon.Tokens do
 
   def load(files, opts) when is_list(files) and is_list(opts) do
     with {:ok, loaded} <- read_files(files),
-         {:ok, tokens, raw, digests} <- normalize_files(loaded) do
-      {:ok, %{tokens: tokens, raw: raw, digests: digests}}
+         {:ok, tokens, raw, digests} <- normalize_files(loaded),
+         {:ok, resolved} <- resolve_all(tokens, Keyword.get(opts, :resolve_against, %{})) do
+      {:ok, %{tokens: Map.take(resolved, Map.keys(tokens)), raw: raw, digests: digests}}
     end
   end
 
@@ -29,6 +33,68 @@ defmodule Fablebook.Canon.Tokens do
 
   @spec normalize_color(term()) :: {:ok, map()} | {:error, Error.t()}
   def normalize_color(value), do: normalize_color(value, nil, nil)
+
+  @spec canonical(term()) :: binary()
+  def canonical(raw), do: BundleJSON.encode(raw)
+
+  @spec resolve_aliases(map()) :: {:ok, map()} | {:error, Error.t()}
+  def resolve_aliases(tokens) when is_map(tokens) do
+    Enum.reduce_while(tokens, {:ok, %{}}, fn {path, token}, {:ok, acc} ->
+      case resolve_token(token, tokens, MapSet.new([path]), 0) do
+        {:ok, value, type} ->
+          {:cont, {:ok, Map.put(acc, path, resolved_token(token, value, type))}}
+
+        {:error, error} ->
+          {:halt, {:error, error}}
+      end
+    end)
+  end
+
+  def resolve_aliases(_tokens) do
+    {:error, invalid("Alias resolution expects a token map", %{fix: "Pass the loaded token map"})}
+  end
+
+  defp resolve_all(tokens, resolve_against) when is_map(resolve_against) do
+    resolve_against
+    |> Map.merge(tokens)
+    |> resolve_aliases()
+  end
+
+  defp resolve_all(_tokens, _resolve_against) do
+    {:error, invalid("resolve_against must be a token map", %{fix: "Pass the brand token map"})}
+  end
+
+  defp resolve_token(%{alias: nil} = token, _tokens, _visited, _links),
+    do: {:ok, token.value, token.type}
+
+  defp resolve_token(%{alias: alias} = token, tokens, visited, links) do
+    cond do
+      links >= @max_alias_links ->
+        {:error, alias_error("Alias chain exceeds 16 links", token, alias)}
+
+      MapSet.member?(visited, alias) ->
+        {:error, alias_error("Alias cycle detected", token, alias)}
+
+      true ->
+        case Map.fetch(tokens, alias) do
+          {:ok, target} -> resolve_token(target, tokens, MapSet.put(visited, alias), links + 1)
+          :error -> {:error, alias_error("Alias target is missing", token, alias)}
+        end
+    end
+  end
+
+  defp resolved_token(%{alias: nil} = token, _value, _type), do: token
+
+  defp resolved_token(token, value, type),
+    do: %{token | resolved: value, type: token.type || type}
+
+  defp alias_error(message, token, alias) do
+    invalid(message, %{
+      path: token.path,
+      alias: alias,
+      fix: "Point the alias at a token in the merged set without a cycle"
+    })
+  end
 
   defp read_files(files) do
     files
@@ -114,21 +180,23 @@ defmodule Fablebook.Canon.Tokens do
   end
 
   defp traverse(tree, file) do
-    case walk(tree, [], nil, file, %{}, 0) do
+    inherited = %{type: nil, description: nil, extensions: nil, deprecated: nil}
+
+    case walk(tree, [], inherited, file, %{}, 0) do
       {:ok, tokens, _count} -> {:ok, tokens}
       {:error, error} -> {:error, error}
     end
   end
 
-  defp walk(node, path, inherited_type, file, acc, count) when is_map(node) do
+  defp walk(node, path, inherited, file, acc, count) when is_map(node) do
     if Map.has_key?(node, "$value") do
-      token(node, path, inherited_type, file, acc, count)
+      token(node, path, inherited, file, acc, count)
     else
-      group(node, path, inherited_type, file, acc, count)
+      group(node, path, inherited, file, acc, count)
     end
   end
 
-  defp walk(_node, path, _inherited_type, file, _acc, _count) do
+  defp walk(_node, path, _inherited, file, _acc, _count) do
     {:error,
      invalid("Token group must be a JSON object", %{
        file: file,
@@ -137,7 +205,7 @@ defmodule Fablebook.Canon.Tokens do
      })}
   end
 
-  defp token(_node, path, _inherited_type, file, _acc, count) when count >= @max_tokens do
+  defp token(_node, path, _inherited, file, _acc, count) when count >= @max_tokens do
     {:error,
      invalid("Token set exceeds 10,000 tokens", %{
        file: file,
@@ -146,43 +214,106 @@ defmodule Fablebook.Canon.Tokens do
      })}
   end
 
-  defp token(node, path, inherited_type, file, acc, count) do
-    type = Map.get(node, "$type", inherited_type)
+  defp token(node, path, inherited, file, acc, count) do
+    type = Map.get(node, "$type", inherited.type)
 
-    with {:ok, value} <- normalize_value(node["$value"], type, file, path) do
+    with :ok <- check_token_entries(node, file, path),
+         :ok <- check_extensions(node["$extensions"], file, path),
+         {:ok, value} <- token_value(node["$value"], type, file, path) do
       token = %{
         path: token_path(path),
         type: type,
         value: value,
-        description: node["$description"],
-        extensions: node["$extensions"],
-        deprecated: node["$deprecated"],
-        raw: node
+        description: Map.get(node, "$description", inherited.description),
+        extensions: Map.get(node, "$extensions", inherited.extensions),
+        deprecated: Map.get(node, "$deprecated", inherited.deprecated),
+        raw: node,
+        alias: alias_of(value),
+        resolved: nil
       }
 
       {:ok, Map.put(acc, token.path, token), count + 1}
     end
   end
 
-  defp group(node, path, inherited_type, file, acc, count) do
+  defp group(node, path, inherited, file, acc, count) do
     with :ok <- check_depth(path, file),
-         :ok <- check_group_entries(node, path, file) do
-      walk_children(node, path, Map.get(node, "$type", inherited_type), file, acc, count)
+         :ok <- check_group_entries(node, path, file),
+         :ok <- check_extensions(node["$extensions"], file, path) do
+      walk_children(node, path, inherit(node, inherited), file, acc, count)
     end
   end
 
-  defp walk_children(node, path, type, file, acc, count) do
+  defp check_token_entries(node, file, path) do
+    Enum.reduce_while(node, :ok, fn
+      {"$value", _value}, :ok ->
+        {:cont, :ok}
+
+      {key, _value}, :ok when key in @group_keys ->
+        {:cont, :ok}
+
+      {key, value}, :ok ->
+        {:halt,
+         {:error,
+          invalid("Token contains an unexpected key", %{
+            file: file,
+            path: token_path(path ++ [key]),
+            value: value,
+            fix: "Use only $value, $type, $description, $extensions and $deprecated on a token"
+          })}}
+    end)
+  end
+
+  defp inherit(node, inherited) do
+    %{
+      type: Map.get(node, "$type", inherited.type),
+      description: Map.get(node, "$description", inherited.description),
+      extensions: Map.get(node, "$extensions", inherited.extensions),
+      deprecated: Map.get(node, "$deprecated", inherited.deprecated)
+    }
+  end
+
+  defp walk_children(node, path, inherited, file, acc, count) do
     node
     |> Enum.reject(fn {key, value} ->
       String.starts_with?(key, "$") or
         (key == "contrast" and is_number(value) and annotation_path?(path))
     end)
     |> Enum.reduce_while({:ok, acc, count}, fn {key, child}, {:ok, acc, count} ->
-      case walk(child, path ++ [key], type, file, acc, count) do
+      case walk(child, path ++ [key], inherited, file, acc, count) do
         {:ok, acc, count} -> {:cont, {:ok, acc, count}}
         {:error, error} -> {:halt, {:error, error}}
       end
     end)
+  end
+
+  defp token_value(value, type, file, path) do
+    case alias_of(value) do
+      nil -> normalize_value(value, type, file, path)
+      _alias -> {:ok, value}
+    end
+  end
+
+  defp alias_of("{" <> _rest = value) when byte_size(value) >= 3 do
+    inner = String.slice(value, 1, byte_size(value) - 2)
+
+    if String.ends_with?(value, "}") and inner != "" and not String.contains?(inner, ["{", "}"]),
+      do: inner
+  end
+
+  defp alias_of(_value), do: nil
+
+  defp check_extensions(nil, _file, _path), do: :ok
+  defp check_extensions(extensions, _file, _path) when is_map(extensions), do: :ok
+
+  defp check_extensions(extensions, file, path) do
+    {:error,
+     invalid("$extensions must be a JSON object", %{
+       file: file,
+       path: token_path(path),
+       value: extensions,
+       fix: "Use a JSON object for $extensions"
+     })}
   end
 
   defp check_depth(path, file) do
@@ -200,8 +331,18 @@ defmodule Fablebook.Canon.Tokens do
 
   defp check_group_entries(node, path, file) do
     Enum.reduce_while(node, :ok, fn
-      {"$" <> _key, _value}, :ok ->
+      {key, _value}, :ok when key in @group_keys ->
         {:cont, :ok}
+
+      {"$" <> key, value}, :ok ->
+        {:halt,
+         {:error,
+          invalid("Unknown token group key", %{
+            file: file,
+            path: token_path(path ++ ["$" <> key]),
+            value: value,
+            fix: "Use only $type, $description, $extensions and $deprecated on a group"
+          })}}
 
       {"contrast", value}, :ok when is_number(value) ->
         if annotation_path?(path) do
@@ -209,11 +350,14 @@ defmodule Fablebook.Canon.Tokens do
         else
           {:halt,
            {:error,
-            invalid("Numeric contrast is only allowed under color.contrast-pairs.<pair>.<scheme>",
-              file: file,
-              path: token_path(path ++ ["contrast"]),
-              value: value,
-              fix: "Move the annotation to color.contrast-pairs.<pair>.<scheme>.contrast"
+            invalid(
+              "Numeric contrast is only allowed under color.contrast-pairs.<pair>.<scheme>",
+              %{
+                file: file,
+                path: token_path(path ++ ["contrast"]),
+                value: value,
+                fix: "Move the annotation to color.contrast-pairs.<pair>.<scheme>.contrast"
+              }
             )}}
         end
 
