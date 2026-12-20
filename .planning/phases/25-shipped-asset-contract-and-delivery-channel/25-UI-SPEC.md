@@ -1,10 +1,11 @@
 ---
 phase: "25"
 slug: "shipped-asset-contract-and-delivery-channel"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-12-19"
+reviewed_at: "2026-12-19"
 ---
 
 # Phase 25 — UI Design Contract
@@ -44,13 +45,20 @@ Pre-populated from `25-CONTEXT.md` (locked decisions), ADR 0003, ADR 0005, ADR 0
 
 The stylesheet is linked in both the UI catalog document and the Canvas document. Placement CSS therefore arrives as a digest-addressed link, not an inline `<style>` (ADR 0003 amendment); `test/contract/style_attr_test.exs` stays unchanged.
 
+### Documentation consistency
+
+Two accepted documents still describe the pre-Phase-25 chrome. Phase 25 amends them rather than silently contradicting them:
+
+- ADR 0005's "Chrome assets" decision says `priv/static/fablebook.css` and `fablebook.js` are built with the standalone `tailwind`/`esbuild` Hex binaries. Phase 25 amends ADR 0005 to the hand-authored `assets/` source copied unchanged to `priv/static/` with the drift check: the drift check remains, the build step does not. The `.claude/CLAUDE.md` CSS summary ("standalone Tailwind v4 build committed to `priv/static`, with a drift check") is updated in the same phase to match.
+- ADR 0013's "Visual system" line still says "system fonts, and `fb-` tokens in OKLCH". The chrome that Phase 10 reviewed and this phase ships uses Schibsted Grotesk and the hex neutral palette in the Color section below. The superseding owner feedback is `.planning/references/OWNER-UX-FEEDBACK.md` ("use the Fablebook mark/wordmark and Schibsted Grotesk where the surface calls for them"), distilled from INT-20261121-02 and the pinned brand intake, and ADR 0013's own 2026-11-21 product-language amendment. This UI-SPEC follows the shipped, owner-reviewed chrome; a future ADR 0013 amendment should record the font and palette supersession.
+
 ---
 
 ## Chrome Surface Inventory
 
 Enumerated by `sed -n '99,1062p;1177,1303p;1315,1338p' hosts/operator/priv/static/assets/app.css | grep -oE '(\.|#)[a-zA-Z][a-zA-Z0-9_-]*' | grep -vE '^#[0-9a-f]{3,8}$' | sort -u` — 89 selectors — hand-authored CSS (no package, no version) — 2026-12-19.
 
-This is a **non-exhaustive** list of known-good chrome selectors, never a closed allowlist: the executor may add a selector when the existing markup needs it, but may not add a new visual value. `.is-open` and `.book-tree` are state selectors, not surfaces. The command's ranges exclude the host app's own content styles and the host page rules.
+This is a **non-exhaustive** list of known-good chrome selectors, never a closed allowlist: the executor may add a selector when the existing markup needs it, but may not add a new visual value. `.is-open` is a state selector, not a surface. `.book-tree` is the sidebar navigation-tree container, so it is a surface element and is listed under Catalog shell. The command's ranges exclude the host app's own content styles and the host page rules.
 
 | Surface | Selectors | Markup source |
 |---------|-----------|---------------|
@@ -85,19 +93,22 @@ The chrome uses these existing values. No value is added, removed, or rounded in
 |-------|-------|-------|
 | xs | 4px | Inline gaps, compact row padding, list gaps |
 | sm | 8px | Compact element spacing, nav row padding, card inner gaps |
-| sm+ | 12px | Existing tree offset and heading separation (`.components-tree`, `.component-tier + .component-tier`) |
 | md | 16px | Default element spacing, panel padding, card padding |
 | lg | 24px | Section padding, sidebar padding, Canvas shell padding |
 | xl | 32px | Main content padding, brand separation |
 | 2xl | 48px | Main content bottom padding |
 
-Exceptions (not spacing tokens): every interactive target is at least 44px high; the desktop sidebar is 256px; the Canvas frame is at least 680px high; the wide breakpoint is 1280px; the narrow sweep starts at 320px; prose measures are 60ch/65ch; the focus outline is 2px with a 4px offset; hairline borders are 1px; the mobile sheet radius is 12px and pills are 999px. `64px` is not used by the chrome today; do not introduce it.
+Spacing exceptions (existing, non-token offsets; this phase adds no spacing value and preserves these pixels exactly): the components-tree offset and the tier-to-tier heading separation use **12px** — `.components-tree` and `.component-tier + .component-tier`. These are existing layout offsets, not part of the declared scale, and are not promoted to a token.
+
+Other geometry exceptions (not spacing tokens): every interactive target is at least 44px high; the desktop sidebar is 256px; the Canvas frame is at least 680px high; the wide breakpoint is 1280px; the narrow sweep starts at 320px; prose measures are 60ch/65ch; the focus outline is 2px with a 4px offset; hairline borders are 1px; the mobile sheet radius is 12px and pills are 999px. `64px` is not used by the chrome today; do not introduce it.
 
 ---
 
 ## Typography
 
-Two weights only: 400 and 600. The existing chrome uses five sizes; this phase may not add a sixth. Merging or removing one is a redesign and is out of scope. The host keeps the font face; the shipped stylesheet re-expresses the chrome's heading and base typography under `.ui-catalog` so the chrome renders the same on a host with a CSS reset (for example, vanilla's Tailwind preflight).
+This phase changes no typography. The shipped stylesheet preserves the accepted Phase 10 chrome scale unchanged and must be pixel-identical to the current operator chrome; it adds no size, weight, or family. Changing the scale is a redesign and is out of scope. Following the Phase 12 precedent of deferring existing shell typography to Phase 10, this phase declares no typography values of its own; the five sizes below are the Phase 10 approved contract (`.planning/milestones/v0.9-phases/10-story-model-and-catalog/10-UI-SPEC.md`), reproduced here for reference only.
+
+Preserved existing scale (reference — not re-declared by this phase):
 
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
@@ -107,7 +118,7 @@ Two weights only: 400 and 600. The existing chrome uses five sizes; this phase m
 | Book link and collection heading (existing intermediate size) | 20px | 600 | 1.25 |
 | Page heading (`h1`) | 24px | 600 | 1.2 |
 
-Generated Scenario source uses the system monospace stack at 14px/1.5. Use sentence case. Wrap long labels and values; do not truncate text needed to identify a Book, Journey, Scenario, attr, or control. Numeric values use tabular numerals only where the host already sets them; do not add font features to the chrome.
+Two weights only: 400 and 600. The host keeps the font face; the shipped stylesheet re-expresses the chrome's heading and base typography under `.ui-catalog` so the chrome renders the same on a host with a CSS reset (for example, vanilla's Tailwind preflight). Generated Scenario source uses the system monospace stack at 14px/1.5. Use sentence case. Wrap long labels and values; do not truncate text needed to identify a Book, Journey, Scenario, attr, or control. Numeric values use tabular numerals only where the host already sets them; do not add font features to the chrome.
 
 ---
 
@@ -198,7 +209,7 @@ Keep the existing loading/readiness status visually hidden but available to assi
 ### Nonce and asset loading
 
 - Every Fablebook-authored `<link>` and `<script>` carries the configured nonce, including external asset tags, so a nonce-only CSP works. The nonce key is the validated `csp_nonce_assign_key` router option, default `:csp_nonce`; an unknown option fails as a typed `CompileError`.
-- The workbench reads the configured key, not a hardcoded `:csp_nonce`. The Canvas session MFA reads `conn.assigns[csp_nonce_assign_key]` so the nonce survives the connected mount; `assign_new(:csp_nonce, fn -> nil end)` remains only as a fallback for direct mounts and tests.
+- The UI catalog reads the configured key, not a hardcoded `:csp_nonce`. The Canvas session MFA reads `conn.assigns[csp_nonce_assign_key]` so the nonce survives the connected mount; `assign_new(:csp_nonce, fn -> nil end)` remains only as a fallback for direct mounts and tests.
 - Asset responses are static bytes; the nonce belongs on the document tags, not on the asset response.
 
 ### Motion and reduced motion
@@ -231,7 +242,9 @@ The shipped stylesheet must contain no host `:root`, `@font-face`, theme, or `bo
 
 ## UI Considerations
 
-Elements: E1 catalog shell and sidebar navigation (`nav`, `list-collection`, `interactive-control`, `static-content`); E2 Book and Journey overview collections (`list-collection`, `nav`, `static-content`); E3 Canvas frame and document (`media`, `interactive-control`); E4 Scenario inspector and copy panel (`form`, `interactive-control`, `static-content`); E5 mobile disclosures (`nav`, `interactive-control`); E6 shipped stylesheet and hook delivery (`media`, `interactive-control`). Applicable state considerations resolved: 27 covered or backstopped, 0 unresolved.
+Elements: E1 catalog shell and sidebar navigation (`nav`, `list-collection`, `interactive-control`, `static-content`); E2 Book and Journey overview collections (`list-collection`, `nav`, `static-content`); E3 Canvas frame and document (`media`, `interactive-control`); E4 Scenario inspector and copy panel (`form`, `interactive-control`, `static-content`); E5 mobile disclosures (`nav`, `interactive-control`); E6 shipped stylesheet and hook delivery (`media`, `interactive-control`). Applicable state considerations resolved: 29 covered or backstopped, 0 unresolved (22 explicit, 7 backstop). E5's `overflow` consideration is covered by the E1 sidebar backstop and the E4 sheet backstop below; the mobile disclosures add no separate overflow surface, so it has no dedicated row.
+
+Probe provenance: `ui-consideration-probe.cjs` over the six elements reported 28 applicable and 2 unclassified (E3 Canvas, E6 asset delivery); both unclassified elements are reviewed manually below and are covered by the explicit rows. No applicable consideration is left unresolved, so the auto floor (backstop) was not needed to replace any explicit resolution.
 
 Browser-observable backstops are proven in Phase 26's `e2e` lane. Phase 25 records them as contract constraints, not as passed checks (ADR 0010); content, plug, render, and drift tests are this phase's evidence.
 
@@ -279,12 +292,12 @@ Browser-observable backstops are proven in Phase 26's `e2e` lane. Phase 25 recor
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved
