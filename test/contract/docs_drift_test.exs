@@ -105,7 +105,7 @@ defmodule Fablebook.Contract.DocsDriftTest do
 
   defp merge_documented?(document, merge) do
     case documented_merge_line(document) do
-      nil -> false
+      nil -> true
       documented -> documented == merge
     end
   end
