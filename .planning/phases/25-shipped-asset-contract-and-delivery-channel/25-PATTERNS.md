@@ -252,7 +252,7 @@ Tag shape (verified nil behavior in RESEARCH): `<link rel="stylesheet" href={...
 }
 ```
 
-**Responsive + reduced motion** (lines 1177-1303, 1315-1338, 1340-1347):
+**Responsive + reduced motion** (mobile block lines 1177-1313 minus the host rules at 1305-1312, wide block 1315-1338, host global reduced-motion 1340-1347):
 
 ```css
 @media (prefers-reduced-motion: reduce) {

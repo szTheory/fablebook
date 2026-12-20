@@ -56,9 +56,9 @@ Two accepted documents still describe the pre-Phase-25 chrome. Phase 25 amends t
 
 ## Chrome Surface Inventory
 
-Enumerated by `sed -n '99,1062p;1177,1303p;1315,1338p' hosts/operator/priv/static/assets/app.css | grep -oE '(\.|#)[a-zA-Z][a-zA-Z0-9_-]*' | grep -vE '^#[0-9a-f]{3,8}$' | sort -u` — 89 selectors — hand-authored CSS (no package, no version) — 2026-12-19.
+Enumerated by `sed -n '99,1062p;1177,1304p;1313p;1315,1338p' hosts/operator/priv/static/assets/app.css | grep -oE '(\.|#)[a-zA-Z][a-zA-Z0-9_-]*' | grep -vE '^#[0-9a-f]{3,8}$' | sort -u` — 89 selectors — hand-authored CSS (no package, no version) — 2026-12-19.
 
-This is a **non-exhaustive** list of known-good chrome selectors, never a closed allowlist: the executor may add a selector when the existing markup needs it, but may not add a new visual value. `.is-open` is a state selector, not a surface. `.book-tree` is the sidebar navigation-tree container, so it is a surface element and is listed under Catalog shell. The command's ranges exclude the host app's own content styles and the host page rules.
+This is a **non-exhaustive** list of known-good chrome selectors, never a closed allowlist: the executor may add a selector when the existing markup needs it, but may not add a new visual value. `.is-open` is a state selector, not a surface. `.book-tree` is the sidebar navigation-tree container, so it is a surface element and is listed under Catalog shell. The command's ranges exclude the host app's own content styles, the operator-preview and record-facts host rules at lines 1305-1312, and the host page rules. Line 1313 is the mobile block's closing brace and is included so the extracted block stays balanced; the mobile block runs 1177-1313.
 
 | Surface | Selectors | Markup source |
 |---------|-----------|---------------|
