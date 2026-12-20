@@ -31,8 +31,7 @@
   margin-top: 0;
 }
 
-.ui-catalog :where(a, button, input, select, iframe, .scenario-copy-source):focus-visible,
-.canvas-document :where(a, button, input, select, iframe, .scenario-copy-source):focus-visible {
+.ui-catalog :where(a, button, input, select, iframe, .scenario-copy-source):focus-visible {
   outline: 2px solid #17181c;
   outline-offset: 4px;
 }
