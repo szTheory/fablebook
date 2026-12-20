@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.18 — Chrome Asset Delivery",
+  "milestone": "v0.18",
   "phases": [
     {
       "number": "25",
@@ -19,5 +19,6 @@
     "label": "Advance to the next step",
     "reason": "Phase 1 of 2 · 0% · executing"
   },
-  "updated_at": "2026-12-20T06:40:12.619Z"
+  "updated_at": "2026-12-20T06:40:12.619Z",
+  "milestone_key": "chrome-asset-delivery"
 }
