@@ -11,7 +11,7 @@
     {
       "number": "26",
       "name": "Host consumption and browser proof",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
@@ -19,5 +19,5 @@
     "label": "Advance to the next step",
     "reason": "Phase 2 of 2 · 50% · executing"
   },
-  "updated_at": "2026-12-20T09:46:31.033Z"
+  "updated_at": "2026-12-20T10:08:25.206Z"
 }
