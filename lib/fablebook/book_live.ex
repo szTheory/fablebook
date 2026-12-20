@@ -465,6 +465,11 @@ defmodule Fablebook.BookLive do
       href={Fablebook.Assets.url(:css, @asset_base)}
       nonce={assigns[assigns.csp_nonce_assign_key]}
     />
+    <script
+      :if={@asset_base}
+      src={Fablebook.Assets.url(:js, @asset_base)}
+      nonce={assigns[assigns.csp_nonce_assign_key]}
+    ></script>
 
     <main
       :if={@live_action in [:catalog, :book, :journey, :screen]}

@@ -73,6 +73,11 @@ defmodule Fablebook.Router do
           as: :fablebook_asset_css
         )
 
+        # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+        Phoenix.Router.get(unquote(path) <> "/assets/js-:digest", Fablebook.Assets, :js,
+          as: :fablebook_asset_js
+        )
+
         # Preserve the fully qualified call required by the router macro AST.
         # credo:disable-for-next-line Credo.Check.Design.AliasUsage
         Phoenix.LiveView.Router.live_session :fablebook_catalog,

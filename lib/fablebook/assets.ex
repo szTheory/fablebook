@@ -7,20 +7,27 @@ defmodule Fablebook.Assets do
   @external_resource css_path
   @css File.read!(css_path)
 
-  @hashes %{css: Base.encode16(:crypto.hash(:md5, @css), case: :lower)}
+  js_path = Path.join(__DIR__, "../../priv/static/fablebook.js")
+  @external_resource js_path
+  @js File.read!(js_path)
 
-  @spec current_hash(:css) :: String.t()
-  def current_hash(kind) when kind in [:css], do: @hashes[kind]
+  @hashes %{
+    css: Base.encode16(:crypto.hash(:md5, @css), case: :lower),
+    js: Base.encode16(:crypto.hash(:md5, @js), case: :lower)
+  }
 
-  @spec url(:css, String.t()) :: String.t()
-  def url(kind, base) when kind in [:css] and is_binary(base),
+  @spec current_hash(:css | :js) :: String.t()
+  def current_hash(kind) when kind in [:css, :js], do: @hashes[kind]
+
+  @spec url(:css | :js, String.t()) :: String.t()
+  def url(kind, base) when kind in [:css, :js] and is_binary(base),
     do: base <> "/" <> asset_name(kind) <> "-" <> current_hash(kind)
 
-  @spec init(:css) :: :css
-  def init(kind) when kind in [:css], do: kind
+  @spec init(:css | :js) :: :css | :js
+  def init(kind) when kind in [:css, :js], do: kind
 
-  @spec call(Plug.Conn.t(), :css) :: Plug.Conn.t()
-  def call(conn, kind) when kind in [:css] do
+  @spec call(Plug.Conn.t(), :css | :js) :: Plug.Conn.t()
+  def call(conn, kind) when kind in [:css, :js] do
     {contents, content_type} = contents_and_type(kind)
 
     if conn.path_params["digest"] == current_hash(kind) do
@@ -38,5 +45,7 @@ defmodule Fablebook.Assets do
   end
 
   defp contents_and_type(:css), do: {@css, "text/css"}
+  defp contents_and_type(:js), do: {@js, "text/javascript"}
   defp asset_name(:css), do: "css"
+  defp asset_name(:js), do: "js"
 end
