@@ -755,6 +755,18 @@ a.component-name {
   margin: 0;
 }
 
+.unavailable-page {
+  padding: 32px;
+}
+
+.unavailable-state h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
 .text-link {
   display: inline-flex;
   min-height: 44px;

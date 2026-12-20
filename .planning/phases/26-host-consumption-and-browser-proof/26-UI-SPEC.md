@@ -123,8 +123,8 @@ Inherited unchanged from the approved Phase 25 contract. Phase 26 adds no value.
 | 2xl | 48px | Main content bottom padding |
 
 Exceptions unchanged: the components-tree offset and tier-to-tier separation use **12px**;
-interactive targets are at least 44px high (the 36px Book-overview Scenario link is a known
-Phase 25 warning, not a value to copy); the desktop sidebar is 256px; the Canvas frame is at
+interactive targets are at least 44px high (the Book-overview Scenario link is 44px after the
+Phase 25 review fix); the desktop sidebar is 256px; the Canvas frame is at
 least 680px; the wide breakpoint is 1280px; focus is 2px with a 4px offset; hairlines are 1px.
 `64px` is not used; do not introduce it.
 

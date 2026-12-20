@@ -45,7 +45,7 @@ defmodule VanillaWeb.CanvasBrowserFidelityTest do
     conn = install_init_scripts(conn)
     conn = conn |> visit(@workbench) |> assert_has("iframe#book-canvas")
 
-    assert_canvas_ready(conn)
+    assert_canvas_ready_signed(conn)
 
     within(conn, @canvas_selector, fn canvas_conn ->
       assert_has(canvas_conn, "#canvas-screen")

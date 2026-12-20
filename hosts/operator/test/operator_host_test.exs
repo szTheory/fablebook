@@ -783,9 +783,13 @@ defmodule OperatorHost.OperatorBookTest do
       assert get_resp_header(conn, "content-type") != []
     end
 
-    catalog = get(build_conn(), @root) |> html_response(200)
+    catalog_conn = get(build_conn(), @root)
+    catalog = html_response(catalog_conn, 200)
+    [policy] = get_resp_header(catalog_conn, "content-security-policy")
+    [_, nonce] = Regex.run(~r/'nonce-([^']+)'/, policy)
     assert catalog =~ css_asset
     assert catalog =~ js_asset
+    assert catalog =~ ~s(nonce="#{nonce}")
   end
 
   test "unknown host paths return a normal local 404" do
