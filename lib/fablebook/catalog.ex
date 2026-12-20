@@ -7,7 +7,7 @@ defmodule Fablebook.Catalog do
   exact comparison and are never converted to atoms or modules.
   """
 
-  alias Fablebook.{ComponentInfo, Error, Telemetry}
+  alias Fablebook.{Canon, ComponentInfo, Error, Telemetry}
 
   @type scenario :: %{
           id: String.t(),
@@ -53,7 +53,13 @@ defmodule Fablebook.Catalog do
           fallback: map() | nil
         }
 
-  @type catalog :: %{book: map(), pages: [page()], stories: [story()], components: [component()]}
+  @type catalog :: %{
+          book: map(),
+          pages: [page()],
+          stories: [story()],
+          components: [component()],
+          canon: Canon.t() | nil
+        }
 
   @tiers [:primitive, :pattern, :area, :screen]
 
@@ -116,11 +122,19 @@ defmodule Fablebook.Catalog do
   defp build_raw(book_module, reader) do
     with {:ok, declaration} <- book_declaration(book_module),
          {:ok, book} <- normalize_book(declaration, book_module),
+         {:ok, canon} <- load_canon(book.canon),
          {:ok, modules} <- story_modules(book, book_module),
          {:ok, stories} <- build_stories(modules, book),
          :ok <- ensure_unique_ids(stories),
          {:ok, components} <- build_components(book.components, stories, reader) do
-      {:ok, %{book: book, pages: book.pages, stories: stories, components: components}}
+      {:ok,
+       %{
+         book: book,
+         pages: book.pages,
+         stories: stories,
+         components: components,
+         canon: canon
+       }}
     else
       false -> {:error, :invalid_attrs}
       {:error, reason} -> {:error, reason}
@@ -129,6 +143,8 @@ defmodule Fablebook.Catalog do
   end
 
   defp normalize_build_result({:ok, catalog}), do: {:ok, catalog}
+
+  defp normalize_build_result({:error, %Error{} = error}), do: {:error, error}
 
   defp normalize_build_result({:error, :story_not_found}) do
     {:error,
@@ -217,12 +233,15 @@ defmodule Fablebook.Catalog do
 
   @doc "Returns stable Book and Story fingerprints, using BEAM bytes for compiled modules."
   @spec membership(module()) ::
-          {:ok, %{optional(module()) => binary()}} | {:error, atom()}
+          {:ok, %{(module() | String.t()) => binary()}} | {:error, Error.t() | atom()}
   def membership(book_module) when is_atom(book_module) do
     with {:ok, declaration} <- book_declaration(book_module),
          {:ok, book} <- normalize_book(declaration, book_module),
+         {:ok, canon} <- load_canon(book.canon),
          {:ok, modules} <- story_modules(book, book_module) do
-      membership_for([book_module | modules])
+      with {:ok, module_digests} <- membership_for([book_module | modules]) do
+        {:ok, Map.merge(module_digests, canon_digests(canon))}
+      end
     end
   end
 
@@ -236,6 +255,16 @@ defmodule Fablebook.Catalog do
       end
     end)
   end
+
+  defp canon_digests(nil), do: %{}
+
+  defp canon_digests(%Canon{digests: digests}) do
+    Map.new(digests, fn {path, digest} -> {"canon:" <> path, digest} end)
+  end
+
+  defp load_canon(nil), do: {:ok, nil}
+  defp load_canon(%{} = declaration), do: Canon.load(declaration)
+  defp load_canon(_declaration), do: canon_error()
 
   @doc false
   def topic(book_module) when is_atom(book_module),
@@ -341,7 +370,8 @@ defmodule Fablebook.Catalog do
          {:ok, pages} <- normalize_pages(Map.get(metadata, :pages, [])),
          {:ok, components} <-
            normalize_component_declarations(Map.get(metadata, :components, [])),
-         {:ok, bundle} <- normalize_bundle(Map.get(metadata, :bundle, [])) do
+         {:ok, bundle} <- normalize_bundle(Map.get(metadata, :bundle, [])),
+         {:ok, canon} <- normalize_canon(Map.get(metadata, :canon)) do
       {:ok,
        %{
          id: id,
@@ -355,15 +385,53 @@ defmodule Fablebook.Catalog do
          discovery?: modules == :discover,
          pages: pages,
          components: components,
-         bundle: bundle
+         bundle: bundle,
+         canon: canon
        }}
     else
       {:error, :story_not_found} = error -> error
+      {:error, %Error{} = error} -> error
       _ -> {:error, :invalid_attrs}
     end
   end
 
   defp normalize_book(_metadata, _module), do: {:error, :invalid_attrs}
+
+  defp normalize_canon(nil), do: {:ok, nil}
+
+  defp normalize_canon(canon) when is_list(canon) do
+    if Keyword.keyword?(canon), do: normalize_canon(Map.new(canon)), else: canon_error()
+  end
+
+  defp normalize_canon(%{brand: brand, product: product} = canon) when map_size(canon) == 2 do
+    with :ok <- safe_canon_path(brand),
+         :ok <- safe_canon_path(product) do
+      {:ok, %{brand: brand, product: product}}
+    end
+  end
+
+  defp normalize_canon(_canon), do: canon_error()
+
+  defp safe_canon_path(path) when is_binary(path) do
+    cond do
+      String.trim(path) == "" -> canon_error()
+      :binary.match(path, <<0>>) != :nomatch -> canon_error()
+      Path.type(path) != :relative -> canon_error()
+      Enum.any?(Path.split(path), &(&1 in ["", ".", ".."])) -> canon_error()
+      true -> :ok
+    end
+  end
+
+  defp safe_canon_path(_path), do: canon_error()
+
+  defp canon_error do
+    {:error,
+     Error.new(
+       :path_rejected,
+       "Canon declaration is invalid; declare a brand and product relative path",
+       %{kind: :canon, fix: ~s(Use canon: [brand: "design/brand", product: "design/product"])}
+     )}
+  end
 
   defp validate_story_source(modules, otp_app, namespace, book_module) do
     cond do

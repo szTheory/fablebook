@@ -1,0 +1,25 @@
+{
+  "format": "fablebook-canon-provenance/v1",
+  "source": {
+    "repository": "https://example.invalid/acme-fixture",
+    "tag": "v1.0",
+    "commit": "0000000000000000000000000000000000000000"
+  },
+  "files": [
+    {
+      "path": "canon/brand/tokens/acme.tokens.json",
+      "sha256": "12aa841e1084850915450f422ff2677f8f9edffa665cf83310fd63812cc8553c"
+    }
+  ],
+  "entries": [
+    "canon/brand/glossary/shipment.md",
+    "canon/brand/twins/acme.md",
+    "canon/product/personas/persona-dispatcher.md",
+    "canon/product/jobs/job-dispatcher.md",
+    "canon/product/sections/operator-console.md",
+    "canon/product/journeys/dispatcher-recovery.md"
+  ],
+  "notices": [
+    "Acme is a fictional fixture. Its name is not cleared for real-world use."
+  ]
+}

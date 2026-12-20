@@ -1,0 +1,56 @@
+{
+  "format": "fablebook-scheme/v1",
+  "default": "light",
+  "schemes": {
+    "light": {
+      "color": {
+        "paper": "color.light.paper",
+        "panel": "color.light.card",
+        "ink": "color.light.ink"
+      },
+      "font": {
+        "sans": "font.sans",
+        "mono": "font.mono"
+      },
+      "type": {
+        "heading": "typography.heading",
+        "dense-text": "typography.dense-text"
+      },
+      "space": {
+        "space-1": "dimension.space.1"
+      },
+      "radius": {
+        "console": "dimension.radius.console"
+      },
+      "motion": {
+        "press": "motion.duration.press",
+        "enter": "motion.easing.enter"
+      }
+    },
+    "dark": {
+      "color": {
+        "paper": "color.dark.night",
+        "panel": "color.dark.panel",
+        "ink": "color.dark.fog"
+      },
+      "font": {
+        "sans": "font.sans",
+        "mono": "font.mono"
+      },
+      "type": {
+        "heading": "typography.heading",
+        "dense-text": "typography.dense-text"
+      },
+      "space": {
+        "space-1": "dimension.space.1"
+      },
+      "radius": {
+        "console": "dimension.radius.console"
+      },
+      "motion": {
+        "press": "motion.duration.press",
+        "enter": "motion.easing.enter"
+      }
+    }
+  }
+}
