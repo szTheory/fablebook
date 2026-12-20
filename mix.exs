@@ -74,7 +74,8 @@ defmodule Fablebook.MixProject do
     [
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url},
-      files: ~w(lib mix.exs .formatter.exs README.md LICENSE CHANGELOG.md usage-rules.md)
+      files:
+        ~w(lib mix.exs .formatter.exs README.md LICENSE CHANGELOG.md usage-rules.md priv/static/fablebook.css priv/static/fablebook.js)
     ]
   end
 end

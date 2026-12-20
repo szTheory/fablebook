@@ -57,6 +57,23 @@ allowed_test_only_change() {
   return 1
 }
 
+allowed_package_files_change() {
+  local file="$1"
+  local change="$2"
+
+  [[ "$file" == "mix.exs" ]] || return 1
+
+  case "$change" in
+    '-      files: ~w(lib mix.exs .formatter.exs README.md LICENSE CHANGELOG.md usage-rules.md)'|\
+    '+      files:'|\
+    '+        ~w(lib mix.exs .formatter.exs README.md LICENSE CHANGELOG.md usage-rules.md priv/static/fablebook.css priv/static/fablebook.js)')
+      return 0
+      ;;
+  esac
+
+  return 1
+}
+
 allowed_security_patch_removal() {
   local file="$1"
   local change="$2"
@@ -146,6 +163,23 @@ self_test() {
     fi
   done
 
+  for allowed in \
+    '-      files: ~w(lib mix.exs .formatter.exs README.md LICENSE CHANGELOG.md usage-rules.md)' \
+    '+      files:' \
+    '+        ~w(lib mix.exs .formatter.exs README.md LICENSE CHANGELOG.md usage-rules.md priv/static/fablebook.css priv/static/fablebook.js)'; do
+    if ! allowed_package_files_change "mix.exs" "$allowed"; then
+      fail "policy self-test rejected an approved package files change"
+    fi
+  done
+
+  for rejected in \
+    '+      files: ~w(lib mix.exs .formatter.exs README.md LICENSE CHANGELOG.md usage-rules.md priv/static/app.js)' \
+    '+        ~w(lib mix.exs .formatter.exs README.md LICENSE CHANGELOG.md usage-rules.md priv/static/fablebook.css priv/static/fablebook.js priv/static/app.js)'; do
+    if allowed_package_files_change "mix.exs" "$rejected"; then
+      fail "policy self-test allowed an unapproved package files change"
+    fi
+  done
+
   printf 'root dependency boundary policy self-test passed\n'
 }
 
@@ -163,11 +197,13 @@ check_dependency_delta() {
       case "$line" in
         ""|diff\ --git*|index\ *|---\ *|+++\ *|@@*) continue ;;
         +*)
-          allowed_test_only_change "$file" "$line" ||
+          allowed_package_files_change "$file" "$line" ||
+            allowed_test_only_change "$file" "$line" ||
             fail "unexpected root dependency addition in $file"
           ;;
         -*)
-          allowed_security_patch_removal "$file" "$line" ||
+          allowed_package_files_change "$file" "$line" ||
+            allowed_security_patch_removal "$file" "$line" ||
             fail "unexpected root dependency removal or modification in $file"
           ;;
       esac
