@@ -1,5 +1,22 @@
 # Milestone history
 
+## v0.18 Chrome Asset Delivery (Shipped: 2026-12-20)
+
+**Phases completed:** 2 phases, 9 plans, 23 tasks
+
+**Key accomplishments:**
+- ADR 0005, ADR 0003 and ADR 0019 now record the authored-asset drift check, the digest-addressed placement-CSS channel and the hook-registration notice before implementation lands
+- Two contract tests now stay green before either shipped asset exists and become strict exactly when `mix.exs` lists them, while the Book finder tolerates the future session MFA and asset `get` routes.
+- The UI catalog's chrome CSS now lives as an authored `assets/css/fablebook.css` copied byte-for-byte to `priv/static/fablebook.css`, guarded by a content contract and a drift test, with the operator host stylesheet untouched.
+- Both shipped assets now travel end-to-end from committed bytes through `Fablebook.Assets`, the digest routes and the session MFA to nonce'd `BookLive` tags, with the three-hook classic bundle as the single source of truth and exactly the two assets in the package.
+- `csp_nonce_assign_key` is now a validated router option threaded through both session MFAs, proven end to end to place a host-configured nonce on the stylesheet link and the classic script.
+- Vanilla consumes the shipped hook bundle and a real Chromium proof asserts the shipped stylesheet's computed chrome, all three hook mounts and zero console/page errors.
+- The operator host now spreads `window.FablebookHooks`, serves the shipped stylesheet and classic script from its own digest routes with one shared nonce, and carries no chrome CSS or hook copy, guarded by a new seeded-negative contract test.
+- The README and usage rules now describe the shipped digest asset path, the one-line `window.FablebookHooks` merge and the three real router options, the stale ADR 0005 option list and ADR 0020 copied-hook wording are corrected, and a new docs drift contract test fails on any divergence.
+- Four inherited UI-contract backstops now have automated evidence: 320px overflow, short-viewport sidebar scroll, long-name wrapping, and the expired-token plus three render-error panels, with zero/one/many cardinality and a single selection cue proved directly.
+
+---
+
 ## v0.17 Canvas Browser Fidelity (Shipped: 2026-12-19)
 
 **Phases completed:** 2 phases, 9 plans, 17 tasks

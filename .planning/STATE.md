@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v0.18
 milestone_name: Chrome Asset Delivery
-current_phase: 26
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 26 complete — all phases complete
-last_updated: "2026-12-20T16:03:28.177Z"
+last_updated: "2026-12-20T16:11:42.721Z"
 last_activity: 2026-12-20
-last_activity_desc: Phase 26 complete
-state_head: 9e56c0517e3e2142f576b05ddbe32da2054a1c73
+last_activity_desc: Milestone v0.18 completed and archived
+state_head: 222ed43a09440c63d8ae91887585e237d4f2f3fd
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 9
   completed_plans: 9
   percent: 100
+current_phase: 26
 ---
 
 # Project State
@@ -28,12 +28,10 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and
 
 ## Current Position
 
-Phase: 26
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-20 — Phase 26 complete
-
-Progress: [██████████] 100%
+Phase: Milestone v0.18 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-20 — Milestone v0.18 completed and archived
 
 ## Performance Metrics
 
@@ -110,3 +108,7 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 Last session: 2026-12-20T15:49:15.563Z
 Stopped at: Phase 26 complete — all phases complete
 Resume file: None
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
