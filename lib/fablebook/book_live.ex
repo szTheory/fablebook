@@ -686,7 +686,7 @@ defmodule Fablebook.BookLive do
 
         <section :if={@empty_book} class="empty-state">
           <h1>No Scenarios in this Book yet.</h1>
-          <p>Explore this Book's navigation, or add a Scenario to a Story.</p>
+          <p>Explore this Book’s navigation, or add a Scenario to a Story.</p>
         </section>
 
         <section :if={!@journey_overview && @selected_entry && @selected_story} class="screen-view">
