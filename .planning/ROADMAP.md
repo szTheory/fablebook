@@ -121,7 +121,12 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   4. ADR 0020 records the bounded one-Book/two-Sections topology and the later three-Book split, including the cross-Book Journey limitation; ADR 0012 records separate journey files and the token profile.
   5. The brand canon carries terms, voice, rules, the Logistify Twin and tokens with `assumed`/`proposal` status, the two OFL font subsets and licenses, no logo/photo/sound copy, and the name-not-cleared notice.
   6. Opening the UI catalog shows the operator dispatch board as a real host-owned presentational Screen in its happy state, with the source's copy and `caseId`, 32 px rows, 13 px dense text, status words, mono ids and no page overflow at the Canvas width.
-**Plans**: 5 (estimate)
+**Plans:** 5 plans
+- [ ] 27-01-PLAN.md — Strict frontmatter parser and canon entry model
+- [ ] 27-02-PLAN.md — DTCG token reader, scheme/role manifest and contrast check
+- [ ] 27-03-PLAN.md — Canon layering, provenance, Catalog integration and host canon data
+- [ ] 27-04-PLAN.md — Operator dispatch board, host pins and recorded outputs
+- [ ] 27-05-PLAN.md — ADR amendments, `bin/verify_canon`, durable guard and evidence
 **UI hint**: yes
 
 ### Phase 28: Citation enforcement and operator state set
