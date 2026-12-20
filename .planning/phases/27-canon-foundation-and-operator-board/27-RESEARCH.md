@@ -702,18 +702,24 @@ during planning/discussion.
    - What's unclear: Whether "can render" is a Phase 27 deliverable or a Phase 28/29 follow-up.
    - Recommendation: Implement the structured error and `bin/verify_canon` rendering now; add a
      minimal `BookLive` error panel only if it fits Plan 5, and do not invent a new visual system.
+   - **Resolved (Phase 27 revision, 2026-12-20):** No `BookLive` error panel in Phase 27; the
+     structured `:canon_invalid` error and `bin/verify_canon` rendering are the deliverable.
 
 2. **What does "a DTCG resolver wins when one exists" require in Phase 27?**
    - What we know: The pinned source has no resolver; "strict DTCG resolver" is explicitly deferred.
    - What's unclear: Whether a present resolver should be parsed minimally or rejected.
    - Recommendation: Fail closed with a clear `:canon_invalid` `fix` ("Strict DTCG resolver support is
      deferred; use scheme.json"), so a resolver is never silently ignored.
+   - **Resolved (Phase 27 revision, 2026-12-20):** Fail closed on a present resolver, with that
+     exact fix text; the scheme manifest is the only role source.
 
 3. **Should the recovery `journey` entry be authored in Phase 27?**
    - What we know: CANONCORE-01 requires a `journey` entry to load; Phase 31 owns the Journey.
    - What's unclear: Whether a minimal placeholder or the real five-step entry is expected.
    - Recommendation: Author the real recovery journey entry now (five story-qualified steps) as canon
      data; Phase 31 adds resolution and enforcement. It satisfies CANONCORE-01 without a consumer.
+   - **Resolved (Phase 27 revision, 2026-12-20):** Author the real five-step recovery journey entry;
+     no placeholder and no consumer in Phase 27.
 
 4. **How should the scheme manifest reconcile the UI-SPEC's type values with the source tokens?**
    - What we know: The source `typography.heading` is 28px/700/1.2; the UI-SPEC uses 28px/600/34px.
@@ -723,12 +729,18 @@ during planning/discussion.
      overrides/waivers or whether Phase 29's conformance check exempts the documented differences.
    - Recommendation: Map roles to the source tokens now; record the differences in the ADR/UI-SPEC;
      Phase 29 owns the conformance reconciliation. Do not add product token overrides in Phase 27.
+   - **Resolved (Phase 27 revision, 2026-12-20):** Override the research recommendation: the product
+     canon carries a `typography.heading` token override (28px, weight 600, line height 34px) with a
+     matching `product/waivers.json` entry, and the source values are recorded as the difference.
 
 5. **Where does the board's name-not-cleared notice live?**
    - What we know: The context says the board keeps it; the UI-SPEC's "Board Anatomy" omits it.
    - What's unclear: Whether it belongs inside `.lx-board` or on the Canvas page.
    - Recommendation: Put a quiet footer inside the board using the existing dense-text/secondary role,
      with the exact existing copy; assert it in the host test.
+   - **Resolved (Phase 27 revision, 2026-12-20):** The board renders the notice footer
+     (`<footer class="illustrative-notice" role="contentinfo">`) with the existing host copy, per the
+     locked CONTEXT decision and the updated UI-SPEC Board Anatomy; the host test asserts it.
 
 6. **Is a local browser available for the one local measurement?**
    - What we know: The UI-SPEC requires a local browser measurement for overflow/geometry; hosted
@@ -736,6 +748,8 @@ during planning/discussion.
    - What's unclear: Whether this environment has a compatible browser.
    - Recommendation: Attempt the local measurement; if no browser, record `not-run` with the reason
      and rely on the structural invariants. Never claim a browser pass.
+   - **Resolved (Phase 27 revision, 2026-12-20):** Attempt one local browser measurement; otherwise
+     record `not-run` with the reason. No browser pass is claimed.
 
 7. **What is the exact contract-test PR order?**
    - What we know: ADR 0021 allows an added guard (`A`) in the implementation PR; the phase context
@@ -743,6 +757,8 @@ during planning/discussion.
    - What's unclear: Whether the guard PR is before (with a skip) or after the implementation.
    - Recommendation: Implement first without touching `test/contract/**`/`test/planning/**`, then add
      the new canon-source contract test in a test-only PR against the now-existing files.
+   - **Resolved (Phase 27 revision, 2026-12-20):** Implementation first; the canon-source guard lands
+     in its own test-only commit and PR after the implementation head exists.
 
 ## Environment Availability
 

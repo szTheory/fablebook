@@ -317,6 +317,7 @@ Decomposition — one module, private function components, no `style=` attribute
 | Bulk count | `<b>2 selected</b>` | 13px/600, margin-right auto |
 | Bulk button | `<button type="button">` | padding 4px 12px, 1px currentColor, radius 4px, 13px/600, transparent fill |
 | Main bulk button | `Reassign` | filled `--lx-bulk-text` with `--lx-bulk-surface` text |
+| Notice footer | `<footer class="illustrative-notice" role="contentinfo">` | full width, padding 8px 12px, top 1px Hairline, 13px/600 Secondary; reuses the existing host notice copy (locked by `27-CONTEXT.md` and LOGCANON-01) |
 
 The board renders **one** table; the narrow and full tables are the same markup with different
 CSS. No duplicate hidden markup.
