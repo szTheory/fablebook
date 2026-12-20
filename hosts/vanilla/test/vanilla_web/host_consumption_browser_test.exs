@@ -2,9 +2,9 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
   @moduledoc """
   ASSET-08: a fresh `hosts/vanilla` full page load consumes the shipped
   stylesheet and classic hook bundle. The proof reads the shipped stylesheet's
-  computed chrome values, confirms all three hooks are registered, observes the
-  Canvas hook mounting on the real `#canvas-screen`, and asserts the browser
-  reported no console or page errors.
+  computed chrome values, confirms all three hooks are registered and actually
+  mount on elements rendered by `BookLive`, and asserts the browser reported no
+  console or page errors across the navigation path.
   """
   use PhoenixTest.Playwright.Case, async: false
 
@@ -13,6 +13,7 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
   @moduletag browser: :chromium
 
   @workbench "/dev/fablebook"
+  @journey "/dev/fablebook/book/vanilla/journey/header?scenario=title_only"
 
   @css_hash Fablebook.Assets.current_hash(:css)
 
@@ -45,6 +46,11 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
     assert_shipped_styles(conn)
     assert_hook_registration(conn)
     assert_canvas_mounts(conn)
+    assert_copy_hook_mounts(conn)
+
+    conn = conn |> visit(@journey)
+    assert_has(conn, "#journey-steps[data-selected-step='journey-step-1']")
+    assert_journey_hook_mounts(conn)
 
     assert js(conn, "() => true")
     assert Agent.get(VanillaWeb.E2e.Errors, & &1) == []
@@ -118,21 +124,14 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
   end
 
   defp assert_canvas_mounts(conn) do
-    PhoenixTest.Playwright.unwrap(conn, fn %{frame_id: frame_id} ->
-      expression = """
+    wait_for_function(
+      conn,
+      """
       () => (window.__fablebookMessages || []).some(
         (message) => message.type === "fablebook:canvas" && message.state === "ready")
-      """
-
-      case PlaywrightEx.Frame.wait_for_function(frame_id,
-             expression: expression,
-             is_function: true,
-             timeout: 15_000
-           ) do
-        {:ok, _} -> :ok
-        {:error, error} -> flunk("canvas never announced ready: #{inspect(error)}")
-      end
-    end)
+      """,
+      "canvas never announced ready"
+    )
 
     message_screen =
       js(conn, """
@@ -147,6 +146,41 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
 
     assert is_binary(message_screen)
     assert message_screen == canvas_screen
+  end
+
+  defp assert_copy_hook_mounts(conn) do
+    conn = click(conn, "#scenario-copy-action", "Copy as scenario")
+
+    wait_for_function(
+      conn,
+      """
+      () => !!document.querySelector(".scenario-copy-success, .scenario-copy-failure")
+      """,
+      "the copy action never reached a terminal outcome"
+    )
+  end
+
+  defp assert_journey_hook_mounts(conn) do
+    wait_for_function(
+      conn,
+      """
+      () => document.activeElement === document.querySelector("#journey-step-1 h3")
+      """,
+      "the selected Step heading never received focus"
+    )
+  end
+
+  defp wait_for_function(conn, expression, description) do
+    PhoenixTest.Playwright.unwrap(conn, fn %{frame_id: frame_id} ->
+      case PlaywrightEx.Frame.wait_for_function(frame_id,
+             expression: expression,
+             is_function: true,
+             timeout: 15_000
+           ) do
+        {:ok, _} -> :ok
+        {:error, error} -> flunk("#{description}: #{inspect(error)}")
+      end
+    end)
   end
 
   defp record_canvas_messages(conn) do
