@@ -3,7 +3,8 @@ defmodule Fablebook.Test.CanonGenerators do
 
   import StreamData
 
-  @keys ~w(alpha beta gamma delta epsilon zeta eta theta)
+  @keys ~w(alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi
+           rho sigma tau upsilon phi chi psi omega k01 k02 k03 k04 k05 k06 k07 k08)
   @dates ~w(2026-12-20 1999-01-01)
   @reserved ~w(true false null ~ yes no on off y n)
   @special ~w(& * ! { [ | > % ' ")
