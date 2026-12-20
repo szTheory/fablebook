@@ -585,22 +585,25 @@ end
 | A4 | The test-only Plug-session preview is acceptable as a host fixture deviation (like the test-only nonce CSP). | Browser Proof Findings | If the owner rejects a session-cookie fixture, the alternative is a small library `__session__/4` extension or a macro option, both larger changes. |
 | A5 | The journey hook's `requestAnimationFrame` focus survives the lazy step-iframe loads. | Browser Proof Findings | If an iframe steals focus, the focus assertion could time out; the fallback is to assert the real mount and record the focus observation as `not-run`. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Should ADR 0020 and ADR 0005 be amended in this phase?**
    - What we know: ADR 0020's Phase 24 amendment says the vanilla host copies the hook and calls a shipped hook asset a follow-up; ADR 0005 lists six options while only three exist.
    - What's unclear: whether the planner treats these as "stale wording" under the CONTEXT's "amend only if stale" rule.
    - Recommendation: amend both with short dated amendments; they are documentation-only and prevent a false decision record.
+   - RESOLVED: amend both ADRs with short dated Phase 26 amendments; implemented by 26-03 Task 2.
 
 2. **Does the `js_logger` recorder see iframe page errors?**
    - What we know: console events are connection-wide; `page_error` is logged by the connection.
    - What's unclear: whether Playwright emits `page_error` for iframe uncaught exceptions on the page channel.
    - Recommendation: ship the `js_logger` recorder; if the proof needs stronger frame coverage, add the init-script collector as a second, independent signal.
+   - RESOLVED: ship the `js_logger` recorder and the empty-collection assertion; keep the init-script collector as the documented fallback if the hosted run shows frame errors are missed; implemented by 26-01 Task 1.
 
 3. **Should the browser context grant `clipboard-write`?**
    - What we know: the UI-SPEC accepts either the success or failure terminal outcome.
    - What's unclear: whether headless Chromium's default context rejects the write consistently.
    - Recommendation: do not add permissions; assert the terminal outcome. Add `permissions: ["clipboard-write"]` only if the failure path proves unstable.
+   - RESOLVED: do not add permissions; assert either terminal copy outcome and treat a stuck `aria-busy="true"` as a failure; implemented by 26-01 Task 2.
 
 ## Environment Availability
 
