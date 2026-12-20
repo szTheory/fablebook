@@ -50,7 +50,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 [v0.2 closeout](milestones/v0.2-CLOSEOUT.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 24 — Canvas browser proofs and e2e lane
+**Current focus:** Awaiting next milestone — v0.17 shipped 2026-12-19
 
 ## Current Position
 
