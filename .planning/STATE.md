@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 27
 current_phase_name: Canon foundation and operator board
 status: executing
-stopped_at: Completed 27-03-PLAN.md
-last_updated: "2026-12-20T22:53:15.807Z"
+stopped_at: Completed 27-04-PLAN.md
+last_updated: "2026-12-20T23:11:34.940Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 27 execution started
-state_head: 2c2055d8d272d24e237b86fdc297e1a96d74d888
+state_head: 20a71fe8fda5c0c801121e8970bd93fd3e5700f3
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 27 (Canon foundation and operator board) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 27 execution started
 
@@ -52,6 +52,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 26 P04 | 12min | 3 tasks | 7 files |
 | Phase 27 P02 | 15min | 3 tasks | 11 files |
 | Phase 27 P03 | 32min | 4 tasks | 61 files |
+| Phase 27 P04 | 55min | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -67,6 +68,8 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - v0.18 is complete and archived; the operator host and `hosts/vanilla` consume the shipped digest-addressed chrome assets, and Phase 26's four UI-contract backstops are automated.
 - [Phase 27]: Canon.load/1 is the only runtime reader; a source scan forbids cache references and every write call in lib/fablebook/canon.
 - [Phase 27]: Product overrides require a Markdown waiver for entries and a product/waivers.json reason for token paths.
+- [Phase 27]: The dispatch board is the opening Canvas; the opening pins moved to dispatch_board/dispatch_board while the legacy fixed-Scenario pins stayed on @scenario.
+- [Phase 27]: Board color roles alias duplicate literals so each raw color appears once per scheme block; the board test resolves aliases for the contrast check.
 
 ### Pending Todos
 
@@ -93,8 +96,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T22:53:15.770Z
-Stopped at: Completed 27-03-PLAN.md
+Last session: 2026-12-20T23:11:34.806Z
+Stopped at: Completed 27-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
