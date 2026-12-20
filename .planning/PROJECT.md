@@ -37,18 +37,18 @@ Selected in INT-20261219-04. Scope, evidence and non-goals: [recommendation](res
 
 ## Current Milestone: v0.19 Logistify Showcase and Design Canon
 
-**Goal:** Apply the pinned Logistify v1.0 brand book as a real `design/` canon, then build the Logistify operator and driver screen sets with real situations and the recovery Journey — cited to that canon and reviewed in the UI catalog. New reviewable UI is the exit test. (INT-20261219-05)
+**Goal:** Apply the pinned Logistify v1.0 brand book as a real host-owned `design/` canon, then build the Logistify operator and driver screen sets with real situations and the recovery Journey — cited to that canon and reviewed in the UI catalog. New reviewable UI is the exit test. (INT-20261219-05)
 
 **Target features:**
-- A `design/` canon parsed by Fablebook itself: strict-subset frontmatter, term/persona/job/twin entries, and DTCG 2025.10 tokens with `$extensions` preserved; canon-backed persona/job citation resolution.
-- A Logistify product canon applied to one Book with two Sections (Operator console, Driver app): the pinned brand's terms, voice, personas, jobs and tokens, with the name-not-cleared notice kept.
-- The operator dispatch board and the driver stop screen as real host-owned presentational components, covering the source's declared situations (happy, empty, loading, error, long, many, boundary, failed, bulk, completed) with reasoned Waivers for the classes the source does not cover.
-- The recovery Journey declared in the canon, rendered end to end with zero gaps and each step's action present.
-- A minimal Foundations section (tokens, type scale, glossary, persona/job cards linking to citing Scenarios) and cheap canon checks in the existing lanes.
+- A host-owned canon (`hosts/operator/design/`) parsed by Fablebook itself: the documented strict frontmatter subset, term/persona/job/twin/rule/section/journey entries, and DTCG tokens through a compatibility profile plus a scheme/role manifest; canon-backed persona/job citation resolution.
+- A Logistify product canon applied to one Book with two Sections (Operator console, Driver app): the pinned brand's terms, voice, rules, personas, jobs, tokens and the two OFL font subsets with their licenses, with the name-not-cleared notice kept; ADR 0020 records the bounded topology.
+- The operator dispatch board and the driver stop, hand-over and failed-reason screens as real host-owned presentational components, carrying the source's fidelity (32 px rows, 13 px dense text, status words, mono ids; 56 px driver targets, 17 px text, 24 px address, 20 px instruction) and its declared situations.
+- The recovery Journey as a first-class canon entry linked to `job-dispatcher`, rendered end to end with zero gaps and each declared action present; the terminal read step is honestly terminal.
+- Foundations (tokens, type scale, glossary, persona/job cards, the eight declared contrast pairs and known source differences) and cheap canon checks in the existing lanes, plus an operator-host browser leg in the existing `e2e` job.
 
-**Adopted scope decisions:** one Logistify Book with two Sections and one product canon (the v1 three-Book split stays later); canon is Logistify-only; text/token Shell with no logo or photo copies; all source-declared states per surface; minimal Foundations, not the full CANON-05/06/07 lints, Themes, Directions or `mix fablebook.tokens`.
+**Adopted scope decisions:** one Logistify Book with two Sections and one product canon (ADR 0020 amendment; the v1 three-Book split stays later); canon is Logistify-only and host-owned; the token reader uses a compatibility profile plus a scheme/role manifest rather than a strict resolver; the two OFL fonts are copied with their licenses and no logo, photo, sound or other asset is; all source-declared states per surface with reasoned Waivers; minimal Foundations, not the full CANON-05/06/07 lints, Themes, Directions or `mix fablebook.tokens`.
 
-**Non-goals:** shipper portal, print, other twins, Placement/static render (they follow the showcase), full workbench UX, bundle-with-canon, axe/sweep/visual baselines, installer, and any release, tag, publish or deployment. Product maturity moves to applied canon, Book/Scenarios and runnable demo; it is not dogfood.
+**Non-goals:** shipper portal, print, other twins, Placement/static render (they follow the showcase), full workbench UX, bundle-with-canon, a strict DTCG resolver, axe/sweep/visual baselines, installer, and any release, tag, publish or deployment. Product maturity moves to applied canon, Book/Scenarios and runnable demo; it is not dogfood.
 
 ## Last Completed Milestone: v0.17 Canvas Browser Fidelity
 

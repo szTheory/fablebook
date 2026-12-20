@@ -7,9 +7,9 @@ current_phase: 27
 last_updated: "2026-12-20T17:10:00.000Z"
 last_activity: 2026-12-20
 progress:
-  total_phases: 4
+  total_phases: 5
   completed_phases: 0
-  total_plans: 19
+  total_plans: 22
   completed_plans: 0
   percent: 0
 ---
@@ -28,7 +28,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 Phase: 27 — Canon foundation and operator board
 Plan: —
 Status: Roadmap complete; ready to plan Phase 27
-Last activity: 2026-12-20 — v0.19 roadmap created (Phases 27 to 30, 21 requirements mapped)
+Last activity: 2026-12-20 — v0.19 roadmap revised after the upstream sanity-check pass (Phases 27 to 31, 22 requirements mapped)
 
 ## Performance Metrics
 

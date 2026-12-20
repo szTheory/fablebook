@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- 🚧 **v0.19 Logistify Showcase and Design Canon** — Phases 27 to 30, in progress. [Requirements](REQUIREMENTS.md) · [selection intent](intent/sources/2026-12-19-05-return-to-the-core-showcase-after-v018.md)
+- 🚧 **v0.19 Logistify Showcase and Design Canon** — Phases 27 to 31, in progress. [Requirements](REQUIREMENTS.md) · [selection intent](intent/sources/2026-12-19-05-return-to-the-core-showcase-after-v018.md)
 - ✅ **v0.18 Chrome Asset Delivery** — Phases 25 and 26 (shipped 2026-12-20). [Audit](milestones/v0.18-MILESTONE-AUDIT.md) · [requirements](milestones/v0.18-REQUIREMENTS.md) · [roadmap](milestones/v0.18-ROADMAP.md)
 - ✅ **v0.17 Canvas Browser Fidelity** — Phases 23 and 24 delivered and archived (shipped 2026-12-19). [Audit](milestones/v0.17-MILESTONE-AUDIT.md) · [requirements](milestones/v0.17-REQUIREMENTS.md) · [roadmap](milestones/v0.17-ROADMAP.md) · [recommendation](research/2026-12-10-canvas-browser-fidelity-recommendation.md) · [selection intent](intent/sources/2026-12-10-01-select-v017-canvas-browser-fidelity.md)
 - ✅ **v0.16 Canvas Containment** — Phase 22 delivered and archived (CTAIN-05 deferred, CTAIN-06 guide clause not met). [Audit](milestones/v0.16-MILESTONE-AUDIT.md) · [requirements](milestones/v0.16-REQUIREMENTS.md) · [roadmap](milestones/v0.16-ROADMAP.md) · [recommendation](research/2026-12-09-canvas-containment-recommendation.md) · [selection intent](intent/sources/2026-12-09-04-select-v016-canvas-containment.md)
@@ -30,23 +30,27 @@ v0.19 Logistify Showcase and Design Canon is active by owner direction (INT-2026
 
 **Milestone key:** logistify-showcase
 
-Four phases, at most five plans each. Phase 27 loads the pinned Logistify canon through Fablebook's own parser and token reader and ships the operator dispatch board's happy state, so no phase is canon-only. Phase 28 enforces citation existence, completes the operator state set and presents Foundations with cheap checks in the existing lanes. Phase 29 adds the driver stop screen set. Phase 30 declares and renders the recovery Journey, proves the showcase in the existing `e2e` lane and puts it to the owner. New reviewable UI is the exit test; Placement and static render follow.
+Five phases, at most five plans each, after the upstream sanity-check pass. Phase 27 loads the pinned Logistify canon through Fablebook's own parser, token profile and scheme/role manifest and ships the operator dispatch board's happy state, so no phase is canon-only. Phase 28 enforces citation existence, completes the operator state set and declares coverage. Phase 29 presents Foundations with the cheap canon checks and puts the operator-host browser harness in place. Phase 30 adds the driver stop, hand-over and failed-reason screens. Phase 31 makes the recovery Journey a first-class canon entry, proves the whole showcase in the existing `e2e` lane and puts it to the owner. New reviewable UI is the exit test; Placement and static render follow.
+
+The canon is host-owned under `hosts/operator/design/`; the token reader uses a documented compatibility profile plus a scheme/role manifest because the pinned source has no resolver and does not pass strict DTCG. One Book carries the Operator console and Driver app Sections; ADR 0020 records that bounded topology and the later three-Book split. The two OFL fonts are copied with their licenses; no logo, photo, sound or other asset is copied.
 
 Inherited stops are unchanged. No gate is lowered, no runtime dependency is added (the parser and token reader are own code, ADR 0018), no new CI job or workflow is created, and no release, tag, publish or deployment is authorized. Contract tests under `test/contract/**` and `test/planning/**` are never edited in the same PR as the implementation they guard (ADR 0021).
 
 ## Phases
 
-- [ ] **Phase 27: Canon foundation and operator board** - Load the Logistify canon through Fablebook's own parser and token reader, and render the operator dispatch board's happy state as a real host-owned Screen
-- [ ] **Phase 28: Citation enforcement, operator state set and Foundations** - Resolve and enforce citations, ship the operator board's full state set, and present the canon in Foundations with cheap checks
-- [ ] **Phase 29: Driver app screens** - Render the driver stop screen as a real host-owned Screen covering the source's declared states, cited to the driver persona and job
-- [ ] **Phase 30: Recovery Journey and evidence** - Declare and render the recovery Journey with zero gaps, then prove the showcase in a browser and put it to the owner
+- [ ] **Phase 27: Canon foundation and operator board** - Load the Logistify canon through Fablebook's own parser, token profile and scheme/role manifest, and render the operator dispatch board's happy state as a real host-owned Screen
+- [ ] **Phase 28: Citation enforcement and operator state set** - Resolve and enforce citations, complete the operator board's state set, and declare coverage
+- [ ] **Phase 29: Foundations, cheap checks and operator browser harness** - Present the canon in Foundations, run the cheap canon checks in the existing lanes, and put the operator-host browser harness in place
+- [ ] **Phase 30: Driver app screens** - Render the driver stop, hand-over and failed-reason screens as real host-owned components covering the source's declared states
+- [ ] **Phase 31: Recovery Journey and evidence** - Make the recovery Journey a first-class entry with zero gaps, prove the showcase in a browser, and put it to the owner
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 27. Canon foundation and operator board | 0/5 | Not started | - |
-| 28. Citation enforcement, operator state set and Foundations | 0/5 | Not started | - |
-| 29. Driver app screens | 0/4 | Not started | - |
-| 30. Recovery Journey and evidence | 0/5 | Not started | - |
+| 28. Citation enforcement and operator state set | 0/5 | Not started | - |
+| 29. Foundations, cheap checks and operator browser harness | 0/4 | Not started | - |
+| 30. Driver app screens | 0/4 | Not started | - |
+| 31. Recovery Journey and evidence | 0/4 | Not started | - |
 
 <details>
 <summary>✅ v0.18 Chrome Asset Delivery (Phases 25 and 26) — SHIPPED 2026-12-20</summary>
@@ -107,53 +111,68 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 
 ### Phase 27: Canon foundation and operator board
 
-**Goal**: The Logistify canon loads through Fablebook's own parser and token reader as a brand canon layered under a product canon, and the operator dispatch board renders its happy state in the UI catalog as a real host-owned Screen.
+**Goal**: The Logistify canon loads through Fablebook's own parser, token profile and scheme/role manifest as a brand canon layered under a product canon, and the operator dispatch board renders its happy state in the UI catalog as a real host-owned Screen.
 **Depends on**: Nothing (first phase of v0.19)
-**Requirements**: CANONCORE-01, CANONCORE-02, CANONCORE-03, LOGCANON-01, SHOWCASE-01
+**Requirements**: CANONCORE-01, CANONCORE-02, CANONCORE-03, CANONCORE-06, LOGCANON-01, SHOWCASE-01
 **Success Criteria** (what must be TRUE):
-  1. A `design/` entry of each required kind (term, persona, job, twin) loads from one Markdown file with strict-subset frontmatter, a malformed file fails naming its file, line and a fix, and the parser is property-tested with no YAML dependency in the closure.
-  2. DTCG 2025.10 tokens load from `design/tokens/*.tokens.json` plus a resolver, color `$value` objects are accepted, `$extensions` survive a read round trip, and the pinned source is never written.
-  3. The Logistify Book declares a brand canon and a product canon layered over it, an override of a brand rule without a Waiver fails, and the checked-in canon carries its commit and relative source pointers, the name-not-cleared notice and no full sourcebook, logo or photo copy.
-  4. Opening the UI catalog shows the operator dispatch board as a real host-owned presentational Screen in its happy state, with the source's shipment and stop data rather than the library's generic facts list, rendered in the Canvas.
+  1. A canon entry of each required kind (term, persona, job, twin, rule, section, journey) loads from one Markdown file with the documented strict frontmatter subset; a malformed file fails naming its file, line, key, value and a fix; the parser is property-tested, has no YAML dependency and passes the bounded hostile-input pass.
+  2. DTCG tokens load with the documented compatibility profile and a scheme/role manifest; color `$value` objects are accepted; `$extensions` round-trip with synthetic fixtures; the pinned source is never written; the eight declared contrast pairs recompute to their stated minimums.
+  3. The Logistify Book declares a host-owned product canon (`hosts/operator/design/`) layered over its brand canon; the resolved canon is exposed on the Catalog; an override of a brand rule or token without a Waiver fails; provenance is checked without reading `.cache/` at runtime.
+  4. ADR 0020 records the bounded one-Book/two-Sections topology and the later three-Book split, including the cross-Book Journey limitation; ADR 0012 records separate journey files and the token profile.
+  5. The brand canon carries terms, voice, rules, the Logistify Twin and tokens with `assumed`/`proposal` status, the two OFL font subsets and licenses, no logo/photo/sound copy, and the name-not-cleared notice.
+  6. Opening the UI catalog shows the operator dispatch board as a real host-owned presentational Screen in its happy state, with the source's copy and `caseId`, 32 px rows, 13 px dense text, status words, mono ids and no page overflow at the Canvas width.
 **Plans**: 5 (estimate)
 **UI hint**: yes
 
-### Phase 28: Citation enforcement, operator state set and Foundations
+### Phase 28: Citation enforcement and operator state set
 
-**Goal**: Every citation resolves against the canon and coverage is declared, the operator board's declared situations are reviewable as distinct Scenarios, and Foundations presents the canon with conformance and copy checks in the existing lanes.
+**Goal**: Every citation resolves against the canon, the operator board's declared situations are reviewable as distinct Scenarios, and coverage is declared.
 **Depends on**: Phase 27
-**Requirements**: CANONCORE-04, CANONCORE-05, LOGCANON-02, LOGCANON-03, LOGCANON-04, LOGCANON-05, SHOWCASE-02, SHOWCASE-03
+**Requirements**: CANONCORE-04, CANONCORE-05, LOGCANON-02, SHOWCASE-02, SHOWCASE-03
 **Success Criteria** (what must be TRUE):
-  1. A Scenario citing a persona or job absent from the canon fails the catalog build with a typed error; an Area or Screen Scenario with no persona or job citation warns until the canon has its first persona and errors after that, waivable per Scenario only; the catalog reports orphan personas, uncovered jobs and broken citations.
-  2. The operator board's empty, error, loading, long, many, boundary, failed shipment, bulk selected and bulk done situations each render as a distinct Scenario with visibly distinct data.
-  3. Every operator Screen Scenario cites the dispatcher persona and job from the canon, and its coverage is a Scenario or a reasoned Waiver for each applicable state class.
-  4. Foundations renders the canon in the UI catalog: token swatches, type scale, glossary table, and persona and job cards linking to the Scenarios that cite them.
-  5. The rendered Logistify UI uses the canon's token values and a conformance check fails on an undeclared color, type or spacing value, while glossary, retired-wording and declared contrast-pair checks run in the existing lanes; the product canon declares the Operator console and Driver app surfaces and keeps the shipper portal out of scope.
+  1. A canon-backed Book fails the build on a missing persona or job with `:broken_citation`; missing citations on Area and Screen Scenarios warn until that Book's canon has its first persona and error after that, waivable per Scenario only; a Book without a canon reports the check `not-run`; the existing operator citations and golden bundles are migrated.
+  2. The product canon declares the Operator console and Driver app Sections, their jobs and personas; the shipper persona, job and portal stay out of scope; `section:` groups Stories inside each tier.
+  3. The operator board's one, empty, loading, error, long, many, boundary, failed shipment, bulk selected and bulk done situations each render as a distinct Scenario with the source's declared copy, visibly distinct data and its source-declared scheme (eight of nine console cases are dark).
+  4. Every operator Screen Scenario cites the dispatcher persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; no two operator Scenarios render identically.
+  5. The catalog reports orphan personas, uncovered jobs, broken citations and per-section state-class coverage, and `bin/verify_canon` runs in the `lint` job and `bin/pre_push`.
 **Plans**: 5 (estimate)
 **UI hint**: yes
 
-### Phase 29: Driver app screens
+### Phase 29: Foundations, cheap checks and operator browser harness
 
-**Goal**: The driver stop screen renders as a real host-owned Screen in the one Logistify Book, covering the source's declared situations and cited to the driver persona and job.
+**Goal**: Foundations presents the canon with its conformance and copy checks in the existing lanes, and the operator-host browser harness is in place.
 **Depends on**: Phase 28
+**Requirements**: LOGCANON-03, LOGCANON-04, LOGCANON-05
+**Success Criteria** (what must be TRUE):
+  1. Foundations renders the canon in the UI catalog: token swatches (SVG or generated classes, never inline styles), type scale, glossary table, persona and job cards linking to the Scenarios that cite them, the eight declared contrast pairs, the source commit and a "known source differences" list; prose is a safe subset or escaped paragraphs.
+  2. The rendered Logistify UI uses role-backed CSS custom properties copied from the canon; a conformance check fails on an undeclared color, type or spacing value, and a source lint rejects raw hex/rgb/hsl/px/rem in the Logistify screen modules.
+  3. Glossary and retired-wording checks over rendered text and accessible names, the declared contrast pairs and a `thisNotThat` copy check run in the existing lanes; `bin/verify_canon` validates every entry, token file, the provenance commit and the name-not-cleared notice.
+  4. The operator-host `e2e` leg runs from `bin/verify_e2e` with the host-only, test-only Playwright dependency and the vanilla assets directory, proving the catalog and the operator board with computed geometry, `document.fonts.ready` and zero console or page errors on hosted exact-head CI.
+**Plans**: 4 (estimate)
+**UI hint**: yes
+
+### Phase 30: Driver app screens
+
+**Goal**: The driver stop, hand-over and failed-reason screens render as real host-owned components at phone width, covering the source's declared situations and cited to the driver persona and job.
+**Depends on**: Phase 29
 **Requirements**: SHOWCASE-04, SHOWCASE-05, SHOWCASE-06
 **Success Criteria** (what must be TRUE):
-  1. The driver stop screen renders in the UI catalog as a real host-owned presentational Screen in the source's next-stop happy state, constrained to the driver app's phone width by host CSS, inside the Driver app Section of the one Logistify Book.
-  2. Empty, loading, offline, long, many, boundary, no-bulk, hand-over, failed stop and completed each render as a distinct Scenario with visibly distinct data.
-  3. Every driver Screen Scenario cites the driver persona and job from the canon, and its coverage is a Scenario or a reasoned Waiver for each applicable state class, including the Waivers for the classes the source does not cover.
+  1. The stop screen, the hand-over screen and the failed-reason screen render as host-owned presentational components with the source's next-stop state and copy, 56 px targets, 17 px text, 24 px address and 20 px instruction, inside the Driver app Section of the one Logistify Book.
+  2. Next stop, completed, empty, loading, offline, long, many, boundary, hand-over and failed stop each render as a distinct Scenario with the source's declared copy, visibly distinct data and its source-declared scheme; the source's no-bulk rule is a reasoned Waiver, not a duplicate screen.
+  3. Every driver Scenario cites the driver persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; no two driver Scenarios render identically.
   4. The Operator console and Driver app Sections both navigate inside the one Book and canon, and the existing operator Scenarios still render unchanged.
 **Plans**: 4 (estimate)
 **UI hint**: yes
 
-### Phase 30: Recovery Journey and evidence
+### Phase 31: Recovery Journey and evidence
 
-**Goal**: The recovery Journey declared in the canon renders end to end with zero gaps, the UI catalog shows each step linked to its Scenario, and a real browser plus the owner's review close the milestone.
-**Depends on**: Phase 29
+**Goal**: The recovery Journey is a first-class canon entry that renders end to end with zero gaps, a real browser proves the showcase, and the owner reviews it.
+**Depends on**: Phase 30
 **Requirements**: RECOVERY-01, RECOVERY-02, RECOVERY-03, EVID-01, EVID-02
 **Success Criteria** (what must be TRUE):
-  1. The recovery Journey is declared in the canon and resolves five ordered steps across the driver and operator Stories — Report a problem, Nobody was there, Reassign, Reassign (bulk) and the reassignment result — and the catalog build fails when a referenced Scenario is missing.
-  2. The Journey renders all five steps with real Scenarios, zero gaps and each step's action label present on that screen, and the UI catalog shows each step linked to its Scenario instead of reading the host-session `journey_previews` map.
-  3. In the existing `e2e` lane a real browser proves the catalog, one operator screen, one driver screen and the Journey render with computed geometry and zero console or page errors, and the receipt is a hosted exact-head CI run.
-  4. The owner reviews the showcase at the exact head and records a verdict, no visual baseline is accepted automatically, and anything that did not run is reported `not-run`.
-**Plans**: 5 (estimate)
+  1. The recovery Journey is a canon `journey` entry linked to `job-dispatcher`, records its initiating driver persona as provenance, resolves five story-qualified steps and fails the catalog build when a referenced Scenario is missing.
+  2. The Journey renders all five steps with real Scenarios and zero gaps; each step with a declared action has an interactive element with that accessible name; the terminal read step has no action and is honestly terminal.
+  3. The UI catalog shows the Journey as a first-class entry with its own id and route and each step linked to its Scenario; the sidebar separates Screens from Journeys; the host-session `journey_previews` map is removed; the contract-test rename lands in its own PR under ADR 0021.
+  4. The operator-host `e2e` leg proves the catalog, the operator board, the driver components and the Journey with computed geometry, fonts ready and zero console or page errors on hosted exact-head CI; the owner reviews named routes and viewports with screenshots as artifacts, records the "canon caught issues" report and confirms the `assumed`/`proposal` canon entries; no visual baseline is auto-accepted and anything unrun is `not-run`.
+**Plans**: 4 (estimate)
 **UI hint**: yes

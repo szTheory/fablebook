@@ -561,7 +561,7 @@
       "milestone_key": "logistify-showcase",
       "milestone_name": "Logistify Showcase and Design Canon",
       "phase": 28,
-      "name": "Citation enforcement, operator state set and Foundations",
+      "name": "Citation enforcement and operator state set",
       "status": "future-pending",
       "depends_on": [
         "logistify-showcase:27"
@@ -571,7 +571,7 @@
       "milestone_key": "logistify-showcase",
       "milestone_name": "Logistify Showcase and Design Canon",
       "phase": 29,
-      "name": "Driver app screens",
+      "name": "Foundations, cheap checks and operator browser harness",
       "status": "future-pending",
       "depends_on": [
         "logistify-showcase:28"
@@ -581,10 +581,20 @@
       "milestone_key": "logistify-showcase",
       "milestone_name": "Logistify Showcase and Design Canon",
       "phase": 30,
-      "name": "Recovery Journey and evidence",
+      "name": "Driver app screens",
       "status": "future-pending",
       "depends_on": [
         "logistify-showcase:29"
+      ]
+    },
+    {
+      "milestone_key": "logistify-showcase",
+      "milestone_name": "Logistify Showcase and Design Canon",
+      "phase": 31,
+      "name": "Recovery Journey and evidence",
+      "status": "future-pending",
+      "depends_on": [
+        "logistify-showcase:30"
       ]
     }
   ],

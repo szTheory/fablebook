@@ -10,16 +10,21 @@
     },
     {
       "number": "28",
-      "name": "Citation enforcement, operator state set and Foundations",
+      "name": "Citation enforcement and operator state set",
       "status": "pending"
     },
     {
       "number": "29",
-      "name": "Driver app screens",
+      "name": "Foundations, cheap checks and operator browser harness",
       "status": "pending"
     },
     {
       "number": "30",
+      "name": "Driver app screens",
+      "status": "pending"
+    },
+    {
+      "number": "31",
       "name": "Recovery Journey and evidence",
       "status": "pending"
     }
