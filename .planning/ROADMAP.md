@@ -125,7 +125,7 @@ Plans:
   3. In that same browser run, all three hooks mount and the browser reports zero console errors and zero page errors.
   4. The proof's receipt is a hosted exact-head CI run in the `e2e` lane; any observation that did not run is recorded `not-run`, never `pass`.
   5. ADR 0005, ADR 0003 and ADR 0019 record the delivery decision, and `README.md` and `usage-rules.md` match the shipped path and the real router options, drift-tested against the host files.
-**Plans**: 4 plans (3 executed, 1 gap closure)
+**Plans**: 4/4 plans executed (3 executed, 1 gap closure)
 
 Plans:
 **Wave 1**
@@ -138,7 +138,7 @@ Plans:
 - [x] 26-03: Bring `README.md`, `usage-rules.md`, ADR 0005 and ADR 0020 in line with the shipped asset path and the real router options, with a docs drift test.
 
 **Gap closure** *(after verification)*
-- [ ] 26-04: Convert the four inherited UI-contract backstops (320px overflow and sidebar scroll, zero/one/many structures and single cue, long-name wrapping, error-state headings and copy) into automated browser and integration evidence.
+- [x] 26-04: Convert the four inherited UI-contract backstops (320px overflow and sidebar scroll, zero/one/many structures and single cue, long-name wrapping, error-state headings and copy) into automated browser and integration evidence.
 **UI hint**: yes
 
 ## Progress
@@ -146,7 +146,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 25. Shipped asset contract and delivery channel | 5/5 | Complete    | 2026-12-20 |
-| 26. Host consumption and browser proof | 3/3 | In Progress | - |
+| 26. Host consumption and browser proof | 4/4 | In Progress | - |
 
 <details>
 <summary>✅ v0.17 Canvas Browser Fidelity (Phases 23 and 24) — SHIPPED 2026-12-19</summary>

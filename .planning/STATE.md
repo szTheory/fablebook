@@ -5,16 +5,16 @@ milestone_name: Chrome Asset Delivery
 current_phase: 26
 current_phase_name: Host consumption and browser proof
 status: verifying
-stopped_at: Completed 26-03-PLAN.md
-last_updated: "2026-12-20T10:38:41.877Z"
+stopped_at: Completed 26-04-PLAN.md
+last_updated: "2026-12-20T15:49:15.644Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 26 execution started
-state_head: b00a91e509f68a2ac34282489a8bcbaa3acd0cff
+state_head: edf98356e85c0faeb132ebe0f347277df215584a
 progress:
   total_phases: 2
   completed_phases: 1
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 9
+  completed_plans: 9
   percent: 50
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 26 (Host consumption and browser proof) — EXECUTING
-Plan: 3 of 3
+Plan: 4 of 4
 Status: Phase complete — ready for verification
 Last activity: 2026-12-20 — Phase 26 execution started
 
@@ -51,6 +51,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 26 P01 | 19min | 3 tasks | 14 files |
 | Phase 26 P02 | 13min | 3 tasks | 8 files |
 | Phase 26 P03 | 9min | 3 tasks | 5 files |
+| Phase 26 P04 | 12min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -80,6 +81,8 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 26]: README documents the shipped path with prose plus one javascript fence; no new elixir fence, so install_docs_test's fence/citation contract stays valid.
 - [Phase 26]: The docs drift test compares the README javascript-fence merge line to the vanilla app.js line and leaves the router-fence comparison to install_docs_test.
 - [Phase 26]: ADR 0005 splits the option list into implemented and deferred sets; ADR 0020 records a dated Phase 26 amendment; no new ADR and no gate change.
+- [Phase 26]: Mount the long-name fixture through a test-gated VanillaWeb.LongNamesRouter forwarded at /; the fablebook macro hardcodes live_session names and cannot be mounted twice in one router.
+- [Phase 26]: The four Phase 26 backstops are proved by computed-geometry browser assertions and direct BookLive/Canvas renders, with no screenshot, sleep or new CI job.
 
 ### Pending Todos
 
@@ -105,6 +108,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T10:38:41.811Z
-Stopped at: Completed 26-03-PLAN.md
+Last session: 2026-12-20T15:49:15.563Z
+Stopped at: Completed 26-04-PLAN.md
 Resume file: None
