@@ -5,16 +5,16 @@ milestone_name: Chrome Asset Delivery
 current_phase: 25
 current_phase_name: Shipped asset contract and delivery channel
 status: executing
-stopped_at: Completed 25-03-PLAN.md
-last_updated: "2026-12-20T06:20:20.584Z"
+stopped_at: Completed 25-04-PLAN.md
+last_updated: "2026-12-20T06:40:19.759Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 25 execution started
-state_head: d20c57192b80931cb733c753e4994f4461899dd2
+state_head: 8bfdc9cd67fd28a23081093e7eb8d52c55a29e7b
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 25 (Shipped asset contract and delivery channel) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 25 execution started
 
@@ -46,6 +46,7 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 | Phase 25 P01 | 3 | 2 tasks | 3 files |
 | Phase 25 P02 | 3min | 2 tasks | 2 files |
 | Phase 25 P03 | 3min | 2 tasks | 5 files |
+| Phase 25 P04 | 15 | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -62,6 +63,9 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 - [Phase 25]: ASSET-01 and ASSET-04 stay Pending in REQUIREMENTS.md: plan 25-02 prepares their contract tests and plan 25-04 ships the assets, digest routes and nonce tags that satisfy them.
 - [Phase 25]: Scope the focus-visible re-expression under .ui-catalog only so .canvas-document's first occurrence stays in the chrome block and rule order is preserved
 - [Phase 25]: Use :where() for the scoped base re-expressions so their specificity stays at or below the existing chrome selectors
+- [Phase 25]: Fablebook.Assets compares the path digest to the compile-time MD5 and returns 404 on mismatch; an immutable URL never serves different bytes
+- [Phase 25]: The configured nonce assign key travels in the live_session session and render reads assigns[assigns.csp_nonce_assign_key], so a host key such as :my_nonce works end to end
+- [Phase 25]: The shipped script stays classic (no defer, async or module type) so window.FablebookHooks exists before the host's deferred app.js; Phase 26 owns the browser proof
 
 ### Pending Todos
 
@@ -87,6 +91,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T06:20:20.557Z
-Stopped at: Completed 25-03-PLAN.md
+Last session: 2026-12-20T06:40:19.733Z
+Stopped at: Completed 25-04-PLAN.md
 Resume file: None

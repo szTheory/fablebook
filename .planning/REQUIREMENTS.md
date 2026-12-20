@@ -9,13 +9,13 @@ Milestone selection: [INT-20261219-04](intent/sources/2026-12-19-04-select-v018-
 
 ### Shipped assets
 
-- [ ] **ASSET-01**: `mix hex.build` includes exactly `priv/static/fablebook.css` and `priv/static/fablebook.js`, and every other `priv/` path is still rejected. (ADR 0005, ADR 0021)
+- [x] **ASSET-01**: `mix hex.build` includes exactly `priv/static/fablebook.css` and `priv/static/fablebook.js`, and every other `priv/` path is still rejected. (ADR 0005, ADR 0021)
 - [x] **ASSET-02**: The shipped stylesheet defines the UI catalog's chrome classes (sidebar, navigation, scenario list, canvas frame) and contains no host-specific font, theme or body rules. (ADR 0013)
-- [ ] **ASSET-03**: The shipped hook bundle defines `FablebookCanvas`, `FablebookCopyScenario` and `FablebookJourneySteps`, including the Phase 24 navigation interception, as the single source of truth. (ADR 0020 Phase 24 amendment, ADR 0018)
+- [x] **ASSET-03**: The shipped hook bundle defines `FablebookCanvas`, `FablebookCopyScenario` and `FablebookJourneySteps`, including the Phase 24 navigation interception, as the single source of truth. (ADR 0020 Phase 24 amendment, ADR 0018)
 
 ### Delivery
 
-- [ ] **ASSET-04**: The workbench serves the shipped stylesheet and hook bundle from digest-addressed URLs with immutable caching, and every inline tag carries the configured CSP nonce. (ADR 0005, ADR 0003)
+- [x] **ASSET-04**: The workbench serves the shipped stylesheet and hook bundle from digest-addressed URLs with immutable caching, and every inline tag carries the configured CSP nonce. (ADR 0005, ADR 0003)
 - [ ] **ASSET-05**: `csp_nonce_assign_key` is a validated router option (default `:csp_nonce`) adopted by the workbench render; an unknown option fails with a typed error. (ADR 0005)
 - [x] **ASSET-06**: A CI drift check fails when a committed asset differs from its source and passes on an unchanged tree. (ADR 0005, ADR 0013)
 
@@ -44,10 +44,10 @@ Milestone selection: [INT-20261219-04](intent/sources/2026-12-19-04-select-v018-
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ASSET-01 | Phase 25 | Pending |
+| ASSET-01 | Phase 25 | Complete |
 | ASSET-02 | Phase 25 | Complete |
-| ASSET-03 | Phase 25 | Pending |
-| ASSET-04 | Phase 25 | Pending |
+| ASSET-03 | Phase 25 | Complete |
+| ASSET-04 | Phase 25 | Complete |
 | ASSET-05 | Phase 25 | Pending |
 | ASSET-06 | Phase 25 | Complete |
 | ASSET-07 | Phase 26 | Pending |
