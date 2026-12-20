@@ -6,6 +6,8 @@ e2e job: [155984247736](https://github.com/szTheory/fablebook/actions/runs/50552
 
 This is the code-head run. A file inside the pull request cannot cite its own final-head run, so the final-head link belongs in the pull request description.
 
+**Final-head receipt (added after merge).** The merged tree is `519aa2101c023cf4a6a6de4fa50a02305567f4a4`, whose tree is identical to head `208a58a4b9f90b21ae6fbca4c7ec38a4f08c51ba`. That head's run [50561851902](https://github.com/szTheory/fablebook/actions/runs/50561851902) was green: all jobs `success`, `e2e` 101 s, critical path 324 s (floor 3), wall 333 s. Both figures are recorded because the code head and the final head differ by the review fixes and the verification commit.
+
 ## Method
 
 `gh run view 50552380412 --json event,conclusion,headSha,createdAt,updatedAt,jobs`. Job duration is `completedAt` minus `startedAt` (queue excluded). Queue is run `createdAt` to the first non-skipped job `startedAt`. Critical path is the larger of the slowest core leg, the slowest floor leg and the `e2e` job. Gate time is `ci-gate` `completedAt` minus the run `createdAt`. Wall is run `createdAt` to `ci-gate` `completedAt`.
