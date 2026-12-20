@@ -30,7 +30,7 @@ so Phase 28 adds Scenarios without changing the visual system.
 | Preset | not applicable |
 | Component library | none — host-owned Phoenix function components in `OperatorHost.Components.DispatchBoard` |
 | Icon library | none — the board uses no icons |
-| Font | Archivo 400/600/700 and Red Hat Mono 400; the two Latin `.woff2` subsets and both OFL 1.1 license texts copied from the pinned source |
+| Font | Archivo (variable face, serves 400–700) and Red Hat Mono (variable face, serves 400–500); the two Latin `.woff2` subsets and both OFL 1.1 license texts copied from the pinned source |
 | Token source | Logistify brand canon (DTCG tokens plus `fablebook-scheme/v1` role manifest); CSS role namespace `--lx-*` |
 | Registry | none |
 
@@ -56,8 +56,11 @@ Font files, copied verbatim from `.cache/brand_sources/logistify-brand/assets/fo
 
 ## Spacing Scale
 
-Declared values are the canon's `dimension.space` tokens, exposed as `--lx-space-*` (all
-multiples of 4). Only the used subset is listed; the canon also declares 40, 48, 64 and 80.
+The canon's `dimension.space` scale **supersedes the generic 8-point standard set**
+(4/8/16/24/32/48/64), exactly as the Color section's source proportions replace 60/30/10. The
+contract's spacing values are the canon's `--lx-space-*` tokens: 12px is mandated by the locked
+source layout (table cell padding, column gap, rail padding, title and filter margins), and 20px
+is not used. Only the used subset is listed.
 
 | Token | Value | Usage |
 |-------|-------|-------|
@@ -65,9 +68,9 @@ multiples of 4). Only the used subset is listed; the canon also declares 40, 48,
 | `--lx-space-2` | 8px | Gaps: filters, bulk bar, pager, rail item padding |
 | `--lx-space-3` | 12px | Table cell padding, column gap, rail padding, title/filter margins |
 | `--lx-space-4` | 16px | Top-bar padding, main-area padding, rail vertical padding |
-| `--lx-space-5` | 20px | Reserved; not used by the board |
-| `--lx-space-6` | 24px | Reserved; not used by the board |
-| `--lx-space-8` | 32px | Reserved (row height is a dimension, not spacing) |
+
+The canon also declares 20, 24, 32, 40, 48, 64 and 80; the board uses none of them. `--lx-space-5`
+(20px) is declared by the canon but is outside this contract's used set.
 
 **Exceptions — component geometry, not spacing tokens:** top bar 44px; rail 156px; data row
 32px; header row 28px; checkbox 14×14px; wordmark line 22px; search field max-width 320px;
@@ -81,16 +84,16 @@ table tracks 20 / 88 / 112 / `minmax(0,1fr)` / 88 / `minmax(0,1.3fr)` / 64px (na
 
 | Role | Size | Weight | Line Height | Family | Tracking | Usage |
 |------|------|--------|-------------|--------|----------|-------|
-| Wordmark | 22px | 700 | 22px | Archivo | 0 | Text `Logistify` in the top bar |
-| Heading | 28px | 700 | 34px | Archivo | -0.005em | Page title `Dispatch board` |
+| Wordmark | 22px | 700 | 22px | Archivo | 0 | Text `Logistify` in the top bar — brand-identity exception, not a type role |
+| Heading | 28px | 600 | 34px | Archivo | -0.005em | Page title `Dispatch board` |
 | Dense text | 13px | 400 (600 for emphasis) | 18px | Archivo | 0 | Row cells, filter labels, search hint, user name, rail items, pager count; 600 for status chips, bulk buttons, filter values, bulk count and note leads |
 | Label | 12px | 600 | 14px | Archivo | 0.12em, uppercase | Table column heads, rail group heads |
 | Ids | 13px | 400 | 20px | Red Hat Mono | 0 | Shipment ids |
 
-Weight set used: **400** (text), **600** (labels, chips, buttons, filter values, note leads),
-**700** (wordmark, page title). The canon declares 400/500/600/700; 500 is not used by the
-board. This is the contract's only weight exception to the generic two-weight default: 400 and
-600 are the text weights, and 700 is the display weight reserved for the two display roles.
+Weight set used: exactly **two type weights** — **400** (body, dense text, ids) and **600**
+(labels, chips, buttons, filter values, and the 28px page title). The wordmark's **700** is the
+single documented brand-identity exception, matching the wordmark's 22px size exception; it is
+not a type role and no other element uses 700.
 
 Hard rules:
 
@@ -101,8 +104,10 @@ Hard rules:
 4. **Ids never wrap.** Id cells are `white-space: nowrap`; if a column cannot fit, ellipsis
    applies, never a line break.
 5. Sentence case everywhere except the 12px labels. No text below 12px, no weight below 400.
-6. The wordmark is a brand-identity exception: 22px matches the drawn typemark's 96×22px box.
-   It is not a type-role value; the Phase 29 conformance check must exempt `.lx-wordmark`.
+6. The wordmark is a brand-identity exception: 22px matches the drawn typemark's 96×22px box,
+   and its 700 weight is part of the same mark. Both its size and weight are exempt from the type
+   roles; it is not a type-role value, and the Phase 29 conformance check must exempt
+   `.lx-wordmark`.
 
 ---
 
@@ -289,7 +294,7 @@ Decomposition — one module, private function components, no `style=` attribute
 | Rail item | `<span class="lx-rail-item">` | padding 4px 8px, radius 4px, 13px Ink |
 | Active rail item | `aria-current="page"` | Paper background, weight 600, inset 2px left Steel marker |
 | Main | flex 1, `min-width: 0`, padding 16px | Paper |
-| Title | `<h1 class="lx-title">Dispatch board</h1>` | Archivo 700 28px/34px, -0.005em, Ink, margin-bottom 12px |
+| Title | `<h1 class="lx-title">Dispatch board</h1>` | Archivo 600 28px/34px, -0.005em, Ink, margin-bottom 12px |
 | Filters | flex, gap 8px, wrap, margin-bottom 12px | each: padding 4px 10px, 1px Control Edge, radius 4px, 13px Secondary; value at 600 Ink |
 | Table shell | `<div class="lx-table">` | 1px Hairline, radius 4px, Card, `overflow: hidden` |
 | Header row | `role="row"` with `columnheader` cells | height 28px, no top border; 12px/600/14px, 0.12em, uppercase, Secondary |
@@ -379,8 +384,8 @@ Phase 27.
 
 | Element | Value |
 |---------|-------|
-| State message title | Archivo 700 16px/20px, Ink (source 15px → the declared 16px body size) |
-| State message body | 13px/18px, Secondary |
+| State message title | Archivo 600 28px/34px, Ink (existing heading role; adds no new size) |
+| State message body | 13px/18px, Secondary (existing dense-text role; adds no new size) |
 | Empty/error block | Inside the table shell, padding 16px, gap 8px; one action button |
 | Skeleton bar | 10px high, 2px radius, Hairline fill, no pulse, no spinner; layout unchanged |
 | Note row (failed shipment) | 36px high, 2 columns `minmax(0,1fr) auto`, gap 8px; lead 600 Ink, tail 13px Secondary |
@@ -410,6 +415,7 @@ Recorded deliberately; Phase 29's Foundations renders this list.
 | 11 | State thumbnails: 12px text, 6px radius, 216px frames | 13px text, 4px radius, real board | Thumbnails are illustrations; the shared system uses the board's values |
 | 12 | Drawing: search field is a field | Static depiction, not an input | Presentational Screen; nothing to type into |
 | 13 | Drawing: 20px title, 11px labels | see 4–6 | The same 12px/13px correction applied throughout |
+| 14 | Drawing: 700 page title | 600 heading weight | The type scale uses exactly two type weights; 700 is reserved for the wordmark brand mark |
 
 Not a difference, recorded because it is easy to "fix" wrongly: the window text comes from each
 shipment's `window` field, not `deliveryWindow`.
