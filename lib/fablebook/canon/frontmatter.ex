@@ -62,7 +62,8 @@ defmodule Fablebook.Canon.Frontmatter do
       else: raw
   end
 
-  defp front_size(front), do: Enum.reduce(front, 0, fn {_, text}, size -> size + byte_size(text) + 1 end)
+  defp front_size(front),
+    do: Enum.reduce(front, 0, fn {_, text}, size -> size + byte_size(text) + 1 end)
 
   defp within_cap(size, cap, _file, _name, _kib) when size <= cap, do: :ok
 
@@ -125,7 +126,8 @@ defmodule Fablebook.Canon.Frontmatter do
       else: map_block(lines, indent, depth, file)
   end
 
-  defp map_block(lines, indent, depth, file), do: map_block(lines, indent, depth, file, %{}, %{}, 0)
+  defp map_block(lines, indent, depth, file),
+    do: map_block(lines, indent, depth, file, %{}, %{}, 0)
 
   defp map_block([], _indent, _depth, _file, data, key_lines, _count),
     do: {:ok, data, [], key_lines}
@@ -260,8 +262,11 @@ defmodule Fablebook.Canon.Frontmatter do
 
   defp map_item?(text) do
     case :binary.split(text, ": ") do
-      [key, _value] -> valid_key?(key)
-      [_] -> String.ends_with?(text, ":") and valid_key?(binary_part(text, 0, byte_size(text) - 1))
+      [key, _value] ->
+        valid_key?(key)
+
+      [_] ->
+        String.ends_with?(text, ":") and valid_key?(binary_part(text, 0, byte_size(text) - 1))
     end
   end
 
@@ -275,10 +280,7 @@ defmodule Fablebook.Canon.Frontmatter do
   end
 
   defp item_value("", _line, _file, _key), do: {:ok, nil}
-
-  defp item_value(text, line, file, key) do
-    with {:ok, value} <- scalar(text, file, line, key), do: {:ok, value}
-  end
+  defp item_value(text, line, file, key), do: scalar(text, file, line, key)
 
   defp item_rest([{_, ind, text} | _] = rest, indent, _depth, file) when ind == indent do
     if list_item?(text),
@@ -311,17 +313,62 @@ defmodule Fablebook.Canon.Frontmatter do
 
   defp scalar(text, file, line, key) do
     cond do
-      text == "" -> {:ok, nil}
-      String.starts_with?(text, "&") -> error(file, line, key, text, "Remove the anchor; anchors are outside the subset.")
-      String.starts_with?(text, "*") -> error(file, line, key, text, "Remove the alias; aliases are outside the subset.")
-      String.starts_with?(text, "!") -> error(file, line, key, text, "Remove the tag; tags are outside the subset.")
-      String.starts_with?(text, "{") -> error(file, line, key, text, "Write a block map instead of a flow map.")
-      String.starts_with?(text, ["|", ">"]) -> error(file, line, key, text, "Keep values on one line; block scalars are outside the subset.")
-      String.starts_with?(text, "%") -> error(file, line, key, text, "Remove the YAML directive.")
-      String.starts_with?(text, "[") -> inline_list(text, file, line, key)
-      String.starts_with?(text, ["'", "\""]) -> quoted(text, file, line, key)
-      text in ["~", "null"] -> {:ok, nil}
-      text in ["true", "false"] -> {:ok, text == "true"}
+      text == "" ->
+        {:ok, nil}
+
+      String.starts_with?(text, ["&", "*", "!", "{", "|", ">", "%"]) ->
+        outside(text, file, line, key)
+
+      String.starts_with?(text, "[") ->
+        inline_list(text, file, line, key)
+
+      String.starts_with?(text, ["'", "\""]) ->
+        quoted(text, file, line, key)
+
+      text in ["~", "null"] ->
+        {:ok, nil}
+
+      text in ["true", "false"] ->
+        {:ok, text == "true"}
+
+      true ->
+        plain(text, file, line, key)
+    end
+  end
+
+  defp outside("&" <> _rest = text, file, line, key),
+    do: error(file, line, key, text, "Remove the anchor; anchors are outside the subset.")
+
+  defp outside("*" <> _rest = text, file, line, key),
+    do: error(file, line, key, text, "Remove the alias; aliases are outside the subset.")
+
+  defp outside("!" <> _rest = text, file, line, key),
+    do: error(file, line, key, text, "Remove the tag; tags are outside the subset.")
+
+  defp outside("{" <> _rest = text, file, line, key),
+    do: error(file, line, key, text, "Write a block map instead of a flow map.")
+
+  defp outside("|" <> _rest = text, file, line, key),
+    do: block_scalar(text, file, line, key)
+
+  defp outside(">" <> _rest = text, file, line, key),
+    do: block_scalar(text, file, line, key)
+
+  defp outside("%" <> _rest = text, file, line, key),
+    do: error(file, line, key, text, "Remove the YAML directive.")
+
+  defp block_scalar(text, file, line, key),
+    do:
+      error(
+        file,
+        line,
+        key,
+        text,
+        "Keep values on one line; block scalars are outside the subset."
+      )
+
+  defp plain(text, file, line, key) do
+    cond do
       unquoted_date?(text) -> error(file, line, key, text, "Quote the date: key: \"#{text}\".")
       yaml11_boolean?(text) -> error(file, line, key, text, "Write true or false.")
       integer?(text) -> {:ok, String.to_integer(text)}
@@ -441,6 +488,13 @@ defmodule Fablebook.Canon.Frontmatter do
   defp reverse_ok(failure), do: failure
 
   defp error(file, line, key, value, fix) do
-    {:error, Error.new(:canon_invalid, @message, %{file: file, line: line, key: key, value: value, fix: fix})}
+    {:error,
+     Error.new(:canon_invalid, @message, %{
+       file: file,
+       line: line,
+       key: key,
+       value: value,
+       fix: fix
+     })}
   end
 end
