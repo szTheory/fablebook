@@ -1,0 +1,9 @@
+{
+  "format": "fablebook-canon-waivers/v1",
+  "tokens": [
+    {
+      "path": "typography.heading",
+      "reason": "The fixture product narrows the heading weight to 600; the source heading is weight 700."
+    }
+  ]
+}

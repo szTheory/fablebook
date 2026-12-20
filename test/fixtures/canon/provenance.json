@@ -9,15 +9,24 @@
     {
       "path": "canon/brand/tokens/acme.tokens.json",
       "sha256": "12aa841e1084850915450f422ff2677f8f9edffa665cf83310fd63812cc8553c"
+    },
+    {
+      "path": "canon/product/tokens/board.tokens.json",
+      "sha256": "1ffe00349c59c4fc838d6ec0ef3b5bc2f4729dc8cfd56f7849a0cb449b4ecaf8"
     }
   ],
   "entries": [
     "canon/brand/glossary/shipment.md",
+    "canon/brand/glossary/delivered.md",
+    "canon/brand/voice/voice.md",
+    "canon/brand/tone/console.md",
+    "canon/brand/rules/orange-not-status.md",
     "canon/brand/twins/acme.md",
     "canon/product/personas/persona-dispatcher.md",
     "canon/product/jobs/job-dispatcher.md",
     "canon/product/sections/operator-console.md",
-    "canon/product/journeys/dispatcher-recovery.md"
+    "canon/product/journeys/dispatcher-recovery.md",
+    "canon/product/rules/orange-not-status.md"
   ],
   "notices": [
     "Acme is a fictional fixture. Its name is not cleared for real-world use."

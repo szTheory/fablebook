@@ -1,0 +1,15 @@
+{
+  "typography": {
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": ["Archivo", "system-ui", "sans-serif"],
+        "fontSize": { "value": 28, "unit": "px" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": -0.005, "unit": "em" },
+        "lineHeight": 1.2
+      },
+      "$description": "Product override: 28px, weight 600. The source heading is weight 700."
+    }
+  }
+}

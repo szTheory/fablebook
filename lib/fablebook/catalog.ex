@@ -390,7 +390,7 @@ defmodule Fablebook.Catalog do
        }}
     else
       {:error, :story_not_found} = error -> error
-      {:error, %Error{} = error} -> error
+      {:error, %Error{}} = error -> error
       _ -> {:error, :invalid_attrs}
     end
   end
