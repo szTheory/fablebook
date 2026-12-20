@@ -1,0 +1,1169 @@
+/* Fablebook UI catalog chrome. Authored source; bin/build_chrome_assets copies it byte-for-byte to priv/static/fablebook.css. */
+
+.ui-catalog,
+.ui-catalog *,
+.ui-catalog *::before,
+.ui-catalog *::after {
+  box-sizing: border-box;
+}
+
+.ui-catalog :where(a) {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+.ui-catalog :where(h1) {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.ui-catalog :where(h2) {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ui-catalog :where(p) {
+  margin-top: 0;
+}
+
+.ui-catalog :where(a, button, input, select, iframe, .scenario-copy-source):focus-visible,
+.canvas-document :where(a, button, input, select, iframe, .scenario-copy-source):focus-visible {
+  outline: 2px solid #17181c;
+  outline-offset: 4px;
+}
+
+.ui-catalog {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.catalog-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  min-width: 0;
+  padding: 24px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid #d9d6ce;
+  background: #fff;
+}
+
+.catalog-brand {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin: 0 0 32px;
+  text-decoration: none;
+}
+
+.catalog-brand img {
+  display: block;
+  width: 116px;
+  height: 24px;
+}
+
+.catalog-navigation-toggle {
+  display: none;
+  min-height: 44px;
+}
+
+.journey-list,
+.scenario-groups,
+.scenario-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-list > li,
+.scenario-groups > li,
+.scenario-list > li {
+  min-width: 0;
+}
+
+.book-link,
+.journey-link,
+.scenario-link,
+.component-entry > a.component-name {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color 120ms ease-out;
+}
+
+.components-tree {
+  margin: 12px 0 0;
+  min-width: 0;
+}
+
+.catalog-collection-heading,
+.component-tier h2 {
+  margin: 16px 8px 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.catalog-collection-heading {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.catalog-collection-heading a,
+a.component-name {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.components-empty {
+  margin: 0;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+}
+
+.components-empty-heading {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.components-empty p {
+  margin: 0;
+}
+
+.component-tier {
+  min-width: 0;
+}
+
+.component-tier + .component-tier {
+  margin-top: 12px;
+}
+
+.component-tier h2 {
+  margin: 0 8px;
+}
+
+.component-section {
+  min-width: 0;
+}
+
+.component-section:has(> h3) {
+  margin-left: 8px;
+}
+
+.component-section h3,
+.journey-scenario-group {
+  margin: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.component-tier ul,
+.component-section ul,
+.journey-scenario-group-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.component-entry {
+  min-width: 0;
+  margin: 0;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+}
+
+.component-entry:has(> a.component-name) {
+  padding: 0;
+}
+
+.component-declarations ul {
+  gap: 0;
+  margin: 4px 0 0 8px;
+}
+
+.component-declarations li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.component-declarations li span:first-child::after {
+  content: ":";
+}
+
+.needs-story {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.component-reflection-error {
+  margin: 8px 0;
+  padding: 8px;
+  border-left: 2px solid #d9d6ce;
+  overflow-wrap: anywhere;
+}
+
+.component-reflection-error p {
+  margin: 0;
+}
+
+.component-fallback {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 8px 0;
+}
+
+.component-fallback form {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.component-fallback label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.component-fallback select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #17181c;
+  border-radius: 4px;
+  background: #fff;
+  color: #17181c;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.component-no-values {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.component-preview {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #d9d6ce;
+  overflow-wrap: anywhere;
+}
+
+.empty-journey {
+  max-width: 60ch;
+  padding: 16px;
+  border: 1px solid #d9d6ce;
+}
+
+.empty-journey h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.empty-journey p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.scenario-group-heading,
+.scenario-option-group {
+  display: block;
+  margin: 4px 8px;
+  color: #17181c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.scenario-group-heading {
+  color: #37393f;
+}
+
+.book-link {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.book-link:hover,
+.journey-link:hover,
+.scenario-link:hover,
+.component-entry > a.component-name:hover {
+  background: #f6f4ef;
+}
+
+.journey-list {
+  gap: 4px;
+  margin: 4px 0 0 8px;
+}
+
+.journey-link {
+  font-weight: 600;
+}
+
+.book-link[aria-current="page"],
+.journey-link[aria-current="page"],
+.scenario-link[aria-current="page"],
+.component-entry > a.component-name[aria-current="page"] {
+  position: relative;
+  border-color: #17181c;
+  background: #f6f4ef;
+  font-weight: 600;
+}
+
+.book-link[aria-current="page"]::before,
+.journey-link[aria-current="page"]::before,
+.scenario-link[aria-current="page"]::before,
+.component-entry > a.component-name[aria-current="page"]::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: -8px;
+  width: 4px;
+  background: #17181c;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  content: "";
+}
+
+.scenario-groups,
+.scenario-list {
+  margin-left: 8px;
+}
+
+.scenario-link {
+  color: #17181c;
+}
+
+.catalog-main {
+  min-width: 0;
+  padding: 32px 32px 48px;
+  background: #fff;
+}
+
+.book-view,
+.journey-view,
+.screen-view {
+  width: min(100%, 1280px);
+  margin: 0 auto;
+}
+
+.book-description {
+  max-width: 65ch;
+  margin: 0;
+  color: #37393f;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.book-overview-collections {
+  max-width: 960px;
+}
+
+.book-overview-collection {
+  margin: 0 0 32px;
+}
+
+.book-overview-collection > h2,
+.book-component-overview .book-overview-collection > h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.book-overview-journeys,
+.book-overview-scenarios,
+.book-overview-scenarios ul,
+.book-component-overview ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-overview-journey {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.book-overview-child-label {
+  display: block;
+  margin: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.book-overview-scenarios {
+  margin-left: 8px;
+}
+
+.book-overview-scenarios ul {
+  margin-left: 8px;
+}
+
+.book-overview-scenarios li > a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.book-overview-scenario-group {
+  margin: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.book-overview-empty {
+  margin: 0;
+  color: #37393f;
+}
+
+.book-component-overview {
+  display: grid;
+  gap: 16px;
+}
+
+.book-component-overview .book-overview-collection {
+  margin: 0;
+}
+
+.book-component-overview .book-overview-collection > h2 {
+  margin-bottom: 8px;
+}
+
+.book-overview-section {
+  min-width: 0;
+  margin: 8px 0 0 8px;
+}
+
+.book-overview-section h3 {
+  margin: 4px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.book-overview-section ul {
+  margin-left: 8px;
+}
+
+.book-component-overview > .components-empty {
+  padding: 0;
+  color: #37393f;
+}
+
+.journey-scenarios {
+  max-width: 960px;
+}
+
+.journey-scenario-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-scenario-group-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  margin: 0 0 16px;
+}
+
+.journey-scenario-card {
+  display: block;
+  min-height: 100%;
+  padding: 16px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  background: #fff;
+  text-decoration: none;
+  transition: background-color 120ms ease-out;
+}
+
+.journey-scenario-card:hover {
+  background: #f6f4ef;
+}
+
+.journey-scenario-title {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.journey-scenario-description {
+  max-width: 65ch;
+  margin: 0;
+  color: #17181c;
+}
+
+.journey-steps {
+  max-width: 960px;
+}
+
+.journey-step-index {
+  margin: 0 0 24px;
+  padding-left: 24px;
+}
+
+.journey-step-index a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.journey-step-list {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-step-list > li {
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid #d9d6ce;
+  scroll-margin-top: 16px;
+}
+
+.journey-step-list h3:focus-visible {
+  outline: 2px solid #17181c;
+  outline-offset: 4px;
+}
+
+.journey-step-list h3 {
+  width: fit-content;
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.journey-step-list p {
+  max-width: 65ch;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.journey-step-list .journey-step-gap {
+  margin: 0;
+  color: #37393f;
+}
+
+.journey-step-frame {
+  display: block;
+  width: 100%;
+  min-height: 680px;
+  border: 1px solid #d9d6ce;
+  background: #fff;
+}
+
+.screen-heading {
+  margin-bottom: 24px;
+}
+
+.breadcrumbs {
+  margin-bottom: 16px;
+}
+
+.breadcrumbs ol,
+.scenario-navigation ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.breadcrumbs a {
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  color: #17181c;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.breadcrumbs [aria-current="page"] {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.scenario-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+.scenario-navigation-label {
+  margin: 0;
+  color: #17181c;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.scenario-navigation ul {
+  gap: 4px;
+}
+
+.scenario-option {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #17181c;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color 120ms ease-out;
+}
+
+.scenario-option:hover {
+  background: #f6f4ef;
+}
+
+.scenario-option[aria-current="page"] {
+  border-color: #17181c;
+  background: #f6f4ef;
+  font-weight: 600;
+}
+
+.screen-description {
+  max-width: 65ch;
+  margin-bottom: 0;
+}
+
+.screen-states {
+  max-width: 680px;
+  margin-top: 16px;
+}
+
+.screen-states h2 {
+  margin-bottom: 8px;
+}
+
+.screen-states ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen-state-option {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  min-height: 44px;
+  align-content: start;
+  padding: 8px 12px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  color: #17181c;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color 120ms ease-out;
+}
+
+.screen-state-option:hover,
+.screen-state-option[aria-current="page"] {
+  background: #f6f4ef;
+}
+
+.screen-state-option[aria-current="page"] {
+  border-color: #17181c;
+}
+
+.screen-state-title {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.empty-state,
+.unavailable-state {
+  max-width: 60ch;
+  padding: 24px;
+  border: 1px solid #d9d6ce;
+  background: #fff;
+}
+
+.unavailable-state {
+  margin: 0;
+}
+
+.text-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #17181c;
+  font-weight: 600;
+}
+
+.screen-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.screen-heading {
+  grid-column: 1 / -1;
+}
+
+.scenario-attrs-toggle {
+  display: none;
+}
+
+.scenario-inspector {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #d9d6ce;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.scenario-inspector-header {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.scenario-inspector-header h2 {
+  margin: 0 auto 0 0;
+}
+
+.scenario-edited {
+  padding: 4px 8px;
+  border: 1px solid #17181c;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.scenario-restore,
+.scenario-attrs-toggle {
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  background: #fff;
+  color: #17181c;
+  font: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.scenario-control-form {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  margin: 0 0 16px;
+}
+
+.scenario-control-form label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.scenario-control-form input[type="text"],
+.scenario-control-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  background: #fff;
+  color: #17181c;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.scenario-control-form .scenario-boolean-input {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  accent-color: #17181c;
+  cursor: pointer;
+}
+
+.scenario-control-error,
+.scenario-state-error {
+  margin: 0;
+  color: #17181c;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.scenario-copy-panel {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #d9d6ce;
+  overflow-wrap: anywhere;
+}
+
+.scenario-copy-action {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #17181c;
+  border-radius: 4px;
+  background: #17181c;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.scenario-copy-action:disabled {
+  background: #f6f4ef;
+  color: #17181c;
+  cursor: not-allowed;
+}
+
+.scenario-copy-hint,
+.scenario-copy-success,
+.scenario-copy-failure p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.scenario-copy-hint,
+.scenario-copy-failure p {
+  color: #17181c;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.scenario-copy-success {
+  color: #17181c;
+  font-weight: 600;
+}
+
+.scenario-copy-failure {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.scenario-copy-failure h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.scenario-copy-source {
+  width: 100%;
+  max-width: 100%;
+  max-height: 24rem;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid #d9d6ce;
+  background: #f6f4ef;
+  color: #17181c;
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.scenario-state-error {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #d9d6ce;
+  background: #f6f4ef;
+  color: #17181c;
+}
+
+.scenario-attrs-empty p {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.scenario-attrs-empty p:last-child {
+  margin-bottom: 0;
+  color: #17181c;
+}
+
+.canvas-shell {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #d9d6ce;
+  background: #fff;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+#canvas-status {
+  min-height: 22px;
+  margin: 0 0 8px;
+  color: #17181c;
+}
+
+#book-canvas {
+  display: block;
+  width: 100%;
+  min-height: 680px;
+  border: 0;
+  background: #fff;
+}
+
+.canvas-document {
+  min-height: 100vh;
+  padding: 16px;
+  background: #fff;
+}
+
+@media (max-width: 767px) {
+  .ui-catalog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-sidebar {
+    position: static;
+    height: auto;
+    padding: 8px 16px;
+    border-right: 0;
+    border-bottom: 1px solid #d9d6ce;
+  }
+
+  .catalog-brand,
+  .book-link {
+    margin-bottom: 4px;
+  }
+
+  .catalog-navigation-toggle:not([hidden]) {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 12px;
+    border: 1px solid #d9d6ce;
+    border-radius: 4px;
+    background: #fff;
+    color: #17181c;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .catalog-navigation-toggle::after {
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid;
+    border-bottom: 1.5px solid;
+    transform: translateY(-2px) rotate(45deg);
+    content: "";
+  }
+
+  .catalog-navigation-toggle[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  .catalog-navigation-toggle:not([hidden])[aria-expanded="false"] + .book-tree {
+    display: none;
+  }
+
+  .catalog-navigation-toggle:not([hidden])[aria-expanded="true"] + .book-tree {
+    margin-top: 8px;
+  }
+
+  .journey-list {
+    margin-top: 0;
+  }
+
+  .catalog-collection-heading {
+    margin-top: 12px;
+  }
+
+  .breadcrumbs {
+    margin-bottom: 4px;
+  }
+
+  .scenario-navigation {
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .scenario-option {
+    padding: 4px;
+  }
+
+  .screen-heading {
+    margin-bottom: 4px;
+  }
+
+  .screen-view {
+    gap: 16px;
+  }
+
+  .catalog-main {
+    padding: 8px 16px 16px;
+  }
+
+  .book-overview-collection {
+    margin-bottom: 24px;
+  }
+
+  .canvas-shell {
+    padding: 4px;
+  }
+
+  .scenario-attrs-toggle:not([hidden]) {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scenario-inspector {
+    display: none;
+  }
+
+  .scenario-inspector.is-open {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: min(100%, 680px);
+    max-height: min(78vh, 720px);
+    margin: 0 auto;
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -8px 24px rgb(23 24 28 / 16%);
+  }
+
+  .canvas-document {
+    padding: 8px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .screen-view {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+    align-items: start;
+  }
+
+  .screen-heading {
+    grid-column: 1 / -1;
+  }
+
+  .canvas-shell {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .scenario-inspector {
+    position: sticky;
+    top: 16px;
+    grid-column: 2;
+    grid-row: 2;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-catalog *,
+  .ui-catalog *::before,
+  .ui-catalog *::after,
+  .canvas-document *,
+  .canvas-document *::before,
+  .canvas-document *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
