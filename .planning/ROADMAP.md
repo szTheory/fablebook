@@ -33,7 +33,7 @@ Delivery order follows ADR 0021: the `tarball_test` contract change lands in its
 
 ## Phases
 
-- [ ] **Phase 25: Shipped asset contract and delivery channel** - The package ships the chrome stylesheet and hook bundle, serves them digest-addressed with immutable caching, validates `csp_nonce_assign_key`, and fails CI on drift.
+- [x] **Phase 25: Shipped asset contract and delivery channel** - The package ships the chrome stylesheet and hook bundle, serves them digest-addressed with immutable caching, validates `csp_nonce_assign_key`, and fails CI on drift. (completed 2026-12-20)
 - [ ] **Phase 26: Host consumption and browser proof** - Both hosts consume the shipped assets with no hand copies, and the e2e lane proves a styled fresh-host catalog with all hooks mounted and no console errors.
 
 <details>
@@ -98,7 +98,7 @@ CTAIN-06's security-guide clause is deferred and recorded not met (INT-20261209-
   3. The shipped hook bundle defines `FablebookCanvas` (with Phase 24's navigation interception), `FablebookCopyScenario` and `FablebookJourneySteps` as the single source of truth.
   4. The workbench links the stylesheet and loads the hook bundle from URLs containing a content digest; the responses carry `cache-control: public, max-age=31536000, immutable`; every Fablebook inline tag carries the configured CSP nonce; and `csp_nonce_assign_key` is a validated router option (default `:csp_nonce`) that the render adopts, with an unknown option failing as a typed error.
   5. The CI drift check fails when either committed asset differs from its source and passes on an unchanged tree.
-**Plans**: 5/5 plans executed
+**Plans**: 5/5 plans complete
 
 Plans:
 **Wave 1**
@@ -137,7 +137,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 25. Shipped asset contract and delivery channel | 5/5 | In Progress | - |
+| 25. Shipped asset contract and delivery channel | 5/5 | Complete    | 2026-12-20 |
 | 26. Host consumption and browser proof | 0/3 | Not started | - |
 
 <details>
