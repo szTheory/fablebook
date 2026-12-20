@@ -11,13 +11,13 @@
     {
       "number": "24",
       "name": "Canvas browser proofs and e2e lane",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan phase 24)",
-    "reason": "Phase 2 of 2 — needs a plan"
+    "command": "/gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-12-19T19:39:51.108Z"
+  "updated_at": "2026-12-20T00:51:53.596Z"
 }

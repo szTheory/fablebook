@@ -6,7 +6,7 @@ Fablebook is a Storybook-style UI catalog for Phoenix LiveView. This release res
 
 Mount Fablebook inside the `dev_routes` block that `phx.new` generates in your router:
 
-`hosts/vanilla/lib/vanilla_web/router.ex` shows this mount in a generated host app. The host is not format-checked, so its `fablebook` line is unparenthesised; do not reformat it with parentheses, or the drift test stops matching. A `# ...` line in a fence stands for host lines left out; the drift test checks everything between those lines as one unbroken run, and an omission cannot span a function definition.
+`hosts/vanilla/lib/vanilla_web/router.ex` shows this mount in a generated host app. The host is not format-checked, so its `fablebook` line is unparenthesised; do not reformat it with parentheses, or the drift test stops matching. A `# ...` line in a fence stands for host lines left out; the drift test checks everything between those lines as one unbroken run, and an omission cannot span a function definition. The `canvas_pipeline` option is optional: the vanilla fixture passes `:browser_csp` to attach its test-only nonce CSP. Omit it unless you define that pipeline in your own router; a host without a `:browser_csp` pipeline should write `fablebook "/fablebook", MyAppWeb.Storybook`.
 
 ```elixir
 if Application.compile_env(:my_app, :dev_routes) do
@@ -16,7 +16,7 @@ if Application.compile_env(:my_app, :dev_routes) do
   scope "/dev" do
     pipe_through :browser
 
-    fablebook "/fablebook", MyAppWeb.Storybook
+    fablebook "/fablebook", MyAppWeb.Storybook, canvas_pipeline: :browser_csp
     # ...
   end
 end

@@ -51,6 +51,22 @@ defmodule VanillaWeb.Storybook.Adversarial do
     subject: &Probe.probe/1,
     tier: :primitive
 
+  @scenario desc:
+              "A host-styled heading, navigation targets and a LiveComponent for browser proofs."
+  def browser_proofs(assigns) do
+    ~H"""
+    <h1 class="text-lg font-semibold">browser proofs</h1>
+    <Probe.probe mode="ok" />
+    <a id="canvas-link" href="/somewhere">Go somewhere</a>
+    <form id="canvas-form" action="/submitted" method="get">
+      <button id="canvas-submit" type="submit">Submit</button>
+    </form>
+    <button id="canvas-probe" type="button" phx-click="canvas_probe">Probe</button>
+    <div data-mutation-target class="text-lg font-semibold">mutation target</div>
+    <.live_component module={Counter} id="counter" />
+    """
+  end
+
   @scenario desc: "A well-behaved control rendered through the same path."
   def ok_control, do: %{attrs: %{mode: "ok"}}
 

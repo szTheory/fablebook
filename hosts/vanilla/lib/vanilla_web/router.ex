@@ -10,6 +10,10 @@ defmodule VanillaWeb.Router do
     plug :put_secure_browser_headers
   end
 
+  pipeline :browser_csp do
+    plug VanillaWeb.Plugs.BrowserCsp
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
   end
@@ -38,7 +42,7 @@ defmodule VanillaWeb.Router do
     scope "/dev" do
       pipe_through :browser
 
-      fablebook "/fablebook", VanillaWeb.Storybook
+      fablebook "/fablebook", VanillaWeb.Storybook, canvas_pipeline: :browser_csp
       live_dashboard "/dashboard", metrics: VanillaWeb.Telemetry
     end
   end

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+  printf 'e2e verification: %s\n' "$*" >&2
+  printf '::error::%s\n' "$*"
+  exit 1
+}
+
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+repo_root="$(cd -- "$script_dir/.." && pwd -P)"
+host_dir="$repo_root/hosts/vanilla"
+
+export FABLEBOOK_E2E=1
+export PORT="${PORT:-4017}"
+
+command -v node >/dev/null 2>&1 || fail "node is required for the browser runner"
+command -v npm >/dev/null 2>&1 || fail "npm is required for the browser runner"
+
+[[ -d "$host_dir" ]] || fail "missing host project at $host_dir"
+
+run_mix() {
+  (
+    cd -- "$host_dir" || exit 1
+    env -u MIX_EXS -u MIX_LOCKFILE -u MIX_DEPS_PATH -u MIX_BUILD_PATH -u FABLEBOOK_FLOOR \
+      MIX_ENV=test mix "$@"
+  )
+}
+
+(
+  cd -- "$host_dir/assets" || exit 1
+  npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1
+) || fail "npm install of playwright@1.64.1 failed"
+
+run_mix deps.get --check-locked || fail "host dependency fetch failed"
+run_mix compile --warnings-as-errors || fail "host compile failed"
+run_mix assets.setup || fail "asset tool setup failed"
+run_mix assets.build || fail "asset build failed"
+run_mix test --only browser --warnings-as-errors || fail "browser proofs failed"
+
+printf 'e2e verification passed\n'

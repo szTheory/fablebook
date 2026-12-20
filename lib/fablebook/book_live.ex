@@ -208,6 +208,14 @@ defmodule Fablebook.BookLive do
   def handle_info(_message, socket), do: {:noreply, socket}
 
   @impl Phoenix.LiveView
+  def handle_event(
+        "fablebook_navigate",
+        %{"path" => path},
+        %{assigns: %{live_action: :canvas}} = socket
+      )
+      when is_binary(path),
+      do: {:noreply, record(socket, CanvasLog.navigation(path, canvas_scenario(socket)))}
+
   def handle_event(event, params, %{assigns: %{live_action: :canvas}} = socket),
     do: {:noreply, record(socket, CanvasLog.event(event, params, canvas_scenario(socket)))}
 
@@ -1038,7 +1046,8 @@ defmodule Fablebook.BookLive do
   end
 
   defp assign_defaults(socket, book_module) do
-    assign(socket,
+    socket
+    |> assign(
       book_module: book_module,
       book_info: nil,
       catalog: nil,
@@ -1080,6 +1089,7 @@ defmodule Fablebook.BookLive do
       current_uri: nil,
       page_title: "UI catalog"
     )
+    |> assign_new(:csp_nonce, fn -> nil end)
   end
 
   defp load_initial_catalog(%{assigns: %{book_module: book_module}} = socket)

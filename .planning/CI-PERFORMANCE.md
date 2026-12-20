@@ -13,6 +13,25 @@ Owner direction: INT-20261029-08, INT-20261029-09, INT-20261118-01, [INT-2026112
 7. Before hosted CI, run as much of the exact affected workflow locally as the environment supports. Prefer the native pinned lane commands; use `act` when architecture, toolchain, services, and required inputs match. Record any part that cannot be reproduced. Local results supplement and never replace required hosted receipts. An existing `act` no-retry stop remains until its cause changes.
 8. Give task-owned Docker resources distinctive names such as `fablebook-<task>-<purpose>`, track what the task creates, and remove only those exact resources afterward. Never use broad prune commands. When resource-intensive work ends, confirm its processes have exited, close task-owned database/network connections, and remove temporary artifacts without disturbing unrelated owner resources.
 
+## Hosted Phase 24 e2e lane — 2026-12-19
+
+Owner direction: INT-20261029-08, INT-20261120-13, INT-20261125-08. Evidence: [`24-e2e-receipt.md`](phases/24-canvas-browser-proofs-and-e2e-lane/evidence/24-e2e-receipt.md).
+
+Exact code-head run [50552380412](https://github.com/szTheory/fablebook/actions/runs/50552380412) on head `77521a4` (event `pull_request`, conclusion `success`) added the one digest-pinned `e2e` job to `ci-gate.needs`. Durations are job `completedAt` minus `startedAt`; critical path is the larger of the slowest core leg, the slowest floor leg and `e2e`; gate time is `ci-gate` completion minus run creation.
+
+| Measure | Value |
+|---|---|
+| `e2e` job | 133 s |
+| longest non-gate job | floor (1), 363 s |
+| critical path | 363 s (floor (1)); `e2e` finished 230 s under it |
+| queue (created to first start) | ~24 s |
+| gate time | 394 s |
+| wall (first start to last finish) | 371 s |
+
+The `e2e` lane is not on the critical path. It runs in parallel under floor (1), so the measured wall time is set by the partition legs, not by the browser proofs. Against the Phase 23 PR receipt (wall 348 s, longest job 299 s) this run is wall 394 s and longest job 363 s; that difference is partition-leg run-to-run variance, and one run per side cannot separate it from the added lane. No speedup is claimed.
+
+Conclusion: no safe CI change is identified. The `e2e` job adds no wall time on this run because it is parallel and 230 s under the critical path; removing or sharding it would duplicate the image pull and host compile for no measured gain. Every gate, lane, job, test and coverage item is preserved; a red `e2e` job still fails `ci-gate`.
+
 ## Hosted v0.15 Phase 21 fast lint job and measured result — 2026-12-09
 
 Owner direction: INT-20261206-01 (SUITE-06, SUITE-07), INT-20261209-02 and INT-20261209-03 (probe branches); ADR 0017 (the budgets and gates this phase kept). Evidence TSVs live in `.planning/phases/21-fast-lint-job-and-measured-result/evidence/` (`hosted-attempts.tsv`, `lint-steps.tsv`, `lint-cache.tsv`, `baseline-legs.tsv`, `critical-path.tsv`, `lint-ttf.tsv`, `local-lint.tsv`).

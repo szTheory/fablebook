@@ -15,15 +15,15 @@ The Owner selected this bounded scope in [INT-20261210-01](intent/sources/2026-1
 
 ### Browser proofs on `hosts/vanilla`
 
-- [ ] **FIDEL-03**: A browser opens a Scenario's canvas iframe on `hosts/vanilla` and asserts the host's real `app.css` and fonts apply and the page raises no `securitypolicyviolation` under the nonce CSP. (CTAIN-07 follow-up, ADR 0003)
-- [ ] **FIDEL-04**: A browser asserts a failing Scenario's typed panel and a mutating Scenario's styles and DOM stay inside their own canvas document while the workbench and a sibling canvas keep responding. (CTAIN-02, ADR 0003)
-- [ ] **FIDEL-05**: A browser clicks a link and submits a form inside the canvas and asserts the iframe does not leave its URL and the event log records "Would navigate to /x". (CTAIN-04, ADR 0003)
-- [ ] **FIDEL-06**: A browser asserts the `FablebookCanvas` hook mounts on `hosts/vanilla` and a canvas event reaches the signed-topic event log. (CTAIN-03, ADR 0003)
+- [x] **FIDEL-03**: A browser opens a Scenario's canvas iframe on `hosts/vanilla` and asserts the host's real `app.css` and fonts apply and the page raises no `securitypolicyviolation` under the nonce CSP. (CTAIN-07 follow-up, ADR 0003)
+- [x] **FIDEL-04**: A browser asserts a failing Scenario's typed panel and a mutating Scenario's styles and DOM stay inside their own canvas document while the workbench and a sibling canvas keep responding. (CTAIN-02, ADR 0003)
+- [x] **FIDEL-05**: A browser clicks a link and submits a form inside the canvas and asserts the iframe does not leave its URL and the event log records "Would navigate to /x". (CTAIN-04, ADR 0003)
+- [x] **FIDEL-06**: A browser asserts the `FablebookCanvas` hook mounts on `hosts/vanilla` and a canvas event reaches the signed-topic event log. (CTAIN-03, ADR 0003)
 
 ### CI lane and evidence
 
-- [ ] **FIDEL-07**: One `e2e` job runs FIDEL-03 to FIDEL-06 on hosted CI in a pinned container and is in `ci-gate`'s `needs`; `ci.yml` stays at or under 250 lines with exactly 3 workflows, SHA-pinned actions and a `timeout-minutes`; the exact-head run's critical path is measured and recorded. (ADR 0017, ADR 0021)
-- [ ] **FIDEL-08**: A verification ledger lists each of v0.16's eight `not-run` rows as `pass` with a hosted CI run link, `fail`, or `not-run` with the reason; nothing is reported as `pass` that did not run. (ADR 0010)
+- [x] **FIDEL-07**: One `e2e` job runs FIDEL-03 to FIDEL-06 on hosted CI in a pinned container and is in `ci-gate`'s `needs`; `ci.yml` stays at or under 250 lines with exactly 3 workflows, SHA-pinned actions and a `timeout-minutes`; the exact-head run's critical path is measured and recorded. (ADR 0017, ADR 0021)
+- [x] **FIDEL-08**: A verification ledger lists each of v0.16's eight `not-run` rows as `pass` with a hosted CI run link, `fail`, or `not-run` with the reason; nothing is reported as `pass` that did not run. (ADR 0010)
 
 ## Future Requirements (deferred)
 
@@ -48,12 +48,12 @@ The Owner selected this bounded scope in [INT-20261210-01](intent/sources/2026-1
 |-------------|-------|--------|
 | FIDEL-01 | Phase 23 | Complete |
 | FIDEL-02 | Phase 23 | Complete |
-| FIDEL-03 | Phase 24 | Pending |
-| FIDEL-04 | Phase 24 | Pending |
-| FIDEL-05 | Phase 24 | Pending |
-| FIDEL-06 | Phase 24 | Pending |
-| FIDEL-07 | Phase 24 | Pending |
-| FIDEL-08 | Phase 24 | Pending |
+| FIDEL-03 | Phase 24 | Complete |
+| FIDEL-04 | Phase 24 | Complete |
+| FIDEL-05 | Phase 24 | Complete |
+| FIDEL-06 | Phase 24 | Complete |
+| FIDEL-07 | Phase 24 | Complete |
+| FIDEL-08 | Phase 24 | Complete |
 
 **Coverage:**
 - v0.17 requirements: 8 total
