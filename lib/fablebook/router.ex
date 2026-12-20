@@ -29,7 +29,8 @@ defmodule Fablebook.Router do
 
   @canvas_options_schema [
     canvas_pipeline: [type: :atom],
-    canvas_root_layout: [type: {:or, [{:tuple, [:atom, :atom]}, {:in, [false]}]}]
+    canvas_root_layout: [type: {:or, [{:tuple, [:atom, :atom]}, {:in, [false]}]}],
+    csp_nonce_assign_key: [type: :atom, default: :csp_nonce]
   ]
 
   @doc """
@@ -45,6 +46,10 @@ defmodule Fablebook.Router do
     * `:canvas_root_layout` - `{module, template}` or `false`, set as the
       `root_layout` of the Canvas LiveView session. Defaults to the root layout
       that the enclosing pipeline puts.
+
+    * `:csp_nonce_assign_key` - the `conn.assigns` key that holds the host's
+      CSP nonce, carried to the workbench and Canvas through the LiveView
+      session. Defaults to `:csp_nonce`.
 
   Options are read from the router source without evaluating it, so each must be
   a literal atom, module alias or `false`.
@@ -62,16 +67,33 @@ defmodule Fablebook.Router do
     else
       book = resolve_book(book, __CALLER__)
       canvas_opts = resolve_canvas_options(opts, __CALLER__)
+      nonce_key = Keyword.fetch!(canvas_opts, :csp_nonce_assign_key)
       canvas_session = canvas_session(path, book, canvas_opts)
 
       quote do
         require Phoenix.Router
         require Phoenix.LiveView.Router
 
+        # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+        Phoenix.Router.get(unquote(path) <> "/assets/css-:digest", Fablebook.Assets, :css,
+          as: :fablebook_asset_css
+        )
+
+        # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+        Phoenix.Router.get(unquote(path) <> "/assets/js-:digest", Fablebook.Assets, :js,
+          as: :fablebook_asset_js
+        )
+
         # Preserve the fully qualified call required by the router macro AST.
         # credo:disable-for-next-line Credo.Check.Design.AliasUsage
         Phoenix.LiveView.Router.live_session :fablebook_catalog,
-          session: %{"book" => unquote(book)} do
+          session:
+            {Fablebook.Router, :__session__,
+             [
+               unquote(book),
+               Phoenix.Router.scoped_path(__MODULE__, unquote(path)) <> "/assets",
+               unquote(nonce_key)
+             ]} do
           # Preserve the fully qualified call required by the router macro AST.
           # credo:disable-for-next-line Credo.Check.Design.AliasUsage
           Phoenix.LiveView.Router.live(
@@ -87,10 +109,34 @@ defmodule Fablebook.Router do
     end
   end
 
+  @doc false
+  @spec __session__(Plug.Conn.t(), module(), String.t(), atom()) :: map()
+  def __session__(conn, book, asset_base, nonce_key) do
+    %{
+      "book" => book,
+      "asset_base" => asset_base,
+      "csp_nonce_assign_key" => nonce_key,
+      "csp_nonce" => conn.assigns[nonce_key]
+    }
+  end
+
   defp canvas_session(path, book, canvas_opts) do
+    nonce_key = Keyword.fetch!(canvas_opts, :csp_nonce_assign_key)
+
     session_opts =
-      [session: quote(do: %{"book" => unquote(book)}), layout: false] ++
-        Keyword.take(canvas_opts, [:root_layout])
+      [
+        session:
+          quote(
+            do:
+              {Fablebook.Router, :__session__,
+               [
+                 unquote(book),
+                 Phoenix.Router.scoped_path(__MODULE__, unquote(path)) <> "/assets",
+                 unquote(nonce_key)
+               ]}
+          ),
+        layout: false
+      ] ++ Keyword.take(canvas_opts, [:root_layout])
 
     routes =
       quote do
@@ -157,6 +203,7 @@ defmodule Fablebook.Router do
     Enum.flat_map(validated, fn
       {:canvas_pipeline, pipeline} -> [pipeline: pipeline]
       {:canvas_root_layout, layout} -> [root_layout: layout]
+      {:csp_nonce_assign_key, key} -> [csp_nonce_assign_key: key]
     end)
   end
 
@@ -185,6 +232,17 @@ defmodule Fablebook.Router do
   end
 
   defp literal_option(:canvas_root_layout, _layout, caller), do: raise_layout_error(caller)
+
+  defp literal_option(:csp_nonce_assign_key, key, _caller)
+       when is_atom(key) and key not in [nil, true, false],
+       do: key
+
+  defp literal_option(:csp_nonce_assign_key, _key, caller),
+    do:
+      raise_option_error(
+        caller,
+        "csp_nonce_assign_key must be a literal assign key atom"
+      )
 
   defp literal_option(_unknown, _value, _caller), do: nil
 

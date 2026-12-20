@@ -9,10 +9,15 @@ defmodule Fablebook.BookLive do
 
   @impl Phoenix.LiveView
   def mount(params, %{"book" => book} = session, socket) when is_atom(book) do
+    nonce_key = Map.get(session, "csp_nonce_assign_key", :csp_nonce)
+
     socket =
       socket
       |> assign_defaults(book)
       |> assign(:journey_previews, Map.get(session, "journey_previews", %{}))
+      |> assign(:asset_base, Map.get(session, "asset_base"))
+      |> assign(:csp_nonce_assign_key, nonce_key)
+      |> assign_new(nonce_key, fn -> Map.get(session, "csp_nonce") end)
 
     if connected?(socket) do
       subscribe_to_catalog(socket, book)
@@ -23,8 +28,17 @@ defmodule Fablebook.BookLive do
     {:ok, assign(socket, current_params: params, current_uri: nil)}
   end
 
-  def mount(params, _session, socket) do
-    {:ok, assign(assign_defaults(socket, nil), current_params: params, current_uri: nil)}
+  def mount(params, session, socket) do
+    nonce_key = Map.get(session, "csp_nonce_assign_key", :csp_nonce)
+
+    socket =
+      socket
+      |> assign_defaults(nil)
+      |> assign(:asset_base, Map.get(session, "asset_base"))
+      |> assign(:csp_nonce_assign_key, nonce_key)
+      |> assign_new(nonce_key, fn -> Map.get(session, "csp_nonce") end)
+
+    {:ok, assign(socket, current_params: params, current_uri: nil)}
   end
 
   @impl Phoenix.LiveView
@@ -438,9 +452,25 @@ defmodule Fablebook.BookLive do
 
   @impl Phoenix.LiveView
   def render(assigns) do
-    assigns = Map.put_new(assigns, :selected_entry, nil)
+    assigns =
+      assigns
+      |> Map.put_new(:selected_entry, nil)
+      |> Map.put_new(:asset_base, nil)
+      |> Map.put_new(:csp_nonce_assign_key, :csp_nonce)
 
     ~H"""
+    <link
+      :if={@asset_base}
+      rel="stylesheet"
+      href={Fablebook.Assets.url(:css, @asset_base)}
+      nonce={assigns[assigns.csp_nonce_assign_key]}
+    />
+    <script
+      :if={@asset_base}
+      src={Fablebook.Assets.url(:js, @asset_base)}
+      nonce={assigns[assigns.csp_nonce_assign_key]}
+    ></script>
+
     <main
       :if={@live_action in [:catalog, :book, :journey, :screen]}
       class="ui-catalog"
@@ -1087,9 +1117,10 @@ defmodule Fablebook.BookLive do
       component_previews: %{},
       current_params: %{},
       current_uri: nil,
+      asset_base: nil,
+      csp_nonce_assign_key: :csp_nonce,
       page_title: "UI catalog"
     )
-    |> assign_new(:csp_nonce, fn -> nil end)
   end
 
   defp load_initial_catalog(%{assigns: %{book_module: book_module}} = socket)

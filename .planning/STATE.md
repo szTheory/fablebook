@@ -4,17 +4,17 @@ milestone: v0.18
 milestone_name: Chrome Asset Delivery
 current_phase: 25
 current_phase_name: Shipped asset contract and delivery channel
-status: executing
-stopped_at: Completed 25-02-PLAN.md
-last_updated: "2026-12-20T06:13:38.903Z"
+status: verifying
+stopped_at: Completed 25-05-PLAN.md
+last_updated: "2026-12-20T06:47:42.904Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 25 execution started
-state_head: 9d19d5556ee9cb3209760c4b273931bad649077e
+state_head: 4c20f0363a25fedb03eaca7059b85b5ef3d77d01
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 5
-  completed_plans: 2
+  completed_plans: 5
   percent: 0
 ---
 
@@ -30,8 +30,8 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 25 (Shipped asset contract and delivery channel) — EXECUTING
-Plan: 3 of 5
-Status: Ready to execute
+Plan: 5 of 5
+Status: Phase complete — ready for verification
 Last activity: 2026-12-20 — Phase 25 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -45,6 +45,9 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 |------|----------|-------|-------|
 | Phase 25 P01 | 3 | 2 tasks | 3 files |
 | Phase 25 P02 | 3min | 2 tasks | 2 files |
+| Phase 25 P03 | 3min | 2 tasks | 5 files |
+| Phase 25 P04 | 15 | 3 tasks | 10 files |
+| Phase 25 P05 | 8min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -59,6 +62,12 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 - [Phase 25]: ADR 0005 records authored assets/ copied byte-for-byte to priv/static with a drift test and no build tool; ADR 0003 records the digest-addressed placement-CSS link; ADR 0019 records the window.FablebookHooks notice.
 - [Phase 25]: The tarball allowlist is gated on mix.exs package files:, not file existence, so the sequencing test is green before the shipped assets exist and strict once listed.
 - [Phase 25]: ASSET-01 and ASSET-04 stay Pending in REQUIREMENTS.md: plan 25-02 prepares their contract tests and plan 25-04 ships the assets, digest routes and nonce tags that satisfy them.
+- [Phase 25]: Scope the focus-visible re-expression under .ui-catalog only so .canvas-document's first occurrence stays in the chrome block and rule order is preserved
+- [Phase 25]: Use :where() for the scoped base re-expressions so their specificity stays at or below the existing chrome selectors
+- [Phase 25]: Fablebook.Assets compares the path digest to the compile-time MD5 and returns 404 on mismatch; an immutable URL never serves different bytes
+- [Phase 25]: The configured nonce assign key travels in the live_session session and render reads assigns[assigns.csp_nonce_assign_key], so a host key such as :my_nonce works end to end
+- [Phase 25]: The shipped script stays classic (no defer, async or module type) so window.FablebookHooks exists before the host's deferred app.js; Phase 26 owns the browser proof
+- [Phase 25]: Validate csp_nonce_assign_key as a literal atom rejecting nil/true/false before NimbleOptions, then thread the configured key into both catalog and canvas session MFAs
 
 ### Pending Todos
 
@@ -84,6 +93,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T06:13:38.874Z
-Stopped at: Completed 25-02-PLAN.md
+Last session: 2026-12-20T06:47:42.872Z
+Stopped at: Completed 25-05-PLAN.md
 Resume file: None

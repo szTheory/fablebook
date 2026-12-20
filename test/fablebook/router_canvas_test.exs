@@ -119,6 +119,12 @@ defmodule Fablebook.RouterCanvasTest do
     """)
   end
 
+  defp compiled_router(opts_source) do
+    Enum.find_value(compile_mount(opts_source), fn {module, _binary} ->
+      if function_exported?(module, :__routes__, 0), do: module
+    end)
+  end
+
   test "without options the canvas session has no root layout and no extra pipeline" do
     paths = Enum.map(PlainRouter.__routes__(), & &1.path)
 
@@ -187,5 +193,78 @@ defmodule Fablebook.RouterCanvasTest do
     assert_raise ArgumentError, ~r/browser/, fn ->
       compile_mount("canvas_pipeline: :browser")
     end
+  end
+
+  test "the asset routes are served from the browser pipeline" do
+    for path <- ["/dev/fablebook/assets/css-:digest", "/dev/fablebook/assets/js-:digest"] do
+      assert route(PlainRouter, path).path == path
+      assert pipelines(PlainRouter, path) == [:browser]
+    end
+  end
+
+  test "the catalog and canvas sessions carry the mount-prefixed asset base and nonce key" do
+    expected =
+      {Fablebook.Router, :__session__,
+       [Fablebook.RouterCanvasTest.Book, "/dev/fablebook/assets", :csp_nonce]}
+
+    assert live_session(PlainRouter, "/dev/fablebook").extra.session == expected
+    assert live_session(PlainRouter, @canvas_path).extra.session == expected
+  end
+
+  test "a custom csp_nonce_assign_key is carried by both sessions" do
+    router = compiled_router("csp_nonce_assign_key: :my_nonce")
+
+    expected =
+      {Fablebook.Router, :__session__,
+       [Fablebook.RouterCanvasTest.Book, "/dev/fablebook/assets", :my_nonce]}
+
+    assert live_session(router, "/dev/fablebook").extra.session == expected
+    assert live_session(router, @canvas_path).extra.session == expected
+  end
+
+  test "csp_nonce_assign_key rejects nil, true and false at compile time" do
+    for value <- ["nil", "true", "false"] do
+      assert_raise CompileError, ~r/csp_nonce_assign_key/, fn ->
+        compile_mount("csp_nonce_assign_key: #{value}")
+      end
+    end
+  end
+
+  test "an unknown csp_nonce option still raises unknown options" do
+    assert_raise CompileError, ~r/unknown options \[:csp_nonce_unknown\]/, fn ->
+      compile_mount("csp_nonce_unknown: :x")
+    end
+  end
+
+  test "__session__/4 carries the book, base, configured key and nonce" do
+    conn = %Plug.Conn{assigns: %{csp_nonce: "nonce-abc"}}
+
+    session =
+      Fablebook.Router.__session__(
+        conn,
+        Fablebook.RouterCanvasTest.Book,
+        "/dev/fablebook/assets",
+        :csp_nonce
+      )
+
+    assert session["book"] == Fablebook.RouterCanvasTest.Book
+    assert session["asset_base"] == "/dev/fablebook/assets"
+    assert session["csp_nonce_assign_key"] == :csp_nonce
+    assert session["csp_nonce"] == "nonce-abc"
+  end
+
+  test "__session__/4 reads a custom nonce key" do
+    conn = %Plug.Conn{assigns: %{my_nonce: "host-nonce"}}
+
+    session =
+      Fablebook.Router.__session__(
+        conn,
+        Fablebook.RouterCanvasTest.Book,
+        "/dev/fablebook/assets",
+        :my_nonce
+      )
+
+    assert session["csp_nonce_assign_key"] == :my_nonce
+    assert session["csp_nonce"] == "host-nonce"
   end
 end

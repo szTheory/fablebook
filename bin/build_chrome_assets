@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Copy authored chrome assets to priv/static byte-for-byte. No minification, no transform.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+mkdir -p priv/static
+
+cp assets/css/fablebook.css priv/static/fablebook.css
+
+if [ -f assets/js/fablebook.js ]; then
+  cp assets/js/fablebook.js priv/static/fablebook.js
+fi
