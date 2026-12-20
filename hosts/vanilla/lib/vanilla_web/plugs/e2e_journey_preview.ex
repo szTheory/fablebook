@@ -16,12 +16,14 @@ defmodule VanillaWeb.Plugs.E2eJourneyPreview do
           description: "A header walks from a title-only state to a subtitle.",
           steps: [
             %{
-              title: "Start with a title",
+              title:
+                "Start with a title that is deliberately long enough to wrap across the Journey step heading",
               description: "The title-only header.",
               scenario_id: "title_only"
             },
             %{
-              title: "Add a subtitle",
+              title:
+                "Add a subtitle that is deliberately long enough to wrap across the Journey step heading",
               description: "The header with a subtitle.",
               scenario_id: "with_subtitle"
             }

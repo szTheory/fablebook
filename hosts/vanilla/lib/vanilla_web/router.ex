@@ -1,3 +1,29 @@
+if Mix.env() == :test do
+  defmodule VanillaWeb.LongNamesRouter do
+    @moduledoc false
+
+    use VanillaWeb, :router
+
+    import Fablebook.Router
+
+    pipeline :browser do
+      plug :accepts, ["html"]
+      plug :fetch_session
+      plug VanillaWeb.Plugs.E2eJourneyPreview
+      plug :fetch_live_flash
+      plug :put_root_layout, html: {VanillaWeb.Layouts, :root}
+      plug :protect_from_forgery
+      plug :put_secure_browser_headers
+    end
+
+    scope "/dev" do
+      pipe_through :browser
+
+      fablebook "/fablebook-long", VanillaWeb.LongNamesBook
+    end
+  end
+end
+
 defmodule VanillaWeb.Router do
   use VanillaWeb, :router
 
@@ -54,6 +80,10 @@ defmodule VanillaWeb.Router do
       end
 
       live_dashboard "/dashboard", metrics: VanillaWeb.Telemetry
+    end
+
+    if Mix.env() == :test do
+      forward "/", VanillaWeb.LongNamesRouter
     end
   end
 end

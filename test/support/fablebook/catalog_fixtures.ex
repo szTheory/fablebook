@@ -186,3 +186,69 @@ defmodule Fablebook.CatalogFixtures.InvalidBook do
 
   def __fablebook_book__, do: %{id: "", title: "Invalid", description: "", path: "/"}
 end
+
+defmodule Fablebook.CatalogFixtures.ManyBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "many_fixture",
+      title: "Many fixture",
+      description: "Three Journeys with three Scenarios each.",
+      path: "/admin/dev/fablebook",
+      story_modules: [
+        Fablebook.CatalogFixtures.ManyBook.Journeys.First,
+        Fablebook.CatalogFixtures.ManyBook.Journeys.Second,
+        Fablebook.CatalogFixtures.ManyBook.Journeys.Third
+      ]
+    }
+  end
+end
+
+defmodule Fablebook.CatalogFixtures.ManyBook.Journeys.First do
+  @moduledoc false
+  alias Fablebook.CatalogFixtures.Subjects.First
+
+  use Fablebook.Story, subject: &First.render/1, tier: :primitive
+
+  @scenario title: "First A", desc: "The first Journey's A Scenario."
+  def first_a, do: %{id: "first_a"}
+
+  @scenario title: "First B", desc: "The first Journey's B Scenario."
+  def first_b, do: %{id: "first_b"}
+
+  @scenario title: "First C", desc: "The first Journey's C Scenario."
+  def first_c, do: %{id: "first_c"}
+end
+
+defmodule Fablebook.CatalogFixtures.ManyBook.Journeys.Second do
+  @moduledoc false
+  alias Fablebook.CatalogFixtures.Subjects.Second
+
+  use Fablebook.Story, subject: &Second.render/1, tier: :primitive
+
+  @scenario title: "Second A", desc: "The second Journey's A Scenario."
+  def second_a, do: %{id: "second_a"}
+
+  @scenario title: "Second B", desc: "The second Journey's B Scenario."
+  def second_b, do: %{id: "second_b"}
+
+  @scenario title: "Second C", desc: "The second Journey's C Scenario."
+  def second_c, do: %{id: "second_c"}
+end
+
+defmodule Fablebook.CatalogFixtures.ManyBook.Journeys.Third do
+  @moduledoc false
+  alias Fablebook.CatalogFixtures.Subjects.Performance
+
+  use Fablebook.Story, subject: &Performance.render/1, tier: :primitive
+
+  @scenario title: "Third A", desc: "The third Journey's A Scenario."
+  def third_a, do: %{id: "third_a"}
+
+  @scenario title: "Third B", desc: "The third Journey's B Scenario."
+  def third_b, do: %{id: "third_b"}
+
+  @scenario title: "Third C", desc: "The third Journey's C Scenario."
+  def third_c, do: %{id: "third_c"}
+end
