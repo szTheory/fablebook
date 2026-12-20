@@ -1,0 +1,171 @@
+defmodule VanillaWeb.HostConsumptionBrowserTest do
+  @moduledoc """
+  ASSET-08: a fresh `hosts/vanilla` full page load consumes the shipped
+  stylesheet and classic hook bundle. The proof reads the shipped stylesheet's
+  computed chrome values, confirms all three hooks are registered, observes the
+  Canvas hook mounting on the real `#canvas-screen`, and asserts the browser
+  reported no console or page errors.
+  """
+  use PhoenixTest.Playwright.Case, async: false
+
+  import PhoenixTest
+
+  @moduletag browser: :chromium
+
+  @workbench "/dev/fablebook"
+
+  @css_hash Fablebook.Assets.current_hash(:css)
+
+  @message_recorder """
+  (() => {
+    window.__fablebookMessages = window.__fablebookMessages || []
+    window.addEventListener("message", (event) => {
+      const data = event.data
+      if (data && data.type === "fablebook:canvas") {
+        window.__fablebookMessages.push({
+          type: data.type,
+          state: data.state,
+          screen: data.screen,
+          search: (event.source && event.source.location && event.source.location.search) || ""
+        })
+      }
+    })
+  })()
+  """
+
+  setup do
+    Agent.update(VanillaWeb.E2e.Errors, fn _ -> [] end)
+    :ok
+  end
+
+  test "the shipped stylesheet and hooks are applied on a fresh full page load", %{conn: conn} do
+    conn = record_canvas_messages(conn)
+    conn = conn |> visit(@workbench) |> assert_has("iframe#book-canvas")
+
+    assert_shipped_styles(conn)
+    assert_hook_registration(conn)
+    assert_canvas_mounts(conn)
+
+    assert js(conn, "() => true")
+    assert Agent.get(VanillaWeb.E2e.Errors, & &1) == []
+  end
+
+  defp assert_shipped_styles(conn) do
+    data =
+      js(conn, """
+      () => {
+        const read = (selector) => {
+          const el = document.querySelector(selector)
+          if (!el) return null
+          const style = getComputedStyle(el)
+          return {
+            display: style.display,
+            gridTemplateColumns: style.gridTemplateColumns,
+            position: style.position,
+            backgroundColor: style.backgroundColor,
+            borderRightWidth: style.borderRightWidth,
+            borderRightColor: style.borderRightColor,
+            borderTopWidth: style.borderTopWidth,
+            padding: style.padding,
+            paddingTop: style.paddingTop,
+            paddingLeft: style.paddingLeft,
+            minHeight: style.minHeight
+          }
+        }
+        const sheets = Array.from(document.styleSheets).map((sheet) => {
+          let rules = -1
+          try { rules = sheet.cssRules.length } catch (error) { rules = -1 }
+          return { href: sheet.href, rules }
+        })
+        return {
+          catalog: read(".ui-catalog"),
+          sidebar: read(".catalog-sidebar"),
+          main: read(".catalog-main"),
+          shell: read(".canvas-shell"),
+          canvas: read("#book-canvas"),
+          sheets
+        }
+      }
+      """)
+
+    assert data["catalog"]["display"] == "grid"
+    assert data["catalog"]["gridTemplateColumns"] |> String.split(" ") |> hd() == "256px"
+
+    assert data["sidebar"]["position"] == "sticky"
+    assert data["sidebar"]["backgroundColor"] == "rgb(255, 255, 255)"
+    assert data["sidebar"]["borderRightWidth"] == "1px"
+    assert data["sidebar"]["borderRightColor"] == "rgb(217, 214, 206)"
+
+    assert data["main"]["paddingTop"] == "32px"
+    assert data["main"]["paddingLeft"] == "32px"
+    assert data["main"]["backgroundColor"] == "rgb(255, 255, 255)"
+
+    assert data["shell"]["padding"] == "24px"
+    assert data["shell"]["borderTopWidth"] == "1px"
+
+    assert data["canvas"]["minHeight"] == "680px"
+
+    assert Enum.any?(data["sheets"], fn sheet ->
+             String.ends_with?(sheet["href"] || "", "/dev/fablebook/assets/css-#{@css_hash}") and
+               sheet["rules"] > 0
+           end)
+  end
+
+  defp assert_hook_registration(conn) do
+    keys = js(conn, "() => Object.keys(window.FablebookHooks || {}).sort()")
+
+    assert keys == ["FablebookCanvas", "FablebookCopyScenario", "FablebookJourneySteps"]
+  end
+
+  defp assert_canvas_mounts(conn) do
+    PhoenixTest.Playwright.unwrap(conn, fn %{frame_id: frame_id} ->
+      expression = """
+      () => (window.__fablebookMessages || []).some(
+        (message) => message.type === "fablebook:canvas" && message.state === "ready")
+      """
+
+      case PlaywrightEx.Frame.wait_for_function(frame_id,
+             expression: expression,
+             is_function: true,
+             timeout: 15_000
+           ) do
+        {:ok, _} -> :ok
+        {:error, error} -> flunk("canvas never announced ready: #{inspect(error)}")
+      end
+    end)
+
+    message_screen =
+      js(conn, """
+      () => {
+        const message = (window.__fablebookMessages || []).find(
+          (m) => m.type === "fablebook:canvas" && m.state === "ready")
+        return message && message.screen
+      }
+      """)
+
+    canvas_screen = js(conn, "() => document.querySelector('#book-canvas').dataset.screen")
+
+    assert is_binary(message_screen)
+    assert message_screen == canvas_screen
+  end
+
+  defp record_canvas_messages(conn) do
+    PhoenixTest.Playwright.unwrap(conn, fn %{context_id: context_id} ->
+      {:ok, _} =
+        PlaywrightEx.BrowserContext.add_init_script(context_id,
+          source: @message_recorder,
+          timeout: 10_000
+        )
+    end)
+  end
+
+  defp js(conn, expression, opts \\ []) do
+    {:ok, value} =
+      PlaywrightEx.Frame.evaluate(
+        conn.frame_id,
+        Keyword.merge([expression: expression, is_function: true, timeout: 10_000], opts)
+      )
+
+    value
+  end
+end
