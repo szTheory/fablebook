@@ -220,6 +220,26 @@
       "reviewed_head": "03fc389f181af72c7ea3f5a3c6d5a573d683e4b0",
       "merge_commit": "7e35c2a3abc0ae253e69e11c9394bcbc248f59d0",
       "ci_run": "https://github.com/szTheory/fablebook/actions/runs/48470772543"
+    },
+    {
+      "milestone": "v0.17",
+      "milestone_key": "canvas-browser-fidelity",
+      "phase": "23",
+      "status": "merged",
+      "pr": 172,
+      "reviewed_head": "45eff75677b6b15b7ad3702b0b558ab8955a30c9",
+      "merge_commit": "98c2066fd6d337b22837db12e87f1bbf1a506afe",
+      "ci_run": "https://github.com/szTheory/fablebook/actions/runs/50531403368"
+    },
+    {
+      "milestone": "v0.17",
+      "milestone_key": "canvas-browser-fidelity",
+      "phase": "24",
+      "status": "merged",
+      "pr": 173,
+      "reviewed_head": "208a58a4b9f90b21ae6fbca4c7ec38a4f08c51ba",
+      "merge_commit": "519aa2101c023cf4a6a6de4fa50a02305567f4a4",
+      "ci_run": "https://github.com/szTheory/fablebook/actions/runs/50561851902"
     }
   ]
 }

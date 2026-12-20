@@ -21,11 +21,17 @@
 - ✅ **v0.2 Guard coverage recovery** — Phase 1 delivered and archived. [Archive](milestones/v0.2-ROADMAP.md) · [closeout](milestones/v0.2-CLOSEOUT.md)
 - ⚠️ **v0.1 Legacy planning cycle** — superseded and incomplete; not a whole-product ship claim. [Historical archive](milestones/v0.1-ROADMAP.md)
 
+## Current Direction
+
+## v0.18 — Chrome Asset Delivery
+
+**Milestone key:** chrome-asset-delivery
+
+Ship the UI catalog's chrome CSS and the three canvas hooks from the package as committed, digest-addressed, drift-checked assets, and prove on a fresh host that the catalog renders styled with every hook mounted. Requirements: [REQUIREMENTS.md](REQUIREMENTS.md). Evidence: [recommendation](research/2026-12-19-chrome-asset-delivery-recommendation.md).
+
+Delivery order follows ADR 0021: the `tarball_test` contract change lands in its own test-only PR, and the asset and package implementation follows in separate PRs.
+
 ## Phases
-
-### 🚧 v0.18 Chrome Asset Delivery (In Progress)
-
-**Milestone Goal:** Ship the UI catalog's chrome CSS and the three canvas hooks from the package as committed, digest-addressed, drift-checked assets, and prove on a fresh host that the catalog renders styled with every hook mounted.
 
 - [ ] **Phase 25: Shipped asset contract and delivery channel** - The package ships the chrome stylesheet and hook bundle, serves them digest-addressed with immutable caching, validates `csp_nonce_assign_key`, and fails CI on drift.
 - [ ] **Phase 26: Host consumption and browser proof** - Both hosts consume the shipped assets with no hand copies, and the e2e lane proves a styled fresh-host catalog with all hooks mounted and no console errors.

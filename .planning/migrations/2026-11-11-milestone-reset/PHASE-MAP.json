@@ -526,6 +526,26 @@
       "depends_on": [
         "canvas-browser-fidelity:23"
       ]
+    },
+    {
+      "milestone_key": "chrome-asset-delivery",
+      "milestone_name": "Chrome Asset Delivery",
+      "phase": 25,
+      "name": "Shipped asset contract and delivery channel",
+      "status": "active",
+      "depends_on": [
+        "canvas-browser-fidelity:24"
+      ]
+    },
+    {
+      "milestone_key": "chrome-asset-delivery",
+      "milestone_name": "Chrome Asset Delivery",
+      "phase": 26,
+      "name": "Host consumption and browser proof",
+      "status": "future-pending",
+      "depends_on": [
+        "chrome-asset-delivery:25"
+      ]
     }
   ],
   "created_for_milestone": "v0.2",
