@@ -26,7 +26,7 @@ Milestone selection: [INT-20261219-04](intent/sources/2026-12-19-04-select-v018-
 
 ### Decisions and docs
 
-- [ ] **ASSET-09**: ADR 0005, ADR 0003 and ADR 0019 record the delivery decision (asset shape, placement-CSS channel, hook registration path), and `README.md` and `usage-rules.md` match the shipped path and the real router options. (ADR 0005, ADR 0003, ADR 0019)
+- [x] **ASSET-09**: ADR 0005, ADR 0003 and ADR 0019 record the delivery decision (asset shape, placement-CSS channel, hook registration path), and `README.md` and `usage-rules.md` match the shipped path and the real router options. (ADR 0005, ADR 0003, ADR 0019)
 
 ## Out of Scope
 
@@ -52,7 +52,7 @@ Milestone selection: [INT-20261219-04](intent/sources/2026-12-19-04-select-v018-
 | ASSET-06 | Phase 25 | Complete |
 | ASSET-07 | Phase 26 | Complete |
 | ASSET-08 | Phase 26 | Complete |
-| ASSET-09 | Phase 26 | Pending |
+| ASSET-09 | Phase 26 | Complete |
 
 **Coverage:**
 - v1 requirements: 9 total

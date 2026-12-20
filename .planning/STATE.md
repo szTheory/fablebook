@@ -4,17 +4,17 @@ milestone: v0.18
 milestone_name: Chrome Asset Delivery
 current_phase: 26
 current_phase_name: Host consumption and browser proof
-status: executing
-stopped_at: Completed 26-02-PLAN.md
-last_updated: "2026-12-20T10:27:30.461Z"
+status: verifying
+stopped_at: Completed 26-03-PLAN.md
+last_updated: "2026-12-20T10:38:41.877Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 26 execution started
-state_head: ebf37cff99520ce53d63b41ce19087a5e0f1a31d
+state_head: b00a91e509f68a2ac34282489a8bcbaa3acd0cff
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
   percent: 50
 ---
 
@@ -31,7 +31,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and
 
 Phase: 26 (Host consumption and browser proof) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-20 — Phase 26 execution started
 
 Progress: [█████░░░░░] 50%
@@ -50,6 +50,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 25 P05 | 8min | 2 tasks | 3 files |
 | Phase 26 P01 | 19min | 3 tasks | 14 files |
 | Phase 26 P02 | 13min | 3 tasks | 8 files |
+| Phase 26 P03 | 9min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 26]: Operator keeps its hand-wired live_session and duplicates the four session keys rather than calling the @doc false Fablebook.Router.__session__/4.
 - [Phase 26]: The shipped stylesheet serves the operator chrome; the host stylesheet keeps only base, preview, error-page and reduced-motion rules.
 - [Phase 26]: The ASSET-07 drift guard is a new test/contract file with a seeded negative control; no existing contract test is edited.
+- [Phase 26]: README documents the shipped path with prose plus one javascript fence; no new elixir fence, so install_docs_test's fence/citation contract stays valid.
+- [Phase 26]: The docs drift test compares the README javascript-fence merge line to the vanilla app.js line and leaves the router-fence comparison to install_docs_test.
+- [Phase 26]: ADR 0005 splits the option list into implemented and deferred sets; ADR 0020 records a dated Phase 26 amendment; no new ADR and no gate change.
 
 ### Pending Todos
 
@@ -101,6 +105,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T10:27:30.391Z
-Stopped at: Completed 26-02-PLAN.md
+Last session: 2026-12-20T10:38:41.811Z
+Stopped at: Completed 26-03-PLAN.md
 Resume file: None
