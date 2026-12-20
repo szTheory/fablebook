@@ -68,10 +68,21 @@ defmodule Fablebook.Router do
         require Phoenix.Router
         require Phoenix.LiveView.Router
 
+        # credo:disable-for-next-line Credo.Check.Design.AliasUsage
+        Phoenix.Router.get(unquote(path) <> "/assets/css-:digest", Fablebook.Assets, :css,
+          as: :fablebook_asset_css
+        )
+
         # Preserve the fully qualified call required by the router macro AST.
         # credo:disable-for-next-line Credo.Check.Design.AliasUsage
         Phoenix.LiveView.Router.live_session :fablebook_catalog,
-          session: %{"book" => unquote(book)} do
+          session:
+            {Fablebook.Router, :__session__,
+             [
+               unquote(book),
+               Phoenix.Router.scoped_path(__MODULE__, unquote(path)) <> "/assets",
+               :csp_nonce
+             ]} do
           # Preserve the fully qualified call required by the router macro AST.
           # credo:disable-for-next-line Credo.Check.Design.AliasUsage
           Phoenix.LiveView.Router.live(
@@ -87,10 +98,32 @@ defmodule Fablebook.Router do
     end
   end
 
+  @doc false
+  @spec __session__(Plug.Conn.t(), module(), String.t(), atom()) :: map()
+  def __session__(conn, book, asset_base, nonce_key) do
+    %{
+      "book" => book,
+      "asset_base" => asset_base,
+      "csp_nonce_assign_key" => nonce_key,
+      "csp_nonce" => conn.assigns[nonce_key]
+    }
+  end
+
   defp canvas_session(path, book, canvas_opts) do
     session_opts =
-      [session: quote(do: %{"book" => unquote(book)}), layout: false] ++
-        Keyword.take(canvas_opts, [:root_layout])
+      [
+        session:
+          quote(
+            do:
+              {Fablebook.Router, :__session__,
+               [
+                 unquote(book),
+                 Phoenix.Router.scoped_path(__MODULE__, unquote(path)) <> "/assets",
+                 :csp_nonce
+               ]}
+          ),
+        layout: false
+      ] ++ Keyword.take(canvas_opts, [:root_layout])
 
     routes =
       quote do
