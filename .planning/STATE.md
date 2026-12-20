@@ -5,16 +5,16 @@ milestone_name: Chrome Asset Delivery
 current_phase: 25
 current_phase_name: Shipped asset contract and delivery channel
 status: executing
-stopped_at: Phase 25 UI-SPEC approved
-last_updated: "2026-12-20T06:03:34.469Z"
-last_activity: 2026-12-19
-last_activity_desc: v0.18 roadmap created; 9 requirements mapped to Phases 25 and 26.
-state_head: ee74ed6fa7e44141c7a0b479ea7a59382b5a8575
+stopped_at: Completed 25-01-PLAN.md
+last_updated: "2026-12-20T06:07:21.784Z"
+last_activity: 2026-12-20
+last_activity_desc: Phase 25 execution started
+state_head: b40e6729ea206141d8e6f623f4006810a80f69d4
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 5
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,20 +25,25 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** v0.18 Chrome Asset Delivery — Phase 25 is ready to plan.
+**Current focus:** Phase 25 — Shipped asset contract and delivery channel
 
 ## Current Position
 
-Phase: 25 (Shipped asset contract and delivery channel) — READY TO EXECUTE
-Plan: 0 of 5 in the current phase
+Phase: 25 (Shipped asset contract and delivery channel) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-12-19 — v0.18 roadmap created; 9 requirements mapped to Phases 25 and 26.
+Last activity: 2026-12-20 — Phase 25 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
 No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remain in [MILESTONES.md](MILESTONES.md) and the [v0.17 archive](milestones/v0.17-ROADMAP.md).
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 25 P01 | 3 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -50,6 +55,7 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 - The stylesheet is served from a digest-addressed route/link, not an inline `<style>`, so `test/contract/style_attr_test.exs` stays unchanged and is not evaded.
 - The existing `e2e` lane carries the browser proof; no new CI job is added, `ci.yml` stays at 239/250 lines, and the setup action stays at its 60-line cap.
 - ASSET-08 is `pass` only with a real browser capture of computed chrome styles, mounted hooks and empty console/page errors; server-side asset presence alone is not that claim (ADR 0010).
+- [Phase 25]: ADR 0005 records authored assets/ copied byte-for-byte to priv/static with a drift test and no build tool; ADR 0003 records the digest-addressed placement-CSS link; ADR 0019 records the window.FablebookHooks notice.
 
 ### Pending Todos
 
@@ -75,6 +81,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T04:22:18.611Z
-Stopped at: Phase 25 UI-SPEC approved
-Resume file: .planning/phases/25-shipped-asset-contract-and-delivery-channel/25-UI-SPEC.md
+Last session: 2026-12-20T06:07:21.757Z
+Stopped at: Completed 25-01-PLAN.md
+Resume file: None

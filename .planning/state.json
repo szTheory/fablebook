@@ -6,7 +6,7 @@
     {
       "number": "25",
       "name": "Shipped asset contract and delivery channel",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "26",
@@ -19,5 +19,5 @@
     "label": "Advance to the next step",
     "reason": "Phase 1 of 2 · 0% · executing"
   },
-  "updated_at": "2026-12-20T06:03:34.492Z"
+  "updated_at": "2026-12-20T06:07:21.146Z"
 }
