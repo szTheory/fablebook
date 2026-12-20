@@ -31,6 +31,8 @@ If everything else fails, a scenario must still render with production fidelity 
 
 Selected in INT-20261219-04. Scope, evidence and non-goals: [recommendation](research/2026-12-19-chrome-asset-delivery-recommendation.md). Non-goals: Placement (CORE-10), static render (CORE-14), the installer (INST-01), workbench UX features, visual baselines, Firefox/WebKit, and any release, tag, publish or deployment. Placement and static render remain the next directional milestone once the delivery channel exists. Product maturity stays at Runnable demo; it is not dogfood.
 
+**Phase 25 delivered 2026-12-20 (PRs #177, #178, #179):** the package ships `priv/static/fablebook.css` and `fablebook.js` as byte-copies of the authored `assets/` sources, served at `<mount>/assets/css-:digest` and `js-:digest` with immutable caching and stale-digest 404s; the workbench and Canvas emit nonce'd link and classic script tags; `csp_nonce_assign_key` is a validated option; the drift test and tarball allowlist are in the existing `mix ci` lane. Phase 26 remains: host consumption with no hand copies, and the hosted `e2e` browser proof (ASSET-07..09).
+
 **v0.19 is fixed by owner direction (INT-20261219-05): Logistify Showcase and Design Canon.** A `design/` canon (user-facing glossary, personas, jobs, DTCG tokens) plus the Logistify operator and driver screen set with real happy, empty, error and boundary states and the recovery Journey, cited to that canon and reviewed in the UI catalog. New reviewable UI is its exit test; Placement and static render follow the showcase.
 
 ## Last Completed Milestone: v0.17 Canvas Browser Fidelity
@@ -523,6 +525,10 @@ The remaining entries below record the wider v1.0 commitments and are not a live
 
 | Decision | Rationale | Outcome |
 |---|---|---|
+| Ship authored assets byte-copied to `priv/static` with a drift test instead of a Tailwind/esbuild build (v0.18 / Phase 25, ADR 0005 amendment, ADR 0018) | The chrome is already hand-authored plain CSS; a build tool would be a new dependency with no quality gain | Delivered in PR #178; the drift test fails on any divergence |
+| Serve the assets from `<mount>/assets/css-:digest` and `js-:digest` through a compile-time-embedded plug (v0.18 / Phase 25, ADR 0005) | Matches the LiveDashboard pattern: no runtime filesystem read, immutable caching, stale-digest 404 | Delivered; plug tests and tarball checks pass |
+| Publish the three hooks as one classic IIFE on `window.FablebookHooks`, merged by the host's one-line `hooks:` entry (v0.18 / Phase 25, ADR 0019) | Deterministic ordering before the host's deferred `app.js`; the installer never edits `app.js` | Delivered; Phase 26 wires both hosts and proves it in the browser |
+| Validate `csp_nonce_assign_key` as a literal atom and carry it through the session MFA (v0.18 / Phase 25, ADR 0005) | A host-specific nonce key must reach the render, not just the router | Delivered; a custom key is proven end to end |
 | Vendor a pure-Elixir HTML tokenizer and keep `lazy_html` test-only as an oracle (v0.12 / Phase 13, ADR 0030, ADR 0018) | Parse rendered markup in adopter dev environments without a new runtime dependency | Delivered; Tokenizer mutation floor 100 |
 | Fail closed on any character reference a browser decodes that the bundle decoder cannot (v0.12 / Phase 13, found by security audit) | Close parser differentials that hid `javascript:` URLs and secrets | Delivered in PR #127; keep as a standing rule for any new decoder |
 | Default bundle destination stays keyed by scenario id until the Owner signs off a Book and Story layout (v0.12 / Phase 13, Q39) | The path layout was a locked discuss decision | — Pending owner decision |

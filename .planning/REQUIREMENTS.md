@@ -21,12 +21,12 @@ Milestone selection: [INT-20261219-04](intent/sources/2026-12-19-04-select-v018-
 
 ### Consumption and proof
 
-- [ ] **ASSET-07**: `hosts/vanilla` and `hosts/operator` consume the shipped assets with no hand-written copy, and a drift test fails if a divergent copy reappears. (ADR 0018, ADR 0020)
-- [ ] **ASSET-08**: In the existing `e2e` lane, a fresh host renders a styled UI catalog from the shipped stylesheet, all three hooks mount, and no console or page errors occur; the receipt is a hosted exact-head CI run. (ADR 0010, ADR 0011)
+- [x] **ASSET-07**: `hosts/vanilla` and `hosts/operator` consume the shipped assets with no hand-written copy, and a drift test fails if a divergent copy reappears. (ADR 0018, ADR 0020)
+- [x] **ASSET-08**: In the existing `e2e` lane, a fresh host renders a styled UI catalog from the shipped stylesheet, all three hooks mount, and no console or page errors occur; the receipt is a hosted exact-head CI run. (ADR 0010, ADR 0011)
 
 ### Decisions and docs
 
-- [ ] **ASSET-09**: ADR 0005, ADR 0003 and ADR 0019 record the delivery decision (asset shape, placement-CSS channel, hook registration path), and `README.md` and `usage-rules.md` match the shipped path and the real router options. (ADR 0005, ADR 0003, ADR 0019)
+- [x] **ASSET-09**: ADR 0005, ADR 0003 and ADR 0019 record the delivery decision (asset shape, placement-CSS channel, hook registration path), and `README.md` and `usage-rules.md` match the shipped path and the real router options. (ADR 0005, ADR 0003, ADR 0019)
 
 ## Out of Scope
 
@@ -50,9 +50,9 @@ Milestone selection: [INT-20261219-04](intent/sources/2026-12-19-04-select-v018-
 | ASSET-04 | Phase 25 | Complete |
 | ASSET-05 | Phase 25 | Complete |
 | ASSET-06 | Phase 25 | Complete |
-| ASSET-07 | Phase 26 | Pending |
-| ASSET-08 | Phase 26 | Pending |
-| ASSET-09 | Phase 26 | Pending |
+| ASSET-07 | Phase 26 | Complete |
+| ASSET-08 | Phase 26 | Complete |
+| ASSET-09 | Phase 26 | Complete |
 
 **Coverage:**
 - v1 requirements: 9 total

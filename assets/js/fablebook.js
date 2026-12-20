@@ -4,7 +4,10 @@
     if (window.parent === window) return;
 
     try {
-      window.parent.postMessage({ type: "fablebook:canvas", state, screen }, window.location.origin);
+      window.parent.postMessage(
+        { type: "fablebook:canvas", state, screen, search: window.location.search },
+        window.location.origin
+      );
     } catch (_error) {
       // A parent that is no longer available keeps its own loading status.
     }

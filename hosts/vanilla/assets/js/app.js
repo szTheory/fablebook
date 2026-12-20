@@ -25,87 +25,11 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/vanilla"
 import topbar from "../vendor/topbar"
 
-const announceCanvasState = (state, screen) => {
-  if (window.parent === window) return
-
-  try {
-    window.parent.postMessage(
-      {type: "fablebook:canvas", state, screen, search: window.location.search},
-      window.location.origin
-    )
-  } catch (_error) {
-    // A parent that is no longer available keeps its own loading status.
-  }
-}
-
-const sameDocument = (url) =>
-  url.pathname === window.location.pathname && url.search === window.location.search
-
-const destination = (url) => url.pathname + url.search
-
-const fablebookHooks = {
-  FablebookCanvas: {
-    mounted() {
-      const intercept = (event) => {
-        if (event.defaultPrevented) return
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-
-        const target = event.target instanceof Element ? event.target : null
-        if (!target) return
-
-        const anchor = target.closest("a[href]")
-        const form = target.closest("form[action]")
-
-        if (anchor && event.type === "click") {
-          if (anchor.hasAttribute("download") || anchor.hasAttribute("data-phx-link")) return
-          if (anchor.hasAttribute("phx-click") || anchor.closest("[phx-click]")) return
-          if (anchor.target && anchor.target !== "_self") return
-
-          const url = new URL(anchor.href, document.baseURI)
-          if (url.protocol !== "http:" && url.protocol !== "https:") return
-          if (url.origin !== window.location.origin) return
-          if (sameDocument(url)) return
-
-          event.preventDefault()
-          this.pushEvent("fablebook_navigate", {path: destination(url)})
-          return
-        }
-
-        if (form && event.type === "submit") {
-          if (form.hasAttribute("phx-submit")) return
-          if (form.target && form.target !== "_self") return
-
-          const submitter = event.submitter
-          const action = submitter && submitter.hasAttribute("formaction")
-            ? submitter.formAction
-            : form.action
-          const url = new URL(action, document.baseURI)
-          if (url.protocol !== "http:" && url.protocol !== "https:") return
-          if (url.origin !== window.location.origin) return
-
-          event.preventDefault()
-          this.pushEvent("fablebook_navigate", {path: destination(url)})
-        }
-      }
-
-      this.intercept = intercept
-      this.el.addEventListener("click", intercept, true)
-      this.el.addEventListener("submit", intercept, true)
-
-      announceCanvasState("ready", this.el.dataset.screen)
-    },
-    destroyed() {
-      this.el.removeEventListener("click", this.intercept, true)
-      this.el.removeEventListener("submit", this.intercept, true)
-    }
-  }
-}
-
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, ...fablebookHooks},
+  hooks: {...colocatedHooks, ...(window.FablebookHooks || {})},
 })
 
 // Show progress bar on live navigation and form submits

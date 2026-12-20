@@ -105,7 +105,7 @@ defmodule OperatorHost.Book.JourneyPreview do
   @moduledoc false
 
   @doc false
-  def session(_conn) do
+  def session(conn) do
     # Order follows /flows/1/steps in the pinned Logistify excerpt.
     %{
       "book" => OperatorHost.Book,
@@ -138,7 +138,10 @@ defmodule OperatorHost.Book.JourneyPreview do
             }
           ]
         }
-      }
+      },
+      "asset_base" => "/admin/dev/fablebook/assets",
+      "csp_nonce_assign_key" => :csp_nonce,
+      "csp_nonce" => conn.assigns[:csp_nonce]
     }
   end
 end

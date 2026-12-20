@@ -33,7 +33,7 @@ Delivery order follows ADR 0021: the `tarball_test` contract change lands in its
 
 ## Phases
 
-- [ ] **Phase 25: Shipped asset contract and delivery channel** - The package ships the chrome stylesheet and hook bundle, serves them digest-addressed with immutable caching, validates `csp_nonce_assign_key`, and fails CI on drift.
+- [x] **Phase 25: Shipped asset contract and delivery channel** - The package ships the chrome stylesheet and hook bundle, serves them digest-addressed with immutable caching, validates `csp_nonce_assign_key`, and fails CI on drift. (completed 2026-12-20)
 - [ ] **Phase 26: Host consumption and browser proof** - Both hosts consume the shipped assets with no hand copies, and the e2e lane proves a styled fresh-host catalog with all hooks mounted and no console errors.
 
 <details>
@@ -98,7 +98,7 @@ CTAIN-06's security-guide clause is deferred and recorded not met (INT-20261209-
   3. The shipped hook bundle defines `FablebookCanvas` (with Phase 24's navigation interception), `FablebookCopyScenario` and `FablebookJourneySteps` as the single source of truth.
   4. The workbench links the stylesheet and loads the hook bundle from URLs containing a content digest; the responses carry `cache-control: public, max-age=31536000, immutable`; every Fablebook inline tag carries the configured CSP nonce; and `csp_nonce_assign_key` is a validated router option (default `:csp_nonce`) that the render adopts, with an unknown option failing as a typed error.
   5. The CI drift check fails when either committed asset differs from its source and passes on an unchanged tree.
-**Plans**: 5/5 plans executed
+**Plans**: 5/5 plans complete
 
 Plans:
 **Wave 1**
@@ -125,20 +125,25 @@ Plans:
   3. In that same browser run, all three hooks mount and the browser reports zero console errors and zero page errors.
   4. The proof's receipt is a hosted exact-head CI run in the `e2e` lane; any observation that did not run is recorded `not-run`, never `pass`.
   5. ADR 0005, ADR 0003 and ADR 0019 record the delivery decision, and `README.md` and `usage-rules.md` match the shipped path and the real router options, drift-tested against the host files.
-**Plans**: 3 plans
+**Plans**: 3/3 plans executed
 
 Plans:
-- [ ] 26-01: Update both hosts to load the shipped stylesheet and register all three hooks from the shipped bundle; remove the hand-written hook copies; add the divergence drift test.
-- [ ] 26-02: Add a `browser: :chromium` test to the existing `e2e` lane proving computed chrome styles, all three hooks mounted, and zero console/page errors; capture the hosted exact-head receipt.
-- [ ] 26-03: Bring `README.md` and `usage-rules.md` in line with the shipped asset path and the real router options, with a docs drift test and links to the ADR amendments.
+**Wave 1**
+- [x] 26-01: Vanilla consumes the shipped stylesheet and hooks and a `browser: :chromium` proof in the existing `e2e` lane proves computed chrome styles, all three hooks mounted, and zero console/page errors; capture the hosted exact-head receipt.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 26-02: Operator consumes the shipped assets, drops its chrome and hook copies, adds the two asset routes and session keys, and adds the ASSET-07 divergence drift test.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 26-03: Bring `README.md`, `usage-rules.md`, ADR 0005 and ADR 0020 in line with the shipped asset path and the real router options, with a docs drift test.
 **UI hint**: yes
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 25. Shipped asset contract and delivery channel | 5/5 | In Progress | - |
-| 26. Host consumption and browser proof | 0/3 | Not started | - |
+| 25. Shipped asset contract and delivery channel | 5/5 | Complete    | 2026-12-20 |
+| 26. Host consumption and browser proof | 3/3 | In Progress | - |
 
 <details>
 <summary>✅ v0.17 Canvas Browser Fidelity (Phases 23 and 24) — SHIPPED 2026-12-19</summary>

@@ -16,7 +16,8 @@ if e2e? do
       assets_dir: "./assets",
       timeout: 10_000,
       browser_launch_timeout: 60_000,
-      browser_pools: [[id: :default_pool, size: 1]]
+      browser_pools: [[id: :default_pool, size: 1]],
+      js_logger: VanillaWeb.E2e.JsLogger
     ]
 end
 

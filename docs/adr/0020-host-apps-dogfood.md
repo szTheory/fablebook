@@ -41,3 +41,13 @@ Phase 24 added the real-browser canvas proofs on `hosts/vanilla`. Each item belo
 - **Gated test configuration.** `config/test.exs` and `test/test_helper.exs` enable the server, the Playwright supervisor and `:phoenix_test` `base_url` only when `FABLEBOOK_E2E=1`; otherwise `ExUnit.start(exclude: [:browser])` keeps the browser modules out of the normal host suite.
 
 **The install/DX follow-up.** The library emits `phx-hook="FablebookCanvas"` but ships no registration, so an adopter must copy the hook or run the installer. A shipped hook asset and installer wiring are a follow-up, not part of this phase. The vanilla workbench also has no `#canvas-status` consumer, so the operator host's full parent status protocol is intentionally absent here; that is a known vanilla gap, not a regression.
+
+## Amendment (Phase 26 host consumption, 2026-12-20)
+Phase 25 shipped `priv/static/fablebook.css` and `priv/static/fablebook.js`, and Phase 26 consumes them. This supersedes the Phase 24 "Copied hook" bullet and "The install/DX follow-up" paragraph above.
+
+- Each host merges `window.FablebookHooks` at `LiveSocket` construction and carries no local copy of the three hooks.
+- `BookLive` emits the nonce'd digest stylesheet link and classic script; a host adds no Fablebook `<link>` or `<script>`.
+- The parent Canvas status watcher and the mobile `Browse` and `Attrs` disclosures remain host JavaScript, not shipped hooks.
+- The operator keeps its hand-wired `live_session`, journey-preview session and code reloader while adding the two asset routes and the session keys.
+
+This is a wording correction only; no new ADR and no gate change.

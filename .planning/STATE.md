@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.18
 milestone_name: Chrome Asset Delivery
-current_phase: 25
-current_phase_name: Shipped asset contract and delivery channel
+current_phase: 26
+current_phase_name: Host consumption and browser proof
 status: verifying
-stopped_at: Completed 25-05-PLAN.md
-last_updated: "2026-12-20T06:47:42.904Z"
+stopped_at: Completed 26-03-PLAN.md
+last_updated: "2026-12-20T10:38:41.877Z"
 last_activity: 2026-12-20
-last_activity_desc: Phase 25 execution started
-state_head: 4c20f0363a25fedb03eaca7059b85b5ef3d77d01
+last_activity_desc: Phase 26 execution started
+state_head: b00a91e509f68a2ac34282489a8bcbaa3acd0cff
 progress:
   total_phases: 2
-  completed_phases: 0
-  total_plans: 5
-  completed_plans: 5
-  percent: 0
+  completed_phases: 1
+  total_plans: 8
+  completed_plans: 8
+  percent: 50
 ---
 
 # Project State
@@ -25,20 +25,20 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 25 — Shipped asset contract and delivery channel
+**Current focus:** Phase 26 — Host consumption and browser proof
 
 ## Current Position
 
-Phase: 25 (Shipped asset contract and delivery channel) — EXECUTING
-Plan: 5 of 5
+Phase: 26 (Host consumption and browser proof) — EXECUTING
+Plan: 3 of 3
 Status: Phase complete — ready for verification
-Last activity: 2026-12-20 — Phase 25 execution started
+Last activity: 2026-12-20 — Phase 26 execution started
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
-No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remain in [MILESTONES.md](MILESTONES.md) and the [v0.17 archive](milestones/v0.17-ROADMAP.md).
+Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 implementation, #179 review fixes), each with a green hosted exact-head CI run. Per-plan durations below; prior milestone velocity remains in [MILESTONES.md](MILESTONES.md).
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -48,6 +48,9 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 | Phase 25 P03 | 3min | 2 tasks | 5 files |
 | Phase 25 P04 | 15 | 3 tasks | 10 files |
 | Phase 25 P05 | 8min | 2 tasks | 3 files |
+| Phase 26 P01 | 19min | 3 tasks | 14 files |
+| Phase 26 P02 | 13min | 3 tasks | 8 files |
+| Phase 26 P03 | 9min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -68,6 +71,15 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 - [Phase 25]: The configured nonce assign key travels in the live_session session and render reads assigns[assigns.csp_nonce_assign_key], so a host key such as :my_nonce works end to end
 - [Phase 25]: The shipped script stays classic (no defer, async or module type) so window.FablebookHooks exists before the host's deferred app.js; Phase 26 owns the browser proof
 - [Phase 25]: Validate csp_nonce_assign_key as a literal atom rejecting nil/true/false before NimbleOptions, then thread the configured key into both catalog and canvas session MFAs
+- [Phase 26]: Restore search on the shipped fablebook:canvas message; the four canvas recorders derive it from event.source.location.search with a data.search fallback
+- [Phase 26]: Prove the Journey hook through an env-gated Plug session fixture plus a hand-wired live_session, not a new library router option or Book key
+- [Phase 26]: Fablebook.Assets opts the public JS bundle out of Plug.CSRFProtection's cross-origin-JS guard so the browser's own <script src> loads
+- [Phase 26]: Operator keeps its hand-wired live_session and duplicates the four session keys rather than calling the @doc false Fablebook.Router.__session__/4.
+- [Phase 26]: The shipped stylesheet serves the operator chrome; the host stylesheet keeps only base, preview, error-page and reduced-motion rules.
+- [Phase 26]: The ASSET-07 drift guard is a new test/contract file with a seeded negative control; no existing contract test is edited.
+- [Phase 26]: README documents the shipped path with prose plus one javascript fence; no new elixir fence, so install_docs_test's fence/citation contract stays valid.
+- [Phase 26]: The docs drift test compares the README javascript-fence merge line to the vanilla app.js line and leaves the router-fence comparison to install_docs_test.
+- [Phase 26]: ADR 0005 splits the option list into implemented and deferred sets; ADR 0020 records a dated Phase 26 amendment; no new ADR and no gate change.
 
 ### Pending Todos
 
@@ -75,10 +87,10 @@ None yet.
 
 ### Blockers and concerns
 
-- `hosts/operator/priv/static/assets/app.css` mixes host styling (`:root`, fonts, body) with Fablebook chrome (`.ui-catalog`, `.catalog-sidebar`, `.scenario-link`, …); the extraction must move only the chrome.
-- `hosts/vanilla/assets/css/app.css` defines no chrome classes today, so its catalog is unstyled until Phase 26.
-- The operator hook copy lacks Phase 24's navigation interception; the shipped bundle must be the source of truth.
-- The `tarball_test` sequencing must keep every PR green while the contract change and the implementation stay in separate PRs.
+- `hosts/vanilla` and `hosts/operator` still carry hand-written hook copies and their own chrome CSS; Phase 26 must remove the copies, load the shipped stylesheet and register `window.FablebookHooks`.
+- The operator hook copy lacks Phase 24's navigation interception; the shipped bundle is now the source of truth and Phase 26 must consume it.
+- The mobile Browse/Attrs disclosure JS is host-only today; the UI review records it as the highest-priority Phase 26 warning because a package-only host cannot open the mobile inspector.
+- The tarball test derives its expected asset set from `mix.exs` `files:`; hardening it to assert the two paths unconditionally is a test-only follow-up under ADR 0021, currently backstopped by `bin/verify_root_dependency_boundary`.
 
 ## Deferred Items
 
@@ -93,6 +105,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T06:47:42.872Z
-Stopped at: Completed 25-05-PLAN.md
+Last session: 2026-12-20T10:38:41.811Z
+Stopped at: Completed 26-03-PLAN.md
 Resume file: None

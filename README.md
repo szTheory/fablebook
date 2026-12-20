@@ -115,8 +115,24 @@ The selector is `<book>/<story>/<scenario>`. The default destination is `_build/
 ### Limits
 
 - Only plain function components bundle. A component that calls `assign` or `assign_new` (the generated `button` is one) fails with `:render_failed`, while the generated `header` and `icon` bundle.
-- Rendering a mounted page is `not-run` in CI: `dev_routes` is off in the test environment and there is no browser lane.
+- The `e2e` lane renders a mounted page on `hosts/vanilla` in the digest-pinned Playwright container. The operator host makes no browser claim.
 - The committed example is `hosts/vanilla` in the repository. It is not part of the Hex package.
+
+## Shipped assets and hooks
+
+Fablebook renders its own nonce'd stylesheet link and classic script from `<mount>/assets/css-:digest` and `<mount>/assets/js-:digest`. Do not add your own Fablebook `<link>` or `<script>` to a host layout.
+
+Merge the shipped global into your `LiveSocket` hooks instead of copying the three hooks:
+
+```javascript
+hooks: {...colocatedHooks, ...(window.FablebookHooks || {})},
+```
+
+A host with no colocated hooks spreads the global alone: `hooks: {...window.FablebookHooks}`. The classic script is not deferred, so `window.FablebookHooks` exists before your deferred `app.js` builds the socket.
+
+The `fablebook` macro accepts three options: `canvas_pipeline`, `canvas_root_layout` and `csp_nonce_assign_key`. See `Fablebook.Router` for each one's type and default.
+
+The mobile `Browse` and `Attrs` disclosures and the parent Canvas status watcher are host JavaScript, not part of the shipped hooks. A Host app must provide them if it serves the UI catalog on phone-sized screens.
 
 ## Troubleshooting
 

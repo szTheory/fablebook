@@ -1,17 +1,4 @@
 (() => {
-  const announceCanvasState = (state, screen) => {
-    if (window.parent === window) return;
-
-    try {
-      window.parent.postMessage(
-        { type: "fablebook:canvas", state, screen },
-        window.location.origin
-      );
-    } catch (_error) {
-      // A parent that is no longer available leaves its own loading status intact.
-    }
-  };
-
   const frame = document.querySelector("[data-canvas-frame]");
   const status = document.querySelector("[data-canvas-status]");
 
@@ -200,73 +187,7 @@
     syncAttrsViewport();
   }
 
-  const canvasScreen = document.querySelector("#canvas-screen");
-  const hooks = {
-    FablebookJourneySteps: {
-      mounted() {
-        this.revealStep();
-      },
-      updated() {
-        this.revealStep();
-      },
-      revealStep() {
-        const id = this.el.dataset.selectedStep;
-        if (id === this.previousStep) return;
-        this.previousStep = id;
-        if (!id || window.location.hash) return;
-
-        requestAnimationFrame(() => {
-          const step = document.getElementById(id);
-          if (!step || !this.el.contains(step)) return;
-          step.scrollIntoView({ block: "start" });
-          step.querySelector("h3")?.focus({ preventScroll: true });
-        });
-      }
-    },
-    FablebookCanvas: {
-      mounted() {
-        const screen = this.el.dataset.screen;
-        announceCanvasState("ready", screen);
-      }
-    },
-    FablebookCopyScenario: {
-      mounted() {
-        this.copyScenario = async () => {
-          try {
-            const source = this.el.dataset.copySource;
-            if (typeof source !== "string" || !window.navigator.clipboard?.writeText) {
-              throw new Error("Clipboard access is unavailable");
-            }
-
-            await window.navigator.clipboard.writeText(source);
-            this.pushEvent("scenario_copy_result", { status: "copied" });
-          } catch (_error) {
-            this.pushEvent("scenario_copy_result", { status: "failed" });
-          }
-        };
-
-        this.el.addEventListener("click", this.copyScenario);
-      },
-      destroyed() {
-        this.el.removeEventListener("click", this.copyScenario);
-      }
-    }
-  };
-
-  if (canvasScreen) {
-    window.addEventListener("message", (event) => {
-      if (event.origin !== window.location.origin || event.source !== window.parent) return;
-
-      const message = event.data;
-      if (
-        message &&
-        message.type === "fablebook:canvas-status-request" &&
-        message.screen === canvasScreen.dataset.screen
-      ) {
-        announceCanvasState("ready", canvasScreen.dataset.screen);
-      }
-    });
-  }
+  const hooks = {...window.FablebookHooks};
 
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
   if (window.Phoenix && window.LiveView && csrfToken) {

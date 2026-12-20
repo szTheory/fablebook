@@ -6,18 +6,18 @@
     {
       "number": "25",
       "name": "Shipped asset contract and delivery channel",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "26",
       "name": "Host consumption and browser proof",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step (verify)",
-    "reason": "Phase 1 of 2 · 0% · ready to verify"
+    "reason": "Phase 2 of 2 · 50% · ready to verify"
   },
-  "updated_at": "2026-12-20T06:47:38.903Z"
+  "updated_at": "2026-12-20T10:38:35.626Z"
 }

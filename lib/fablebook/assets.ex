@@ -29,6 +29,7 @@ defmodule Fablebook.Assets do
   @spec call(Plug.Conn.t(), :css | :js) :: Plug.Conn.t()
   def call(conn, kind) when kind in [:css, :js] do
     {contents, content_type} = contents_and_type(kind)
+    conn = skip_csrf_for_public_asset(conn, kind)
 
     if conn.path_params["digest"] == current_hash(kind) do
       conn
@@ -42,6 +43,15 @@ defmodule Fablebook.Assets do
       |> halt()
     end
   end
+
+  # The shipped JS is a public, immutable bundle with no user data, but its route
+  # inherits the host's browser pipeline where Plug.CSRFProtection rejects a
+  # `text/javascript` GET as cross-origin script embedding. Mark the response so
+  # the browser's own <script src> can load it.
+  defp skip_csrf_for_public_asset(conn, :js),
+    do: put_private(conn, :plug_skip_csrf_protection, true)
+
+  defp skip_csrf_for_public_asset(conn, :css), do: conn
 
   defp contents_and_type(:css), do: {@css, "text/css"}
   defp contents_and_type(:js), do: {@js, "text/javascript"}

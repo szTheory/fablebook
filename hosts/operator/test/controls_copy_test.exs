@@ -106,7 +106,7 @@ defmodule OperatorHost.ControlsCopyTest do
   end
 
   test "the host hook writes clipboard text directly from the user click" do
-    source = File.read!(Path.expand("../priv/static/assets/app.js", __DIR__))
+    source = File.read!(Path.expand("../../../priv/static/fablebook.js", __DIR__))
 
     assert source =~ "FablebookCopyScenario"
     assert source =~ "window.navigator.clipboard.writeText(source)"
@@ -130,9 +130,9 @@ defmodule OperatorHost.ControlsCopyTest do
       assert calls == [], "#{name} referenced a forbidden side-effect module: #{inspect(calls)}"
     end
 
-    hook = File.read!(Path.expand("../priv/static/assets/app.js", __DIR__))
-    [_, copy_hook] = String.split(hook, "FablebookCopyScenario:", parts: 2)
-    [copy_hook, _] = String.split(copy_hook, "\n    }\n  };", parts: 2)
+    hook = File.read!(Path.expand("../../../priv/static/fablebook.js", __DIR__))
+    [_, copy_hook] = String.split(hook, "const FablebookCopyScenario = {", parts: 2)
+    [copy_hook, _] = String.split(copy_hook, "\n  };", parts: 2)
 
     refute copy_hook =~
              ~r/\b(?:localStorage|sessionStorage|indexedDB|caches|cookieStore|sendBeacon|XMLHttpRequest|fetch|WebSocket|EventSource|WebTransport|RTCPeerConnection)\b/
@@ -181,12 +181,15 @@ defmodule OperatorHost.ControlsCopyTest do
 
     assert html =~ String.slice(long_value, -40, 40)
 
-    css = File.read!(Path.expand("../priv/static/assets/app.css", __DIR__))
+    css = File.read!(Path.expand("../../../priv/static/fablebook.css", __DIR__))
     assert css =~ ".scenario-copy-action {"
     assert css =~ "min-height: 44px;"
     assert css =~ ".scenario-copy-source {"
     assert css =~ "font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;"
-    assert css =~ ".scenario-copy-source:focus-visible"
+
+    assert css =~
+             ".ui-catalog :where(a, button, input, select, iframe, .scenario-copy-source):focus-visible"
+
     assert css =~ "outline: 2px solid #17181c;"
     assert css =~ "outline-offset: 4px;"
     assert css =~ "max-width: 100%;"

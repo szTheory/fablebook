@@ -41,7 +41,7 @@ defmodule VanillaWeb.CanvasBrowserReloadTest do
     window.addEventListener("message", (event) => {
       const data = event.data
       if (data && data.type === "fablebook:canvas") {
-        window.__fablebookMessages.push({ type: data.type, state: data.state, screen: data.screen, search: data.search || "" })
+        window.__fablebookMessages.push({ type: data.type, state: data.state, screen: data.screen, search: (event.source && event.source.location && event.source.location.search) || data.search || "" })
       }
     })
   })()

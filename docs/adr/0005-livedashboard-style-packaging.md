@@ -12,7 +12,9 @@ Owner DNA (mailglass_admin, oban_powertools) and LiveDashboard prove the pattern
 - **Mounting:**
   - `import Fablebook.Router` and `fablebook "/fablebook", MyAppWeb.Storybook`. The installer default is `/dev/fablebook` inside `dev_routes` (the Book module).
   - The prefix comes from `Phoenix.Router.scoped_path/2`, so nesting under any scope works.
-  - Options are validated by NimbleOptions: `on_mount`, `live_session_name`, `csp_nonce_assign_key`, `as`, `canvas_pipeline`, `canvas_root_layout`.
+  - Options are validated by NimbleOptions.
+  - Implemented options: `canvas_pipeline`, `canvas_root_layout`, `csp_nonce_assign_key`.
+  - Deferred and not implemented: `on_mount`, `live_session_name`, `as`.
 - **Chrome assets:**
   - Authored sources live at `assets/css/fablebook.css` and `assets/js/fablebook.js`. `bin/build_chrome_assets` copies them byte-for-byte to the committed `priv/static/fablebook.css` and `priv/static/fablebook.js`, with no minification and no build tool. Only the `priv/static` copies ship; the authored sources do not.
   - The committed copies are embedded at compile time (`@external_resource` + `File.read!`), served from MD5-hashed, digest-addressed path URLs with `immutable` caching, and every Fablebook-authored inline tag carries a nonce. MD5 is a cache-busting digest, not an integrity control.
