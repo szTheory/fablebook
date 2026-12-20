@@ -113,7 +113,13 @@ defmodule Fablebook.Canon.Entry do
           {:ok, date}
 
         {:error, _reason} ->
-          error(file, key_lines, "reviewed", text, ~s(Write a calendar date: reviewed: "#{text}".))
+          error(
+            file,
+            key_lines,
+            "reviewed",
+            text,
+            ~s(Write a calendar date: reviewed: "#{text}".)
+          )
       end
     end
   end
