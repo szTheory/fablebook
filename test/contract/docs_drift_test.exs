@@ -56,6 +56,27 @@ defmodule Fablebook.Contract.DocsDriftTest do
     end
   end
 
+  test "ADR 0005 records the implemented and deferred option sets" do
+    adr = read("docs/adr/0005-livedashboard-style-packaging.md")
+
+    implemented =
+      bullet(adr, "Implemented options") || flunk("ADR 0005 has no implemented-option bullet")
+
+    for option <- @options, do: assert(implemented =~ "`#{option}`")
+
+    deferred =
+      bullet(adr, "Deferred and not implemented") ||
+        flunk("ADR 0005 has no deferred-option bullet")
+
+    for option <- ["on_mount", "live_session_name", "as"], do: assert(deferred =~ "`#{option}`")
+  end
+
+  test "ADR 0020 carries the dated Phase 26 amendment" do
+    adr = read("docs/adr/0020-host-apps-dogfood.md")
+
+    assert adr =~ "## Amendment (Phase 26 host consumption, 2026-12-20)"
+  end
+
   test "the drift check reports a seeded divergence and clears the real pair" do
     assert divergences(read("README.md"), read(@vanilla_app)) == []
     assert divergences(read("usage-rules.md"), read(@vanilla_app)) == []
@@ -107,6 +128,12 @@ defmodule Fablebook.Contract.DocsDriftTest do
     |> String.split("\n")
     |> Enum.map(&String.trim/1)
     |> Enum.find(&String.starts_with?(&1, "hooks: {...colocatedHooks"))
+  end
+
+  defp bullet(document, label) do
+    document
+    |> String.split("\n")
+    |> Enum.find(&(&1 =~ ~r/^\s*-\s*#{Regex.escape(label)}:/))
   end
 
   defp root_layout(source) do
