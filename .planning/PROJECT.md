@@ -16,7 +16,7 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
-## Current Milestone: v0.18 Chrome Asset Delivery
+## Last Completed Milestone: v0.18 Chrome Asset Delivery (Shipped 2026-12-20)
 
 **Goal:** Ship the UI catalog's chrome CSS and the three canvas hooks from the package as committed, digest-addressed, drift-checked assets, and prove on a fresh host that the catalog renders styled with every hook mounted.
 
@@ -31,9 +31,13 @@ If everything else fails, a scenario must still render with production fidelity 
 
 Selected in INT-20261219-04. Scope, evidence and non-goals: [recommendation](research/2026-12-19-chrome-asset-delivery-recommendation.md). Non-goals: Placement (CORE-10), static render (CORE-14), the installer (INST-01), workbench UX features, visual baselines, Firefox/WebKit, and any release, tag, publish or deployment. Placement and static render remain the next directional milestone once the delivery channel exists. Product maturity stays at Runnable demo; it is not dogfood.
 
-**Phase 25 delivered 2026-12-20 (PRs #177, #178, #179):** the package ships `priv/static/fablebook.css` and `fablebook.js` as byte-copies of the authored `assets/` sources, served at `<mount>/assets/css-:digest` and `js-:digest` with immutable caching and stale-digest 404s; the workbench and Canvas emit nonce'd link and classic script tags; `csp_nonce_assign_key` is a validated option; the drift test and tarball allowlist are in the existing `mix ci` lane. Phase 26 remains: host consumption with no hand copies, and the hosted `e2e` browser proof (ASSET-07..09).
+**v0.18 shipped 2026-12-20 (PRs #177, #178, #179):** the package ships `priv/static/fablebook.css` and `fablebook.js` as byte-copies of the authored `assets/` sources, served at `<mount>/assets/css-:digest` and `js-:digest` with immutable caching and stale-digest 404s; the workbench and Canvas emit nonce'd link and classic script tags; `csp_nonce_assign_key` is a validated option; the drift test and tarball allowlist are in the existing `mix ci` lane. Phase 26 remains: host consumption with no hand copies, and the hosted `e2e` browser proof (ASSET-07..09).
 
 **v0.19 is fixed by owner direction (INT-20261219-05): Logistify Showcase and Design Canon.** A `design/` canon (user-facing glossary, personas, jobs, DTCG tokens) plus the Logistify operator and driver screen set with real happy, empty, error and boundary states and the recovery Journey, cited to that canon and reviewed in the UI catalog. New reviewable UI is its exit test; Placement and static render follow the showcase.
+
+## Next Milestone: v0.19 Logistify Showcase and Design Canon
+
+Fixed by owner direction (INT-20261219-05). A `design/` canon (user-facing glossary, personas, jobs, DTCG tokens) plus the Logistify operator and driver screen set with real happy, empty, error and boundary states and the recovery Journey, cited to that canon and reviewed in the UI catalog. New reviewable UI is its exit test; Placement and static render follow the showcase.
 
 ## Last Completed Milestone: v0.17 Canvas Browser Fidelity
 
