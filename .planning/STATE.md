@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.17
-milestone_name: Canvas Browser Fidelity
-status: complete
-stopped_at: Milestone v0.17 completed and archived
-last_updated: "2026-12-20T01:19:28.432Z"
+milestone: v0.18
+milestone_name: Chrome Asset Delivery
+status: planning
+last_updated: "2026-12-20T03:13:19.337Z"
 last_activity: 2026-12-19
-last_activity_desc: Milestone v0.17 completed and archived
-state_head: 58b1c2ac9aa091268638de73bb8634d05bdfdd54
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 9
-  completed_plans: 9
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -53,10 +50,11 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-09), [ROADMAP.md](ROADMAP.md), the
 
 ## Current Position
 
-Phase: Milestone v0.17 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-19 — Milestone v0.17 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-19 — Milestone v0.18 started
+
 
 ## Active Handoff
 
