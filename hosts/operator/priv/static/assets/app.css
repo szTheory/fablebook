@@ -15,6 +15,23 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Archivo";
+  src: url("/assets/fonts/logistify/Archivo-normal-400-700.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Red Hat Mono";
+  src: url("/assets/fonts/logistify/RedHatMono-normal-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -245,5 +262,357 @@ h2 {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+.lx-board {
+  --lx-paper: #f4f6f8;
+  --lx-panel: #ffffff;
+  --lx-ink: #1b222c;
+  --lx-secondary: #566170;
+  --lx-steel: #2d4f7c;
+  --lx-focus: var(--lx-steel);
+  --lx-hairline: #c9d1da;
+  --lx-control-edge: #7c8795;
+  --lx-bulk-surface: var(--lx-ink);
+  --lx-bulk-text: var(--lx-paper);
+  --lx-status-failed-text: #a8231c;
+  --lx-status-failed-chip: #f8dedc;
+  --lx-status-delayed-text: #8a5a00;
+  --lx-status-delayed-chip: #f8ebcb;
+  --lx-status-delivered-text: #1a6f49;
+  --lx-status-delivered-chip: #dcefe5;
+  --lx-status-neutral-text: var(--lx-secondary);
+  --lx-status-neutral-chip: #e6eaef;
+  --lx-space-1: 4px;
+  --lx-space-2: 8px;
+  --lx-space-3: 12px;
+  --lx-space-4: 16px;
+  --lx-radius-console: 4px;
+
+  container: lx-board / inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--lx-hairline);
+  border-radius: var(--lx-radius-console);
+  background: var(--lx-paper);
+  color: var(--lx-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lx-board[data-scheme="dark"] {
+  --lx-paper: #0e1217;
+  --lx-panel: #171d25;
+  --lx-ink: #d5dbe3;
+  --lx-secondary: #9aa5b3;
+  --lx-steel: #8fb4e8;
+  --lx-focus: var(--lx-steel);
+  --lx-hairline: #2a333e;
+  --lx-control-edge: #6e7b8b;
+  --lx-bulk-surface: var(--lx-ink);
+  --lx-bulk-text: var(--lx-paper);
+  --lx-status-failed-text: #ff8a82;
+  --lx-status-failed-chip: #3e1b19;
+  --lx-status-delayed-text: #f2b84b;
+  --lx-status-delayed-chip: #3a2d0c;
+  --lx-status-delivered-text: #4cc98f;
+  --lx-status-delivered-chip: #123628;
+  --lx-status-neutral-text: var(--lx-secondary);
+  --lx-status-neutral-chip: #222b36;
+}
+
+.lx-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--lx-space-4);
+  height: 44px;
+  padding: 0 var(--lx-space-4);
+  border-bottom: 1px solid var(--lx-hairline);
+  background: var(--lx-panel);
+}
+
+.lx-wordmark {
+  color: var(--lx-ink);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.lx-search {
+  flex: 1;
+  min-width: 0;
+  max-width: 320px;
+  padding: 6px 10px;
+  border: 1px solid var(--lx-control-edge);
+  border-radius: var(--lx-radius-console);
+  color: var(--lx-secondary);
+  font-size: 13px;
+}
+
+.lx-user {
+  margin-left: auto;
+  color: var(--lx-secondary);
+  font-size: 13px;
+}
+
+.lx-shell {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.lx-rail {
+  width: 156px;
+  flex: none;
+  padding: var(--lx-space-4) var(--lx-space-3);
+  border-right: 1px solid var(--lx-hairline);
+  background: var(--lx-panel);
+}
+
+.lx-rail-group {
+  margin: var(--lx-space-3) 0 var(--lx-space-1);
+  color: var(--lx-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lx-rail-group:first-child {
+  margin-top: 0;
+}
+
+.lx-rail-item {
+  display: block;
+  padding: var(--lx-space-1) var(--lx-space-2);
+  border-radius: var(--lx-radius-console);
+  color: var(--lx-ink);
+  font-size: 13px;
+}
+
+.lx-rail-item[aria-current="page"] {
+  background: var(--lx-paper);
+  box-shadow: inset 2px 0 0 var(--lx-steel);
+  font-weight: 600;
+}
+
+.lx-main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--lx-space-4);
+  background: var(--lx-paper);
+}
+
+.lx-title {
+  margin: 0 0 var(--lx-space-3);
+  color: var(--lx-ink);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.005em;
+}
+
+.lx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lx-space-2);
+  margin-bottom: var(--lx-space-3);
+}
+
+.lx-filter {
+  padding: var(--lx-space-1) 10px;
+  border: 1px solid var(--lx-control-edge);
+  border-radius: var(--lx-radius-console);
+  color: var(--lx-secondary);
+  font-size: 13px;
+}
+
+.lx-filter b {
+  color: var(--lx-ink);
+  font-weight: 600;
+}
+
+.lx-table {
+  overflow: hidden;
+  border: 1px solid var(--lx-hairline);
+  border-radius: var(--lx-radius-console);
+  background: var(--lx-panel);
+}
+
+.lx-row {
+  display: grid;
+  grid-template-columns: 20px 88px 112px minmax(0, 1fr) 88px minmax(0, 1.3fr) 64px;
+  column-gap: var(--lx-space-3);
+  align-items: center;
+  padding: 0 var(--lx-space-3);
+  white-space: nowrap;
+}
+
+.lx-head {
+  height: 28px;
+  color: var(--lx-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lx-row[aria-selected] {
+  height: 32px;
+  border-top: 1px solid var(--lx-hairline);
+  color: var(--lx-ink);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.lx-row[aria-selected="true"] {
+  background: var(--lx-paper);
+}
+
+.lx-check {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--lx-control-edge);
+  border-radius: 3px;
+}
+
+.lx-row[aria-selected="true"] .lx-check {
+  border-color: var(--lx-steel);
+  background: var(--lx-steel);
+}
+
+.lx-id {
+  overflow: hidden;
+  font-family: "Red Hat Mono", ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lx-route,
+.lx-driver {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lx-window {
+  overflow: hidden;
+  font-stretch: 88%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lx-weight {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lx-chip {
+  display: inline-block;
+  padding: var(--lx-space-1) var(--lx-space-2);
+  border-radius: var(--lx-radius-console);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.lx-chip-failed {
+  color: var(--lx-status-failed-text);
+  background: var(--lx-status-failed-chip);
+}
+
+.lx-chip-neutral {
+  color: var(--lx-status-neutral-text);
+  background: var(--lx-status-neutral-chip);
+}
+
+.lx-chip-delayed {
+  color: var(--lx-status-delayed-text);
+  background: var(--lx-status-delayed-chip);
+}
+
+.lx-chip-delivered {
+  color: var(--lx-status-delivered-text);
+  background: var(--lx-status-delivered-chip);
+}
+
+.lx-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lx-space-2);
+  margin-top: var(--lx-space-3);
+  padding: var(--lx-space-2) var(--lx-space-3);
+  border-radius: var(--lx-radius-console);
+  background: var(--lx-bulk-surface);
+  color: var(--lx-bulk-text);
+}
+
+.lx-bulk-count {
+  margin-right: auto;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lx-bulk-button {
+  padding: var(--lx-space-1) var(--lx-space-3);
+  border: 1px solid currentColor;
+  border-radius: var(--lx-radius-console);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.lx-bulk-main {
+  border-color: var(--lx-bulk-text);
+  background: var(--lx-bulk-text);
+  color: var(--lx-bulk-surface);
+}
+
+.lx-bulk-button:focus-visible {
+  outline: 2px solid var(--lx-focus);
+  outline-offset: 2px;
+}
+
+.lx-board .illustrative-notice {
+  width: 100%;
+  padding: var(--lx-space-2) var(--lx-space-3);
+  border-top: 1px solid var(--lx-hairline);
+  border-radius: 0;
+  background: var(--lx-panel);
+  color: var(--lx-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+@container lx-board (width < 900px) {
+  .lx-row {
+    grid-template-columns: 20px 80px minmax(0, 1fr) 64px;
+  }
+
+  .lx-route,
+  .lx-driver,
+  .lx-window,
+  .lx-search,
+  .lx-user {
+    display: none;
+  }
+}
+
+@container lx-board (width < 560px) {
+  .lx-rail {
+    display: none;
   }
 }

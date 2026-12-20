@@ -276,21 +276,20 @@ defmodule OperatorHost.CatalogUITest do
     refute body =~ "<details"
     assert body =~ "Dispatcher"
     assert body =~ ">Screens</h2>"
-    assert body =~ "Exceptions"
+    assert body =~ "Board"
     assert index(body, ~s(id="journeys-heading")) < index(body, ">Screens</h2>")
 
     assert index(body, "<h1") <
              index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>))
 
     assert index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>)) <
-             index(body, ~s(<h3 class="scenario-option-group">Exceptions</h3>))
+             index(body, ~s(<h3 class="scenario-option-group">Board</h3>))
 
     refute body =~ ~s(<h3 class="scenario-group-heading">Exceptions</h3>)
-    assert body =~ ~s(<h3 class="scenario-option-group">Exceptions</h3>)
-    assert body =~ "Bulk operations"
+    assert body =~ ~s(<h3 class="scenario-option-group">Board</h3>)
     assert body =~ "href=\"#{@book_path}?view=overview\""
-    assert body =~ "href=\"#{@book_path}/journey/dispatcher_recovery?scenario=failed_shipment\""
-    assert body =~ "src=\"#{@root}/canvas/operator/dispatcher_recovery/failed_shipment\""
+    assert body =~ "href=\"#{@book_path}/journey/dispatch_board?scenario=dispatch_board\""
+    assert body =~ "src=\"#{@root}/canvas/operator/dispatch_board/dispatch_board\""
     assert body =~ "aria-current=\"page\""
     refute body =~ "role=\"tree\""
 
@@ -376,7 +375,7 @@ defmodule OperatorHost.CatalogUITest do
 
     refute overview =~ "data-canvas-frame"
 
-    assert default =~ "src=\"#{@root}/canvas/operator/dispatcher_recovery/failed_shipment\""
+    assert default =~ "src=\"#{@root}/canvas/operator/dispatch_board/dispatch_board\""
     assert scenario =~ "src=\"#{@root}/canvas/operator/dispatcher_recovery/failed_shipment\""
   end
 
@@ -580,13 +579,12 @@ defmodule OperatorHost.CatalogUITest do
     assert Enum.map(story.scenario_groups, &elem(&1, 0)) == ["First group", "Second group"]
 
     {:ok, view, html} = build_conn() |> get(@root) |> live()
-    assert html =~ "Exceptions"
-    assert html =~ "Bulk operations"
+    assert html =~ ~s(<h3 class="scenario-option-group">Board</h3>)
 
-    path =
-      "/admin/dev/fablebook/book/operator/journey/dispatcher_recovery?scenario=failed_shipment"
+    board_path =
+      "#{@book_path}/journey/dispatch_board?scenario=dispatch_board"
 
-    assert html =~ "href=\"#{path}\""
+    assert html =~ "href=\"#{board_path}\""
 
     journey_path = "#{@book_path}/journey/dispatcher_recovery"
     render_patch(view, journey_path)
@@ -624,7 +622,7 @@ defmodule OperatorHost.CatalogUITest do
     assert has_element?(view, "#journey-step-3 iframe.journey-step-frame[src$=failed_shipment]")
     assert has_element?(view, "#journey-step-5 iframe.journey-step-frame[src$=bulk_reassignment]")
 
-    render_patch(view, path)
+    render_patch(view, "#{journey_path}?scenario=failed_shipment")
     assert render(view) =~ ~s(data-selected-step="journey-step-3")
   end
 

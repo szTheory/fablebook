@@ -8,6 +8,7 @@ defmodule OperatorHost.OperatorBookTest do
   @book_path "#{@root}/book/operator"
   @commit "6189eb2f013496644ece948f287d69a6695c1156"
   @scenario "/admin/dev/fablebook/canvas/operator/dispatcher_recovery/failed_shipment"
+  @board_scenario "/admin/dev/fablebook/canvas/operator/dispatch_board/dispatch_board"
   @app_css Path.expand("../priv/static/assets/app.css", __DIR__)
   @shipped_css Path.expand("../../../priv/static/fablebook.css", __DIR__)
   @source_manifest Path.expand(
@@ -97,23 +98,22 @@ defmodule OperatorHost.OperatorBookTest do
     assert body =~ ~r{<a[^>]*id="catalog-book-title"[^>]*>\s*Logistify operator console\s*</a>}
     refute body =~ ">Books</h2>"
     refute body =~ ~s(class="catalog-brand")
-    assert body =~ "Dispatcher recovery"
-    assert body =~ "A failed shipment"
-    assert body =~ "Twelve shipments reassigned"
+    assert body =~ "Dispatch board"
+    assert body =~ "The dispatch board"
     assert body =~ "Journeys"
     assert body =~ ">Screens</h2>"
     assert body =~ ~s(<nav id="catalog-navigation")
     assert body =~ "aria-current=\"page\""
     assert body =~ "aria-label=\"Breadcrumb\""
-    assert body =~ "aria-label=\"Scenarios in Dispatcher recovery\""
+    assert body =~ "aria-label=\"Scenarios in Dispatch board\""
     assert body =~ "Journeys"
     refute body =~ ">Story</span>"
     assert length(Regex.scan(~r/href="#{Regex.escape(@book_path)}\?view=overview"/, body)) == 2
 
     assert body =~
-             "href=\"#{@root}/book/operator/journey/dispatcher_recovery?scenario=failed_shipment\""
+             "href=\"#{@root}/book/operator/journey/dispatch_board?scenario=dispatch_board\""
 
-    assert body =~ "src=\"#{@scenario}\""
+    assert body =~ "src=\"#{@board_scenario}\""
     refute body =~ "Open operator Book"
     assert body =~ "data-operator-root"
     assert get_resp_header(conn, "content-security-policy") != []
@@ -315,7 +315,7 @@ defmodule OperatorHost.OperatorBookTest do
     end
 
     mobile_css =
-      case Regex.run(~r/@media\s*\(max-width:\s*767px\)\s*\{(.*)\n\}/s, css,
+      case Regex.run(~r/@media\s*\(max-width:\s*767px\)\s*\{(.*?)\n\}/s, css,
              capture: :all_but_first
            ) do
         [media_css] -> media_css
@@ -550,7 +550,7 @@ defmodule OperatorHost.OperatorBookTest do
       get(build_conn(), "#{@root}/book/operator")
       |> html_response(200)
 
-    assert book_body =~ "src=\"#{@scenario}\""
+    assert book_body =~ "src=\"#{@board_scenario}\""
   end
 
   test "unknown and missing selections show the safe unavailable path" do

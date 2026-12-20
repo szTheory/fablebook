@@ -10,6 +10,12 @@ defmodule OperatorHost.Book do
       path: "/admin/dev/fablebook",
       components: [
         %{
+          id: "dispatch_board",
+          subject: %{module: OperatorHost.Components.DispatchBoard, function: :board, arity: 1},
+          tier: :screen,
+          section: "Board"
+        },
+        %{
           id: "dispatcher_screen",
           subject: %{module: Fablebook.Render, function: :operator_content, arity: 1},
           tier: :screen,
