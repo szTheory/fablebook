@@ -56,6 +56,28 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
     assert Agent.get(VanillaWeb.E2e.Errors, & &1) == []
   end
 
+  test "the unavailable page is styled and links back to this host's catalog", %{conn: conn} do
+    conn = conn |> visit("/dev/fablebook/book")
+
+    assert_has(conn, ".unavailable-state h1", text: "Screen unavailable")
+
+    data =
+      js(conn, """
+      () => {
+        const heading = document.querySelector(".unavailable-state h1")
+        const link = document.querySelector(".unavailable-state a.text-link")
+        if (!heading || !link) return null
+        const style = getComputedStyle(heading)
+        return {fontSize: style.fontSize, fontWeight: style.fontWeight, href: link.getAttribute("href")}
+      }
+      """)
+
+    assert %{"fontSize" => "24px", "fontWeight" => "600", "href" => "/dev/fablebook"} = data
+
+    assert js(conn, "() => true")
+    assert Agent.get(VanillaWeb.E2e.Errors, & &1) == []
+  end
+
   defp assert_shipped_styles(conn) do
     data =
       js(conn, """

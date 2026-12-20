@@ -10,12 +10,14 @@ defmodule Fablebook.BookLive do
   @impl Phoenix.LiveView
   def mount(params, %{"book" => book} = session, socket) when is_atom(book) do
     nonce_key = Map.get(session, "csp_nonce_assign_key", :csp_nonce)
+    asset_base = Map.get(session, "asset_base")
 
     socket =
       socket
       |> assign_defaults(book)
       |> assign(:journey_previews, Map.get(session, "journey_previews", %{}))
-      |> assign(:asset_base, Map.get(session, "asset_base"))
+      |> assign(:asset_base, asset_base)
+      |> assign(:catalog_path, catalog_path(asset_base))
       |> assign(:csp_nonce_assign_key, nonce_key)
       |> assign_new(nonce_key, fn -> Map.get(session, "csp_nonce") end)
 
@@ -30,11 +32,13 @@ defmodule Fablebook.BookLive do
 
   def mount(params, session, socket) do
     nonce_key = Map.get(session, "csp_nonce_assign_key", :csp_nonce)
+    asset_base = Map.get(session, "asset_base")
 
     socket =
       socket
       |> assign_defaults(nil)
-      |> assign(:asset_base, Map.get(session, "asset_base"))
+      |> assign(:asset_base, asset_base)
+      |> assign(:catalog_path, catalog_path(asset_base))
       |> assign(:csp_nonce_assign_key, nonce_key)
       |> assign_new(nonce_key, fn -> Map.get(session, "csp_nonce") end)
 
@@ -456,6 +460,7 @@ defmodule Fablebook.BookLive do
       assigns
       |> Map.put_new(:selected_entry, nil)
       |> Map.put_new(:asset_base, nil)
+      |> Map.put_new(:catalog_path, "/")
       |> Map.put_new(:csp_nonce_assign_key, :csp_nonce)
 
     ~H"""
@@ -487,7 +492,7 @@ defmodule Fablebook.BookLive do
         >
           {@book_info.title}
         </.link>
-        <a :if={!@book_info} class="catalog-brand" href="/admin/dev/fablebook">
+        <a :if={!@book_info} class="catalog-brand" href={@catalog_path}>
           <img
             src="/assets/brand/fablebook-lockup-small-light.svg"
             alt="Fablebook UI catalog"
@@ -569,7 +574,7 @@ defmodule Fablebook.BookLive do
       </aside>
 
       <section class="catalog-main" aria-label="Book content">
-        <.unavailable_state :if={@unavailable} book_info={@book_info} />
+        <.unavailable_state :if={@unavailable} book_info={@book_info} catalog_path={@catalog_path} />
 
         <section :if={@book_view} class="book-view">
           <header class="screen-heading">
@@ -983,14 +988,14 @@ defmodule Fablebook.BookLive do
                 {rendered}
 
               <% {:error, _error} -> %>
-                <.unavailable_state book_info={@book_info} />
+                <.unavailable_state book_info={@book_info} catalog_path={@catalog_path} />
             <% end %>
 
           <% {:error, %Error{type: type} = error} when type in [:render_failed, :render_timeout, :render_memory_exceeded] -> %>
             <.error_panel error={error} />
 
           <% _other -> %>
-            <.unavailable_state book_info={@book_info} />
+            <.unavailable_state book_info={@book_info} catalog_path={@catalog_path} />
         <% end %>
       </div>
       <div
@@ -1002,7 +1007,7 @@ defmodule Fablebook.BookLive do
         <p :for={entry <- @canvas_event_log}>{CanvasLog.text(entry)}</p>
       </div>
       <main :if={@unavailable} class="unavailable-page">
-        <.unavailable_state book_info={@book_info} />
+        <.unavailable_state book_info={@book_info} catalog_path={@catalog_path} />
       </main>
       <main
         :if={token_rejected?(Map.get(assigns, :canvas_render))}
@@ -1014,7 +1019,7 @@ defmodule Fablebook.BookLive do
     </div>
 
     <main :if={@live_action == :unavailable} class="unavailable-page">
-      <.unavailable_state book_info={@book_info} />
+      <.unavailable_state book_info={@book_info} catalog_path={@catalog_path} />
     </main>
     """
   end
@@ -1118,6 +1123,7 @@ defmodule Fablebook.BookLive do
       current_params: %{},
       current_uri: nil,
       asset_base: nil,
+      catalog_path: "/",
       csp_nonce_assign_key: :csp_nonce,
       page_title: "UI catalog"
     )
@@ -1698,6 +1704,14 @@ defmodule Fablebook.BookLive do
 
   defp apply_overrides(base_result, _overrides), do: base_result
 
+  defp catalog_path(asset_base) when is_binary(asset_base),
+    do: String.replace_suffix(asset_base, "/assets", "")
+
+  defp catalog_path(_asset_base), do: "/"
+
+  attr :book_info, :map, default: nil
+  attr :catalog_path, :string, required: true
+
   defp unavailable_state(assigns) do
     assigns = assign(assigns, :unavailable_message, @unavailable)
 
@@ -1705,7 +1719,7 @@ defmodule Fablebook.BookLive do
     <section class="unavailable-state" role="status" aria-live="polite">
       <h1>Screen unavailable</h1>
       <p>{@unavailable_message}</p>
-      <a class="text-link" href="/admin/dev/fablebook">Return to Books</a>
+      <a class="text-link" href={@catalog_path}>Return to Books</a>
     </section>
     """
   end

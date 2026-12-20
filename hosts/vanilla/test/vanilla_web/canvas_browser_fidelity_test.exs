@@ -45,7 +45,7 @@ defmodule VanillaWeb.CanvasBrowserFidelityTest do
     conn = install_init_scripts(conn)
     conn = conn |> visit(@workbench) |> assert_has("iframe#book-canvas")
 
-    assert_canvas_ready(conn)
+    assert_canvas_ready_signed(conn)
 
     within(conn, @canvas_selector, fn canvas_conn ->
       assert_has(canvas_conn, "#canvas-screen")
@@ -145,24 +145,6 @@ defmodule VanillaWeb.CanvasBrowserFidelityTest do
           source: @message_recorder,
           timeout: 10_000
         )
-    end)
-  end
-
-  defp assert_canvas_ready(conn) do
-    PhoenixTest.Playwright.unwrap(conn, fn %{frame_id: frame_id} ->
-      expression = """
-      () => (window.__fablebookMessages || []).some(
-        (message) => message.type === "fablebook:canvas" && message.state === "ready")
-      """
-
-      case PlaywrightEx.Frame.wait_for_function(frame_id,
-             expression: expression,
-             is_function: true,
-             timeout: 10_000
-           ) do
-        {:ok, _} -> :ok
-        {:error, error} -> flunk("canvas never announced ready: #{inspect(error)}")
-      end
     end)
   end
 
