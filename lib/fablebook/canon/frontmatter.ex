@@ -350,20 +350,28 @@ defmodule Fablebook.Canon.Frontmatter do
     if String.ends_with?(text, "]") do
       inner = binary_part(text, 1, byte_size(text) - 2)
 
-      inner
-      |> split_items()
-      |> Enum.reduce_while({:ok, []}, fn item, {:ok, acc} ->
-        case String.trim(item) do
-          "" -> {:halt, error(file, line, key, text, "Remove the empty list item.")}
-          item -> {:cont, {:ok, [item | acc]}}
-        end
-      end)
-      |> case do
-        {:ok, items} -> decode_items(Enum.reverse(items), file, line, key)
-        failure -> failure
+      if String.trim(inner) == "" do
+        {:ok, []}
+      else
+        decode_inline(inner, text, file, line, key)
       end
     else
       error(file, line, key, text, "Close the inline list with ']'.")
+    end
+  end
+
+  defp decode_inline(inner, text, file, line, key) do
+    inner
+    |> split_items()
+    |> Enum.reduce_while({:ok, []}, fn item, {:ok, acc} ->
+      case String.trim(item) do
+        "" -> {:halt, error(file, line, key, text, "Remove the empty list item.")}
+        item -> {:cont, {:ok, [item | acc]}}
+      end
+    end)
+    |> case do
+      {:ok, items} -> decode_items(Enum.reverse(items), file, line, key)
+      failure -> failure
     end
   end
 
