@@ -4,6 +4,7 @@ defmodule Fablebook.Canon.Scheme do
   alias Fablebook.Error
 
   @format "fablebook-scheme/v1"
+  @groups ["color", "font", "motion", "radius", "space", "type"]
 
   @group_types %{
     "color" => ["color"],
@@ -16,7 +17,8 @@ defmodule Fablebook.Canon.Scheme do
 
   @spec load(String.t(), map()) :: {:ok, map()} | {:error, Error.t()}
   def load(path, tokens) when is_binary(path) and is_map(tokens) do
-    with {:ok, decoded} <- read(path),
+    with :ok <- reject_resolver(path),
+         {:ok, decoded} <- read(path),
          :ok <- check_format(decoded, path),
          :ok <- check_default(decoded, path),
          {:ok, schemes} <- check_schemes(decoded["schemes"], path),
@@ -46,6 +48,20 @@ defmodule Fablebook.Canon.Scheme do
   def resolve(_scheme, _name) do
     {:error,
      invalid("Scheme resolve expects a loaded scheme and a name", %{fix: "Pass a scheme name"})}
+  end
+
+  defp reject_resolver(path) do
+    case Path.wildcard(Path.join(Path.dirname(path), "*.resolver.json")) do
+      [] ->
+        :ok
+
+      [resolver | _rest] ->
+        {:error,
+         invalid("A DTCG resolver is present but strict resolver support is deferred", %{
+           file: resolver,
+           fix: "Strict DTCG resolver support is deferred; use scheme.json"
+         })}
+    end
   end
 
   defp read(path) do
@@ -139,6 +155,14 @@ defmodule Fablebook.Canon.Scheme do
          invalid("Each scheme must be a group map", %{
            file: path,
            fix: "Use a JSON object for each scheme"
+         })}
+
+      hd(group_sets) != @groups ->
+        {:error,
+         invalid("Scheme must declare the six documented groups", %{
+           file: path,
+           value: hd(group_sets),
+           fix: "Declare color, font, type, space, radius and motion in both schemes"
          })}
 
       length(Enum.uniq(group_sets)) == 1 ->
