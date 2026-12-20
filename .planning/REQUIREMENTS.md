@@ -44,21 +44,23 @@ Milestone selection: [INT-20261219-04](intent/sources/2026-12-19-04-select-v018-
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ASSET-01 | TBD | Pending |
-| ASSET-02 | TBD | Pending |
-| ASSET-03 | TBD | Pending |
-| ASSET-04 | TBD | Pending |
-| ASSET-05 | TBD | Pending |
-| ASSET-06 | TBD | Pending |
-| ASSET-07 | TBD | Pending |
-| ASSET-08 | TBD | Pending |
-| ASSET-09 | TBD | Pending |
+| ASSET-01 | Phase 25 | Pending |
+| ASSET-02 | Phase 25 | Pending |
+| ASSET-03 | Phase 25 | Pending |
+| ASSET-04 | Phase 25 | Pending |
+| ASSET-05 | Phase 25 | Pending |
+| ASSET-06 | Phase 25 | Pending |
+| ASSET-07 | Phase 26 | Pending |
+| ASSET-08 | Phase 26 | Pending |
+| ASSET-09 | Phase 26 | Pending |
 
 **Coverage:**
 - v1 requirements: 9 total
-- Mapped to phases: 0 (filled by roadmap creation)
-- Unmapped: 9
+- Mapped to phases: 9
+- Unmapped: 0
+
+Phase numbering continues from v0.17 (Phase 24); v0.18 is Phases 25 and 26.
 
 ---
 *Requirements defined: 2026-12-19*
-*Last updated: 2026-12-19 after initial definition*
+*Last updated: 2026-12-19 after roadmap creation*
