@@ -19,9 +19,7 @@ defmodule VanillaWeb.CanvasBrowserNavigationTest do
     window.addEventListener("message", (event) => {
       const data = event.data
       if (data && data.type === "fablebook:canvas") {
-        let search = ""
-        try { search = (event.source && event.source.location && event.source.location.search) || "" } catch (_error) {}
-        window.__fablebookMessages.push({ type: data.type, state: data.state, screen: data.screen, search })
+        window.__fablebookMessages.push({ type: data.type, state: data.state, screen: data.screen, search: data.search || "" })
       }
     })
   })()

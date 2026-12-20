@@ -29,11 +29,19 @@ const announceCanvasState = (state, screen) => {
   if (window.parent === window) return
 
   try {
-    window.parent.postMessage({type: "fablebook:canvas", state, screen}, window.location.origin)
+    window.parent.postMessage(
+      {type: "fablebook:canvas", state, screen, search: window.location.search},
+      window.location.origin
+    )
   } catch (_error) {
     // A parent that is no longer available keeps its own loading status.
   }
 }
+
+const sameDocument = (url) =>
+  url.pathname === window.location.pathname && url.search === window.location.search
+
+const destination = (url) => url.pathname + url.search
 
 const fablebookHooks = {
   FablebookCanvas: {
@@ -56,9 +64,10 @@ const fablebookHooks = {
           const url = new URL(anchor.href, document.baseURI)
           if (url.protocol !== "http:" && url.protocol !== "https:") return
           if (url.origin !== window.location.origin) return
+          if (sameDocument(url)) return
 
           event.preventDefault()
-          this.pushEvent("fablebook_navigate", {path: url.pathname})
+          this.pushEvent("fablebook_navigate", {path: destination(url)})
           return
         }
 
@@ -66,12 +75,16 @@ const fablebookHooks = {
           if (form.hasAttribute("phx-submit")) return
           if (form.target && form.target !== "_self") return
 
-          const url = new URL(form.action || window.location.href, document.baseURI)
+          const submitter = event.submitter
+          const action = submitter && submitter.hasAttribute("formaction")
+            ? submitter.formAction
+            : form.action
+          const url = new URL(action, document.baseURI)
           if (url.protocol !== "http:" && url.protocol !== "https:") return
           if (url.origin !== window.location.origin) return
 
           event.preventDefault()
-          this.pushEvent("fablebook_navigate", {path: url.pathname})
+          this.pushEvent("fablebook_navigate", {path: destination(url)})
         }
       }
 
