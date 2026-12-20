@@ -137,6 +137,18 @@ defmodule OperatorHost.DispatchBoardTest do
     end
   end
 
+  test "the board exposes the approved grid semantics without duplicate markup" do
+    fragment = render_board()
+
+    assert fragment =~ ~s(role="grid" aria-label="Dispatch board, 5 shipments")
+    assert length(Regex.scan(~r/role="row"/, fragment)) == 6
+    assert length(Regex.scan(~r/role="columnheader"/, fragment)) == 6
+    assert length(Regex.scan(~r/role="gridcell"/, fragment)) == 30
+    assert length(Regex.scan(~r/class="lx-check" aria-hidden="true"/, fragment)) == 5
+    assert length(Regex.scan(~r/class="lx-board"/, fragment)) == 1
+    assert length(Regex.scan(~r/aria-selected="/, fragment)) == 5
+  end
+
   test "the board renders the fixed chrome copy and the raised bulk bar" do
     fragment = render_board()
 
