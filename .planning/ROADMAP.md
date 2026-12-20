@@ -128,9 +128,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 26-01: Update both hosts to load the shipped stylesheet and register all three hooks from the shipped bundle; remove the hand-written hook copies; add the divergence drift test.
-- [ ] 26-02: Add a `browser: :chromium` test to the existing `e2e` lane proving computed chrome styles, all three hooks mounted, and zero console/page errors; capture the hosted exact-head receipt.
-- [ ] 26-03: Bring `README.md` and `usage-rules.md` in line with the shipped asset path and the real router options, with a docs drift test and links to the ADR amendments.
+- [ ] 26-01: Vanilla consumes the shipped stylesheet and hooks and a `browser: :chromium` proof in the existing `e2e` lane proves computed chrome styles, all three hooks mounted, and zero console/page errors; capture the hosted exact-head receipt.
+- [ ] 26-02: Operator consumes the shipped assets, drops its chrome and hook copies, adds the two asset routes and session keys, and adds the ASSET-07 divergence drift test.
+- [ ] 26-03: Bring `README.md`, `usage-rules.md`, ADR 0005 and ADR 0020 in line with the shipped asset path and the real router options, with a docs drift test.
 **UI hint**: yes
 
 ## Progress
