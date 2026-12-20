@@ -5,16 +5,16 @@ milestone_name: Chrome Asset Delivery
 current_phase: 26
 current_phase_name: Host consumption and browser proof
 status: executing
-stopped_at: Phase 25 complete, ready to plan Phase 26
-last_updated: "2026-12-20T09:46:31.010Z"
+stopped_at: Completed 26-01-PLAN.md
+last_updated: "2026-12-20T10:08:32.176Z"
 last_activity: 2026-12-20
-last_activity_desc: Phase 25 complete, transitioned to Phase 26
-state_head: 139dee918901bd16fa40367af13a8b58e4f14f4e
+last_activity_desc: Phase 26 execution started
+state_head: 8089681eff3280b277848e6c3824267c3e3cd235
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 8
-  completed_plans: 5
+  completed_plans: 6
   percent: 50
 ---
 
@@ -25,14 +25,14 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 25 — Shipped asset contract and delivery channel
+**Current focus:** Phase 26 — Host consumption and browser proof
 
 ## Current Position
 
-Phase: 26 (Host consumption and browser proof) — READY TO EXECUTE
-Plan: Not started
+Phase: 26 (Host consumption and browser proof) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-12-20 — Phase 25 complete, transitioned to Phase 26
+Last activity: 2026-12-20 — Phase 26 execution started
 
 Progress: [█████░░░░░] 50%
 
@@ -48,6 +48,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 25 P03 | 3min | 2 tasks | 5 files |
 | Phase 25 P04 | 15 | 3 tasks | 10 files |
 | Phase 25 P05 | 8min | 2 tasks | 3 files |
+| Phase 26 P01 | 19min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -68,6 +69,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 25]: The configured nonce assign key travels in the live_session session and render reads assigns[assigns.csp_nonce_assign_key], so a host key such as :my_nonce works end to end
 - [Phase 25]: The shipped script stays classic (no defer, async or module type) so window.FablebookHooks exists before the host's deferred app.js; Phase 26 owns the browser proof
 - [Phase 25]: Validate csp_nonce_assign_key as a literal atom rejecting nil/true/false before NimbleOptions, then thread the configured key into both catalog and canvas session MFAs
+- [Phase 26]: Restore search on the shipped fablebook:canvas message; the four canvas recorders derive it from event.source.location.search with a data.search fallback
+- [Phase 26]: Prove the Journey hook through an env-gated Plug session fixture plus a hand-wired live_session, not a new library router option or Book key
+- [Phase 26]: Fablebook.Assets opts the public JS bundle out of Plug.CSRFProtection's cross-origin-JS guard so the browser's own <script src> loads
 
 ### Pending Todos
 
@@ -93,6 +97,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T08:00:00.000Z
-Stopped at: Phase 25 complete, ready to plan Phase 26
+Last session: 2026-12-20T10:08:32.110Z
+Stopped at: Completed 26-01-PLAN.md
 Resume file: None

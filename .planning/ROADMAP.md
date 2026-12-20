@@ -125,11 +125,11 @@ Plans:
   3. In that same browser run, all three hooks mount and the browser reports zero console errors and zero page errors.
   4. The proof's receipt is a hosted exact-head CI run in the `e2e` lane; any observation that did not run is recorded `not-run`, never `pass`.
   5. ADR 0005, ADR 0003 and ADR 0019 record the delivery decision, and `README.md` and `usage-rules.md` match the shipped path and the real router options, drift-tested against the host files.
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 26-01: Vanilla consumes the shipped stylesheet and hooks and a `browser: :chromium` proof in the existing `e2e` lane proves computed chrome styles, all three hooks mounted, and zero console/page errors; capture the hosted exact-head receipt.
+- [x] 26-01: Vanilla consumes the shipped stylesheet and hooks and a `browser: :chromium` proof in the existing `e2e` lane proves computed chrome styles, all three hooks mounted, and zero console/page errors; capture the hosted exact-head receipt.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 26-02: Operator consumes the shipped assets, drops its chrome and hook copies, adds the two asset routes and session keys, and adds the ASSET-07 divergence drift test.
@@ -143,7 +143,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 25. Shipped asset contract and delivery channel | 5/5 | Complete    | 2026-12-20 |
-| 26. Host consumption and browser proof | 0/3 | Not started | - |
+| 26. Host consumption and browser proof | 1/3 | In Progress | - |
 
 <details>
 <summary>✅ v0.17 Canvas Browser Fidelity (Phases 23 and 24) — SHIPPED 2026-12-19</summary>
