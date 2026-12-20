@@ -1,5 +1,21 @@
 # Milestone history
 
+## v0.17 Canvas Browser Fidelity (Shipped: 2026-12-19)
+
+**Phases completed:** 2 phases, 9 plans, 17 tasks
+
+**Key accomplishments:**
+- ci.yml shrinks from 247 to 219 lines by moving step bodies into four bin/ scripts, with every job, pin, timeout and contract test unchanged.
+- phoenix_test_playwright 0.19.0 drove a real browser from the workbench to a hosts/vanilla canvas; navigation, the CSP listener and the hook mount passed, and every spike edit was reverted.
+- ADR 0011 amended with the pinned `phoenix_test_playwright == 0.19.0` runner, a missing-baseline guard and the `@playwright/test` fallback, then merged to main as `4ffc0dc` after a green exact-head run.
+- Host-only Playwright harness with a readiness hook and browser smoke, plus one digest-pinned `e2e` CI job that runs `bin/verify_e2e`.
+- A runtime-gated nonce CSP wired through the host pipeline, the library dead render and the root layout, plus a real-browser FIDEL-03 proof of the host's parsed CSS, computed utility styles, font stack and zero violations.
+- The FablebookCanvas hook absorbs same-origin link clicks and form submits and records "Would navigate to /x" on the signed topic, with browser proofs of the real ready postMessage and an independent canvas event reaching the log.
+- Real-browser FIDEL-04 containment proof (failing panel, mutating canvas and a live sibling in separate documents) and the row 8 one-reload observation of the canvas iframe src.
+- The eight v0.16 browser-proof rows settled with hosted evidence, the host README and ADR 0020 test-only wiring record, and the exact-head e2e lane measured as parallel and off the critical path.
+
+---
+
 ## v0.16 Canvas Containment (Shipped: 2026-12-09)
 
 **Phases completed:** 1 phases, 5 plans, 0 tasks
