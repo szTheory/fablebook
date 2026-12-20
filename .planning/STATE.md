@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 27
 current_phase_name: Canon foundation and operator board
 status: executing
-stopped_at: Completed 27-04-PLAN.md
-last_updated: "2026-12-20T23:11:34.940Z"
+stopped_at: Completed 27-05-PLAN.md
+last_updated: "2026-12-20T23:47:48.867Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 27 execution started
-state_head: 20a71fe8fda5c0c801121e8970bd93fd3e5700f3
+state_head: ef2bccdd2f6800a10b89d6b5c4c0d2da7b7bfad9
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 27 (Canon foundation and operator board) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 27 execution started
 
@@ -53,6 +53,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 27 P02 | 15min | 3 tasks | 11 files |
 | Phase 27 P03 | 32min | 4 tasks | 61 files |
 | Phase 27 P04 | 55min | 3 tasks | 12 files |
+| Phase 27 P05 | 35min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -70,6 +71,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 27]: Product overrides require a Markdown waiver for entries and a product/waivers.json reason for token paths.
 - [Phase 27]: The dispatch board is the opening Canvas; the opening pins moved to dispatch_board/dispatch_board while the legacy fixed-Scenario pins stayed on @scenario.
 - [Phase 27]: Board color roles alias duplicate literals so each raw color appears once per scheme block; the board test resolves aliases for the contrast check.
+- [Phase 27]: ADR 0012 and ADR 0020 carry the Phase 27 amendments; bin/verify_canon is the only source-cache reader and never prints pass for an unrun check; the canon-source guard lands in its own commit.
 
 ### Pending Todos
 
@@ -96,8 +98,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T23:11:34.806Z
-Stopped at: Completed 27-04-PLAN.md
+Last session: 2026-12-20T23:47:48.832Z
+Stopped at: Completed 27-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
