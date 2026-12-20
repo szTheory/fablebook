@@ -19,6 +19,7 @@ defmodule OperatorHost.Book do
       otp_app: :operator_host,
       namespace: OperatorHost.Book,
       story_modules: :discover,
+      canon: [brand: "design/brand", product: "design/product"],
       bundle: [module: OperatorHost.Bundle]
     }
   end
