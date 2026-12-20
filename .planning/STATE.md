@@ -4,17 +4,17 @@ milestone: v0.18
 milestone_name: Chrome Asset Delivery
 current_phase: 25
 current_phase_name: Shipped asset contract and delivery channel
-status: executing
-stopped_at: Completed 25-04-PLAN.md
-last_updated: "2026-12-20T06:40:19.759Z"
+status: verifying
+stopped_at: Completed 25-05-PLAN.md
+last_updated: "2026-12-20T06:47:42.904Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 25 execution started
-state_head: 8bfdc9cd67fd28a23081093e7eb8d52c55a29e7b
+state_head: 4c20f0363a25fedb03eaca7059b85b5ef3d77d01
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -31,7 +31,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and
 
 Phase: 25 (Shipped asset contract and delivery channel) — EXECUTING
 Plan: 5 of 5
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-20 — Phase 25 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -47,6 +47,7 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 | Phase 25 P02 | 3min | 2 tasks | 2 files |
 | Phase 25 P03 | 3min | 2 tasks | 5 files |
 | Phase 25 P04 | 15 | 3 tasks | 10 files |
+| Phase 25 P05 | 8min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -66,6 +67,7 @@ No v0.18 plans executed yet. Prior milestone velocity and per-plan metrics remai
 - [Phase 25]: Fablebook.Assets compares the path digest to the compile-time MD5 and returns 404 on mismatch; an immutable URL never serves different bytes
 - [Phase 25]: The configured nonce assign key travels in the live_session session and render reads assigns[assigns.csp_nonce_assign_key], so a host key such as :my_nonce works end to end
 - [Phase 25]: The shipped script stays classic (no defer, async or module type) so window.FablebookHooks exists before the host's deferred app.js; Phase 26 owns the browser proof
+- [Phase 25]: Validate csp_nonce_assign_key as a literal atom rejecting nil/true/false before NimbleOptions, then thread the configured key into both catalog and canvas session MFAs
 
 ### Pending Todos
 
@@ -91,6 +93,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T06:40:19.733Z
-Stopped at: Completed 25-04-PLAN.md
+Last session: 2026-12-20T06:47:42.872Z
+Stopped at: Completed 25-05-PLAN.md
 Resume file: None

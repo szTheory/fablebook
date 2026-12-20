@@ -98,7 +98,7 @@ CTAIN-06's security-guide clause is deferred and recorded not met (INT-20261209-
   3. The shipped hook bundle defines `FablebookCanvas` (with Phase 24's navigation interception), `FablebookCopyScenario` and `FablebookJourneySteps` as the single source of truth.
   4. The workbench links the stylesheet and loads the hook bundle from URLs containing a content digest; the responses carry `cache-control: public, max-age=31536000, immutable`; every Fablebook inline tag carries the configured CSP nonce; and `csp_nonce_assign_key` is a validated router option (default `:csp_nonce`) that the render adopts, with an unknown option failing as a typed error.
   5. The CI drift check fails when either committed asset differs from its source and passes on an unchanged tree.
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans executed
 
 Plans:
 **Wave 1**
@@ -112,7 +112,7 @@ Plans:
 - [x] 25-04: Author `assets/js/fablebook.js` with the three hooks, commit `priv/static/fablebook.js`, and add both paths to the `mix.exs` package files; embed and serve both assets from digest-addressed URLs with immutable caching and the configured nonce, keeping the authored JS free of inline-style writes so `style_attr_test` passes unchanged.
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 25-05: Add `csp_nonce_assign_key` as a validated router option (default `:csp_nonce`, unknown option typed error) and adopt it in the workbench dead render.
+- [x] 25-05: Add `csp_nonce_assign_key` as a validated router option (default `:csp_nonce`, unknown option typed error) and adopt it in the workbench dead render.
 **UI hint**: yes
 
 ### Phase 26: Host consumption and browser proof
@@ -137,7 +137,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 25. Shipped asset contract and delivery channel | 4/5 | In Progress | - |
+| 25. Shipped asset contract and delivery channel | 5/5 | In Progress | - |
 | 26. Host consumption and browser proof | 0/3 | Not started | - |
 
 <details>

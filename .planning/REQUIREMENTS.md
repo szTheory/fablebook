@@ -16,7 +16,7 @@ Milestone selection: [INT-20261219-04](intent/sources/2026-12-19-04-select-v018-
 ### Delivery
 
 - [x] **ASSET-04**: The workbench serves the shipped stylesheet and hook bundle from digest-addressed URLs with immutable caching, and every inline tag carries the configured CSP nonce. (ADR 0005, ADR 0003)
-- [ ] **ASSET-05**: `csp_nonce_assign_key` is a validated router option (default `:csp_nonce`) adopted by the workbench render; an unknown option fails with a typed error. (ADR 0005)
+- [x] **ASSET-05**: `csp_nonce_assign_key` is a validated router option (default `:csp_nonce`) adopted by the workbench render; an unknown option fails with a typed error. (ADR 0005)
 - [x] **ASSET-06**: A CI drift check fails when a committed asset differs from its source and passes on an unchanged tree. (ADR 0005, ADR 0013)
 
 ### Consumption and proof
@@ -48,7 +48,7 @@ Milestone selection: [INT-20261219-04](intent/sources/2026-12-19-04-select-v018-
 | ASSET-02 | Phase 25 | Complete |
 | ASSET-03 | Phase 25 | Complete |
 | ASSET-04 | Phase 25 | Complete |
-| ASSET-05 | Phase 25 | Pending |
+| ASSET-05 | Phase 25 | Complete |
 | ASSET-06 | Phase 25 | Complete |
 | ASSET-07 | Phase 26 | Pending |
 | ASSET-08 | Phase 26 | Pending |
