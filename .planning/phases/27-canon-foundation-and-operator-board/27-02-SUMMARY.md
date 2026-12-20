@@ -168,6 +168,7 @@ Each task was committed atomically:
 - `JSON.decode/1` returns `{:ok, term}` in Elixir 1.20.4, so the reader matches the tuple rather than the raw term.
 - `Enum.min_max/1` returns `{min, max}`; the first contrast ratio was inverted until the assignment was corrected.
 - `mix credo --strict` reports no issues but intermittently leaves two unrelated contract test files unparsed within its time allotment; the plan's files are parsed and clean.
+- The full canon suite intermittently fails plan 01's frontmatter property with a `StreamData.TooManyDuplicatesError` from `test/support/fablebook/canon_generators.ex`; this is a pre-existing generator flake, not this plan's code. It is logged in `deferred-items.md` and left unfixed per the scope boundary.
 
 ## Verification
 
@@ -175,7 +176,7 @@ Each task was committed atomically:
 - `shasum -a 256 test/fixtures/canon/tokens/logistify.tokens.json | cut -d' ' -f1 | grep -qx "dd923fffd0ed104d664f3178d4beed106131c697d3c2601b54a7efdfa8b8a563"` (task 2): exit 0.
 - `mix test test/fablebook/canon/tokens_test.exs --warnings-as-errors` (task 2): 24 passed.
 - `mix test test/fablebook/canon/scheme_test.exs test/fablebook/canon/contrast_test.exs --warnings-as-errors` (task 3): 16 passed.
-- `mix test test/fablebook/canon --warnings-as-errors` (plan): 97 passed (1 property, 96 tests).
+- `mix test test/fablebook/canon --warnings-as-errors` (plan): 97 passed (1 property, 96 tests) on the final run. One earlier run hit a pre-existing plan 01 generator flake (see `deferred-items.md`); this plan's tests passed on every run.
 - `mix credo --strict`: no issues.
 - `mix format --check-formatted`: clean.
 - `mix.exs`, `mix.lock` and `mix.floor.lock` are unchanged; no dependency was added.
