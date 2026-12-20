@@ -95,10 +95,17 @@ CTAIN-06's security-guide clause is deferred and recorded not met (INT-20261209-
 **Plans**: 5 plans
 
 Plans:
+**Wave 1**
 - [ ] 25-01: Amend ADR 0005 (asset shape and authored-asset drift clause), ADR 0003 (placement-CSS channel as a digest-addressed link, not inline `<style>`) and ADR 0019 (hook registration path).
 - [ ] 25-02: In its own test-only PR, update `test/contract/tarball_test.exs` to allow exactly the two shipped asset paths while every other `priv/` path stays denied, and update `test/contract/mount_literal_ast_test.exs` to find the Book through the future session MFA; keep the rejection controls and sequence the allowlist so every PR stays green.
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 25-03: Extract the chrome from `hosts/operator/priv/static/assets/app.css` into `assets/css/fablebook.css` and commit `priv/static/fablebook.css`; keep host theme, font and body rules in the host; add the CSS content test and the authored/committed drift test that runs in the existing `mix ci` lane.
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 25-04: Author `assets/js/fablebook.js` with the three hooks, commit `priv/static/fablebook.js`, and add both paths to the `mix.exs` package files; embed and serve both assets from digest-addressed URLs with immutable caching and the configured nonce, keeping the authored JS free of inline-style writes so `style_attr_test` passes unchanged.
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 25-05: Add `csp_nonce_assign_key` as a validated router option (default `:csp_nonce`, unknown option typed error) and adopt it in the workbench dead render.
 **UI hint**: yes
 
