@@ -6,7 +6,7 @@
     {
       "number": "27",
       "name": "Canon foundation and operator board",
-      "status": "in_progress"
+      "status": "pending"
     },
     {
       "number": "28",
@@ -30,9 +30,9 @@
     }
   ],
   "next": {
-    "command": "/gsd-plan-phase 27",
-    "label": "Plan Phase 27",
-    "reason": "Roadmap complete — ready to plan the first phase"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 27)",
+    "reason": "Phase 1 of 5 — needs a plan"
   },
-  "updated_at": "2026-12-20T17:10:00.000Z"
+  "updated_at": "2026-12-20T21:32:53.967Z"
 }

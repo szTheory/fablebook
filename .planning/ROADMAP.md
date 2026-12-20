@@ -122,10 +122,17 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   5. The brand canon carries terms, voice, rules, the Logistify Twin and tokens with `assumed`/`proposal` status, the two OFL font subsets and licenses, no logo/photo/sound copy, and the name-not-cleared notice.
   6. Opening the UI catalog shows the operator dispatch board as a real host-owned presentational Screen in its happy state, with the source's copy and `caseId`, 32 px rows, 13 px dense text, status words, mono ids and no page overflow at the Canvas width.
 **Plans:** 5 plans
+**Wave 1**
 - [ ] 27-01-PLAN.md — Strict frontmatter parser and canon entry model
 - [ ] 27-02-PLAN.md — DTCG token reader, scheme/role manifest and contrast check
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 27-03-PLAN.md — Canon layering, provenance, Catalog integration and host canon data
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 27-04-PLAN.md — Operator dispatch board, host pins and recorded outputs
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 27-05-PLAN.md — ADR amendments, `bin/verify_canon`, durable guard and evidence
 **UI hint**: yes
 
