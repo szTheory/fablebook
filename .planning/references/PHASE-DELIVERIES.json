@@ -240,6 +240,26 @@
       "reviewed_head": "208a58a4b9f90b21ae6fbca4c7ec38a4f08c51ba",
       "merge_commit": "519aa2101c023cf4a6a6de4fa50a02305567f4a4",
       "ci_run": "https://github.com/szTheory/fablebook/actions/runs/50561851902"
+    },
+    {
+      "milestone": "v0.18",
+      "milestone_key": "chrome-asset-delivery",
+      "phase": "25",
+      "status": "merged",
+      "pr": 179,
+      "reviewed_head": "ecd6a9f4da7cc6f973ab1cc78aa6eb6f87984ab1",
+      "merge_commit": "f0fbad93435699d0a225e34f2dd1d4c5a31f5b08",
+      "ci_run": "https://github.com/szTheory/fablebook/actions/runs/50597680868"
+    },
+    {
+      "milestone": "v0.18",
+      "milestone_key": "chrome-asset-delivery",
+      "phase": "26",
+      "status": "merged",
+      "pr": 183,
+      "reviewed_head": "4d53fc0a20e76bb712b438363d4bdb3de4c6138a",
+      "merge_commit": "3abf913d96427de84040c1d5aece6b97e17b0ddd",
+      "ci_run": "https://github.com/szTheory/fablebook/actions/runs/50646325906"
     }
   ]
 }

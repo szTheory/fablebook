@@ -512,7 +512,7 @@
       "milestone_name": "Canvas Browser Fidelity",
       "phase": 23,
       "name": "CI headroom and browser runner",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "canvas-containment:22"
       ]
@@ -522,7 +522,7 @@
       "milestone_name": "Canvas Browser Fidelity",
       "phase": 24,
       "name": "Canvas browser proofs and e2e lane",
-      "status": "future-pending",
+      "status": "delivered",
       "depends_on": [
         "canvas-browser-fidelity:23"
       ]
@@ -532,7 +532,7 @@
       "milestone_name": "Chrome Asset Delivery",
       "phase": 25,
       "name": "Shipped asset contract and delivery channel",
-      "status": "active",
+      "status": "delivered",
       "depends_on": [
         "canvas-browser-fidelity:24"
       ]
@@ -542,9 +542,49 @@
       "milestone_name": "Chrome Asset Delivery",
       "phase": 26,
       "name": "Host consumption and browser proof",
-      "status": "future-pending",
+      "status": "delivered",
       "depends_on": [
         "chrome-asset-delivery:25"
+      ]
+    },
+    {
+      "milestone_key": "logistify-showcase",
+      "milestone_name": "Logistify Showcase and Design Canon",
+      "phase": 27,
+      "name": "Canon foundation and operator board",
+      "status": "active",
+      "depends_on": [
+        "chrome-asset-delivery:26"
+      ]
+    },
+    {
+      "milestone_key": "logistify-showcase",
+      "milestone_name": "Logistify Showcase and Design Canon",
+      "phase": 28,
+      "name": "Citation enforcement, operator state set and Foundations",
+      "status": "future-pending",
+      "depends_on": [
+        "logistify-showcase:27"
+      ]
+    },
+    {
+      "milestone_key": "logistify-showcase",
+      "milestone_name": "Logistify Showcase and Design Canon",
+      "phase": 29,
+      "name": "Driver app screens",
+      "status": "future-pending",
+      "depends_on": [
+        "logistify-showcase:28"
+      ]
+    },
+    {
+      "milestone_key": "logistify-showcase",
+      "milestone_name": "Logistify Showcase and Design Canon",
+      "phase": 30,
+      "name": "Recovery Journey and evidence",
+      "status": "future-pending",
+      "depends_on": [
+        "logistify-showcase:29"
       ]
     }
   ],

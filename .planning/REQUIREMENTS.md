@@ -27,10 +27,10 @@ Milestone selection: [INT-20261219-05](intent/sources/2026-12-19-05-return-to-th
 
 - [ ] **SHOWCASE-01**: The operator dispatch board renders in the UI catalog as a real host-owned presentational component with the source's happy state, not the library's generic facts list. (CORE-03, CORE-07, ADR 0002, ADR 0003)
 - [ ] **SHOWCASE-02**: The operator board covers empty, error, loading, long, many, boundary, failed shipment, bulk selected and bulk done as distinct Scenarios with visibly distinct data. (CORE-08, ADR 0024, INT-20261219-05)
-- [ ] **SHOWCASE-03**: Every operator Screen Scenario cites the dispatcher persona and job from the canon, and its coverage is a Scenario or a reasoned Waiver for each applicable state class. (CORE-03, CORE-08, CANON-08)
+- [ ] **SHOWCASE-03**: Every operator Screen Scenario cites the dispatcher persona and job from the canon, and its coverage is a Scenario or a reasoned Waiver for each applicable state class. (CORE-03, CORE-08, CANON-08, ADR 0024, INT-20261219-05)
 - [ ] **SHOWCASE-04**: The driver stop screen renders in the UI catalog as a real host-owned presentational component with the source's next-stop happy state, constrained to the driver app's phone width by host CSS. (CORE-03, CORE-07, ADR 0002, ADR 0003)
 - [ ] **SHOWCASE-05**: The driver stop screen covers empty, loading, offline, long, many, boundary, no-bulk, hand-over, failed stop and completed as distinct Scenarios with visibly distinct data. (CORE-08, ADR 0024)
-- [ ] **SHOWCASE-06**: Every driver Screen Scenario cites the driver persona and job from the canon, and its coverage is a Scenario or a reasoned Waiver for each applicable state class. (CORE-03, CORE-08, CANON-08)
+- [ ] **SHOWCASE-06**: Every driver Screen Scenario cites the driver persona and job from the canon, and its coverage is a Scenario or a reasoned Waiver for each applicable state class. (CORE-03, CORE-08, CANON-08, ADR 0024, INT-20261219-05)
 
 ### Recovery Journey
 
@@ -49,23 +49,23 @@ Deferred to a later milestone. Tracked but not in the current roadmap.
 
 ### Design canon
 
-- **CANON-05**: abracabrand interop — BRAND.md and direction notes as Voice, Imagery and Applications pages; logos filtered by `rights/assets.json`; bundles pin the brand by `inventory.json` hash.
-- **CANON-06**: `DESIGN.md`, `.impeccable/design.json` and `mix fablebook.tokens` generated from tokens and rendered primitives.
-- **CANON-07** (full): deterministic voice rules, token conformance and drift, and the full WCAG 2.2 contrast matrix.
-- **CANON-10**: named Themes and white-label Guardrails.
-- **CANON-11**: Directions as candidate looks.
-- **CANON-12**: a brand canon sourced from a dependency, not only a path.
+- CANON-05: abracabrand interop — BRAND.md and direction notes as Voice, Imagery and Applications pages; logos filtered by `rights/assets.json`; bundles pin the brand by `inventory.json` hash.
+- CANON-06: `DESIGN.md`, `.impeccable/design.json` and `mix fablebook.tokens` generated from tokens and rendered primitives.
+- CANON-07 (full): deterministic voice rules, token conformance and drift, and the full WCAG 2.2 contrast matrix.
+- CANON-10: named Themes and white-label Guardrails.
+- CANON-11: Directions as candidate looks.
+- CANON-12: a brand canon sourced from a dependency, not only a path.
 
 ### Showcase and review
 
-- **Shipper portal and print cases**: the remaining Logistify surfaces.
-- **Multi-Book topology**: the v1 three-Book split and the deferred `live_session_name` router option.
-- **JOURNEY-02** (full): dead-end, copy-drift and identical-Shell checks across every Journey.
-- **JOURNEY-03**: a `--focus journey` bundle.
-- **WB-14**: the full To review queue.
-- **CTAIN-05 / CORE-10**: Placement and Containers.
-- **CORE-14**: static render and the `phx-*` check.
-- **Visual baselines, sweep and axe**: owner-accepted screenshots, the 320–1440 × light/dark sweep, and `wcag22aa`.
+- Shipper portal and print cases: the remaining Logistify surfaces.
+- Multi-Book topology: the v1 three-Book split and the deferred `live_session_name` router option.
+- JOURNEY-02 (full): dead-end, copy-drift and identical-Shell checks across every Journey.
+- JOURNEY-03: a `--focus journey` bundle.
+- WB-14: the full To review queue.
+- CTAIN-05 / CORE-10: Placement and Containers.
+- CORE-14: static render and the `phx-*` check.
+- Visual baselines, sweep and axe: owner-accepted screenshots, the 320–1440 × light/dark sweep, and `wcag22aa`.
 
 ## Out of Scope
 
@@ -85,35 +85,41 @@ Deferred to a later milestone. Tracked but not in the current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CANONCORE-01 | TBD | Pending |
-| CANONCORE-02 | TBD | Pending |
-| CANONCORE-03 | TBD | Pending |
-| CANONCORE-04 | TBD | Pending |
-| CANONCORE-05 | TBD | Pending |
-| LOGCANON-01 | TBD | Pending |
-| LOGCANON-02 | TBD | Pending |
-| LOGCANON-03 | TBD | Pending |
-| LOGCANON-04 | TBD | Pending |
-| LOGCANON-05 | TBD | Pending |
-| SHOWCASE-01 | TBD | Pending |
-| SHOWCASE-02 | TBD | Pending |
-| SHOWCASE-03 | TBD | Pending |
-| SHOWCASE-04 | TBD | Pending |
-| SHOWCASE-05 | TBD | Pending |
-| SHOWCASE-06 | TBD | Pending |
-| RECOVERY-01 | TBD | Pending |
-| RECOVERY-02 | TBD | Pending |
-| RECOVERY-03 | TBD | Pending |
-| EVID-01 | TBD | Pending |
-| EVID-02 | TBD | Pending |
+| CANONCORE-01 | Phase 27 | Pending |
+| CANONCORE-02 | Phase 27 | Pending |
+| CANONCORE-03 | Phase 27 | Pending |
+| CANONCORE-04 | Phase 28 | Pending |
+| CANONCORE-05 | Phase 28 | Pending |
+| LOGCANON-01 | Phase 27 | Pending |
+| LOGCANON-02 | Phase 28 | Pending |
+| LOGCANON-03 | Phase 28 | Pending |
+| LOGCANON-04 | Phase 28 | Pending |
+| LOGCANON-05 | Phase 28 | Pending |
+| SHOWCASE-01 | Phase 27 | Pending |
+| SHOWCASE-02 | Phase 28 | Pending |
+| SHOWCASE-03 | Phase 28 | Pending |
+| SHOWCASE-04 | Phase 29 | Pending |
+| SHOWCASE-05 | Phase 29 | Pending |
+| SHOWCASE-06 | Phase 29 | Pending |
+| RECOVERY-01 | Phase 30 | Pending |
+| RECOVERY-02 | Phase 30 | Pending |
+| RECOVERY-03 | Phase 30 | Pending |
+| EVID-01 | Phase 30 | Pending |
+| EVID-02 | Phase 30 | Pending |
 
 **Coverage:**
 - v1 requirements: 21 total
-- Mapped to phases: 0 (roadmap fills this)
-- Unmapped: 21 ⚠️
+- Mapped to phases: 21
+- Unmapped: 0
+
+**Phase summary:**
+- Phase 27: CANONCORE-01, CANONCORE-02, CANONCORE-03, LOGCANON-01, SHOWCASE-01 (5)
+- Phase 28: CANONCORE-04, CANONCORE-05, LOGCANON-02, LOGCANON-03, LOGCANON-04, LOGCANON-05, SHOWCASE-02, SHOWCASE-03 (8)
+- Phase 29: SHOWCASE-04, SHOWCASE-05, SHOWCASE-06 (3)
+- Phase 30: RECOVERY-01, RECOVERY-02, RECOVERY-03, EVID-01, EVID-02 (5)
 
 Phase numbering continues from v0.18 (Phase 26); v0.19 starts at Phase 27.
 
 ---
 *Requirements defined: 2026-12-20*
-*Last updated: 2026-12-20 after initial definition*
+*Last updated: 2026-12-20 after roadmap creation (Phases 27 to 30)*
