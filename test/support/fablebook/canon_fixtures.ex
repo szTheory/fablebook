@@ -1,15 +1,26 @@
+defmodule Fablebook.CanonFixtures do
+  @moduledoc false
+
+  def book(id, canon) do
+    %{
+      id: id,
+      title: "Canon fixture",
+      description: "A compiled Book with a declared canon.",
+      path: "/admin/dev/fablebook",
+      story_modules: [],
+      canon: canon
+    }
+  end
+end
+
 defmodule Fablebook.CanonFixtures.Book do
   @moduledoc false
 
   def __fablebook_book__ do
-    %{
-      id: "canon_fixture",
-      title: "Canon fixture",
-      description: "A compiled Book with a checked-in brand and product canon.",
-      path: "/admin/dev/fablebook",
-      story_modules: [],
-      canon: [brand: "test/fixtures/canon/brand", product: "test/fixtures/canon/product"]
-    }
+    Fablebook.CanonFixtures.book("canon_fixture",
+      brand: "test/fixtures/canon/brand",
+      product: "test/fixtures/canon/product"
+    )
   end
 end
 
@@ -24,5 +35,67 @@ defmodule Fablebook.CanonFixtures.CanonlessBook do
       path: "/admin/dev/fablebook",
       story_modules: []
     }
+  end
+end
+
+defmodule Fablebook.CanonFixtures.MalformedBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    Fablebook.CanonFixtures.book("malformed_fixture",
+      brand: "test/fixtures/tmp_canon_malformed/brand",
+      product: "test/fixtures/tmp_canon_malformed/product"
+    )
+  end
+end
+
+defmodule Fablebook.CanonFixtures.MembershipBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    Fablebook.CanonFixtures.book("membership_fixture",
+      brand: "test/fixtures/tmp_canon_membership/canon/brand",
+      product: "test/fixtures/tmp_canon_membership/canon/product"
+    )
+  end
+end
+
+defmodule Fablebook.CanonFixtures.AbsoluteCanonBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    Fablebook.CanonFixtures.book("absolute_fixture", brand: "/etc", product: "x")
+  end
+end
+
+defmodule Fablebook.CanonFixtures.ParentCanonBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    Fablebook.CanonFixtures.book("parent_fixture", brand: "../x", product: "x")
+  end
+end
+
+defmodule Fablebook.CanonFixtures.CurrentCanonBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    Fablebook.CanonFixtures.book("current_fixture", brand: "a/./b", product: "x")
+  end
+end
+
+defmodule Fablebook.CanonFixtures.NulCanonBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    Fablebook.CanonFixtures.book("nul_fixture", brand: "a" <> <<0>> <> "b", product: "x")
+  end
+end
+
+defmodule Fablebook.CanonFixtures.NonBinaryCanonBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    Fablebook.CanonFixtures.book("non_binary_fixture", brand: 1, product: "x")
   end
 end

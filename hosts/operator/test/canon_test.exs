@@ -1,3 +1,18 @@
+defmodule OperatorHost.Book.CanonMissingBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "canon_missing_fixture",
+      title: "Canon missing fixture",
+      description: "A host-local Book with a missing canon file.",
+      path: "/admin/dev/fablebook",
+      story_modules: [],
+      canon: [brand: "_build/canon_missing/brand", product: "_build/canon_missing/product"]
+    }
+  end
+end
+
 defmodule OperatorHost.CanonTest do
   use ExUnit.Case, async: false
 
@@ -173,7 +188,8 @@ defmodule OperatorHost.CanonTest do
   end
 
   test "a missing required canon file fails :canon_invalid" do
-    root = Path.join("_build", "canon_missing_#{System.unique_integer([:positive])}")
+    root = "_build/canon_missing"
+    File.rm_rf!(root)
     brand = Path.join(root, "brand")
     product = Path.join(root, "product")
 
@@ -193,7 +209,8 @@ defmodule OperatorHost.CanonTest do
 
     on_exit(fn -> File.rm_rf(root) end)
 
-    assert {:error, %Error{type: :canon_invalid}} = Catalog.build(host_book(brand, product))
+    assert {:error, %Error{type: :canon_invalid}} =
+             Catalog.build(OperatorHost.Book.CanonMissingBook)
   end
 
   test "the Twin entry is valid UTF-8 and round-trips the German and French samples" do
@@ -213,28 +230,5 @@ defmodule OperatorHost.CanonTest do
     assert entry.body == parsed.body
     assert entry.body =~ german
     assert entry.body =~ french
-  end
-
-  defp host_book(brand, product) do
-    module = Module.concat([OperatorHost, "CanonMissing#{System.unique_integer([:positive])}"])
-
-    Module.create(
-      module,
-      quote do
-        def __fablebook_book__ do
-          %{
-            id: "canon_missing_fixture",
-            title: "Canon missing fixture",
-            description: "A host-local Book with a missing canon file.",
-            path: "/admin/dev/fablebook",
-            story_modules: [],
-            canon: [brand: unquote(brand), product: unquote(product)]
-          }
-        end
-      end,
-      Macro.Env.location(__ENV__)
-    )
-
-    module
   end
 end

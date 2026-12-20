@@ -17,7 +17,7 @@ defmodule Fablebook.Canon do
   defstruct [:entries, :tokens, :scheme, :contrast, :provenance, :digests]
 
   @type t :: %__MODULE__{
-          entries: [Entry.t()],
+          entries: [struct()],
           tokens: %{String.t() => map()},
           scheme: map(),
           contrast: map(),
