@@ -1,0 +1,61 @@
+{
+  "format": "fablebook-canon-provenance/v1",
+  "source": {
+    "repository": "https://github.com/szTheory/logistify-brand",
+    "tag": "v1.0",
+    "commit": "6189eb2f013496644ece948f287d69a6695c1156"
+  },
+  "files": [
+    {
+      "path": "design/brand/tokens/logistify.tokens.json",
+      "sha256": "dd923fffd0ed104d664f3178d4beed106131c697d3c2601b54a7efdfa8b8a563"
+    },
+    {
+      "path": "priv/static/assets/fonts/logistify/Archivo-normal-400-700.woff2",
+      "sha256": "4c98b9d490d1698ec95f2ff17a6c7d0e72691864c0c5d7bc2a2c161b45afe5ad"
+    },
+    {
+      "path": "priv/static/assets/fonts/logistify/RedHatMono-normal-400.woff2",
+      "sha256": "9914ffa64379b1ff4d69d246db13d7d84acceed0872b3a29008ae55020a8ff75"
+    },
+    {
+      "path": "priv/static/assets/fonts/logistify/OFL-Archivo.txt",
+      "sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b"
+    },
+    {
+      "path": "priv/static/assets/fonts/logistify/OFL-RedHatMono.txt",
+      "sha256": "435fbfb7e66988b2a06686a4cb966faec733f35d8fe100a1601573c27f3e0bb8"
+    }
+  ],
+  "entries": [
+    "design/brand/glossary/shipment.md",
+    "design/brand/glossary/stop.md",
+    "design/brand/glossary/route.md",
+    "design/brand/glossary/assignment.md",
+    "design/brand/glossary/delivery-window.md",
+    "design/brand/glossary/delivered.md",
+    "design/brand/glossary/failed.md",
+    "design/brand/glossary/proof-of-delivery.md",
+    "design/brand/glossary/recipient.md",
+    "design/brand/glossary/shipper.md",
+    "design/brand/glossary/carrier.md",
+    "design/brand/glossary/pallet.md",
+    "design/brand/voice/voice.md",
+    "design/brand/tone/console-errors.md",
+    "design/brand/tone/portal-tracking.md",
+    "design/brand/rules/name.md",
+    "design/brand/rules/typemark.md",
+    "design/brand/rules/orange-not-status.md",
+    "design/brand/rules/microcopy-plain.md",
+    "design/brand/rules/status-words.md",
+    "design/brand/twins/logistify.md",
+    "design/product/personas/persona-dispatcher.md",
+    "design/product/jobs/job-dispatcher.md",
+    "design/product/sections/operator-console.md",
+    "design/product/journeys/dispatcher-recovery.md",
+    "design/product/rules/orange-not-status.md"
+  ],
+  "notices": [
+    "Logistify is a fictional brand. The name is not cleared for real-world use."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "format": "fablebook-canon-waivers/v1",
+  "tokens": [
+    {
+      "path": "typography.heading",
+      "reason": "The approved UI-SPEC sets the heading to weight 600 and line height 34px; the source typography.heading is weight 700 with line height 1.2. Phase 29 reconciles the difference."
+    }
+  ]
+}
