@@ -12,6 +12,7 @@
   - the `.formatter.exs` `import_deps`;
   - a Book module, a welcome page, and a sample story built from `CoreComponents.button/1`.
 - **Never touches** `app.js`, `package.json` or the Tailwind config. It emits notices instead.
+- **Hook registration notice:** the host merges `window.FablebookHooks` into its `LiveSocket` at construction, e.g. `hooks: {...colocatedHooks, ...(window.FablebookHooks || {})}`. The installer prints that line as a notice; it never edits the host asset files.
 - **Without Igniter**, a plain Mix fallback prints the manual steps.
 
 ### Mix tasks
