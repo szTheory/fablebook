@@ -5,16 +5,16 @@ milestone_name: Chrome Asset Delivery
 current_phase: 26
 current_phase_name: Host consumption and browser proof
 status: executing
-stopped_at: Completed 26-01-PLAN.md
-last_updated: "2026-12-20T10:08:32.176Z"
+stopped_at: Completed 26-02-PLAN.md
+last_updated: "2026-12-20T10:27:30.461Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 26 execution started
-state_head: 8089681eff3280b277848e6c3824267c3e3cd235
+state_head: ebf37cff99520ce53d63b41ce19087a5e0f1a31d
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
   percent: 50
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-19), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 26 (Host consumption and browser proof) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 26 execution started
 
@@ -49,6 +49,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 25 P04 | 15 | 3 tasks | 10 files |
 | Phase 25 P05 | 8min | 2 tasks | 3 files |
 | Phase 26 P01 | 19min | 3 tasks | 14 files |
+| Phase 26 P02 | 13min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 26]: Restore search on the shipped fablebook:canvas message; the four canvas recorders derive it from event.source.location.search with a data.search fallback
 - [Phase 26]: Prove the Journey hook through an env-gated Plug session fixture plus a hand-wired live_session, not a new library router option or Book key
 - [Phase 26]: Fablebook.Assets opts the public JS bundle out of Plug.CSRFProtection's cross-origin-JS guard so the browser's own <script src> loads
+- [Phase 26]: Operator keeps its hand-wired live_session and duplicates the four session keys rather than calling the @doc false Fablebook.Router.__session__/4.
+- [Phase 26]: The shipped stylesheet serves the operator chrome; the host stylesheet keeps only base, preview, error-page and reduced-motion rules.
+- [Phase 26]: The ASSET-07 drift guard is a new test/contract file with a seeded negative control; no existing contract test is edited.
 
 ### Pending Todos
 
@@ -97,6 +101,6 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T10:08:32.110Z
-Stopped at: Completed 26-01-PLAN.md
+Last session: 2026-12-20T10:27:30.391Z
+Stopped at: Completed 26-02-PLAN.md
 Resume file: None
