@@ -1,0 +1,16 @@
+{
+  "format": "fablebook-scheme/v1",
+  "default": "light",
+  "schemes": {
+    "light": {
+      "color": {
+        "paper": "color.light.paper"
+      }
+    },
+    "dark": {
+      "color": {
+        "paper": "color.dark.night"
+      }
+    }
+  }
+}
