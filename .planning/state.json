@@ -1,23 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.18 — Chrome Asset Delivery",
-  "phases": [
-    {
-      "number": "25",
-      "name": "Shipped asset contract and delivery channel",
-      "status": "complete"
-    },
-    {
-      "number": "26",
-      "name": "Host consumption and browser proof",
-      "status": "in_progress"
-    }
-  ],
+  "milestone": "v0.18",
+  "phases": [],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 2 of 2 · 50% · ready to verify"
+    "command": "/gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-20T15:49:08.151Z"
+  "updated_at": "2026-12-20T16:11:42.730Z"
 }
