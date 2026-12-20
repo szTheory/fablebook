@@ -128,8 +128,13 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
+**Wave 1**
 - [ ] 26-01: Vanilla consumes the shipped stylesheet and hooks and a `browser: :chromium` proof in the existing `e2e` lane proves computed chrome styles, all three hooks mounted, and zero console/page errors; capture the hosted exact-head receipt.
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 26-02: Operator consumes the shipped assets, drops its chrome and hook copies, adds the two asset routes and session keys, and adds the ASSET-07 divergence drift test.
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 26-03: Bring `README.md`, `usage-rules.md`, ADR 0005 and ADR 0020 in line with the shipped asset path and the real router options, with a docs drift test.
 **UI hint**: yes
 
