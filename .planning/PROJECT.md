@@ -35,9 +35,20 @@ Selected in INT-20261219-04. Scope, evidence and non-goals: [recommendation](res
 
 **v0.19 is fixed by owner direction (INT-20261219-05): Logistify Showcase and Design Canon.** A `design/` canon (user-facing glossary, personas, jobs, DTCG tokens) plus the Logistify operator and driver screen set with real happy, empty, error and boundary states and the recovery Journey, cited to that canon and reviewed in the UI catalog. New reviewable UI is its exit test; Placement and static render follow the showcase.
 
-## Next Milestone: v0.19 Logistify Showcase and Design Canon
+## Current Milestone: v0.19 Logistify Showcase and Design Canon
 
-Fixed by owner direction (INT-20261219-05). A `design/` canon (user-facing glossary, personas, jobs, DTCG tokens) plus the Logistify operator and driver screen set with real happy, empty, error and boundary states and the recovery Journey, cited to that canon and reviewed in the UI catalog. New reviewable UI is its exit test; Placement and static render follow the showcase.
+**Goal:** Apply the pinned Logistify v1.0 brand book as a real `design/` canon, then build the Logistify operator and driver screen sets with real situations and the recovery Journey — cited to that canon and reviewed in the UI catalog. New reviewable UI is the exit test. (INT-20261219-05)
+
+**Target features:**
+- A `design/` canon parsed by Fablebook itself: strict-subset frontmatter, term/persona/job/twin entries, and DTCG 2025.10 tokens with `$extensions` preserved; canon-backed persona/job citation resolution.
+- A Logistify product canon applied to one Book with two Sections (Operator console, Driver app): the pinned brand's terms, voice, personas, jobs and tokens, with the name-not-cleared notice kept.
+- The operator dispatch board and the driver stop screen as real host-owned presentational components, covering the source's declared situations (happy, empty, loading, error, long, many, boundary, failed, bulk, completed) with reasoned Waivers for the classes the source does not cover.
+- The recovery Journey declared in the canon, rendered end to end with zero gaps and each step's action present.
+- A minimal Foundations section (tokens, type scale, glossary, persona/job cards linking to citing Scenarios) and cheap canon checks in the existing lanes.
+
+**Adopted scope decisions:** one Logistify Book with two Sections and one product canon (the v1 three-Book split stays later); canon is Logistify-only; text/token Shell with no logo or photo copies; all source-declared states per surface; minimal Foundations, not the full CANON-05/06/07 lints, Themes, Directions or `mix fablebook.tokens`.
+
+**Non-goals:** shipper portal, print, other twins, Placement/static render (they follow the showcase), full workbench UX, bundle-with-canon, axe/sweep/visual baselines, installer, and any release, tag, publish or deployment. Product maturity moves to applied canon, Book/Scenarios and runnable demo; it is not dogfood.
 
 ## Last Completed Milestone: v0.17 Canvas Browser Fidelity
 
@@ -228,7 +239,7 @@ The lists below summarize the wider v1 product vision; they are not a live progr
 
 ### Active
 
-**v0.18 Chrome Asset Delivery** owns ASSET-01 to ASSET-08 in [v0.18 requirements](REQUIREMENTS.md): shipped chrome CSS and hooks, digest-addressed delivery, the drift check, `csp_nonce_assign_key`, host consumption, the browser proof, and the ADR amendments. It completes the browser-asset half of ADR 0005 and ADR 0013; Placement (CORE-10) and static render (CORE-14) stay pending until that delivery channel exists.
+**v0.19 Logistify Showcase and Design Canon** owns its milestone requirements in [REQUIREMENTS.md](REQUIREMENTS.md): the `design/` canon and DTCG token reader, canon-backed citation resolution, the Logistify product canon, the operator and driver screen sets, the recovery Journey, the minimal Foundations section, and the cheap canon checks. It advances CANON-01/02/03/04 (partial)/08/09, CORE-03/06 (partial)/08, and JOURNEY-01/02 (partial); the remaining canon lints, Themes, Directions, `mix fablebook.tokens`, the shipper portal and the v1 three-Book split stay later. Placement (CORE-10) and static render (CORE-14) follow the showcase.
 
 The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. v0.15 bounded acceptance is archived in [v0.15 requirements](milestones/v0.15-REQUIREMENTS.md). v0.14 bounded acceptance is archived in [v0.14 requirements](milestones/v0.14-REQUIREMENTS.md). v0.13 bounded acceptance is archived in [v0.13 requirements](milestones/v0.13-REQUIREMENTS.md). v0.11 bounded acceptance is complete and archived in [v0.11 requirements](milestones/v0.11-REQUIREMENTS.md); earlier milestone acceptance remains in its corresponding archive. The original product wording and citations remain in [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md).
 
@@ -672,4 +683,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-19 after the v0.18 milestone start*
+*Last updated: 2026-12-20 after the v0.19 milestone start*
