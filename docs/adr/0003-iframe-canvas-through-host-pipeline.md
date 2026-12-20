@@ -36,3 +36,4 @@ A grid of 40 scenarios exceeds the render budget in ADR 0015, even with stacked 
 - `canvas_pipeline` names an additional pipeline piped through the canvas routes only, because the canvas inherits the enclosing scope's pipeline and Phoenix rejects a repeated `pipe_through`. `canvas_root_layout` sets the canvas session root layout.
 - The iframe carries no attribute-based confinement claim, because same-origin content can undo it (Q23). The real controls are no eval, the signed topic, the dev-only mount, CSP nonces and `frame-ancestors 'self'`.
 - The reversal trigger above is unchanged and also covers this amendment.
+- Fablebook's placement CSS now arrives as a nonce'd, digest-addressed stylesheet link served by `Fablebook.Assets`, not as an inline style element. This supersedes the Consequences sentence "Fablebook provides placement CSS through a nonce'd `<style>`".

@@ -16,19 +16,28 @@ If everything else fails, a scenario must still render with production fidelity 
 
 **Product North Star:** Given a business name, brand book and industry, help a small team and its AI turn explicit personas, jobs, Journeys and vocabulary into a faithful, tested Phoenix LiveView interface. Use structured context, real renderings and repeatable checks to reduce routine steering and bring consequential design decisions to the owner with evidence. [North Star](intent/NORTH-STAR.md#from-a-brand-brief-to-a-tested-interface) · [Verbatim owner direction](intent/sources/2026-12-02-07-brand-brief-to-verified-ui.md)
 
-## Current Milestone: v0.17 Canvas Browser Fidelity
+## Current Milestone: v0.18 Chrome Asset Delivery
 
-**Goal:** Prove in a real browser, on `hosts/vanilla`, the Canvas claims v0.16 could only test server-side, with one gated e2e job and no gate lowered.
+**Goal:** Ship the UI catalog's chrome CSS and the three canvas hooks from the package as committed, digest-addressed, drift-checked assets, and prove on a fresh host that the catalog renders styled with every hook mounted.
 
 **Target features:**
-- `ci.yml` headroom recovered by a separate refactor PR (ADR 0017, ADR 0021), then one `e2e` job in `ci-gate`'s `needs`
-- Browser runner decision recorded (Q1, Q9, ADR 0011), assertions kept runner-agnostic
-- Rendered iframe with the host's real CSS, fonts and hooks under the nonce CSP; DOM-level isolation; navigation and `href` interception; the `FablebookCanvas` hook on `hosts/vanilla`
-- Honest evidence: each of v0.16's eight `not-run` rows ends as `pass`, `fail` or an explicit `not-run`
+- `priv/static/fablebook.css` (chrome, extracted from the operator fixture) and `priv/static/fablebook.js` (the three hooks, including Phase 24 navigation interception), served digest-addressed
+- A drift check that fails CI when the committed asset differs from its source
+- `csp_nonce_assign_key` as a validated router option (default `:csp_nonce`), adopted by the workbench dead render
+- Both hosts consume the shipped assets with no hand copies, and a drift test proves no divergence
+- `tarball_test` allows exactly the two asset paths while still denying the rest of `priv/` (its own PR, ADR 0021)
+- Browser proof in the existing `e2e` lane: styled UI catalog on `hosts/vanilla`, all hooks mounted, zero console/page errors
+- ADR amendments recording the delivery decision (ADR 0005 asset shape, ADR 0003 placement-CSS channel, ADR 0019 hook registration), with docs and `usage-rules.md` brought back in line
 
-Selected in INT-20261210-01. Scope, evidence and non-goals: [recommendation](research/2026-12-10-canvas-browser-fidelity-recommendation.md). Non-goals: media emulation, visual baselines, Firefox/WebKit, Placement and static render (CTAIN-05, next), the grid, release, tag or deployment. Product maturity stays at Runnable demo plus a fidelity receipt; it is not dogfood.
+Selected in INT-20261219-04. Scope, evidence and non-goals: [recommendation](research/2026-12-19-chrome-asset-delivery-recommendation.md). Non-goals: Placement (CORE-10), static render (CORE-14), the installer (INST-01), workbench UX features, visual baselines, Firefox/WebKit, and any release, tag, publish or deployment. Placement and static render remain the next directional milestone once the delivery channel exists. Product maturity stays at Runnable demo; it is not dogfood.
 
-## Last Completed Milestone: v0.16 Canvas Containment
+**v0.19 is fixed by owner direction (INT-20261219-05): Logistify Showcase and Design Canon.** A `design/` canon (user-facing glossary, personas, jobs, DTCG tokens) plus the Logistify operator and driver screen set with real happy, empty, error and boundary states and the recovery Journey, cited to that canon and reviewed in the UI catalog. New reviewable UI is its exit test; Placement and static render follow the showcase.
+
+## Last Completed Milestone: v0.17 Canvas Browser Fidelity
+
+Phases 23 and 24 recovered `ci.yml` headroom and proved the Canvas in a real browser on `hosts/vanilla`: rendered-iframe fidelity under a nonce CSP, DOM isolation, navigation interception, the ready postMessage and the signed-topic event log, plus one digest-pinned `e2e` job that runs 101–133 s off the critical path. All eight requirements passed with hosted evidence; the audit is `tech_debt` with no blockers. Its material debt is the install/DX follow-up: the library emits the canvas hooks but ships no registration, the operator host's hook copy lacks the navigation interception, and the nonce assign key is hardcoded. [Audit](milestones/v0.17-MILESTONE-AUDIT.md) · [requirements](milestones/v0.17-REQUIREMENTS.md) · [roadmap](milestones/v0.17-ROADMAP.md)
+
+## Previous Milestone: v0.16 Canvas Containment
 
 Phase 22 made the Canvas a macro-owned route served by `hosts/vanilla`, with typed error panels for Scenario failures, a `Phoenix.Token`-signed topic, a string-only truncated event log and catch-alls (PRs #159 to #163, green exact-head CI). The audit is `tech_debt` without blockers: CTAIN-05 deferred, the CTAIN-06 security-guide clause not met (INT-20261209-06), Q47 residual accepted (INT-20261209-07), Q46 pending, and eight browser-level rows `not-run`. [Audit](milestones/v0.16-MILESTONE-AUDIT.md) · [roadmap](milestones/v0.16-ROADMAP.md) · [requirements](milestones/v0.16-REQUIREMENTS.md)
 
@@ -212,6 +221,8 @@ The lists below summarize the wider v1 product vision; they are not a live progr
 - ✓ **SEC-04** Whole-bundle redaction, a `redact:` hook and output containment with property and mutation-proven tests — v0.12 Phase 13; security audit threats_open 0.
 
 ### Active
+
+**v0.18 Chrome Asset Delivery** owns ASSET-01 to ASSET-08 in [v0.18 requirements](REQUIREMENTS.md): shipped chrome CSS and hooks, digest-addressed delivery, the drift check, `csp_nonce_assign_key`, host consumption, the browser proof, and the ADR amendments. It completes the browser-asset half of ADR 0005 and ADR 0013; Placement (CORE-10) and static render (CORE-14) stay pending until that delivery channel exists.
 
 The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. v0.15 bounded acceptance is archived in [v0.15 requirements](milestones/v0.15-REQUIREMENTS.md). v0.14 bounded acceptance is archived in [v0.14 requirements](milestones/v0.14-REQUIREMENTS.md). v0.13 bounded acceptance is archived in [v0.13 requirements](milestones/v0.13-REQUIREMENTS.md). v0.11 bounded acceptance is complete and archived in [v0.11 requirements](milestones/v0.11-REQUIREMENTS.md); earlier milestone acceptance remains in its corresponding archive. The original product wording and citations remain in [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md).
 
@@ -651,4 +662,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-19 after Phase 23 (CI headroom and browser runner)*
+*Last updated: 2026-12-19 after the v0.18 milestone start*

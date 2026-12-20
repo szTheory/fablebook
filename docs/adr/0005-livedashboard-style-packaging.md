@@ -14,9 +14,9 @@ Owner DNA (mailglass_admin, oban_powertools) and LiveDashboard prove the pattern
   - The prefix comes from `Phoenix.Router.scoped_path/2`, so nesting under any scope works.
   - Options are validated by NimbleOptions: `on_mount`, `live_session_name`, `csp_nonce_assign_key`, `as`, `canvas_pipeline`, `canvas_root_layout`.
 - **Chrome assets:**
-  - `priv/static/fablebook.css` and `fablebook.js` are committed, built in Fablebook's own repo with the standalone `tailwind`/`esbuild` Hex binaries (no Node).
-  - They are embedded at compile time (`@external_resource` + `File.read!`), served from MD5-hashed URLs with `immutable` caching, and every inline tag carries a nonce.
-  - CI checks the committed bundle against a fresh build and fails on drift.
+  - Authored sources live at `assets/css/fablebook.css` and `assets/js/fablebook.js`. `bin/build_chrome_assets` copies them byte-for-byte to the committed `priv/static/fablebook.css` and `priv/static/fablebook.js`, with no minification and no build tool. Only the `priv/static` copies ship; the authored sources do not.
+  - The committed copies are embedded at compile time (`@external_resource` + `File.read!`), served from MD5-hashed, digest-addressed path URLs with `immutable` caching, and every Fablebook-authored inline tag carries a nonce. MD5 is a cache-busting digest, not an integrity control.
+  - A contract test fails when a committed copy drifts from its authored source; the drift check is the guard, not a build step.
 - **Phoenix JS:** `phoenix.js` and `phoenix_live_view.js` are read from the host's deps via `Application.app_dir`, so client and server versions always match and the tarball stays small.
 - **Processes:** zero. There is no application callback and no supervisor (owner rule: no `name: __MODULE__` singletons).
 
