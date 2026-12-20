@@ -34,7 +34,7 @@ Delivery order follows ADR 0021: the `tarball_test` contract change lands in its
 ## Phases
 
 - [x] **Phase 25: Shipped asset contract and delivery channel** - The package ships the chrome stylesheet and hook bundle, serves them digest-addressed with immutable caching, validates `csp_nonce_assign_key`, and fails CI on drift. (completed 2026-12-20)
-- [ ] **Phase 26: Host consumption and browser proof** - Both hosts consume the shipped assets with no hand copies, and the e2e lane proves a styled fresh-host catalog with all hooks mounted and no console errors.
+- [x] **Phase 26: Host consumption and browser proof** - Both hosts consume the shipped assets with no hand copies, and the e2e lane proves a styled fresh-host catalog with all hooks mounted and no console errors. (completed 2026-12-20)
 
 <details>
 <summary>✅ v0.17 Canvas Browser Fidelity (Phases 23 and 24) — SHIPPED 2026-12-19</summary>
@@ -125,7 +125,7 @@ Plans:
   3. In that same browser run, all three hooks mount and the browser reports zero console errors and zero page errors.
   4. The proof's receipt is a hosted exact-head CI run in the `e2e` lane; any observation that did not run is recorded `not-run`, never `pass`.
   5. ADR 0005, ADR 0003 and ADR 0019 record the delivery decision, and `README.md` and `usage-rules.md` match the shipped path and the real router options, drift-tested against the host files.
-**Plans**: 4/4 plans executed (3 executed, 1 gap closure)
+**Plans**: 4/4 plans complete (3 executed, 1 gap closure)
 
 Plans:
 **Wave 1**
@@ -146,7 +146,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 25. Shipped asset contract and delivery channel | 5/5 | Complete    | 2026-12-20 |
-| 26. Host consumption and browser proof | 4/4 | In Progress | - |
+| 26. Host consumption and browser proof | 4/4 | Complete    | 2026-12-20 |
 
 <details>
 <summary>✅ v0.17 Canvas Browser Fidelity (Phases 23 and 24) — SHIPPED 2026-12-19</summary>
