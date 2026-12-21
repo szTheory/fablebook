@@ -92,7 +92,7 @@ defmodule Fablebook.Canon do
 
   defp resolve_root(cwd, path) do
     with :ok <- safe_declared_path(path),
-         absolute = Path.expand(path, cwd),
+         {:ok, absolute} <- expand_under(cwd, path),
          :ok <- inspect_dirs(cwd, Path.split(Path.relative_to(absolute, cwd))) do
       {:ok, absolute}
     else
@@ -101,11 +101,20 @@ defmodule Fablebook.Canon do
     end
   end
 
+  defp expand_under(cwd, path) do
+    absolute = Path.expand(path, cwd)
+
+    if String.starts_with?(absolute, cwd <> "/"),
+      do: {:ok, absolute},
+      else: {:error, path_rejected(path)}
+  end
+
   defp safe_declared_path(path) do
     cond do
       String.trim(path) == "" -> {:error, path_rejected(path)}
       :binary.match(path, <<0>>) != :nomatch -> {:error, path_rejected(path)}
       Path.type(path) != :relative -> {:error, path_rejected(path)}
+      String.starts_with?(path, "~") -> {:error, path_rejected(path)}
       Enum.any?(Path.split(path), &(&1 in ["", ".", ".."])) -> {:error, path_rejected(path)}
       true -> :ok
     end
@@ -373,7 +382,7 @@ defmodule Fablebook.Canon do
   defp path_rejected(path) do
     Error.new(:path_rejected, "Canon path is outside the host root", %{
       path: path,
-      fix: "Use a relative canon path without '.', '..', NUL or a leading slash"
+      fix: "Use a relative canon path without '.', '..', NUL, a leading slash or a leading tilde"
     })
   end
 

@@ -119,10 +119,15 @@ defmodule Fablebook.Canon.CatalogIntegrationTest do
           CanonFixtures.ParentCanonBook,
           CanonFixtures.CurrentCanonBook,
           CanonFixtures.NulCanonBook,
+          CanonFixtures.TildeCanonBook,
           CanonFixtures.NonBinaryCanonBook
         ] do
       assert {:error, %Error{type: :path_rejected}} = Catalog.build(book)
     end
+  end
+
+  test "a tilde canon declaration is rejected before any read" do
+    assert {:error, %Error{type: :path_rejected}} = Canon.load(%{brand: "~/x", product: "~/y"})
   end
 
   test "entries are ordered and concurrent loads are equal" do

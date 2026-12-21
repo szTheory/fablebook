@@ -92,6 +92,14 @@ defmodule Fablebook.CanonFixtures.NulCanonBook do
   end
 end
 
+defmodule Fablebook.CanonFixtures.TildeCanonBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    Fablebook.CanonFixtures.book("tilde_fixture", brand: "~/x", product: "~/y")
+  end
+end
+
 defmodule Fablebook.CanonFixtures.NonBinaryCanonBook do
   @moduledoc false
 

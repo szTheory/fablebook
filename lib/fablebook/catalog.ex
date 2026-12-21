@@ -417,6 +417,7 @@ defmodule Fablebook.Catalog do
       String.trim(path) == "" -> canon_error()
       :binary.match(path, <<0>>) != :nomatch -> canon_error()
       Path.type(path) != :relative -> canon_error()
+      String.starts_with?(path, "~") -> canon_error()
       Enum.any?(Path.split(path), &(&1 in ["", ".", ".."])) -> canon_error()
       true -> :ok
     end

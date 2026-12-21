@@ -49,7 +49,7 @@ defmodule Fablebook.Canon.Provenance do
   defp verify_file(base, relative, expected) do
     with :ok <- safe_relative(relative),
          :ok <- inspect_file(base, relative),
-         {:ok, bytes} <- File.read(Path.expand(relative, base)) do
+         {:ok, bytes} <- File.read(Path.join([base | Path.split(relative)])) do
       actual = digest(bytes)
 
       if actual == expected do
@@ -266,6 +266,9 @@ defmodule Fablebook.Canon.Provenance do
       Path.type(path) != :relative ->
         {:error, path_rejected(path)}
 
+      String.starts_with?(path, "~") ->
+        {:error, path_rejected(path)}
+
       Enum.any?(Path.split(path), &(&1 in ["", ".", ".."])) ->
         {:error, path_rejected(path)}
 
@@ -331,7 +334,7 @@ defmodule Fablebook.Canon.Provenance do
   defp path_rejected(path) do
     Error.new(:path_rejected, "Provenance path is outside the host root", %{
       path: path,
-      fix: "Use a host-root-relative path without '.', '..', NUL or a leading slash"
+      fix: "Use a host-root-relative path without '.', '..', NUL, a leading slash or a leading tilde"
     })
   end
 
