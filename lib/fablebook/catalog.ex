@@ -80,8 +80,8 @@ defmodule Fablebook.Catalog do
             findings: [coverage_finding()],
             waived: non_neg_integer()
           },
-          orphan_personas: [String.t()],
-          uncovered_jobs: [String.t()],
+          orphan_personas: [String.t()] | :not_run,
+          uncovered_jobs: [String.t()] | :not_run,
           sections: [coverage_section()]
         }
 
@@ -986,8 +986,8 @@ defmodule Fablebook.Catalog do
 
     %{
       citations: citation_coverage(stories, canon, personas, jobs),
-      orphan_personas: uncovered_ids(personas, stories, :persona),
-      uncovered_jobs: uncovered_ids(jobs, stories, :job),
+      orphan_personas: if(canon, do: uncovered_ids(personas, stories, :persona), else: :not_run),
+      uncovered_jobs: if(canon, do: uncovered_ids(jobs, stories, :job), else: :not_run),
       sections: section_coverage(stories)
     }
   end
@@ -995,8 +995,8 @@ defmodule Fablebook.Catalog do
   def coverage(_stories, _canon) do
     %{
       citations: %{status: :not_run, findings: [], waived: 0},
-      orphan_personas: [],
-      uncovered_jobs: [],
+      orphan_personas: :not_run,
+      uncovered_jobs: :not_run,
       sections: []
     }
   end
@@ -1044,22 +1044,26 @@ defmodule Fablebook.Catalog do
     {findings, Enum.count(findings, &(&1.status == :waived))}
   end
 
-  defp scenario_citation_findings(story, %{citations: []} = scenario, personas, _jobs),
-    do: missing_or_exempt(story, scenario, personas)
-
   defp scenario_citation_findings(story, scenario, personas, jobs) do
     citations = Enum.filter(scenario.citations, &(&1.kind in [:persona, :job]))
+    kinds = MapSet.new(citations, & &1.kind)
 
-    case citations do
-      [] ->
-        missing_or_exempt(story, scenario, personas)
-
-      citations ->
+    resolved =
+      if citations == [] do
+        []
+      else
         citations
         |> Rules.resolve_citations(%{persona: personas, job: jobs})
         |> Map.fetch!(:findings)
         |> Enum.map(&coverage_finding(story, scenario, &1))
-    end
+      end
+
+    complete? = MapSet.member?(kinds, :persona) and MapSet.member?(kinds, :job)
+    broken? = Enum.any?(resolved, &(&1.status == :error))
+
+    if complete? or broken?,
+      do: resolved,
+      else: resolved ++ missing_or_exempt(story, scenario, personas)
   end
 
   defp missing_or_exempt(_story, %{tier: tier}, _personas) when tier in [:primitive, :pattern],
