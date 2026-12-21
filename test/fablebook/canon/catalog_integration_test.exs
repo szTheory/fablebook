@@ -115,6 +115,13 @@ defmodule Fablebook.Canon.CatalogIntegrationTest do
     assert {:ok, after_membership} = Catalog.membership(CanonFixtures.MembershipBook)
     key = "canon:" <> file
     assert before[key] != after_membership[key]
+
+    waivers = Path.join([dir, "canon", "product", "waivers.json"])
+    File.write!(waivers, String.replace(File.read!(waivers), "narrows", "keeps"))
+
+    assert {:ok, after_waivers} = Catalog.membership(CanonFixtures.MembershipBook)
+    waiver_key = "canon:" <> waivers
+    assert after_membership[waiver_key] != after_waivers[waiver_key]
   end
 
   test "catalog stop metadata keeps exactly the documented keys" do

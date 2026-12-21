@@ -53,7 +53,7 @@ defmodule Fablebook.Canon do
          {:ok, brand_loaded} <- Tokens.load(brand_token_files, []),
          {:ok, product_loaded} <-
            Tokens.load(product_token_files, resolve_against: brand_loaded.tokens),
-         {:ok, product_waivers} <- load_waivers(product_root),
+         {:ok, product_waivers, waiver_digest} <- load_waivers(product_root),
          merged_tokens = Map.merge(brand_loaded.tokens, product_loaded.tokens),
          merged_raw = deep_merge(brand_loaded.raw, product_loaded.raw),
          scheme_path = Path.join([brand_root, "tokens", "scheme.json"]),
@@ -76,6 +76,7 @@ defmodule Fablebook.Canon do
         |> Map.merge(relative_digests(product_loaded.digests, cwd))
         |> Map.put(Path.relative_to(scheme_path, cwd), scheme_digest)
         |> Map.put(Path.relative_to(provenance_path, cwd), provenance_digest)
+        |> put_waiver_digest(waiver_digest, cwd)
 
       {:ok,
        %__MODULE__{
@@ -265,15 +266,23 @@ defmodule Fablebook.Canon do
 
     case File.read(path) do
       {:ok, bytes} ->
-        parse_waivers(path, bytes)
+        case parse_waivers(path, bytes) do
+          {:ok, waivers} -> {:ok, waivers, {path, digest(bytes)}}
+          error -> error
+        end
 
       {:error, :enoent} ->
-        {:ok, %{}}
+        {:ok, %{}, nil}
 
       {:error, reason} ->
         {:error, invalid("Waiver file cannot be read", %{file: path, reason: reason})}
     end
   end
+
+  defp put_waiver_digest(digests, nil, _cwd), do: digests
+
+  defp put_waiver_digest(digests, {path, digest}, cwd),
+    do: Map.put(digests, Path.relative_to(path, cwd), digest)
 
   defp parse_waivers(path, bytes) do
     case JSON.decode(bytes) do
