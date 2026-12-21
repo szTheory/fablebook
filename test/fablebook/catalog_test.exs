@@ -1,6 +1,8 @@
 defmodule Fablebook.CatalogTest do
   use ExUnit.Case, async: false
 
+  require Phoenix.LiveViewTest
+
   alias Fablebook.{Catalog, Error}
   alias Fablebook.CatalogFixtures
   alias Phoenix.HTML.Safe
@@ -166,6 +168,45 @@ defmodule Fablebook.CatalogTest do
 
     assert CatalogComponents.entry_section(%{story: %{section: nil}, section: "Dispatcher"}) ==
              "Dispatcher"
+  end
+
+  test "section groups follow the Story section, declaration fallback and first-appearance order" do
+    assert {:ok, catalog} = Catalog.build(Fablebook.CatalogTest.SectionBook)
+
+    html =
+      Phoenix.LiveViewTest.render_component(&Fablebook.CatalogComponents.overview/1, %{
+        catalog: catalog,
+        component_path: fn _ -> nil end
+      })
+
+    blocks = section_blocks(html)
+
+    assert Enum.map(blocks, &elem(&1, 0)) == ["Operator console", "Board", "Dispatcher"]
+    assert Enum.count(blocks, fn {heading, _block} -> heading == "Operator console" end) == 1
+
+    {_, operator} = List.keyfind(blocks, "Operator console", 0)
+    assert operator =~ "Operator one"
+    assert operator =~ "Operator two"
+
+    {_, board} = List.keyfind(blocks, "Board", 0)
+    assert board =~ "Plain board"
+
+    {_, dispatcher} = List.keyfind(blocks, "Dispatcher", 0)
+    assert dispatcher =~ "Plain dispatcher"
+    assert dispatcher =~ "Fallback component"
+
+    refute Enum.any?(blocks, fn {heading, _block} -> is_nil(heading) end)
+  end
+
+  defp section_blocks(html) do
+    ~r/<section class="book-overview-section">(.*?)<\/section>/s
+    |> Regex.scan(html)
+    |> Enum.map(fn [_, block] ->
+      case Regex.run(~r/<h3>([^<]+)<\/h3>/, block) do
+        [_, heading] -> {heading, block}
+        nil -> {nil, block}
+      end
+    end)
   end
 
   test "source provenance stays the same under distinct compile roots and rejects unsafe paths" do
