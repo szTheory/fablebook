@@ -1008,7 +1008,7 @@ defmodule Fablebook.Catalog do
     {findings, waived} = citation_findings(stories, personas, jobs)
 
     %{
-      status: citation_status(findings),
+      status: citation_status(findings, personas),
       findings: sort_findings(findings),
       waived: waived
     }
@@ -1044,14 +1044,15 @@ defmodule Fablebook.Catalog do
     {findings, Enum.count(findings, &(&1.status == :waived))}
   end
 
-  defp scenario_citation_findings(_story, %{citations: []}, _personas, _jobs), do: []
+  defp scenario_citation_findings(story, %{citations: []} = scenario, personas, _jobs),
+    do: missing_or_exempt(story, scenario, personas)
 
   defp scenario_citation_findings(story, scenario, personas, jobs) do
     citations = Enum.filter(scenario.citations, &(&1.kind in [:persona, :job]))
 
     case citations do
       [] ->
-        []
+        missing_or_exempt(story, scenario, personas)
 
       citations ->
         citations
@@ -1060,6 +1061,51 @@ defmodule Fablebook.Catalog do
         |> Enum.map(&coverage_finding(story, scenario, &1))
     end
   end
+
+  defp missing_or_exempt(_story, %{tier: tier}, _personas) when tier in [:primitive, :pattern],
+    do: []
+
+  defp missing_or_exempt(story, scenario, personas),
+    do: [missing_citation_finding(story, scenario, personas)]
+
+  defp missing_citation_finding(story, scenario, personas) do
+    base = %{
+      status: nil,
+      kind: nil,
+      id: nil,
+      story_id: story.id,
+      scenario_id: scenario.id,
+      issue: :missing_citation,
+      error: nil
+    }
+
+    cond do
+      waiver?(scenario.waiver) ->
+        %{base | status: :waived}
+
+      map_size(personas) == 0 ->
+        %{base | status: :warning}
+
+      true ->
+        %{base | status: :error, error: missing_citation_error(story, scenario)}
+    end
+  end
+
+  defp missing_citation_error(story, scenario) do
+    {file, line} = scenario_source(scenario)
+
+    Error.new(:broken_citation, "An Area or Screen Scenario must cite a persona and a job", %{
+      issue: :missing_citation,
+      story_id: story.id,
+      scenario_id: scenario.id,
+      file: file,
+      line: line,
+      fix: "Cite the persona and job this Scenario serves, or declare a Scenario waiver"
+    })
+  end
+
+  defp waiver?(%{reason: reason}) when is_binary(reason), do: true
+  defp waiver?(_waiver), do: false
 
   defp coverage_finding(story, scenario, %{status: :pass} = finding) do
     citation = Map.get(finding, :citation)
@@ -1189,8 +1235,13 @@ defmodule Fablebook.Catalog do
     end)
   end
 
-  defp citation_status(findings) do
-    if Enum.any?(findings, &(&1.status == :error)), do: :error, else: :ok
+  defp citation_status(findings, personas) do
+    cond do
+      Enum.any?(findings, &(&1.status == :error)) -> :error
+      map_size(personas) == 0 -> :warning
+      Enum.any?(findings, &(&1.status == :warning)) -> :warning
+      true -> :ok
+    end
   end
 
   defp ensure_unique_ids(stories) do
