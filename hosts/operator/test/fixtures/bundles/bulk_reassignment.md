@@ -37,8 +37,8 @@ Declared slots: none.
 
 | Kind | Id |
 | --- | --- |
-| persona | `ops-lead` |
-| job | `JOB-02` |
+| persona | `persona-dispatcher` |
+| job | `job-dispatcher` |
 
 ## Checks
 
