@@ -227,6 +227,32 @@ defmodule Fablebook.Canon.TokensTest do
   end
 
   @tag :tmp_dir
+  test "an alias with an unknown declared $type fails with invalid_token_set", %{tmp_dir: dir} do
+    path =
+      write_tokens(dir, "alias-type.tokens.json", %{
+        "palette" => %{
+          "paper" => %{"$type" => "color", "$value" => "#FFFFFF"},
+          "alias" => %{"$type" => "hologram", "$value" => "{palette.paper}"}
+        }
+      })
+
+    assert {:error, %Error{type: :invalid_token_set}} = Tokens.load([path])
+  end
+
+  @tag :tmp_dir
+  test "a color alias to a non-color token fails with invalid_token_set", %{tmp_dir: dir} do
+    path =
+      write_tokens(dir, "alias-mismatch.tokens.json", %{
+        "palette" => %{
+          "count" => %{"$type" => "number", "$value" => 1},
+          "alias" => %{"$type" => "color", "$value" => "{palette.count}"}
+        }
+      })
+
+    assert {:error, %Error{type: :invalid_token_set}} = Tokens.load([path])
+  end
+
+  @tag :tmp_dir
   test "a non-object $extensions fails with invalid_token_set", %{tmp_dir: dir} do
     path =
       write_tokens(dir, "extensions.tokens.json", %{

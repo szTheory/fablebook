@@ -42,7 +42,11 @@ defmodule Fablebook.Canon.Tokens do
     Enum.reduce_while(tokens, {:ok, %{}}, fn {path, token}, {:ok, acc} ->
       case resolve_token(token, tokens, MapSet.new([path]), 0) do
         {:ok, value, type} ->
-          {:cont, {:ok, Map.put(acc, path, resolved_token(token, value, type))}}
+          with :ok <- check_alias_type(token, type) do
+            {:cont, {:ok, Map.put(acc, path, resolved_token(token, value, type))}}
+          else
+            {:error, error} -> {:halt, {:error, error}}
+          end
 
         {:error, error} ->
           {:halt, {:error, error}}
@@ -87,6 +91,20 @@ defmodule Fablebook.Canon.Tokens do
 
   defp resolved_token(token, value, type),
     do: %{token | resolved: value, type: token.type || type}
+
+  defp check_alias_type(%{alias: nil}, _type), do: :ok
+  defp check_alias_type(%{type: nil}, _type), do: :ok
+  defp check_alias_type(%{type: type}, type), do: :ok
+
+  defp check_alias_type(token, type) do
+    {:error,
+     invalid("Alias type does not match its target", %{
+       path: token.path,
+       value: token.type,
+       target_type: type,
+       fix: "Use the target token's type or remove the alias type"
+     })}
+  end
 
   defp alias_error(message, token, alias) do
     invalid(message, %{
@@ -288,11 +306,18 @@ defmodule Fablebook.Canon.Tokens do
   end
 
   defp token_value(value, type, file, path) do
-    case alias_of(value) do
-      nil -> normalize_value(value, type, file, path)
-      _alias -> {:ok, value}
+    if alias_of(value) do
+      with :ok <- check_declared_type(type, file, path), do: {:ok, value}
+    else
+      normalize_value(value, type, file, path)
     end
   end
+
+  defp check_declared_type(nil, _file, _path), do: :ok
+  defp check_declared_type(type, _file, _path) when type in @types, do: :ok
+
+  defp check_declared_type(type, file, path),
+    do: {:error, unknown_type(type, file, path)}
 
   defp alias_of("{" <> _rest = value) when byte_size(value) >= 3 do
     inner = String.slice(value, 1, byte_size(value) - 2)
@@ -379,13 +404,7 @@ defmodule Fablebook.Canon.Tokens do
   defp annotation_path?(path), do: match?(["color", "contrast-pairs", _, _], path)
 
   defp normalize_value(_value, type, file, path) when type not in @types do
-    {:error,
-     invalid("Unknown token type", %{
-       file: file,
-       path: token_path(path),
-       value: type,
-       fix: "Use one of the documented DTCG value types"
-     })}
+    {:error, unknown_type(type, file, path)}
   end
 
   defp normalize_value(value, "color", file, path), do: normalize_color(value, file, path)
@@ -471,6 +490,15 @@ defmodule Fablebook.Canon.Tokens do
        value: value,
        fix: "Use a valid #{expected} value"
      })}
+  end
+
+  defp unknown_type(type, file, path) do
+    invalid("Unknown token type", %{
+      file: file,
+      path: token_path(path),
+      value: type,
+      fix: "Use one of the documented DTCG value types"
+    })
   end
 
   defp normalize_color(%{"colorSpace" => space, "components" => components} = value, file, path)
