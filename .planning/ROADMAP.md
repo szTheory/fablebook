@@ -39,7 +39,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 ## Phases
 
 - [x] **Phase 27: Canon foundation and operator board** - Load the Logistify canon through Fablebook's own parser, token profile and scheme/role manifest, and render the operator dispatch board's happy state as a real host-owned Screen (completed 2026-12-20)
-- [ ] **Phase 28: Citation enforcement and operator state set** - Resolve and enforce citations, complete the operator board's state set, and declare coverage
+- [x] **Phase 28: Citation enforcement and operator state set** - Resolve and enforce citations, complete the operator board's state set, and declare coverage (completed 2026-12-21)
 - [ ] **Phase 29: Foundations, cheap checks and operator browser harness** - Present the canon in Foundations, run the cheap canon checks in the existing lanes, and put the operator-host browser harness in place
 - [ ] **Phase 30: Driver app screens** - Render the driver stop, hand-over and failed-reason screens as real host-owned components covering the source's declared states
 - [ ] **Phase 31: Recovery Journey and evidence** - Make the recovery Journey a first-class entry with zero gaps, prove the showcase in a browser, and put it to the owner
@@ -47,7 +47,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 27. Canon foundation and operator board | 5/5 | Complete    | 2026-12-20 |
-| 28. Citation enforcement and operator state set | 0/5 | Not started | - |
+| 28. Citation enforcement and operator state set | 5/5 | Complete    | 2026-12-21 |
 | 29. Foundations, cheap checks and operator browser harness | 0/4 | Not started | - |
 | 30. Driver app screens | 0/4 | Not started | - |
 | 31. Recovery Journey and evidence | 0/4 | Not started | - |
@@ -147,21 +147,21 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   3. The operator board's one, empty, loading, error, long, many, boundary, failed shipment, bulk selected and bulk done situations each render as a distinct Scenario with the source's declared copy, visibly distinct data and its source-declared scheme (ten console cases: one light, nine dark).
   4. Every operator Screen Scenario cites the dispatcher persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; no two operator Scenarios render identically.
   5. The catalog reports orphan personas, uncovered jobs, broken citations and per-section state-class coverage, and `bin/verify_canon` runs in the `lint` job and `bin/pre_push`.
-**Plans:** 5 plans
+**Plans:** 5/5 plans complete
 **Wave 1**
-- [ ] 28-01-PLAN.md — Story sections, state classes and Scenario waivers
+- [x] 28-01-PLAN.md — Story sections, state classes and Scenario waivers
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 28-02-PLAN.md — Citation enforcement, coverage and operator citation migration
+- [x] 28-02-PLAN.md — Citation enforcement, coverage and operator citation migration
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 28-03-PLAN.md — Product canon Sections, driver persona/job and Section references
+- [x] 28-03-PLAN.md — Product canon Sections, driver persona/job and Section references
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 28-04-PLAN.md — Nine operator board states, CSS, coverage and pairwise proof
+- [x] 28-04-PLAN.md — Nine operator board states, CSS, coverage and pairwise proof
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 28-05-PLAN.md — `bin/verify_canon` checks, lane wiring, wording and evidence
+- [x] 28-05-PLAN.md — `bin/verify_canon` checks, lane wiring, wording and evidence
 **UI hint**: yes
 
 ### Phase 29: Foundations, cheap checks and operator browser harness
