@@ -24,7 +24,7 @@ defmodule OperatorHost.Components.DispatchBoard do
       </div>
 
       <div class="lx-shell">
-        <nav class="lx-rail">
+        <nav class="lx-rail" aria-label="Product">
           <p class="lx-rail-group">Dispatch</p>
           <span class="lx-rail-item" aria-current="page">Board</span>
           <p class="lx-rail-group">Shipments</p>
@@ -35,7 +35,7 @@ defmodule OperatorHost.Components.DispatchBoard do
           <span class="lx-rail-item">Depots</span>
         </nav>
 
-        <div class="lx-main">
+        <main class="lx-main">
           <h1 class="lx-title">Dispatch board</h1>
 
           <div class="lx-filters">
@@ -47,6 +47,10 @@ defmodule OperatorHost.Components.DispatchBoard do
           <div
             class="lx-table"
             role="grid"
+            aria-readonly="true"
+            aria-multiselectable="true"
+            aria-rowcount={length(@rows) + 1}
+            aria-colcount="7"
             aria-label={"Dispatch board, #{length(@rows)} #{shipment_noun(length(@rows))}"}
           >
             <div class="lx-row lx-head" role="row">
@@ -56,7 +60,7 @@ defmodule OperatorHost.Components.DispatchBoard do
               <span role="columnheader" class="lx-route">Route</span>
               <span role="columnheader" class="lx-driver">Driver</span>
               <span role="columnheader" class="lx-window">Window</span>
-              <span role="columnheader">Weight</span>
+              <span role="columnheader" class="lx-weight">Weight</span>
             </div>
 
             <div
@@ -80,11 +84,13 @@ defmodule OperatorHost.Components.DispatchBoard do
 
           <div class="lx-bulk">
             <b class="lx-bulk-count">{length(@selected_ids)} selected</b>
-            <button type="button" class="lx-bulk-button lx-bulk-main">Reassign</button>
-            <button type="button" class="lx-bulk-button">Retry</button>
-            <button type="button" class="lx-bulk-button">Export</button>
+            <button type="button" class="lx-bulk-button lx-bulk-main" aria-disabled="true">
+              Reassign
+            </button>
+            <button type="button" class="lx-bulk-button" aria-disabled="true">Retry</button>
+            <button type="button" class="lx-bulk-button" aria-disabled="true">Export</button>
           </div>
-        </div>
+        </main>
       </div>
 
       <footer class="illustrative-notice" role="contentinfo">

@@ -324,6 +324,12 @@ Decomposition — one module, private function components, no `style=` attribute
 The board renders **one** table; the narrow and full tables are the same markup with different
 CSS. No duplicate hidden markup.
 
+Accessibility amendments (post-audit, 2026-12-20): the grid carries `aria-readonly="true"`,
+`aria-multiselectable="true"` (the depicted selection is multi-row), `aria-rowcount` and
+`aria-colcount`; the rail is `<nav aria-label="Product">`; the main column is `<main>`; the
+`Weight` column header carries the same right alignment as its cells; and the three inert bulk
+buttons carry `aria-disabled="true"`. The board is a static depiction with no keyboard model.
+
 ---
 
 ## Responsive Contract
@@ -333,8 +339,8 @@ Container queries on `.lx-board` (never viewport media queries, never `[data-*]`
 | Container width | Table | Rail | Search and user |
 |-----------------|-------|------|-----------------|
 | ≥ 900px | Full: 7 tracks `20 88 112 minmax(0,1fr) 88 minmax(0,1.3fr) 64` | Visible, 156px | Visible |
-| 560–899.99px | Narrow: 4 tracks `20 80 minmax(0,1fr) 64`; Route, Driver and Window hidden | Visible, 156px | Hidden |
-| < 560px | Narrow: 4 tracks | Hidden | Hidden |
+| 560–899.99px | Narrow: 4 tracks `20 80 minmax(0,1fr) 64`; Route, Driver and Window visually hidden but kept in the accessibility tree | Visible, 156px | Hidden |
+| < 560px | Narrow: 4 tracks; Route, Driver and Window visually hidden but kept in the accessibility tree | Hidden | Hidden |
 
 At the current Canvas content width (about 496–656px at common review sizes, and never 900px
 without a future wider layout) the **narrow table is the real default**; the full table is the
@@ -343,8 +349,10 @@ wide-container enhancement. The narrow table's width budget at 496px: fixed trac
 text). No horizontal document scroll at any width ≥ 496px.
 
 The bulk bar is one line at ≥560px; below 560px it may wrap to two lines rather than overflow.
-The table's narrow-mode hiding is CSS-only (`display: none` on the three cells), so the DOM
-keeps all seven fields for assistive technology and future phases.
+The narrow-mode hiding is CSS-only and keeps the three cells in the accessibility tree: they are
+absolutely positioned and clipped (`position: absolute; width: 1px; height: 1px; clip-path:
+inset(50%)`), not `display: none`, so AT users keep all seven fields while the visual grid shows
+four tracks.
 
 ---
 
@@ -358,8 +366,10 @@ The board is a **static presentational Screen**. It has no LiveView bindings and
    checkbox `aria-hidden="true"`. The checkbox is a depiction, not an input.
 3. Table semantics: `role="grid"` with `aria-label="Dispatch board, 5 shipments"`;
    `role="row"`; `role="columnheader"`; `role="gridcell"`.
-4. Focus: `:focus-visible` → `outline: 2px solid var(--lx-focus); outline-offset: 2px`. Only
-   the three bulk buttons are focusable.
+4. Focus: `:focus-visible` → `outline: 2px solid var(--lx-focus); outline-offset: 2px` on focusable
+   elements outside the bulk bar. The three bulk buttons sit on the Ink bulk bar, where Steel is
+   only 1.92:1; their ring uses `var(--lx-bulk-text)` (Paper on Ink 14.78:1 light, Night on Fog
+   13.49:1 dark) with the same 2px width and 2px offset. Only the three bulk buttons are focusable.
 5. The page title is the Canvas document's `<h1>`.
 6. No motion: no transitions, no animations, no spinners, no pulsing. Reduced motion is
    trivially satisfied.

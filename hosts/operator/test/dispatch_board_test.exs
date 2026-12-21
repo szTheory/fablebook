@@ -140,7 +140,12 @@ defmodule OperatorHost.DispatchBoardTest do
   test "the board exposes the approved grid semantics without duplicate markup" do
     fragment = render_board()
 
-    assert fragment =~ ~s(role="grid" aria-label="Dispatch board, 5 shipments")
+    assert fragment =~ ~s(role="grid")
+    assert fragment =~ ~s(aria-readonly="true")
+    assert fragment =~ ~s(aria-multiselectable="true")
+    assert fragment =~ ~s(aria-rowcount="6")
+    assert fragment =~ ~s(aria-colcount="7")
+    assert fragment =~ ~s(aria-label="Dispatch board, 5 shipments")
     assert length(Regex.scan(~r/role="row"/, fragment)) == 6
     assert length(Regex.scan(~r/role="columnheader"/, fragment)) == 6
     assert length(Regex.scan(~r/role="gridcell"/, fragment)) == 30
@@ -224,12 +229,18 @@ defmodule OperatorHost.DispatchBoardTest do
     assert css_declaration(css, ".lx-topbar", "padding") == "0 var(--lx-space-4)"
     assert css_declaration(css, ".lx-rail", "padding") == "var(--lx-space-4) var(--lx-space-3)"
     assert css_declaration(css, ".lx-main", "padding") == "var(--lx-space-4)"
-    assert css_declaration(css, ".lx-rail-item", "padding") == "var(--lx-space-1) var(--lx-space-2)"
+
+    assert css_declaration(css, ".lx-rail-item", "padding") ==
+             "var(--lx-space-1) var(--lx-space-2)"
+
     assert css_declaration(css, ".lx-chip", "padding") == "var(--lx-space-1) var(--lx-space-2)"
     assert css_declaration(css, ".lx-bulk", "padding") == "var(--lx-space-2) var(--lx-space-3)"
     assert css_declaration(css, ".lx-bulk", "gap") == "var(--lx-space-2)"
     assert css_declaration(css, ".lx-bulk", "margin-top") == "var(--lx-space-3)"
-    assert css_declaration(css, ".lx-bulk-button", "padding") == "var(--lx-space-1) var(--lx-space-3)"
+
+    assert css_declaration(css, ".lx-bulk-button", "padding") ==
+             "var(--lx-space-1) var(--lx-space-3)"
+
     assert css_declaration(css, ".lx-row", "column-gap") == "var(--lx-space-3)"
     assert css_declaration(css, ".lx-row", "padding") == "0 var(--lx-space-3)"
     assert css_declaration(css, ".lx-filters", "gap") == "var(--lx-space-2)"
@@ -249,7 +260,10 @@ defmodule OperatorHost.DispatchBoardTest do
     css = board_css()
 
     assert css_declaration(css, ".lx-board", "container") == "lx-board / inline-size"
-    assert css_declaration(css, ".lx-board", "font-family") == ~s("Archivo", system-ui, sans-serif)
+
+    assert css_declaration(css, ".lx-board", "font-family") ==
+             ~s("Archivo", system-ui, sans-serif)
+
     assert css_declaration(css, ".lx-board", "font-size") == "13px"
     assert css_declaration(css, ".lx-board", "line-height") == "1.4"
     assert css_declaration(css, ".lx-board", "overflow") == "hidden"
@@ -295,7 +309,10 @@ defmodule OperatorHost.DispatchBoardTest do
 
     assert css_declaration(css, ".lx-row[aria-selected]", "font-size") == "13px"
     assert css_declaration(css, ".lx-row[aria-selected]", "line-height") == "18px"
-    assert css_declaration(css, ".lx-id", "font-family") == ~s("Red Hat Mono", ui-monospace, monospace)
+
+    assert css_declaration(css, ".lx-id", "font-family") ==
+             ~s("Red Hat Mono", ui-monospace, monospace)
+
     assert css_declaration(css, ".lx-id", "white-space") == "nowrap"
     assert css_declaration(css, ".lx-window", "font-stretch") == "88%"
     assert css_declaration(css, ".lx-window", "white-space") == "nowrap"
@@ -314,7 +331,13 @@ defmodule OperatorHost.DispatchBoardTest do
     assert css =~ "@container lx-board (width < 900px)"
     assert css =~ "@container lx-board (width < 560px)"
     refute css =~ "@media"
-    assert css_declaration(css, ".lx-route", "display") == "none"
+
+    assert css =~
+             ~r/\.lx-route,\s*\.lx-driver,\s*\.lx-window\s*\{[^}]*position:\s*absolute[^}]*clip-path:\s*inset\(50%\)/s
+
+    refute css =~
+             ~r/\.lx-route,\s*\.lx-driver,\s*\.lx-window[^{]*\{[^}]*display:\s*none/s
+
     assert css_declaration(css, ".lx-search", "display") == "none"
     assert css_declaration(css, ".lx-user", "display") == "none"
     assert "none" in css_declarations(css, ".lx-rail", "display")
@@ -382,7 +405,12 @@ defmodule OperatorHost.DispatchBoardTest do
     attrs = OperatorHost.Book.DispatchBoard.dispatch_board().attrs
     [first | rest] = attrs.rows
     hostile = Map.put(first, :route, ~s|<script>alert("x")</script>|)
-    fragment = render_component(&OperatorHost.Components.DispatchBoard.board/1, %{attrs | rows: [hostile | rest]})
+
+    fragment =
+      render_component(&OperatorHost.Components.DispatchBoard.board/1, %{
+        attrs
+        | rows: [hostile | rest]
+      })
 
     assert fragment =~ "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;"
     refute fragment =~ "<script>alert"
@@ -416,9 +444,7 @@ defmodule OperatorHost.DispatchBoardTest do
     [light] = Regex.run(~r/\.lx-board \{([^{}]*)\}/s, css, capture: :all_but_first)
 
     [dark] =
-      Regex.run(~r/\.lx-board\[data-scheme="dark"\] \{([^{}]*)\}/s, css,
-        capture: :all_but_first
-      )
+      Regex.run(~r/\.lx-board\[data-scheme="dark"\] \{([^{}]*)\}/s, css, capture: :all_but_first)
 
     {light, dark}
   end
