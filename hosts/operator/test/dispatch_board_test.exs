@@ -430,6 +430,57 @@ defmodule OperatorHost.DispatchBoardTest do
     refute fragment =~ "Not provided"
   end
 
+  test "the empty board renders the dark empty state from its Scenario" do
+    fragment = render_scenario("board_empty")
+
+    assert fragment =~ ~s(data-state="empty")
+    assert fragment =~ ~s(data-scheme="dark")
+    assert fragment =~ ~s(data-case-id="case-console-empty")
+    assert fragment =~ ~s(data-source-ref="/cases/1")
+  end
+
+  test "the empty board keeps the header and renders the reserved copy in one spanning cell" do
+    fragment = render_scenario("board_empty")
+
+    assert length(Regex.scan(~r/data-shipment-id="/, fragment)) == 0
+    assert length(Regex.scan(~r/role="columnheader"/, fragment)) == 6
+    assert length(Regex.scan(~r/aria-colspan="7"/, fragment)) == 1
+    assert length(Regex.scan(~r/role="gridcell"/, fragment)) == 1
+
+    assert fragment =~ "No shipments match these filters."
+    assert fragment =~ "Clear a filter or widen the dates."
+    assert fragment =~ "Clear filters"
+    assert fragment =~ ~s(aria-rowcount="2")
+    assert fragment =~ ~s(aria-label="Dispatch board, 0 shipments")
+  end
+
+  test "the empty board carries no live role, no bulk bar and an inert action" do
+    fragment = render_scenario("board_empty")
+
+    refute fragment =~ ~s(role="status")
+    refute fragment =~ ~s(role="alert")
+    refute fragment =~ "aria-live"
+    refute fragment =~ "lx-bulk"
+
+    assert fragment =~
+             ~r/<button type="button" class="lx-state-action" tabindex="-1" aria-disabled="true">\s*Clear filters\s*<\/button>/
+  end
+
+  test "the happy board keeps five rows, two selected and the light scheme" do
+    fragment = render_board()
+
+    assert fragment =~ ~s(data-state="happy")
+    assert fragment =~ ~s(data-scheme="light")
+    assert length(Regex.scan(~r/data-shipment-id="/, fragment)) == 5
+    assert length(Regex.scan(~r/aria-selected="true"/, fragment)) == 2
+    refute fragment =~ "No shipments match these filters."
+  end
+
+  defp render_scenario(id) do
+    attrs = apply(OperatorHost.Book.DispatchBoard, String.to_atom(id), []).attrs
+    render_component(&OperatorHost.Components.DispatchBoard.board/1, attrs)
+  end
+
   defp render_board do
     attrs = OperatorHost.Book.DispatchBoard.dispatch_board().attrs
     render_component(&OperatorHost.Components.DispatchBoard.board/1, attrs)
