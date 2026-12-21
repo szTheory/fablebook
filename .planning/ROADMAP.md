@@ -38,7 +38,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 
 ## Phases
 
-- [ ] **Phase 27: Canon foundation and operator board** - Load the Logistify canon through Fablebook's own parser, token profile and scheme/role manifest, and render the operator dispatch board's happy state as a real host-owned Screen
+- [x] **Phase 27: Canon foundation and operator board** - Load the Logistify canon through Fablebook's own parser, token profile and scheme/role manifest, and render the operator dispatch board's happy state as a real host-owned Screen (completed 2026-12-20)
 - [ ] **Phase 28: Citation enforcement and operator state set** - Resolve and enforce citations, complete the operator board's state set, and declare coverage
 - [ ] **Phase 29: Foundations, cheap checks and operator browser harness** - Present the canon in Foundations, run the cheap canon checks in the existing lanes, and put the operator-host browser harness in place
 - [ ] **Phase 30: Driver app screens** - Render the driver stop, hand-over and failed-reason screens as real host-owned components covering the source's declared states
@@ -46,7 +46,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 27. Canon foundation and operator board | 0/5 | Not started | - |
+| 27. Canon foundation and operator board | 5/5 | Complete    | 2026-12-20 |
 | 28. Citation enforcement and operator state set | 0/5 | Not started | - |
 | 29. Foundations, cheap checks and operator browser harness | 0/4 | Not started | - |
 | 30. Driver app screens | 0/4 | Not started | - |
@@ -121,19 +121,19 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   4. ADR 0020 records the bounded one-Book/two-Sections topology and the later three-Book split, including the cross-Book Journey limitation; ADR 0012 records separate journey files and the token profile.
   5. The brand canon carries terms, voice, rules, the Logistify Twin and tokens with `assumed`/`proposal` status, the two OFL font subsets and licenses, no logo/photo/sound copy, and the name-not-cleared notice.
   6. Opening the UI catalog shows the operator dispatch board as a real host-owned presentational Screen in its happy state, with the source's copy and `caseId`, 32 px rows, 13 px dense text, status words, mono ids and no page overflow at the Canvas width.
-**Plans:** 5 plans
+**Plans:** 5/5 plans complete
 **Wave 1**
-- [ ] 27-01-PLAN.md — Strict frontmatter parser and canon entry model
-- [ ] 27-02-PLAN.md — DTCG token reader, scheme/role manifest and contrast check
+- [x] 27-01-PLAN.md — Strict frontmatter parser and canon entry model
+- [x] 27-02-PLAN.md — DTCG token reader, scheme/role manifest and contrast check
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 27-03-PLAN.md — Canon layering, provenance, Catalog integration and host canon data
+- [x] 27-03-PLAN.md — Canon layering, provenance, Catalog integration and host canon data
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 27-04-PLAN.md — Operator dispatch board, host pins and recorded outputs
+- [x] 27-04-PLAN.md — Operator dispatch board, host pins and recorded outputs
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 27-05-PLAN.md — ADR amendments, `bin/verify_canon`, durable guard and evidence
+- [x] 27-05-PLAN.md — ADR amendments, `bin/verify_canon`, durable guard and evidence
 **UI hint**: yes
 
 ### Phase 28: Citation enforcement and operator state set
