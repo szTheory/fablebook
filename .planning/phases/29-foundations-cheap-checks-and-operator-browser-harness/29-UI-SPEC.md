@@ -1,7 +1,8 @@
 ---
 phase: "29"
 slug: "foundations-cheap-checks-and-operator-browser-harness"
-status: draft
+status: approved
+reviewed_at: "2026-12-21"
 shadcn_initialized: false
 preset: none
 created: "2026-12-21"
