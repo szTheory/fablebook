@@ -1,9 +1,9 @@
 ---
 phase: "28"
 slug: "citation-enforcement-and-operator-state-set"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-21"
 ---
 
@@ -52,12 +52,12 @@ created: "2026-12-21"
 
 ## Wave 0 Requirements
 
-- [ ] `test/fablebook/catalog_citations_test.exs` — positive, broken, missing, warn, waiver, Story-waiver, not-run
-- [ ] `test/fablebook/catalog_coverage_test.exs` — orphans, uncovered jobs, sections, gaps, waived classes
-- [ ] `test/fablebook/story_test.exs` / `catalog_test.exs` — `section:` validation and grouping; three new state atoms
-- [ ] `hosts/operator/test/dispatch_board_test.exs` — nine states, copy, scheme, pairwise render hash
-- [ ] `hosts/operator/test/coverage_test.exs` (or extend `canon_test.exs`) — operator gaps `[]`, citations, orphans
-- [ ] A new `test/contract/canon_verify_wiring_test.exs` in its own test-only PR
+- [x] `test/fablebook/catalog_citations_test.exs` — positive, broken, missing, warn, waiver, Story-waiver, not-run
+- [x] `test/fablebook/catalog_coverage_test.exs` — orphans, uncovered jobs, sections, gaps, waived classes
+- [x] `test/fablebook/story_test.exs` / `catalog_test.exs` — `section:` validation and grouping; three new state atoms
+- [x] `hosts/operator/test/dispatch_board_test.exs` — nine states, copy, scheme, pairwise render hash
+- [x] `hosts/operator/test/coverage_test.exs` (or extend `canon_test.exs`) — operator gaps `[]`, citations, orphans
+- [x] A new `test/contract/canon_verify_wiring_test.exs` in its own test-only PR
 
 Existing infrastructure covers the rest; no framework install is needed.
 
@@ -74,11 +74,11 @@ Existing infrastructure covers the rest; no framework install is needed.
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 120s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-12-21
