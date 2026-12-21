@@ -548,7 +548,8 @@ defmodule Fablebook.StoryTest do
         "state_classes"
       },
       {"empty_state_classes", "state_classes: []", "[]", "state_classes"},
-      {"duplicate_state_class", "state_classes: [:happy, :happy]", "[:happy, :happy]", "duplicate"}
+      {"duplicate_state_class", "state_classes: [:happy, :happy]", "[:happy, :happy]",
+       "duplicate"}
     ]
 
     Enum.each(cases, fn {name, options, invalid_value, correction} ->
