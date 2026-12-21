@@ -12,8 +12,8 @@ Milestone selection: [INT-20261219-05](intent/sources/2026-12-19-05-return-to-th
 - [x] **CANONCORE-01**: A canon entry of each required kind (term, persona, job, twin, rule, section, journey) loads from one Markdown file with the documented strict frontmatter subset — line-oriented, one-level maps and lists, no implicit dates, no anchors/aliases/block scalars, size and depth caps — and a malformed file fails with its file, line, key, value and a fix. The parser is property-tested, uses no YAML dependency, and passes a bounded hostile-input pass (path traversal, symlink escape, size, depth, invalid UTF-8, duplicate keys). (CANON-01, CANON-02, ADR 0012, ADR 0018, INT-20261028-05)
 - [x] **CANONCORE-02**: DTCG tokens load from `design/tokens/*.tokens.json` with a documented compatibility profile plus a scheme/role manifest (or a DTCG resolver when the source provides one); color `$value` objects are accepted; `$extensions` survive a round trip (proved with synthetic fixtures); the pinned source is never written; the declared contrast pairs are recomputed from `brand.json` and must meet their stated minimums. (CANON-03, ADR 0012)
 - [x] **CANONCORE-03**: A Book declares one product canon that layers over a brand canon through a `canon:` option; the Logistify canon is host-owned under `hosts/operator/design/`; the resolved canon is exposed as a `canon` key on the Catalog; an override of a brand rule or token without a Waiver fails; provenance (commit and relative pointers) is checked without reading `.cache/` at runtime. (CANON-09, ADR 0012, ADR 0024)
-- [ ] **CANONCORE-04**: For a Book that declares a canon, a Scenario citing a persona or job absent from the canon fails the catalog build with `:broken_citation`; an Area or Screen Scenario with no persona/job citation warns until that Book's canon has its first persona and errors after that, waivable per scenario only; Books without a canon report the check `not-run`. (CORE-03, CANON-08, ADR 0024)
-- [ ] **CANONCORE-05**: The catalog reports orphan personas, uncovered jobs, broken citations and per-section state-class coverage; `bin/verify_canon` validates every canon entry and token file, the provenance commit and the name-not-cleared notice in the `lint` job and `bin/pre_push`. (CANON-08, CORE-08, ADR 0012, ADR 0017)
+- [x] **CANONCORE-04**: For a Book that declares a canon, a Scenario citing a persona or job absent from the canon fails the catalog build with `:broken_citation`; an Area or Screen Scenario with no persona/job citation warns until that Book's canon has its first persona and errors after that, waivable per scenario only; Books without a canon report the check `not-run`. (CORE-03, CANON-08, ADR 0024)
+- [x] **CANONCORE-05**: The catalog reports orphan personas, uncovered jobs, broken citations and per-section state-class coverage; `bin/verify_canon` validates every canon entry and token file, the provenance commit and the name-not-cleared notice in the `lint` job and `bin/pre_push`. (CANON-08, CORE-08, ADR 0012, ADR 0017)
 - [x] **CANONCORE-06**: ADR 0020 records the bounded v0.19 topology — one Logistify Book with Operator console and Driver app Sections, one product canon — and the later three-Book split, including the cross-Book Journey limitation; ADR 0012 records separate journey files and the token compatibility profile. (ADR 0020, ADR 0012, INT-20261219-05)
 
 ### Logistify canon and Foundations
@@ -98,8 +98,8 @@ Deferred to a later milestone. Tracked but not in the current roadmap.
 | CANONCORE-06 | Phase 27 | Complete |
 | LOGCANON-01 | Phase 27 | Complete |
 | SHOWCASE-01 | Phase 27 | Complete |
-| CANONCORE-04 | Phase 28 | Pending |
-| CANONCORE-05 | Phase 28 | Pending |
+| CANONCORE-04 | Phase 28 | Complete |
+| CANONCORE-05 | Phase 28 | Complete |
 | LOGCANON-02 | Phase 28 | Complete |
 | SHOWCASE-02 | Phase 28 | Pending |
 | SHOWCASE-03 | Phase 28 | Pending |
