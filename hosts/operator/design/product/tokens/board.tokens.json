@@ -1,0 +1,15 @@
+{
+  "typography": {
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": ["Archivo", "system-ui", "sans-serif"],
+        "fontSize": { "value": 28, "unit": "px" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": -0.005, "unit": "em" },
+        "lineHeight": { "value": 34, "unit": "px" }
+      },
+      "$description": "Approved UI-SPEC heading: 28px, weight 600, line height 34px. The source typography.heading is 28px, weight 700, line height 1.2."
+    }
+  }
+}

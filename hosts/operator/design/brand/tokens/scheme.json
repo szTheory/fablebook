@@ -1,0 +1,96 @@
+{
+  "format": "fablebook-scheme/v1",
+  "default": "light",
+  "schemes": {
+    "light": {
+      "color": {
+        "paper": "color.light.paper",
+        "panel": "color.light.card",
+        "ink": "color.light.ink",
+        "secondary": "color.secondary.slate",
+        "steel": "color.light.steel",
+        "focus": "color.light.steel",
+        "hairline": "color.light.hairline",
+        "control-edge": "color.secondary.control-edge",
+        "bulk-surface": "color.light.ink",
+        "bulk-text": "color.light.paper",
+        "status-failed-text": "color.status.failed.text-light",
+        "status-failed-chip": "color.status.failed.chip-light",
+        "status-delayed-text": "color.status.delayed.text-light",
+        "status-delayed-chip": "color.status.delayed.chip-light",
+        "status-delivered-text": "color.status.delivered.text-light",
+        "status-delivered-chip": "color.status.delivered.chip-light",
+        "status-neutral-text": "color.status.in-transit.text-light",
+        "status-neutral-chip": "color.status.in-transit.chip-light"
+      },
+      "font": {
+        "sans": "font.sans",
+        "mono": "font.mono"
+      },
+      "type": {
+        "heading": "typography.heading",
+        "dense-text": "typography.dense-text",
+        "label": "typography.label",
+        "ids-and-codes": "typography.ids-and-codes"
+      },
+      "space": {
+        "space-1": "dimension.space.1",
+        "space-2": "dimension.space.2",
+        "space-3": "dimension.space.3",
+        "space-4": "dimension.space.4"
+      },
+      "radius": {
+        "console": "dimension.radius.console"
+      },
+      "motion": {
+        "press": "motion.duration.press",
+        "enter": "motion.easing.enter"
+      }
+    },
+    "dark": {
+      "color": {
+        "paper": "color.dark.night",
+        "panel": "color.dark.panel",
+        "ink": "color.dark.fog",
+        "secondary": "color.secondary.mist",
+        "steel": "color.dark.steel-light",
+        "focus": "color.dark.steel-light",
+        "hairline": "color.dark.night-line",
+        "control-edge": "color.secondary.control-edge-night",
+        "bulk-surface": "color.dark.fog",
+        "bulk-text": "color.dark.night",
+        "status-failed-text": "color.status.failed.text-dark",
+        "status-failed-chip": "color.status.failed.chip-dark",
+        "status-delayed-text": "color.status.delayed.text-dark",
+        "status-delayed-chip": "color.status.delayed.chip-dark",
+        "status-delivered-text": "color.status.delivered.text-dark",
+        "status-delivered-chip": "color.status.delivered.chip-dark",
+        "status-neutral-text": "color.status.in-transit.text-dark",
+        "status-neutral-chip": "color.status.in-transit.chip-dark"
+      },
+      "font": {
+        "sans": "font.sans",
+        "mono": "font.mono"
+      },
+      "type": {
+        "heading": "typography.heading",
+        "dense-text": "typography.dense-text",
+        "label": "typography.label",
+        "ids-and-codes": "typography.ids-and-codes"
+      },
+      "space": {
+        "space-1": "dimension.space.1",
+        "space-2": "dimension.space.2",
+        "space-3": "dimension.space.3",
+        "space-4": "dimension.space.4"
+      },
+      "radius": {
+        "console": "dimension.radius.console"
+      },
+      "motion": {
+        "press": "motion.duration.press",
+        "enter": "motion.easing.enter"
+      }
+    }
+  }
+}

@@ -1,12 +1,38 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.18",
-  "phases": [],
+  "milestone": "v0.19 — Logistify Showcase and Design Canon",
+  "phases": [
+    {
+      "number": "27",
+      "name": "Canon foundation and operator board",
+      "status": "complete"
+    },
+    {
+      "number": "28",
+      "name": "Citation enforcement and operator state set",
+      "status": "pending"
+    },
+    {
+      "number": "29",
+      "name": "Foundations, cheap checks and operator browser harness",
+      "status": "pending"
+    },
+    {
+      "number": "30",
+      "name": "Driver app screens",
+      "status": "pending"
+    },
+    {
+      "number": "31",
+      "name": "Recovery Journey and evidence",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 28)",
+    "reason": "Phase 2 of 5 — needs a plan"
   },
-  "updated_at": "2026-12-20T16:11:42.730Z"
+  "updated_at": "2026-12-21T03:17:43.598Z"
 }

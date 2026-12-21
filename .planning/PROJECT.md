@@ -35,9 +35,20 @@ Selected in INT-20261219-04. Scope, evidence and non-goals: [recommendation](res
 
 **v0.19 is fixed by owner direction (INT-20261219-05): Logistify Showcase and Design Canon.** A `design/` canon (user-facing glossary, personas, jobs, DTCG tokens) plus the Logistify operator and driver screen set with real happy, empty, error and boundary states and the recovery Journey, cited to that canon and reviewed in the UI catalog. New reviewable UI is its exit test; Placement and static render follow the showcase.
 
-## Next Milestone: v0.19 Logistify Showcase and Design Canon
+## Current Milestone: v0.19 Logistify Showcase and Design Canon
 
-Fixed by owner direction (INT-20261219-05). A `design/` canon (user-facing glossary, personas, jobs, DTCG tokens) plus the Logistify operator and driver screen set with real happy, empty, error and boundary states and the recovery Journey, cited to that canon and reviewed in the UI catalog. New reviewable UI is its exit test; Placement and static render follow the showcase.
+**Goal:** Apply the pinned Logistify v1.0 brand book as a real host-owned `design/` canon, then build the Logistify operator and driver screen sets with real situations and the recovery Journey — cited to that canon and reviewed in the UI catalog. New reviewable UI is the exit test. (INT-20261219-05)
+
+**Target features:**
+- A host-owned canon (`hosts/operator/design/`) parsed by Fablebook itself: the documented strict frontmatter subset, term/persona/job/twin/rule/section/journey entries, and DTCG tokens through a compatibility profile plus a scheme/role manifest; canon-backed persona/job citation resolution.
+- A Logistify product canon applied to one Book with two Sections (Operator console, Driver app): the pinned brand's terms, voice, rules, personas, jobs, tokens and the two OFL font subsets with their licenses, with the name-not-cleared notice kept; ADR 0020 records the bounded topology.
+- The operator dispatch board and the driver stop, hand-over and failed-reason screens as real host-owned presentational components, carrying the source's fidelity (32 px rows, 13 px dense text, status words, mono ids; 56 px driver targets, 17 px text, 24 px address, 20 px instruction) and its declared situations.
+- The recovery Journey as a first-class canon entry linked to `job-dispatcher`, rendered end to end with zero gaps and each declared action present; the terminal read step is honestly terminal.
+- Foundations (tokens, type scale, glossary, persona/job cards, the eight declared contrast pairs and known source differences) and cheap canon checks in the existing lanes, plus an operator-host browser leg in the existing `e2e` job.
+
+**Adopted scope decisions:** one Logistify Book with two Sections and one product canon (ADR 0020 amendment; the v1 three-Book split stays later); canon is Logistify-only and host-owned; the token reader uses a compatibility profile plus a scheme/role manifest rather than a strict resolver; the two OFL fonts are copied with their licenses and no logo, photo, sound or other asset is; all source-declared states per surface with reasoned Waivers; minimal Foundations, not the full CANON-05/06/07 lints, Themes, Directions or `mix fablebook.tokens`.
+
+**Non-goals:** shipper portal, print, other twins, Placement/static render (they follow the showcase), full workbench UX, bundle-with-canon, a strict DTCG resolver, axe/sweep/visual baselines, installer, and any release, tag, publish or deployment. Product maturity moves to applied canon, Book/Scenarios and runnable demo; it is not dogfood.
 
 ## Last Completed Milestone: v0.17 Canvas Browser Fidelity
 
@@ -228,7 +239,7 @@ The lists below summarize the wider v1 product vision; they are not a live progr
 
 ### Active
 
-**v0.18 Chrome Asset Delivery** owns ASSET-01 to ASSET-08 in [v0.18 requirements](REQUIREMENTS.md): shipped chrome CSS and hooks, digest-addressed delivery, the drift check, `csp_nonce_assign_key`, host consumption, the browser proof, and the ADR amendments. It completes the browser-asset half of ADR 0005 and ADR 0013; Placement (CORE-10) and static render (CORE-14) stay pending until that delivery channel exists.
+**v0.19 Logistify Showcase and Design Canon** owns its milestone requirements in [REQUIREMENTS.md](REQUIREMENTS.md): the `design/` canon and DTCG token reader, canon-backed citation resolution, the Logistify product canon, the operator and driver screen sets, the recovery Journey, the minimal Foundations section, and the cheap canon checks. It advances CANON-01/02/03/04 (partial)/08/09, CORE-03/06 (partial)/08, and JOURNEY-01/02 (partial); the remaining canon lints, Themes, Directions, `mix fablebook.tokens`, the shipper portal and the v1 three-Book split stay later. Placement (CORE-10) and static render (CORE-14) follow the showcase.
 
 The remaining entries below record the wider v1.0 commitments and are not a live progress ledger. v0.15 bounded acceptance is archived in [v0.15 requirements](milestones/v0.15-REQUIREMENTS.md). v0.14 bounded acceptance is archived in [v0.14 requirements](milestones/v0.14-REQUIREMENTS.md). v0.13 bounded acceptance is archived in [v0.13 requirements](milestones/v0.13-REQUIREMENTS.md). v0.11 bounded acceptance is complete and archived in [v0.11 requirements](milestones/v0.11-REQUIREMENTS.md); earlier milestone acceptance remains in its corresponding archive. The original product wording and citations remain in [PRODUCT-REQUIREMENTS.md](references/PRODUCT-REQUIREMENTS.md).
 
@@ -672,4 +683,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-19 after the v0.18 milestone start*
+*Last updated: 2026-12-20 after the v0.19 milestone start*

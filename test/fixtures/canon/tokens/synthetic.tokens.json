@@ -1,0 +1,33 @@
+{
+  "$description": "Synthetic DTCG profile fixture.",
+  "palette": {
+    "$type": "color",
+    "$description": "Group-level type and description.",
+    "$extensions": {
+      "com.example.note": "group extension",
+      "com.example.order": 1
+    },
+    "paper": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9569, 0.9647, 0.9725],
+        "hex": "#F4F6F8"
+      }
+    },
+    "alias": {
+      "$value": "{palette.paper}"
+    }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "small": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$extensions": {
+        "com.example.note": "token extension"
+      }
+    }
+  }
+}

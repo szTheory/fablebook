@@ -56,7 +56,7 @@ done
 dev_ids="$(run_mix dev run -e "$id_probe" | sed -n 's/^.*FABLEBOOK_IDS=//p' | tail -n 1)"
 test_ids="$(run_mix test run -e "$id_probe" | sed -n 's/^.*FABLEBOOK_IDS=//p' | tail -n 1)"
 [[ "$dev_ids" == "$test_ids" ]] || fail "compiled Story/Scenario IDs differ between dev and test"
-[[ "$dev_ids" == "dispatcher_recovery/failed_shipment,dispatcher_recovery/bulk_reassignment,scenario_controls/primary,scenario_empty_controls/primary" ]] ||
+[[ "$dev_ids" == "dispatch_board/dispatch_board,dispatcher_recovery/failed_shipment,dispatcher_recovery/bulk_reassignment,scenario_controls/primary,scenario_empty_controls/primary" ]] ||
   fail "unexpected compiled Story/Scenario IDs: $dev_ids"
 
 test_boundary='false = OperatorHost.Endpoint.config(:server); false = Code.ensure_loaded?(Bandit.PhoenixAdapter); IO.write("test boundary passed")'

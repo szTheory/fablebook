@@ -1,0 +1,12 @@
+{
+  "loop": {
+    "a": {
+      "$type": "color",
+      "$value": "{loop.b}"
+    },
+    "b": {
+      "$type": "color",
+      "$value": "{loop.a}"
+    }
+  }
+}

@@ -51,3 +51,15 @@ Phase 25 shipped `priv/static/fablebook.css` and `priv/static/fablebook.js`, and
 - The operator keeps its hand-wired `live_session`, journey-preview session and code reloader while adding the two asset routes and the session keys.
 
 This is a wording correction only; no new ADR and no gate change.
+
+## Amendment (Phase 27 topology, 2026-12-20)
+
+Phase 27 resolves the Logistify host's book topology for the canon foundation and the operator board.
+
+- **One Book, two Sections.** There is one Logistify Book with an Operator console Section and a
+  Driver app Section, with one product canon layered over the brand canon. Phase 27 renders the
+  Operator console's dispatch board; the Driver app Section's screens arrive in Phase 30.
+- **The three-Book split remains directional.** Splitting Logistify into three Books remains a later,
+  separately activated direction. It is not part of Phase 27 and no gate depends on it.
+- **Journeys stay inside one Book.** A Journey cannot reference a Scenario in another Book. This is
+  the bounded topology the one-Book/two-Sections model relies on until the later split is activated.
