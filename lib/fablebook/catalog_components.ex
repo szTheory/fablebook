@@ -166,10 +166,12 @@ defmodule Fablebook.CatalogComponents do
   defp section_groups(entries) do
     {order, grouped} =
       Enum.reduce(entries, {[], %{}}, fn entry, {order, grouped} ->
-        if Map.has_key?(grouped, entry.section) do
-          {order, Map.update!(grouped, entry.section, &[entry | &1])}
+        section = entry_section(entry)
+
+        if Map.has_key?(grouped, section) do
+          {order, Map.update!(grouped, section, &[entry | &1])}
         else
-          {[entry.section | order], Map.put(grouped, entry.section, [entry])}
+          {[section | order], Map.put(grouped, section, [entry])}
         end
       end)
 
@@ -177,6 +179,12 @@ defmodule Fablebook.CatalogComponents do
     |> Enum.reverse()
     |> Enum.map(fn section -> {section, grouped |> Map.fetch!(section) |> Enum.reverse()} end)
   end
+
+  @doc false
+  def entry_section(%{story: %{section: section}}) when is_binary(section) and section != "",
+    do: section
+
+  def entry_section(%{section: section}), do: section
 
   @doc false
   def component_label(%{id: id}) do

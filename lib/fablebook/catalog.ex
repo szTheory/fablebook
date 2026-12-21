@@ -23,6 +23,7 @@ defmodule Fablebook.Catalog do
           state: atom() | [atom()] | nil,
           tags: term(),
           citations: [%{kind: :persona | :job | :twin, id: String.t()}],
+          waiver: map() | nil,
           source: %{file: String.t(), line: pos_integer()} | nil
         }
 
@@ -34,6 +35,8 @@ defmodule Fablebook.Catalog do
           tier: atom(),
           controls: map() | keyword() | nil,
           waiver: map() | nil,
+          section: String.t() | nil,
+          state_classes: [atom()] | nil,
           source: %{file: String.t(), line: pos_integer()} | nil,
           scenarios: [scenario()],
           scenario_groups: [{String.t() | nil, [scenario()]}]
@@ -834,6 +837,8 @@ defmodule Fablebook.Catalog do
          tier: tier,
          controls: Map.get(metadata, :controls),
          waiver: Map.get(metadata, :waiver),
+         section: Map.get(metadata, :section),
+         state_classes: Map.get(metadata, :state_classes),
          source: Map.get(metadata, :source),
          scenarios: entries,
          scenario_groups: group_scenarios(entries)
@@ -895,6 +900,7 @@ defmodule Fablebook.Catalog do
          state: Map.get(metadata, :state),
          tags: Map.get(metadata, :tags),
          citations: scenario_citations(metadata),
+         waiver: Map.get(metadata, :waiver),
          source: Map.get(scenario, :source)
        }}
     else

@@ -11,8 +11,21 @@ defmodule Fablebook.Story do
   """
 
   @tiers [:primitive, :pattern, :area, :screen]
-  @story_option_keys [:subject, :tier, :controls, :waiver]
-  @scenario_option_keys [:title, :desc, :persona, :job, :twin, :state, :group, :tags]
+
+  @story_option_keys [:subject, :tier, :controls, :waiver, :section, :state_classes]
+
+  @scenario_option_keys [
+    :title,
+    :desc,
+    :persona,
+    :job,
+    :twin,
+    :state,
+    :group,
+    :tags,
+    :waiver
+  ]
+
   @state_classes [
     :happy,
     :empty,
@@ -25,8 +38,14 @@ defmodule Fablebook.Story do
     :stale,
     :long,
     :intl,
-    :huge
+    :huge,
+    :failed,
+    :bulk_selected,
+    :bulk_done
   ]
+
+  @doc "Returns the closed state-class set in canonical order."
+  def state_classes, do: @state_classes
 
   defmacro __using__(options) do
     metadata = validate_story_options!(options, __CALLER__)
@@ -144,6 +163,8 @@ defmodule Fablebook.Story do
     subject = normalize_subject!(subject_ast, env)
     controls = option_literal!(options, :controls, env)
     waiver = option_literal!(options, :waiver, env)
+    section = option_literal!(options, :section, env)
+    state_classes = option_literal!(options, :state_classes, env)
 
     validate_controls!(controls, env)
     validate_waiver!(waiver, env)
@@ -153,6 +174,8 @@ defmodule Fablebook.Story do
       tier: tier,
       controls: controls,
       waiver: waiver,
+      section: section,
+      state_classes: state_classes,
       source_line: env.line
     }
   end
