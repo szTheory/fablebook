@@ -129,16 +129,38 @@ defmodule Fablebook.Canon.Tokens do
   end
 
   defp read_file(path) when is_binary(path) do
-    case File.read(path) do
-      {:ok, bytes} when byte_size(bytes) <= @max_file_bytes ->
-        {:ok, bytes}
-
-      {:ok, _bytes} ->
+    case File.lstat(path) do
+      {:ok, %{type: :regular, size: size}} when size > @max_file_bytes ->
         {:error,
          invalid("Token file exceeds 1 MiB", %{
            file: path,
            fix: "Split the token file so it stays under 1 MiB"
          })}
+
+      {:ok, %{type: :regular}} ->
+        case File.read(path) do
+          {:ok, bytes} ->
+            {:ok, bytes}
+
+          {:error, reason} ->
+            {:error,
+             invalid("Token file cannot be read", %{
+               file: path,
+               reason: reason,
+               fix: "Check the token file path and permissions"
+             })}
+        end
+
+      {:ok, _stat} ->
+        {:error,
+         invalid("Token path is not a regular file", %{
+           file: path,
+           fix: "Use a regular token file"
+         })}
+
+      {:error, :enoent} ->
+        {:error,
+         invalid("Token file is missing", %{file: path, fix: "Check the token file path"})}
 
       {:error, reason} ->
         {:error,
