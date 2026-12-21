@@ -89,6 +89,54 @@ defmodule OperatorHost.CanonTest do
     assert Enum.any?(canon.entries, &(&1.kind == "job" and &1.id == "job-dispatcher"))
   end
 
+  test "the product canon declares the Operator console and Driver app Sections", %{canon: canon} do
+    for {id, title} <- [{"operator-console", "Operator console"}, {"driver-app", "Driver app"}] do
+      entry = Enum.find(canon.entries, &(&1.kind == "section" and &1.id == id))
+      assert entry, "missing section/#{id}"
+      assert entry.data["title"] == title
+      assert is_binary(entry.body) and String.trim(entry.body) != ""
+    end
+  end
+
+  test "the product personas and jobs reference their Sections", %{canon: canon} do
+    dispatcher =
+      Enum.find(canon.entries, &(&1.kind == "persona" and &1.id == "persona-dispatcher"))
+
+    assert dispatcher.data["section"] == "operator-console"
+
+    dispatcher_job = Enum.find(canon.entries, &(&1.kind == "job" and &1.id == "job-dispatcher"))
+    assert dispatcher_job.data["section"] == "operator-console"
+
+    driver = Enum.find(canon.entries, &(&1.kind == "persona" and &1.id == "persona-driver"))
+    assert driver.data["who"] == "Drivers"
+    assert driver.data["job"] == "job-driver"
+    assert driver.data["section"] == "driver-app"
+
+    driver_job = Enum.find(canon.entries, &(&1.kind == "job" and &1.id == "job-driver"))
+    assert driver_job.data["section"] == "driver-app"
+
+    assert String.trim(driver_job.body) ==
+             "See the next stop and finish it, with one hand, in daylight."
+  end
+
+  test "the shipper persona, job and portal are absent from the canon", %{canon: canon} do
+    ids = Enum.map(canon.entries, & &1.id)
+    refute "persona-shipper" in ids
+    refute "job-shipper" in ids
+
+    refute Enum.any?(canon.entries, fn entry ->
+             entry.kind == "section" and
+               (String.contains?(entry.id, "portal") or
+                  String.contains?(entry.data["title"] || "", "portal"))
+           end)
+  end
+
+  test "the driver prerequisite is reported as orphan and uncovered, not a build failure" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+    assert catalog.coverage.orphan_personas == ["persona-driver"]
+    assert catalog.coverage.uncovered_jobs == ["job-driver"]
+  end
+
   test "the journey has five steps and two scenario references", %{canon: canon} do
     journey = Enum.find(canon.entries, &(&1.kind == "journey" and &1.id == "dispatcher-recovery"))
     assert is_list(journey.data["steps"])
