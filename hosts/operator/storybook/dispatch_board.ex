@@ -44,7 +44,11 @@ defmodule OperatorHost.Components.DispatchBoard do
             <span class="lx-filter"><b>Status Any</b></span>
           </div>
 
-          <div class="lx-table" role="grid" aria-label="Dispatch board, 5 shipments">
+          <div
+            class="lx-table"
+            role="grid"
+            aria-label={"Dispatch board, #{length(@rows)} #{shipment_noun(length(@rows))}"}
+          >
             <div class="lx-row lx-head" role="row">
               <span aria-hidden="true"></span>
               <span role="columnheader">Status</span>
@@ -93,6 +97,9 @@ defmodule OperatorHost.Components.DispatchBoard do
 
   defp citation_pointer([%{pointer: pointer} | _rest]) when is_binary(pointer), do: pointer
   defp citation_pointer(_citations), do: nil
+
+  defp shipment_noun(1), do: "shipment"
+  defp shipment_noun(_count), do: "shipments"
 end
 
 defmodule OperatorHost.Book.DispatchBoard do

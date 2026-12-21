@@ -149,6 +149,21 @@ defmodule OperatorHost.DispatchBoardTest do
     assert length(Regex.scan(~r/aria-selected="/, fragment)) == 5
   end
 
+  test "the grid label reports the actual row count" do
+    attrs = OperatorHost.Book.DispatchBoard.dispatch_board().attrs
+
+    empty = render_component(&OperatorHost.Components.DispatchBoard.board/1, %{attrs | rows: []})
+    assert empty =~ ~s(aria-label="Dispatch board, 0 shipments")
+
+    single =
+      render_component(&OperatorHost.Components.DispatchBoard.board/1, %{
+        attrs
+        | rows: Enum.take(attrs.rows, 1)
+      })
+
+    assert single =~ ~s(aria-label="Dispatch board, 1 shipment")
+  end
+
   test "the board renders the fixed chrome copy and the raised bulk bar" do
     fragment = render_board()
 
