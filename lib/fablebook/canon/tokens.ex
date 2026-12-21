@@ -47,15 +47,15 @@ defmodule Fablebook.Canon.Tokens do
     end)
   end
 
+  def resolve_aliases(_tokens) do
+    {:error, invalid("Alias resolution expects a token map", %{fix: "Pass the loaded token map"})}
+  end
+
   defp resolve_entry(path, token, tokens) do
     with {:ok, value, type} <- resolve_token(token, tokens, MapSet.new([path]), 0),
          :ok <- check_alias_type(token, type) do
       {:ok, resolved_token(token, value, type)}
     end
-  end
-
-  def resolve_aliases(_tokens) do
-    {:error, invalid("Alias resolution expects a token map", %{fix: "Pass the loaded token map"})}
   end
 
   defp resolve_all(tokens, resolve_against) when is_map(resolve_against) do
