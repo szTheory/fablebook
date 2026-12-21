@@ -82,7 +82,7 @@ defmodule Fablebook.Canon.ContrastTest do
   @tag :tmp_dir
   test "a pair that misses its minimum fails with canon_invalid", %{tmp_dir: dir} do
     ratio = Contrast.ratio("#777777", "#FFFFFF")
-    path = write_tokens(dir, "low.tokens.json", pair_set(%{"body" => ratio}))
+    path = write_tokens(dir, "low.tokens.json", full_pair_set(%{"body" => ratio}))
     assert {:ok, loaded} = Tokens.load([path])
 
     assert {:error, %Error{type: :canon_invalid, details: %{failures: failures}}} =
@@ -94,7 +94,7 @@ defmodule Fablebook.Canon.ContrastTest do
 
   @tag :tmp_dir
   test "a pair whose ratio drifts from its stated value fails with canon_invalid", %{tmp_dir: dir} do
-    path = write_tokens(dir, "drift.tokens.json", pair_set(%{"body" => 10.0}))
+    path = write_tokens(dir, "drift.tokens.json", full_pair_set(%{"body" => 10.0}))
     assert {:ok, loaded} = Tokens.load([path])
 
     assert {:error, %Error{type: :canon_invalid}} = Contrast.check(loaded)
@@ -109,13 +109,34 @@ defmodule Fablebook.Canon.ContrastTest do
 
   @tag :tmp_dir
   test "a pair missing a scheme fails with canon_invalid", %{tmp_dir: dir} do
-    set = pair_set(%{"body" => 14.78})
+    set = full_pair_set(%{"body" => 14.78})
     light = set["color"]["contrast-pairs"]["body"]["light"]
     set = put_in(set, ["color", "contrast-pairs", "body"], %{"light" => light})
     path = write_tokens(dir, "one-scheme.tokens.json", set)
 
     assert {:ok, loaded} = Tokens.load([path])
     assert {:error, %Error{type: :canon_invalid}} = Contrast.check(loaded)
+  end
+
+  @tag :tmp_dir
+  test "a token set missing one of the eight pairs fails with canon_invalid", %{tmp_dir: dir} do
+    stated =
+      @pairs
+      |> Enum.reject(&(&1 == "artwork"))
+      |> Map.new(&{&1, 5.0})
+
+    path = write_tokens(dir, "seven.tokens.json", pair_set(stated))
+    assert {:ok, loaded} = Tokens.load([path])
+
+    assert {:error, %Error{type: :canon_invalid, details: %{pair: "artwork"}}} =
+             Contrast.check(loaded)
+  end
+
+  defp full_pair_set(overrides) do
+    @pairs
+    |> Map.new(&{&1, 5.0})
+    |> Map.merge(overrides)
+    |> pair_set()
   end
 
   defp pair_set(stated) do

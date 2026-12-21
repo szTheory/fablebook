@@ -81,14 +81,44 @@ defmodule Fablebook.Canon.Contrast do
   end
 
   defp build_report(pairs, tokens) do
-    Enum.reduce_while(pairs, {:ok, %{}}, fn {pair, schemes}, {:ok, acc} ->
-      with {:ok, minimum} <- minimum(pair),
-           {:ok, entries} <- scheme_entries(pair, schemes, minimum, tokens) do
-        {:cont, {:ok, Map.put(acc, pair, entries)}}
-      else
-        {:error, error} -> {:halt, {:error, error}}
-      end
-    end)
+    with :ok <- check_pair_keys(pairs) do
+      @minimums
+      |> Map.keys()
+      |> Enum.sort()
+      |> Enum.reduce_while({:ok, %{}}, fn pair, {:ok, acc} ->
+        case Map.fetch(pairs, pair) do
+          {:ok, schemes} ->
+            with {:ok, minimum} <- minimum(pair),
+                 {:ok, entries} <- scheme_entries(pair, schemes, minimum, tokens) do
+              {:cont, {:ok, Map.put(acc, pair, entries)}}
+            else
+              {:error, error} -> {:halt, {:error, error}}
+            end
+
+          :error ->
+            {:halt,
+             {:error,
+              invalid("Contrast pair is missing", %{
+                pair: pair,
+                fix: "Declare all eight pairs: #{Enum.join(Enum.sort(Map.keys(@minimums)), ", ")}"
+              })}}
+        end
+      end)
+    end
+  end
+
+  defp check_pair_keys(pairs) do
+    case Map.keys(pairs) -- Map.keys(@minimums) do
+      [] ->
+        :ok
+
+      unknown ->
+        {:error,
+         invalid("Unknown contrast pair", %{
+           pairs: unknown,
+           fix: "Use one of the eight declared pairs"
+         })}
+    end
   end
 
   defp minimum(pair) do
