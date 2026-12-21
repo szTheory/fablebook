@@ -178,6 +178,21 @@ defmodule Fablebook.Canon.TokensTest do
   end
 
   @tag :tmp_dir
+  test "a token at path depth 32 loads and depth 33 fails", %{tmp_dir: dir} do
+    at_depth = fn groups ->
+      Enum.reduce(1..groups, %{"leaf" => %{"$type" => "number", "$value" => 1}}, fn index, acc ->
+        %{"g#{index}" => acc}
+      end)
+    end
+
+    allowed = write_tokens(dir, "depth32.tokens.json", at_depth.(31))
+    deep = write_tokens(dir, "depth33.tokens.json", at_depth.(32))
+
+    assert {:ok, _loaded} = Tokens.load([allowed])
+    assert {:error, %Error{type: :invalid_token_set}} = Tokens.load([deep])
+  end
+
+  @tag :tmp_dir
   test "more than 10,000 tokens fails", %{tmp_dir: dir} do
     many =
       for index <- 1..10_001, into: %{} do

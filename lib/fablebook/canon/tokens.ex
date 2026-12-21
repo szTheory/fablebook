@@ -235,7 +235,8 @@ defmodule Fablebook.Canon.Tokens do
   defp token(node, path, inherited, file, acc, count) do
     type = Map.get(node, "$type", inherited.type)
 
-    with :ok <- check_token_entries(node, file, path),
+    with :ok <- check_depth(path, file),
+         :ok <- check_token_entries(node, file, path),
          :ok <- check_extensions(node["$extensions"], file, path),
          {:ok, value} <- token_value(node["$value"], type, file, path) do
       token = %{
