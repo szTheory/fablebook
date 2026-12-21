@@ -50,18 +50,29 @@ defmodule Fablebook.Canon.Scheme do
      invalid("Scheme resolve expects a loaded scheme and a name", %{fix: "Pass a scheme name"})}
   end
 
-  defp reject_resolver(path) do
-    case Path.wildcard(Path.join(Path.dirname(path), "*.resolver.json")) do
-      [] ->
-        :ok
+  @spec reject_resolvers([String.t()]) :: :ok | {:error, Error.t()}
+  def reject_resolvers(dirs) when is_list(dirs) do
+    Enum.find_value(dirs, :ok, fn dir ->
+      case Path.wildcard(Path.join(dir, "*.resolver.json")) do
+        [] -> nil
+        [resolver | _rest] -> resolver_error(resolver)
+      end
+    end)
+  end
 
-      [resolver | _rest] ->
-        {:error,
-         invalid("A DTCG resolver is present but strict resolver support is deferred", %{
-           file: resolver,
-           fix: "Strict DTCG resolver support is deferred; use scheme.json"
-         })}
-    end
+  def reject_resolvers(_dirs) do
+    {:error,
+     invalid("Resolver check expects a list of directories", %{fix: "Pass the token roots"})}
+  end
+
+  defp reject_resolver(path), do: reject_resolvers([Path.dirname(path)])
+
+  defp resolver_error(resolver) do
+    {:error,
+     invalid("A DTCG resolver is present but strict resolver support is deferred", %{
+       file: resolver,
+       fix: "Strict DTCG resolver support is deferred; use scheme.json"
+     })}
   end
 
   defp read(path) do

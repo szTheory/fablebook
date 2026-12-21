@@ -34,6 +34,13 @@ defmodule Fablebook.Canon do
 
     with {:ok, brand_root} <- resolve_root(cwd, brand),
          {:ok, product_root} <- resolve_root(cwd, product),
+         design_root = common_parent(brand_root, product_root),
+         :ok <-
+           Scheme.reject_resolvers([
+             Path.join(brand_root, "tokens"),
+             Path.join(product_root, "tokens"),
+             design_root
+           ]),
          {:ok, brand_files} <- markdown_files(brand_root),
          {:ok, product_files} <- markdown_files(product_root),
          {:ok, brand_entries, brand_entry_digests} <- load_entries(brand_files, "brand", cwd),
@@ -57,7 +64,6 @@ defmodule Fablebook.Canon do
              %{entries: brand_entries, tokens: brand_loaded.tokens, waivers: %{}},
              %{entries: product_entries, tokens: product_loaded.tokens, waivers: product_waivers}
            ),
-         design_root = common_parent(brand_root, product_root),
          host_root = Path.dirname(design_root),
          provenance_path = Path.join(design_root, "provenance.json"),
          {:ok, provenance} <- Provenance.load(provenance_path, host_root),

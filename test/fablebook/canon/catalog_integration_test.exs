@@ -77,6 +77,20 @@ defmodule Fablebook.Canon.CatalogIntegrationTest do
             }} = Catalog.build(CanonFixtures.ListCanonBook)
   end
 
+  test "a resolver under the product token root fails closed" do
+    root = "test/fixtures/tmp_canon_resolver"
+    File.rm_rf!(root)
+    File.mkdir_p!(Path.join([root, "brand", "tokens"]))
+    File.mkdir_p!(Path.join([root, "product", "tokens"]))
+    File.write!(Path.join([root, "product", "tokens", "product.resolver.json"]), "{}")
+    on_exit(fn -> File.rm_rf(root) end)
+
+    assert {:error, %Error{type: :canon_invalid, details: %{fix: fix}}} =
+             Canon.load(%{brand: "#{root}/brand", product: "#{root}/product"})
+
+    assert fix == "Strict DTCG resolver support is deferred; use scheme.json"
+  end
+
   test "membership includes canon digests and changes when a canon file changes" do
     dir = "test/fixtures/tmp_canon_membership"
     File.rm_rf!(dir)
