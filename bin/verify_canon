@@ -383,21 +383,21 @@ defmodule Fablebook.CanonVerifier do
   end
 
   defp self_bad_contrast do
-    tokens = %{
-      "color.contrast-pairs.body.light.text" => %{value: %{components: [0.0, 0.0, 0.0]}},
-      "color.contrast-pairs.body.light.ground" => %{value: %{components: [1.0, 1.0, 1.0]}},
-      "color.contrast-pairs.body.dark.text" => %{value: %{components: [0.0, 0.0, 0.0]}},
-      "color.contrast-pairs.body.dark.ground" => %{value: %{components: [1.0, 1.0, 1.0]}}
-    }
+    pairs = ~w(body descriptor caption application-copy hero link focus artwork)
+
+    tokens =
+      Map.new(for pair <- pairs, scheme <- ~w(light dark), side <- ~w(text ground), into: %{} do
+        components = if side == "text", do: [0.0, 0.0, 0.0], else: [1.0, 1.0, 1.0]
+        {"color.contrast-pairs.#{pair}.#{scheme}.#{side}", %{value: %{components: components}}}
+      end)
 
     raw = %{
       "color" => %{
-        "contrast-pairs" => %{
-          "body" => %{
-            "light" => %{"contrast" => 3.0},
-            "dark" => %{"contrast" => 3.0}
-          }
-        }
+        "contrast-pairs" =>
+          Map.new(for pair <- pairs, into: %{} do
+            stated = if pair == "body", do: 3.0, else: 21.0
+            {pair, %{"light" => %{"contrast" => stated}, "dark" => %{"contrast" => stated}}}
+          end)
       }
     }
 
