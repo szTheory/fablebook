@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 28
 current_phase_name: Citation enforcement and operator state set
 status: executing
-stopped_at: Completed 28-04-PLAN.md
-last_updated: "2026-12-21T13:44:02.728Z"
+stopped_at: Completed 28-05-PLAN.md
+last_updated: "2026-12-21T14:24:24.058Z"
 last_activity: 2026-12-21
 last_activity_desc: Phase 27 complete, transitioned to Phase 28
-state_head: 02c27e58384537aa92f4bfb6373a828f4af94a1b
+state_head: 15e8476b77f782cb2cfd1f6fdf57cc7cdb064dd4
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 10
-  completed_plans: 9
+  completed_plans: 10
   percent: 20
 ---
 
@@ -58,6 +58,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 28 P02 | 16min | 3 tasks | 12 files |
 | Phase 28 P03 | 8min | 3 tasks | 14 files |
 | Phase 28 P04 | 16 | 3 tasks | 6 files |
+| Phase 28 P05 | 40min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -82,6 +83,8 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 28]: The happy board bulk bar stays literal; every other state renders its bulk or result bar from the bulk attr.
 - [Phase 28]: Message and note rows are single-track lx-row variants with one aria-colspan=7 gridcell, avoiding a nested grid or a second template.
 - [Phase 28]: The :one state class is a reasoned Story-scoped waiver; no one-row screen is invented.
+- [Phase 28]: The canon provenance-entry check is containment plus existence, not set equality: Layers.merge/2 dedupes the product orange-not-status rule over the brand one, so the merged canon has 28 files against 29 provenance listings.
+- [Phase 28]: bin/verify_canon --check-canon runs in the existing lint job and bin/pre_push; the wiring guard lands in its own test-only PR (#187) under ADR 0021.
 
 ### Pending Todos
 
@@ -108,8 +111,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-21T13:44:02.599Z
-Stopped at: Completed 28-04-PLAN.md
+Last session: 2026-12-21T14:24:23.837Z
+Stopped at: Completed 28-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
