@@ -40,18 +40,18 @@ defmodule Fablebook.Canon.Tokens do
   @spec resolve_aliases(map()) :: {:ok, map()} | {:error, Error.t()}
   def resolve_aliases(tokens) when is_map(tokens) do
     Enum.reduce_while(tokens, {:ok, %{}}, fn {path, token}, {:ok, acc} ->
-      case resolve_token(token, tokens, MapSet.new([path]), 0) do
-        {:ok, value, type} ->
-          with :ok <- check_alias_type(token, type) do
-            {:cont, {:ok, Map.put(acc, path, resolved_token(token, value, type))}}
-          else
-            {:error, error} -> {:halt, {:error, error}}
-          end
-
-        {:error, error} ->
-          {:halt, {:error, error}}
+      case resolve_entry(path, token, tokens) do
+        {:ok, resolved} -> {:cont, {:ok, Map.put(acc, path, resolved)}}
+        {:error, error} -> {:halt, {:error, error}}
       end
     end)
+  end
+
+  defp resolve_entry(path, token, tokens) do
+    with {:ok, value, type} <- resolve_token(token, tokens, MapSet.new([path]), 0),
+         :ok <- check_alias_type(token, type) do
+      {:ok, resolved_token(token, value, type)}
+    end
   end
 
   def resolve_aliases(_tokens) do

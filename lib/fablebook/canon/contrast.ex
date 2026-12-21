@@ -81,30 +81,41 @@ defmodule Fablebook.Canon.Contrast do
   end
 
   defp build_report(pairs, tokens) do
-    with :ok <- check_pair_keys(pairs) do
-      @minimums
-      |> Map.keys()
-      |> Enum.sort()
-      |> Enum.reduce_while({:ok, %{}}, fn pair, {:ok, acc} ->
-        case Map.fetch(pairs, pair) do
-          {:ok, schemes} ->
-            with {:ok, minimum} <- minimum(pair),
-                 {:ok, entries} <- scheme_entries(pair, schemes, minimum, tokens) do
-              {:cont, {:ok, Map.put(acc, pair, entries)}}
-            else
-              {:error, error} -> {:halt, {:error, error}}
-            end
-
-          :error ->
-            {:halt,
-             {:error,
-              invalid("Contrast pair is missing", %{
-                pair: pair,
-                fix: "Declare all eight pairs: #{Enum.join(Enum.sort(Map.keys(@minimums)), ", ")}"
-              })}}
-        end
-      end)
+    case check_pair_keys(pairs) do
+      :ok -> build_pairs(pairs, tokens)
+      {:error, error} -> {:error, error}
     end
+  end
+
+  defp build_pairs(pairs, tokens) do
+    @minimums
+    |> Map.keys()
+    |> Enum.sort()
+    |> Enum.reduce_while({:ok, %{}}, fn pair, {:ok, acc} ->
+      case report_pair(pair, pairs, tokens) do
+        {:ok, entries} -> {:cont, {:ok, Map.put(acc, pair, entries)}}
+        {:error, error} -> {:halt, {:error, error}}
+      end
+    end)
+  end
+
+  defp report_pair(pair, pairs, tokens) do
+    case Map.fetch(pairs, pair) do
+      {:ok, schemes} ->
+        with {:ok, minimum} <- minimum(pair) do
+          scheme_entries(pair, schemes, minimum, tokens)
+        end
+
+      :error ->
+        {:error, missing_pair(pair)}
+    end
+  end
+
+  defp missing_pair(pair) do
+    invalid("Contrast pair is missing", %{
+      pair: pair,
+      fix: "Declare all eight pairs: #{Enum.join(Enum.sort(Map.keys(@minimums)), ", ")}"
+    })
   end
 
   defp check_pair_keys(pairs) do
