@@ -586,6 +586,55 @@ h2 {
   outline-offset: 2px;
 }
 
+.lx-row.lx-message-row {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+}
+
+.lx-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lx-space-2);
+  padding: var(--lx-space-4);
+  background: var(--lx-panel);
+}
+
+.lx-state-title {
+  margin: 0;
+  color: var(--lx-ink);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.005em;
+  white-space: normal;
+}
+
+.lx-state-body {
+  margin: 0;
+  color: var(--lx-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: normal;
+}
+
+.lx-state-action {
+  align-self: flex-start;
+  padding: var(--lx-space-1) var(--lx-space-3);
+  border: 1px solid var(--lx-control-edge);
+  border-radius: var(--lx-radius-console);
+  background: transparent;
+  color: var(--lx-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.lx-state-action[aria-disabled="true"] {
+  border-style: dashed;
+  color: var(--lx-secondary);
+}
+
 .lx-board .illustrative-notice {
   width: 100%;
   padding: var(--lx-space-2) var(--lx-space-3);
