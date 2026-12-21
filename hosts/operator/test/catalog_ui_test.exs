@@ -709,6 +709,74 @@ defmodule OperatorHost.CatalogUITest do
     end
   end
 
+  describe "Foundations view" do
+    test "the route renders the Tokens section from the catalog canon" do
+      html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
+
+      assert html =~ ~s(<h1>Foundations</h1>)
+      assert html =~ "Logistify operator console — Foundations"
+      assert html =~ "The canon this Book renders with: its tokens, terms, personas and jobs."
+
+      for label <- ["Light", "Dark", "Secondary", "Signal", "Status"] do
+        assert html =~ ~s(<p class="foundations-group-label">#{label}</p>)
+      end
+
+      assert html =~ "Orange is artwork, never a status."
+      assert length(Regex.scan(~r/class="foundations-swatch"/, html)) == 34
+      assert length(Regex.scan(~r/class="foundations-type-specimen"/, html)) == 6
+      assert html =~ "Sans: Archivo"
+      assert html =~ "Mono: Red Hat Mono"
+      assert html =~ "The same values apply in both schemes."
+
+      for role <- ["space-1", "space-2", "space-3", "space-4", "console", "press", "enter"] do
+        assert html =~ "<td>#{role}</td>"
+      end
+
+      refute html =~ "book-overview-collections"
+      refute html =~ ~s(id="book-overview-journeys-heading")
+    end
+
+    test "the sidebar link appears only with a canon and marks the current view" do
+      html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
+
+      assert html =~
+               ~r/<a[^>]*href="[^"]*view=foundations"[^>]*aria-current="page"[^>]*>\s*Foundations\s*<\/a>/
+
+      overview = get(build_conn(), "#{@book_path}?view=overview") |> html_response(200)
+      assert overview =~ ~s(href="#{@book_path}?view=foundations")
+      refute overview =~ ~r/<a[^>]*view=foundations[^>]*aria-current="page"/
+    end
+
+    test "the component carries no inline style and no LiveView binding" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      html = render_foundations(catalog)
+
+      refute html =~ ~r/\bstyle\s*=/
+      refute html =~ ~r/\sphx-/
+      assert html =~ "foundations-swatch"
+    end
+
+    test "the chrome stylesheets carry no Signal hex" do
+      for path <- [
+            Path.expand("../../../assets/css/fablebook.css", __DIR__),
+            Path.expand("../../../priv/static/fablebook.css", __DIR__)
+          ] do
+        css = File.read!(path)
+        refute css =~ ~r/#f0501e/i
+        refute css =~ ~r/#ff6a3d/i
+      end
+    end
+  end
+
+  defp render_foundations(catalog) do
+    render_component(&CatalogComponents.Foundations.foundations/1,
+      catalog: catalog,
+      canon: catalog.canon,
+      info: catalog.book,
+      scenario_path: fn _entry -> nil end
+    )
+  end
+
   defp render_components(catalog, previews \\ %{}) do
     render_component(&CatalogComponents.components/1,
       catalog: catalog,

@@ -519,6 +519,17 @@ defmodule Fablebook.BookLive do
           class="book-tree"
           aria-labelledby="catalog-book-title"
         >
+          <ul :if={@catalog && @catalog.canon} class="book-view-list">
+            <li>
+              <.link
+                patch={foundations_path(@book_info)}
+                class="book-view-link"
+                aria-current={if @book_view == "foundations", do: "page"}
+              >
+                Foundations
+              </.link>
+            </li>
+          </ul>
           <section class="journey-navigation" aria-labelledby="journeys-heading">
             <h2 id="journeys-heading" class="catalog-collection-heading">
               <.link patch={journeys_path(@book_info)} aria-current={if @book_view == "journeys", do: "page"}>
@@ -587,12 +598,25 @@ defmodule Fablebook.BookLive do
                 <li><span aria-current="page">Journeys</span></li>
               </ol>
             </nav>
+            <nav :if={@book_view == "foundations"} class="breadcrumbs" aria-label="Breadcrumb">
+              <ol>
+                <li>
+                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
+                  <span aria-hidden="true">/</span>
+                </li>
+                <li><span aria-current="page">Foundations</span></li>
+              </ol>
+            </nav>
             <h1 :if={@book_view == "journeys"} id="book-overview-journeys-heading">Journeys</h1>
             <h1 :if={@book_view == "overview"}>{@book_info.title}</h1>
+            <h1 :if={@book_view == "foundations"}>Foundations</h1>
             <p :if={@book_view == "overview"} class="book-description">{@book_info.description}</p>
+            <p :if={@book_view == "foundations"} class="book-description">
+              The canon this Book renders with: its tokens, terms, personas and jobs.
+            </p>
           </header>
 
-          <div class="book-overview-collections">
+          <div :if={@book_view in ["overview", "journeys"]} class="book-overview-collections">
             <section class="book-overview-collection" aria-labelledby="book-overview-journeys-heading">
               <h2 :if={@book_view == "overview"} id="book-overview-journeys-heading">Journeys</h2>
               <p :if={@stories == []} class="book-overview-empty">No Journeys are listed for this Book.</p>
@@ -624,6 +648,14 @@ defmodule Fablebook.BookLive do
               component_path={fn component -> component_path(@book_info, component) end}
             />
           </div>
+
+          <CatalogComponents.Foundations.foundations
+            :if={@book_view == "foundations" && @catalog && @catalog.canon}
+            catalog={@catalog}
+            canon={@catalog.canon}
+            info={@book_info}
+            scenario_path={fn entry -> book_path(@book_info, entry) end}
+          />
         </section>
 
         <section :if={@journey_overview && @selected_story} class="journey-view">
@@ -1202,6 +1234,19 @@ defmodule Fablebook.BookLive do
 
   defp assign_book(_params, _uri, socket), do: unavailable_socket(socket)
 
+  defp assign_book_selection(%{"view" => "foundations"}, uri, socket, catalog, info) do
+    cond do
+      is_nil(catalog.canon) ->
+        assign_book_view(socket, catalog, info, "overview")
+
+      canonical_book_view_uri?(uri, info, "foundations") ->
+        assign_book_view(socket, catalog, info, "foundations")
+
+      true ->
+        unavailable_socket(socket)
+    end
+  end
+
   defp assign_book_selection(%{"view" => view}, uri, socket, catalog, info)
        when view in ["overview", "journeys"] do
     if canonical_book_view_uri?(uri, info, view),
@@ -1243,9 +1288,13 @@ defmodule Fablebook.BookLive do
       journey_overview: false,
       unavailable: false,
       empty_book: false,
-      page_title: if(view == "journeys", do: "#{info.title} — Journeys", else: info.title)
+      page_title: book_view_title(info, view)
     )
   end
+
+  defp book_view_title(info, "journeys"), do: "#{info.title} — Journeys"
+  defp book_view_title(info, "foundations"), do: "#{info.title} — Foundations"
+  defp book_view_title(info, _view), do: info.title
 
   defp assign_journey(%{"book_id" => book_id, "story_id" => story_id} = params, uri, socket) do
     with %{book: _book} = catalog when not is_nil(catalog) <- socket.assigns.catalog,
@@ -1469,6 +1518,8 @@ defmodule Fablebook.BookLive do
   defp book_overview_path(info), do: "#{book_path(info)}?view=overview"
 
   defp journeys_path(info), do: "#{book_path(info)}?view=journeys"
+
+  defp foundations_path(info), do: "#{book_path(info)}?view=foundations"
 
   defp book_path(info, entry) do
     "#{journey_path(info, %{id: entry.story_id})}?scenario=#{URI.encode_www_form(entry.id)}"
