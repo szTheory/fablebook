@@ -140,6 +140,34 @@ defmodule Fablebook.CatalogTest do
              Catalog.relative_source(scenario, root)
   end
 
+  test "Story section, applicable state classes and Scenario waiver reach the catalog" do
+    assert {:ok, catalog} = Catalog.build(Fablebook.CatalogTest.SectionBook)
+
+    operator = Enum.find(catalog.stories, &(&1.id == "operator_one"))
+    assert operator.section == "Operator console"
+    assert operator.state_classes == [:happy, :error]
+    assert hd(operator.scenarios).waiver == %{reason: "Not product content."}
+
+    fallback = Enum.find(catalog.stories, &(&1.id == "fallback"))
+    assert fallback.section == nil
+    assert fallback.state_classes == nil
+    assert hd(fallback.scenarios).waiver == nil
+  end
+
+  test "CatalogComponents prefers the Story section and falls back to the declaration section" do
+    alias Fablebook.CatalogComponents
+
+    assert CatalogComponents.entry_section(%{
+             story: %{section: "Operator console"},
+             section: "Board"
+           }) == "Operator console"
+
+    assert CatalogComponents.entry_section(%{story: nil, section: "Dispatcher"}) == "Dispatcher"
+
+    assert CatalogComponents.entry_section(%{story: %{section: nil}, section: "Dispatcher"}) ==
+             "Dispatcher"
+  end
+
   test "source provenance stays the same under distinct compile roots and rejects unsafe paths" do
     assert function_exported?(Catalog, :relative_source, 2)
 
@@ -212,4 +240,125 @@ defmodule Fablebook.CatalogTest.MetadataBook.AuthoredStory do
             group: "Metadata",
             tags: ["source-backed", "important"]
   def default, do: %{attrs: %{label: "Metadata fixture"}}
+end
+
+defmodule Fablebook.CatalogTest.SectionSubject do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  attr :label, :string, default: "Section fixture"
+  def render(assigns), do: ~H"<span>{@label}</span>"
+end
+
+defmodule Fablebook.CatalogTest.OtherSectionSubject do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  attr :label, :string, default: "Other section fixture"
+  def render(assigns), do: ~H"<span>{@label}</span>"
+end
+
+defmodule Fablebook.CatalogTest.FallbackSubject do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  attr :label, :string, default: "Fallback fixture"
+  def render(assigns), do: ~H"<span>{@label}</span>"
+end
+
+defmodule Fablebook.CatalogTest.PlainSubject do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  attr :label, :string, default: "Plain fixture"
+  def render(assigns), do: ~H"<span>{@label}</span>"
+end
+
+defmodule Fablebook.CatalogTest.SectionBook.OperatorOne do
+  @moduledoc false
+
+  alias Fablebook.CatalogTest.SectionSubject
+
+  use Fablebook.Story,
+    subject: &SectionSubject.render/1,
+    tier: :screen,
+    section: "Operator console",
+    state_classes: [:happy, :error]
+
+  @scenario title: "Operator one",
+            desc: "A sectioned Story with a waived Scenario.",
+            waiver: %{reason: "Not product content."}
+  def default, do: %{attrs: %{label: "Operator one"}}
+end
+
+defmodule Fablebook.CatalogTest.SectionBook.OperatorTwo do
+  @moduledoc false
+
+  alias Fablebook.CatalogTest.OtherSectionSubject
+
+  use Fablebook.Story,
+    subject: &OtherSectionSubject.render/1,
+    tier: :screen,
+    section: "Operator console"
+
+  @scenario title: "Operator two", desc: "A second Story in the same section."
+  def default, do: %{attrs: %{label: "Operator two"}}
+end
+
+defmodule Fablebook.CatalogTest.SectionBook.Fallback do
+  @moduledoc false
+
+  alias Fablebook.CatalogTest.FallbackSubject
+
+  use Fablebook.Story,
+    subject: &FallbackSubject.render/1,
+    tier: :screen
+
+  @scenario title: "Fallback", desc: "An ungrouped Story keeps its declaration section."
+  def default, do: %{attrs: %{label: "Fallback"}}
+end
+
+defmodule Fablebook.CatalogTest.SectionBook do
+  @moduledoc false
+
+  alias Fablebook.CatalogTest.{
+    FallbackSubject,
+    OtherSectionSubject,
+    PlainSubject,
+    SectionSubject
+  }
+
+  def __fablebook_book__ do
+    %{
+      id: "section_fixture",
+      title: "Section fixture",
+      description: "Story section, state classes and waiver fixture.",
+      path: "/admin/dev/fablebook",
+      story_modules: [
+        Fablebook.CatalogTest.SectionBook.OperatorOne,
+        Fablebook.CatalogTest.SectionBook.OperatorTwo,
+        Fablebook.CatalogTest.SectionBook.Fallback
+      ],
+      components: [
+        component("operator_one", SectionSubject, "Board"),
+        component("operator_two", OtherSectionSubject, "Board"),
+        component("plain_board", PlainSubject, "Board"),
+        component("plain_dispatcher", PlainSubject, "Dispatcher"),
+        component("fallback_component", FallbackSubject, "Dispatcher")
+      ]
+    }
+  end
+
+  defp component(id, module, section) do
+    %{
+      id: id,
+      subject: %{module: module, function: :render, arity: 1},
+      tier: :screen,
+      section: section
+    }
+  end
 end
