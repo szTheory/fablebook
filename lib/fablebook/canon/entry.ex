@@ -55,17 +55,43 @@ defmodule Fablebook.Canon.Entry do
   @spec validate_set([t()]) :: :ok | {:error, Error.t()}
   def validate_set(entries) do
     entries
-    |> Enum.reduce_while(%{}, fn entry, seen ->
-      case Map.fetch(seen, entry.id) do
-        {:ok, first} -> {:halt, duplicate(entry, first)}
-        :error -> {:cont, Map.put(seen, entry.id, entry)}
+    |> Enum.reduce_while({%{}, %{}}, fn entry, {seen_ids, seen_titles} ->
+      with :ok <- unique_id(entry, seen_ids),
+           :ok <- unique_section_title(entry, seen_titles) do
+        seen_titles = put_section_title(seen_titles, entry)
+        {:cont, {Map.put(seen_ids, entry.id, entry), seen_titles}}
+      else
+        {:error, %Error{} = error} -> {:halt, {:error, error}}
       end
     end)
     |> case do
-      %Error{} = failure -> {:error, failure}
-      _seen -> :ok
+      {:error, %Error{} = failure} -> {:error, failure}
+      {_seen_ids, _seen_titles} -> :ok
     end
   end
+
+  defp unique_id(entry, seen_ids) do
+    case Map.fetch(seen_ids, entry.id) do
+      {:ok, first} -> {:error, duplicate(entry, first)}
+      :error -> :ok
+    end
+  end
+
+  defp unique_section_title(%{kind: "section", data: %{"title" => title}} = entry, seen_titles)
+       when is_binary(title) and title != "" do
+    case Map.fetch(seen_titles, title) do
+      {:ok, first} -> {:error, duplicate_title(entry, first)}
+      :error -> :ok
+    end
+  end
+
+  defp unique_section_title(_entry, _seen_titles), do: :ok
+
+  defp put_section_title(seen_titles, %{kind: "section", data: %{"title" => title}} = entry)
+       when is_binary(title) and title != "",
+       do: Map.put(seen_titles, title, entry)
+
+  defp put_section_title(seen_titles, _entry), do: seen_titles
 
   @spec sort([t()]) :: [t()]
   def sort(entries) do
@@ -131,6 +157,19 @@ defmodule Fablebook.Canon.Entry do
       key: "id",
       value: entry.id,
       fix: "Use a unique id; #{first.file} already declares #{entry.id}."
+    })
+  end
+
+  defp duplicate_title(entry, first) do
+    title = entry.data["title"]
+
+    Error.new(:canon_invalid, @message, %{
+      file: entry.file,
+      line: 1,
+      key: "title",
+      value: title,
+      fix:
+        ~s(Use a unique Section title; #{first.file} already declares "#{title}". Rename or merge the Sections.)
     })
   end
 

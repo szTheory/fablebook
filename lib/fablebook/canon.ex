@@ -64,6 +64,7 @@ defmodule Fablebook.Canon do
              %{entries: brand_entries, tokens: brand_loaded.tokens, waivers: %{}},
              %{entries: product_entries, tokens: product_loaded.tokens, waivers: product_waivers}
            ),
+         :ok <- Entry.validate_set(merged.entries),
          host_root = Path.dirname(design_root),
          provenance_path = Path.join(design_root, "provenance.json"),
          {:ok, provenance} <- Provenance.load(provenance_path, host_root),
