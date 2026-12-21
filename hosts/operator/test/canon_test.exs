@@ -168,7 +168,11 @@ defmodule OperatorHost.CanonTest do
     assert File.stat!(Path.join(@fonts, "OFL-Archivo.txt")).size > 0
     assert File.stat!(Path.join(@fonts, "OFL-RedHatMono.txt")).size > 0
 
-    files = @fonts |> File.ls!() |> Enum.sort()
+    files =
+      @fonts
+      |> File.ls!()
+      |> Enum.reject(&String.starts_with?(&1, "."))
+      |> Enum.sort()
 
     assert files == [
              "Archivo-normal-400-700.woff2",
