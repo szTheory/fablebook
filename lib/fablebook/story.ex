@@ -295,14 +295,46 @@ defmodule Fablebook.Story do
 
   defp validate_waiver!(nil, _env), do: :ok
 
-  defp validate_waiver!(%{reason: reason}, env) when is_binary(reason) do
+  defp validate_waiver!(%{reason: reason, states: states} = waiver, env)
+       when map_size(waiver) == 2 and is_binary(reason) and is_list(states) do
+    with :ok <- validate_waiver_reason(reason, env) do
+      validate_waiver_states(states, env)
+    end
+  end
+
+  defp validate_waiver!(%{reason: reason} = waiver, env)
+       when map_size(waiver) == 1 and is_binary(reason) do
+    validate_waiver_reason(reason, env)
+  end
+
+  defp validate_waiver!(waiver, env),
+    do: compile_error!(env, waiver, "waiver must be a Story-scoped map with a nonempty reason")
+
+  defp validate_waiver_reason(reason, env) do
     if nonempty_string?(reason),
       do: :ok,
       else: compile_error!(env, reason, "write a nonempty waiver reason")
   end
 
-  defp validate_waiver!(waiver, env),
-    do: compile_error!(env, waiver, "waiver must be a Story-scoped map with a nonempty reason")
+  defp validate_waiver_states(states, env) do
+    cond do
+      states == [] ->
+        compile_error!(env, states, "waiver states must be a nonempty list of state classes")
+
+      length(Enum.uniq(states)) != length(states) ->
+        compile_error!(env, states, "waiver states must not duplicate a class")
+
+      Enum.any?(states, &(not is_atom(&1) or &1 not in @state_classes)) ->
+        compile_error!(
+          env,
+          states,
+          "waiver states must use state classes from #{inspect(@state_classes)}"
+        )
+
+      true ->
+        :ok
+    end
+  end
 
   defp validate_section!(nil, _env), do: :ok
 

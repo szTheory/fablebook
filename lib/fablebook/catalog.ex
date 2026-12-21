@@ -7,7 +7,7 @@ defmodule Fablebook.Catalog do
   exact comparison and are never converted to atoms or modules.
   """
 
-  alias Fablebook.{Canon, ComponentInfo, Error, Telemetry}
+  alias Fablebook.{Canon, ComponentInfo, Error, Rules, Telemetry}
 
   @type scenario :: %{
           id: String.t(),
@@ -56,12 +56,42 @@ defmodule Fablebook.Catalog do
           fallback: map() | nil
         }
 
+  @type coverage_finding :: %{
+          status: :pass | :warning | :waived | :error,
+          kind: :persona | :job | nil,
+          id: String.t() | nil,
+          story_id: String.t(),
+          scenario_id: String.t(),
+          issue: atom() | nil,
+          error: Error.t() | nil
+        }
+
+  @type coverage_section :: %{
+          section: String.t(),
+          applicable: [atom()],
+          covered: [atom()],
+          waived: [atom()],
+          gaps: [atom()]
+        }
+
+  @type coverage :: %{
+          citations: %{
+            status: :ok | :warning | :error | :not_run,
+            findings: [coverage_finding()],
+            waived: non_neg_integer()
+          },
+          orphan_personas: [String.t()],
+          uncovered_jobs: [String.t()],
+          sections: [coverage_section()]
+        }
+
   @type catalog :: %{
           book: map(),
           pages: [page()],
           stories: [story()],
           components: [component()],
-          canon: Canon.t() | nil
+          canon: Canon.t() | nil,
+          coverage: coverage()
         }
 
   @tiers [:primitive, :pattern, :area, :screen]
@@ -129,6 +159,7 @@ defmodule Fablebook.Catalog do
          {:ok, modules} <- story_modules(book, book_module),
          {:ok, stories} <- build_stories(modules, book),
          :ok <- ensure_unique_ids(stories),
+         {:ok, coverage} <- build_coverage(stories, canon),
          {:ok, components} <- build_components(book.components, stories, reader) do
       {:ok,
        %{
@@ -136,7 +167,8 @@ defmodule Fablebook.Catalog do
          pages: book.pages,
          stories: stories,
          components: components,
-         canon: canon
+         canon: canon,
+         coverage: coverage
        }}
     else
       false -> {:error, :invalid_attrs}
@@ -944,6 +976,221 @@ defmodule Fablebook.Catalog do
     order
     |> Enum.reverse()
     |> Enum.map(fn group -> {group, grouped |> Map.fetch!(group) |> Enum.reverse()} end)
+  end
+
+  @doc false
+  @spec coverage([story()], Canon.t() | nil) :: coverage()
+  def coverage(stories, canon) when is_list(stories) do
+    personas = canon_entries(canon, "persona")
+    jobs = canon_entries(canon, "job")
+
+    %{
+      citations: citation_coverage(stories, canon, personas, jobs),
+      orphan_personas: uncovered_ids(personas, stories, :persona),
+      uncovered_jobs: uncovered_ids(jobs, stories, :job),
+      sections: section_coverage(stories)
+    }
+  end
+
+  def coverage(_stories, _canon) do
+    %{
+      citations: %{status: :not_run, findings: [], waived: 0},
+      orphan_personas: [],
+      uncovered_jobs: [],
+      sections: []
+    }
+  end
+
+  defp citation_coverage(_stories, nil, _personas, _jobs),
+    do: %{status: :not_run, findings: [], waived: 0}
+
+  defp citation_coverage(stories, %Canon{}, personas, jobs) do
+    {findings, waived} = citation_findings(stories, personas, jobs)
+
+    %{
+      status: citation_status(findings),
+      findings: sort_findings(findings),
+      waived: waived
+    }
+  end
+
+  defp build_coverage(stories, nil), do: {:ok, coverage(stories, nil)}
+
+  defp build_coverage(stories, %Canon{} = canon) do
+    personas = canon_entries(canon, "persona")
+    jobs = canon_entries(canon, "job")
+    {findings, _waived} = citation_findings(stories, personas, jobs)
+
+    case Enum.find(findings, &(&1.status == :error)) do
+      nil -> {:ok, coverage(stories, canon)}
+      %{error: %Error{} = error} -> {:error, error}
+    end
+  end
+
+  defp sort_findings(findings) do
+    Enum.sort_by(findings, fn finding ->
+      {finding.story_id, finding.scenario_id, finding.kind || :none, finding.id || ""}
+    end)
+  end
+
+  defp citation_findings(stories, personas, jobs) do
+    findings =
+      Enum.flat_map(stories, fn story ->
+        Enum.flat_map(story.scenarios, fn scenario ->
+          scenario_citation_findings(story, scenario, personas, jobs)
+        end)
+      end)
+
+    {findings, Enum.count(findings, &(&1.status == :waived))}
+  end
+
+  defp scenario_citation_findings(_story, %{citations: []}, _personas, _jobs), do: []
+
+  defp scenario_citation_findings(story, scenario, personas, jobs) do
+    citations = Enum.filter(scenario.citations, &(&1.kind in [:persona, :job]))
+
+    case citations do
+      [] ->
+        []
+
+      citations ->
+        citations
+        |> Rules.resolve_citations(%{persona: personas, job: jobs})
+        |> Map.fetch!(:findings)
+        |> Enum.map(&coverage_finding(story, scenario, &1))
+    end
+  end
+
+  defp coverage_finding(story, scenario, %{status: :pass} = finding) do
+    citation = Map.get(finding, :citation)
+
+    %{
+      status: :pass,
+      kind: citation_kind(citation),
+      id: citation_id(citation),
+      story_id: story.id,
+      scenario_id: scenario.id,
+      issue: nil,
+      error: nil
+    }
+  end
+
+  defp coverage_finding(story, scenario, finding) do
+    citation = Map.get(finding, :citation)
+
+    %{
+      status: :error,
+      kind: citation_kind(citation),
+      id: citation_id(citation),
+      story_id: story.id,
+      scenario_id: scenario.id,
+      issue: Map.get(finding, :issue) || :broken_citation,
+      error: coverage_error(story, scenario, citation, Map.get(finding, :issue))
+    }
+  end
+
+  defp coverage_error(story, scenario, %{kind: kind, id: id}, _issue) do
+    {file, line} = scenario_source(scenario)
+
+    Error.new(:broken_citation, "A Scenario cites a record absent from the Book canon", %{
+      kind: kind,
+      id: id,
+      story_id: story.id,
+      scenario_id: scenario.id,
+      file: file,
+      line: line,
+      fix: "Add the #{kind} to the Book canon or cite an existing id"
+    })
+  end
+
+  defp coverage_error(story, scenario, _citation, issue) do
+    {file, line} = scenario_source(scenario)
+
+    Error.new(:broken_citation, "A Scenario citation could not be resolved against the canon", %{
+      issue: issue || :broken_citation,
+      story_id: story.id,
+      scenario_id: scenario.id,
+      file: file,
+      line: line,
+      fix: "Check the Scenario citation and the Book canon, then rebuild"
+    })
+  end
+
+  defp citation_kind(%{kind: kind}) when kind in [:persona, :job], do: kind
+  defp citation_kind(_citation), do: nil
+
+  defp citation_id(%{id: id}) when is_binary(id), do: id
+  defp citation_id(_citation), do: nil
+
+  defp scenario_source(%{source: %{file: file, line: line}})
+       when is_binary(file) and is_integer(line) and line > 0,
+       do: {file, line}
+
+  defp scenario_source(_scenario), do: {"", 1}
+
+  defp canon_entries(nil, _kind), do: %{}
+
+  defp canon_entries(%Canon{entries: entries}, kind) do
+    entries
+    |> Enum.filter(&(&1.kind == kind))
+    |> Map.new(&{&1.id, &1})
+  end
+
+  defp uncovered_ids(ids, stories, kind) do
+    cited =
+      stories
+      |> Enum.flat_map(& &1.scenarios)
+      |> Enum.flat_map(& &1.citations)
+      |> Enum.filter(&(&1.kind == kind))
+      |> MapSet.new(& &1.id)
+
+    ids
+    |> Map.keys()
+    |> Enum.reject(&MapSet.member?(cited, &1))
+    |> Enum.sort()
+  end
+
+  defp section_coverage(stories) do
+    stories
+    |> Enum.filter(&is_binary(&1.section))
+    |> Enum.group_by(& &1.section)
+    |> Enum.map(fn {section, group} ->
+      applicable = group |> Enum.flat_map(&story_state_classes/1) |> Enum.uniq() |> sort_states()
+      covered = group |> Enum.flat_map(&story_covered_states/1) |> Enum.uniq() |> sort_states()
+      waived = group |> Enum.flat_map(&story_waived_states/1) |> Enum.uniq() |> sort_states()
+      gaps = sort_states((applicable -- covered) -- waived)
+
+      %{section: section, applicable: applicable, covered: covered, waived: waived, gaps: gaps}
+    end)
+    |> Enum.sort_by(& &1.section)
+  end
+
+  defp story_state_classes(%{state_classes: classes}) when is_list(classes), do: classes
+  defp story_state_classes(_story), do: []
+
+  defp story_covered_states(%{scenarios: scenarios}) do
+    Enum.flat_map(scenarios, &scenario_states/1)
+  end
+
+  defp story_covered_states(_story), do: []
+
+  defp scenario_states(%{state: state}) when is_atom(state) and not is_nil(state), do: [state]
+  defp scenario_states(%{state: states}) when is_list(states), do: states
+  defp scenario_states(_scenario), do: []
+
+  defp story_waived_states(%{waiver: %{states: states}}) when is_list(states), do: states
+  defp story_waived_states(_story), do: []
+
+  defp sort_states(states) do
+    order = Fablebook.Story.state_classes()
+
+    Enum.sort_by(states, fn state ->
+      Enum.find_index(order, &(&1 == state)) || length(order)
+    end)
+  end
+
+  defp citation_status(findings) do
+    if Enum.any?(findings, &(&1.status == :error)), do: :error, else: :ok
   end
 
   defp ensure_unique_ids(stories) do
