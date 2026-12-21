@@ -168,6 +168,8 @@ defmodule Fablebook.Story do
 
     validate_controls!(controls, env)
     validate_waiver!(waiver, env)
+    validate_section!(section, env)
+    validate_state_classes!(state_classes, env)
 
     %{
       subject: subject,
@@ -302,12 +304,63 @@ defmodule Fablebook.Story do
   defp validate_waiver!(waiver, env),
     do: compile_error!(env, waiver, "waiver must be a Story-scoped map with a nonempty reason")
 
+  defp validate_section!(nil, _env), do: :ok
+
+  defp validate_section!(section, env) when is_binary(section) do
+    if nonempty_string?(section),
+      do: :ok,
+      else: compile_error!(env, section, "use a nonempty string for section")
+  end
+
+  defp validate_section!(section, env),
+    do: compile_error!(env, section, "use a nonempty string for section")
+
+  defp validate_state_classes!(nil, _env), do: :ok
+
+  defp validate_state_classes!(classes, env) when is_list(classes) and classes != [] do
+    cond do
+      length(Enum.uniq(classes)) != length(classes) ->
+        compile_error!(env, classes, "state_classes must not duplicate a class")
+
+      Enum.any?(classes, &(not is_atom(&1) or &1 not in @state_classes)) ->
+        compile_error!(
+          env,
+          classes,
+          "state_classes must use state classes from #{inspect(@state_classes)}"
+        )
+
+      true ->
+        :ok
+    end
+  end
+
+  defp validate_state_classes!(classes, env),
+    do:
+      compile_error!(
+        env,
+        classes,
+        "state_classes must be a nonempty list of state classes from #{inspect(@state_classes)}"
+      )
+
+  defp validate_scenario_waiver!(nil, _env), do: :ok
+
+  defp validate_scenario_waiver!(%{reason: reason} = waiver, env)
+       when map_size(waiver) == 1 and is_binary(reason) do
+    if nonempty_string?(reason),
+      do: :ok,
+      else: compile_error!(env, reason, "write a nonempty waiver reason for waiver")
+  end
+
+  defp validate_scenario_waiver!(waiver, env),
+    do: compile_error!(env, waiver, "waiver must be a map with exactly a nonempty reason")
+
   defp validate_scenario!(metadata, env) do
     validate_scenario_keyword_list!(metadata, env)
     validate_scenario_keys!(metadata, env)
     validate_scenario_literals!(metadata, env)
     validate_scenario_text!(metadata, env)
     validate_scenario_citations!(metadata, env)
+    validate_scenario_waiver!(Keyword.get(metadata, :waiver), env)
   end
 
   defp validate_scenario_keyword_list!(metadata, env) do
