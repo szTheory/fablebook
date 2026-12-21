@@ -175,8 +175,11 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   3. Glossary and retired-wording checks over rendered text and accessible names, the declared contrast pairs and a `thisNotThat` copy check run in the existing lanes; `bin/verify_canon` validates every entry, token file, the provenance commit and the name-not-cleared notice.
   4. The operator-host `e2e` leg runs from `bin/verify_e2e` with the host-only, test-only Playwright dependency and the vanilla assets directory, proving the catalog and the operator board with computed geometry, `document.fonts.ready` and zero console or page errors on hosted exact-head CI.
 **Plans:** 4 plans
+**Wave 1**
 - [ ] 29-01-PLAN.md — Foundations surface and canon data
 - [ ] 29-02-PLAN.md — Role-backed conformance and source lint
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 29-03-PLAN.md — Data-derived copy checks and `bin/verify_canon` delta
 - [ ] 29-04-PLAN.md — Operator browser harness and e2e leg
 **UI hint**: yes
