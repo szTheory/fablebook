@@ -1,11 +1,11 @@
 ---
 phase: 27-canon-foundation-and-operator-board
-verified: 2026-12-21T03:14:50Z
+verified: 2026-12-21T03:32:34Z
 status: passed
 score: 60/61 must-haves verified
-tested_revision: ffc5faffabeccefcdac4e199c2aa919b7be12ce7
+tested_revision: 3a886ece55b08bb7dfa0e5bd0f21989e774b26cc
 covered_files: [".planning/phases/27-canon-foundation-and-operator-board/27-01-PLAN.md", ".planning/phases/27-canon-foundation-and-operator-board/27-01-SUMMARY.md", ".planning/phases/27-canon-foundation-and-operator-board/27-02-PLAN.md", ".planning/phases/27-canon-foundation-and-operator-board/27-02-SUMMARY.md", ".planning/phases/27-canon-foundation-and-operator-board/27-03-PLAN.md", ".planning/phases/27-canon-foundation-and-operator-board/27-03-SUMMARY.md", ".planning/phases/27-canon-foundation-and-operator-board/27-04-PLAN.md", ".planning/phases/27-canon-foundation-and-operator-board/27-04-SUMMARY.md", ".planning/phases/27-canon-foundation-and-operator-board/27-05-PLAN.md", ".planning/phases/27-canon-foundation-and-operator-board/27-05-SUMMARY.md", "bin/verify_canon", "bin/verify_operator_host", "bin/verify_operator_host_prod", "docs/adr/0012-canon-format.md", "docs/adr/0020-host-apps-dogfood.md", "hosts/operator/design/brand/glossary/assignment.md", "hosts/operator/design/brand/glossary/carrier.md", "hosts/operator/design/brand/glossary/delivered.md", "hosts/operator/design/brand/glossary/delivery-window.md", "hosts/operator/design/brand/glossary/failed.md", "hosts/operator/design/brand/glossary/pallet.md", "hosts/operator/design/brand/glossary/proof-of-delivery.md", "hosts/operator/design/brand/glossary/recipient.md", "hosts/operator/design/brand/glossary/route.md", "hosts/operator/design/brand/glossary/shipment.md", "hosts/operator/design/brand/glossary/shipper.md", "hosts/operator/design/brand/glossary/stop.md", "hosts/operator/design/brand/rules/microcopy-plain.md", "hosts/operator/design/brand/rules/name.md", "hosts/operator/design/brand/rules/orange-not-status.md", "hosts/operator/design/brand/rules/status-words.md", "hosts/operator/design/brand/rules/typemark.md", "hosts/operator/design/brand/tokens/logistify.tokens.json", "hosts/operator/design/brand/tokens/scheme.json", "hosts/operator/design/brand/tone/console-errors.md", "hosts/operator/design/brand/tone/portal-tracking.md", "hosts/operator/design/brand/twins/logistify.md", "hosts/operator/design/brand/voice/voice.md", "hosts/operator/design/product/jobs/job-dispatcher.md", "hosts/operator/design/product/journeys/dispatcher-recovery.md", "hosts/operator/design/product/personas/persona-dispatcher.md", "hosts/operator/design/product/rules/orange-not-status.md", "hosts/operator/design/product/sections/operator-console.md", "hosts/operator/design/product/tokens/board.tokens.json", "hosts/operator/design/product/waivers.json", "hosts/operator/design/provenance.json", "hosts/operator/priv/static/assets/app.css", "hosts/operator/priv/static/assets/fonts/logistify/Archivo-normal-400-700.woff2", "hosts/operator/priv/static/assets/fonts/logistify/OFL-Archivo.txt", "hosts/operator/priv/static/assets/fonts/logistify/OFL-RedHatMono.txt", "hosts/operator/priv/static/assets/fonts/logistify/RedHatMono-normal-400.woff2", "hosts/operator/storybook/dispatch_board.ex", "hosts/operator/storybook/operator_book.ex", "hosts/operator/test/canon_test.exs", "hosts/operator/test/catalog_reload_test.exs", "hosts/operator/test/catalog_ui_test.exs", "hosts/operator/test/dispatch_board_test.exs", "hosts/operator/test/fixtures/bundles/bulk_reassignment.json", "hosts/operator/test/fixtures/manifest/components.json", "hosts/operator/test/fixtures/manifest/index.json", "hosts/operator/test/operator_host_test.exs", "lib/fablebook/canon.ex", "lib/fablebook/canon/contrast.ex", "lib/fablebook/canon/entry.ex", "lib/fablebook/canon/frontmatter.ex", "lib/fablebook/canon/layers.ex", "lib/fablebook/canon/provenance.ex", "lib/fablebook/canon/scheme.ex", "lib/fablebook/canon/tokens.ex", "lib/fablebook/catalog.ex", "test/contract/canon_source_test.exs", "test/fablebook/canon/adr_amendments_test.exs", "test/fablebook/canon/catalog_integration_test.exs", "test/fablebook/canon/contrast_test.exs", "test/fablebook/canon/entry_test.exs", "test/fablebook/canon/frontmatter_test.exs", "test/fablebook/canon/layers_test.exs", "test/fablebook/canon/provenance_test.exs", "test/fablebook/canon/scheme_test.exs", "test/fablebook/canon/tokens_test.exs", "test/fixtures/canon/brand/glossary/delivered.md", "test/fixtures/canon/brand/glossary/shipment.md", "test/fixtures/canon/brand/rules/orange-not-status.md", "test/fixtures/canon/brand/tokens/acme.tokens.json", "test/fixtures/canon/brand/tokens/scheme.json", "test/fixtures/canon/brand/tone/console.md", "test/fixtures/canon/brand/twins/acme.md", "test/fixtures/canon/brand/voice/voice.md", "test/fixtures/canon/product/jobs/job-dispatcher.md", "test/fixtures/canon/product/journeys/dispatcher-recovery.md", "test/fixtures/canon/product/personas/persona-dispatcher.md", "test/fixtures/canon/product/rules/orange-not-status.md", "test/fixtures/canon/product/sections/operator-console.md", "test/fixtures/canon/product/tokens/board.tokens.json", "test/fixtures/canon/product/waivers.json", "test/fixtures/canon/provenance.json", "test/fixtures/canon/tokens/logistify.tokens.json", "test/fixtures/canon/tokens/scheme.json", "test/fixtures/canon/tokens/synthetic-cycle.tokens.json", "test/fixtures/canon/tokens/synthetic.tokens.json", "test/fixtures/canon/tokens/tracer.tokens.json", "test/support/fablebook/canon_fixtures.ex", "test/support/fablebook/canon_generators.ex"]
-covered_digest: "v4:sha256:45482df5b6d5c74d10d28f4d4a99643a2d7968d048cd06a580d878f1e77d70d3"
+covered_digest: "v4:sha256:268caedc199aa0262b5ab93228491671a761cde94193f3f45a6ca6727727b7fc"
 behavior_unverified: 1
 overrides_applied: 0
 decision_coverage:
@@ -13,10 +13,9 @@ decision_coverage:
   total: null
   not_honored: []
 re_verification:
-  previous_status: gaps_found
-  previous_score: 59/61
-  gaps_closed:
-    - "bin/verify_canon --self-test proves the structured error renderer and the report labels on inline fixtures"
+  previous_status: passed
+  previous_score: 60/61
+  gaps_closed: []
   gaps_remaining: []
   regressions: []
 deferred:
@@ -33,10 +32,10 @@ behavior_unverified_items:
 # Phase 27: Canon foundation and operator board Verification Report
 
 **Phase Goal:** The Logistify canon loads through Fablebook's own parser, token profile and scheme/role manifest as a brand canon layered under a product canon, and the operator dispatch board renders its happy state in the UI catalog as a real host-owned Screen.
-**Verified:** 2026-12-21T03:14:50Z
+**Verified:** 2026-12-21T03:32:34Z
 **Status:** passed
-**Re-verification:** Yes — after the gap fix at `ffc5faf`
-**Tested revision:** `ffc5faffabeccefcdac4e199c2aa919b7be12ce7` (branch `phase-27-canon-foundation-and-operator-board`)
+**Re-verification:** Yes — refresh after the dialyzer cleanup at `3a886ec`
+**Tested revision:** `3a886ece55b08bb7dfa0e5bd0f21989e774b26cc` (branch `phase-27-canon-foundation-and-operator-board`)
 
 ## Goal Achievement
 
@@ -46,13 +45,13 @@ behavior_unverified_items:
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | A canon entry of each of the nine kinds loads from one Markdown file through `Frontmatter.parse/2` and `Entry.from_frontmatter/2` | ✓ VERIFIED | `test/fablebook/canon/entry_test.exs` one case per kind; 136 root canon tests pass |
+| 1 | A canon entry of each of the nine kinds loads from one Markdown file through `Frontmatter.parse/2` and `Entry.from_frontmatter/2` | ✓ VERIFIED | `test/fablebook/canon/entry_test.exs` one case per kind; 136 root canon tests pass at `3a886ec` |
 | 2 | A malformed file returns `%Fablebook.Error{type: :canon_invalid}` naming file, line, key, value and a nonempty fix | ✓ VERIFIED | `frontmatter_test.exs` rejection table; `catalog_integration_test.exs:45-63` asserts all five details through `Catalog.build/1` |
 | 3 | The parser rejects anchors, aliases, tags, block scalars, directives, flow maps, unquoted dates, YAML 1.1 booleans, duplicate keys, 3-space indentation and every cap; never creates an atom | ✓ VERIFIED | Rejection labels present for all constructs; `frontmatter_test.exs:200-205` refutes `to_atom`/YAML; grep finds no atom call in `lib/fablebook/canon/**` |
 | 4 | Empty frontmatter or a missing required field fails naming kind, id, status, owner or reviewed | ✓ VERIFIED | `entry_test.exs` per-field cases; `Entry.from_frontmatter/2` names each field |
 | 5 | A duplicate id within one layer fails `:canon_invalid` naming the id and file | ✓ VERIFIED | `Entry.validate_set/1` duplicate clause; `entry_test.exs` duplicate set |
 | 6 | `Entry.sort/1` orders by declared kind order then id, stable under shuffling | ✓ VERIFIED | `entry_test.exs` 120-permutation shuffle test |
-| 7 | The parser module is at most 500 non-comment, non-blank lines | ✓ VERIFIED | Re-measured 401 lines; `frontmatter_test.exs:187-196` asserts `<= 500` |
+| 7 | The parser module is at most 500 non-comment, non-blank lines | ✓ VERIFIED | 401 lines; `frontmatter_test.exs:187-196` asserts `<= 500` |
 | 8 | No YAML library is present in the dependency closure or referenced by the parser | ✓ VERIFIED | `grep yaml\|yamerl\|floki mix.lock mix.floor.lock` → none; parser references YAML only in rejection copy |
 
 #### Plan 02 — DTCG token profile, scheme manifest and contrast (CANONCORE-02)
@@ -122,9 +121,9 @@ behavior_unverified_items:
 | 54 | ADR 0012 records the scheme manifest, resolver fail-closed, the waived heading override, `--lx-*` and deterministic cache-free resolution | ✓ VERIFIED | Amendment text; docs scan 27 passed |
 | 55 | ADR 0020 records one-Book/two-Sections, the later three-Book split, the cross-Book limitation and preserves the Phase 26 amendment | ✓ VERIFIED | `docs/adr/0020-host-apps-dogfood.md:45,55`; docs scan |
 | 56 | The ADR amendments are text-only; the scan is order-independent and removes/lowers nothing | ✓ VERIFIED | `adr_amendments_test.exs` (5 passed); Phase 26 heading and strict-subset/500-line text present |
-| 57 | `bin/verify_canon --check-canon` validates every entry, token, scheme, contrast pair and provenance hash and exits non-zero on failure | ✓ VERIFIED | Re-run: `canon check: 12/12 passed`, exit 0 |
+| 57 | `bin/verify_canon --check-canon` validates every entry, token, scheme, contrast pair and provenance hash and exits non-zero on failure | ✓ VERIFIED | Re-run at `3a886ec`: `canon check: 12/12 passed`, exit 0 |
 | 58 | `bin/verify_canon --check-source` reads the pinned cache only at commit `6189eb2f…`; otherwise prints `not-run` and never `pass` | ✓ VERIFIED | Re-run with the cache present: `source check: 5/5 passed`, exit 0; the `not-run` branch is source-inspected and was probed in Plan 05 |
-| 59 | `bin/verify_canon --self-test` proves the structured error renderer and report labels on inline fixtures | ✓ VERIFIED | Re-run: `self-test: 5/5 passed`, exit 0. The `bad contrast pair` case now declares all eight pairs with only `body` stated 3.0 against a recomputed 21.0, and asserts the rendered `failures=`/`fix=` labels |
+| 59 | `bin/verify_canon --self-test` proves the structured error renderer and report labels on inline fixtures | ✓ VERIFIED | Re-run: `self-test: 5/5 passed`, exit 0. The `bad contrast pair` case declares all eight pairs with only `body` stated 3.0 against a recomputed 21.0, and asserts the rendered `failures=`/`fix=` labels |
 | 60 | The durable contract guard asserts provenance, copied bytes, fonts/licenses, the four-file allowlist, the notice, loader purity, the parser cap and board hygiene | ✓ VERIFIED | Re-run: `mix test test/contract/canon_source_test.exs` → 9 passed |
 | 61 | The contract test lands as its own commit whose diff contains only `test/contract/canon_source_test.exs` | ✓ VERIFIED | `git show --name-only --format= ef2bccd` names only that file |
 
@@ -132,11 +131,12 @@ behavior_unverified_items:
 
 ### Re-verification Summary
 
-The prior report returned `gaps_found` with one failed truth: `bin/verify_canon --self-test` printed `4/5` and exited 1 because the IN-01 contrast fix requires all eight declared pairs while the self-test fixture declared only `body`.
+The previous report at `ffc5faf` passed with 60/61 after closing the `--self-test` gap. This refresh re-verifies the same must-haves at HEAD `3a886ec`, which removes two dialyzer-flagged dead clauses:
 
-- **Gap closed.** Commit `ffc5faf` rewrites `self_bad_contrast/0` to declare all eight pairs in both schemes, with only `body` stated at 3.0 against a recomputed 21.0. Re-run at `ffc5faf`: `self-test: 5/5 passed`, exit 0. The rendered error carries `failures=[{"body", "dark"}, {"body", "light"}]` and `fix=`, so the ratio-mismatch branch is exercised, not bypassed.
-- **No regressions.** `git diff --stat 2ecf76e..HEAD` (the prior tested revision to HEAD) is `bin/verify_canon | 24 ++++++++++++------------`, one file. Every other covered input is byte-identical to the prior verification.
-- All previously passing suites were re-run green (see Behavioral Spot-Checks).
+- `lib/fablebook/canon.ex`: `resolve_root/2`'s unreachable `_ -> {:error, path_rejected(path)}` else clause. The `with` chain calls only `safe_declared_path/1`, `expand_under/2` and `inspect_dirs/2`, each of which returns `:ok` or `{:error, %Error{}}`; the `%Error{}` clause already covers every failure.
+- `lib/fablebook/catalog.ex`: `load_canon/1`'s unreachable catch-all. Both call sites (`build_raw/2` and `membership/1`) pass `book.canon` produced by `normalize_book/2` → `normalize_canon/1`, which returns `{:ok, nil}`, `{:ok, %{brand, product}}` or `{:error, %Error{}}`; the `nil` and `%{}` clauses cover every value that can reach it.
+
+No behavior changed: the two deletions are the only `lib/` changes in `git diff ffc5faf..HEAD`, and every check below is green at `3a886ec`. No gap regressed and none remains.
 
 ### Roadmap Success Criteria
 
@@ -164,8 +164,8 @@ The decision-coverage gate reported `skipped: true`, `reason: "no trackable deci
 | `lib/fablebook/canon/contrast.ex` | WCAG check | ✓ VERIFIED | `check/1`, `ratio/2`, `relative_luminance/1` |
 | `lib/fablebook/canon/layers.ex` | merge with waivers | ✓ VERIFIED | `merge/2` |
 | `lib/fablebook/canon/provenance.ex` | provenance schema/verify | ✓ VERIFIED | `load/2`, `verify/2` |
-| `lib/fablebook/canon.ex` | resolved canon + single boundary | ✓ VERIFIED | public moduledoc, `load/1`, struct |
-| `lib/fablebook/catalog.ex` | canon seams | ✓ VERIFIED | `canon` key, `normalize_canon/1`, `load_canon/1`, `canon_digests/1` |
+| `lib/fablebook/canon.ex` | resolved canon + single boundary | ✓ VERIFIED | public moduledoc, `load/1`, struct; dead else clause removed at `3a886ec` |
+| `lib/fablebook/catalog.ex` | canon seams | ✓ VERIFIED | `canon` key, `normalize_canon/1`, `load_canon/1`, `canon_digests/1`; dead catch-all removed at `3a886ec` |
 | `hosts/operator/storybook/dispatch_board.ex` | board + Story | ✓ VERIFIED | `board/1`, `dispatch_board/0`, five rows, notice |
 | `hosts/operator/storybook/operator_book.ex` | canon + board declarations | ✓ VERIFIED | `canon:` and `dispatch_board` component present |
 | `hosts/operator/priv/static/assets/app.css` | board CSS + fonts | ✓ VERIFIED | `.lx-board` block after `.operator-preview`; two `@font-face` |
@@ -179,13 +179,13 @@ The decision-coverage gate reported `skipped: true`, `reason: "no trackable deci
 
 | From | To | Via | Status | Details |
 |------|----|-----|--------|---------|
-| `frontmatter.ex` | `entry.ex` | `Entry.from_frontmatter/2` consumes `%{data, key_lines, body, body_line}` | ✓ WIRED | `canon.ex:217-218` |
+| `frontmatter.ex` | `entry.ex` | `Entry.from_frontmatter/2` consumes `%{data, key_lines, body, body_line}` | ✓ WIRED | `canon.ex:217` |
 | `entry.ex` | `error.ex` | `Error.new(:canon_invalid, …, %{file, line, key, value, fix})` | ✓ WIRED | All error paths |
 | `tokens.ex` | `bundle/json.ex` | `canonical/1` → `Bundle.JSON.encode/1` | ✓ WIRED | `tokens.ex:38` |
 | `scheme.ex` | `tokens.ex` | role paths resolve against the merged token map | ✓ WIRED | `Scheme.load/2` |
 | `contrast.ex` | `tokens.ex` | `color.contrast-pairs.<pair>.<scheme>` values | ✓ WIRED | `contrast.ex:186-203` |
-| `catalog.ex` | `canon.ex` | `load_canon/1` in build and `canon_digests/1` in membership | ✓ WIRED | `catalog.ex:125,240,265` |
-| `canon.ex` | `layers.ex` | `Layers.merge/2` | ✓ WIRED | `canon.ex:62-66` |
+| `catalog.ex` | `canon.ex` | `load_canon/1` in build and membership, `canon_digests/1` in membership | ✓ WIRED | `catalog.ex:125,240,243` |
+| `canon.ex` | `layers.ex` | `Layers.merge/2` | ✓ WIRED | `canon.ex:63` |
 | `canon.ex` | `provenance.ex` | `Provenance.load/2` + `verify/2` | ✓ WIRED | `canon.ex:69` |
 | `operator_book.ex` | `design/brand` | `canon: [brand: "design/brand", product: "design/product"]` | ✓ WIRED | `operator_book.ex:28` |
 | `operator_book.ex` | `dispatch_board.ex` | component subject `{DispatchBoard, :board, 1}` | ✓ WIRED | `operator_book.ex:13-14` |
@@ -205,8 +205,12 @@ The decision-coverage gate reported `skipped: true`, `reason: "no trackable deci
 
 ### Behavioral Spot-Checks
 
+All commands were run at `3a886ece55b08bb7dfa0e5bd0f21989e774b26cc`.
+
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
+| Warnings-free compile | `mix compile --warnings-as-errors` | exit 0 | ✓ PASS |
+| Dialyzer | `mix dialyzer` | `Total errors: 0, Skipped: 0, Unnecessary Skips: 0`, exit 0 | ✓ PASS |
 | Root canon suite | `mix test test/fablebook/canon --warnings-as-errors` | 136 passed (1 property, 135 tests), exit 0 | ✓ PASS |
 | Host canon + board | `cd hosts/operator && MIX_ENV=test mix test test/canon_test.exs test/dispatch_board_test.exs --warnings-as-errors` | 30 passed, exit 0 | ✓ PASS |
 | Operator host full verification | `bin/verify_operator_host` | 47 passed, exit 0; production verification passed; compiled IDs start `dispatch_board/dispatch_board` | ✓ PASS |
@@ -220,7 +224,7 @@ The decision-coverage gate reported `skipped: true`, `reason: "no trackable deci
 |-------|---------|--------|--------|
 | Canon check | `bin/verify_canon --check-canon` | `canon check: 12/12 passed`, exit 0 | ✓ PASS |
 | Source check | `bin/verify_canon --check-source` | `source check: 5/5 passed`, exit 0 (cache present at pinned commit) | ✓ PASS |
-| Self-test | `bin/verify_canon --self-test` | `self-test: 5/5 passed`, exit 0 (gap closed) | ✓ PASS |
+| Self-test | `bin/verify_canon --self-test` | `self-test: 5/5 passed`, exit 0 | ✓ PASS |
 | Usage guard | `bin/verify_canon --unknown` | Usage printed, exit 2 | ✓ PASS |
 
 ### Requirements Coverage
@@ -238,7 +242,7 @@ All six phase requirement IDs are accounted for in PLAN frontmatter and REQUIREM
 
 ### Policy-Resolved Items (not open human items)
 
-These items were open in the prior report. They are resolved by recorded authority or automation and are not carried as UAT:
+These items were open in an earlier report. They are resolved by recorded authority or automation and are not carried as UAT:
 
 | Item | Resolution |
 |------|------------|
@@ -261,17 +265,17 @@ These items were open in the prior report. They are resolved by recorded authori
 | `test/contract/canon_source_test.exs` | 169-173 | `regular_files/1` uses `Path.wildcard(match_dot: true)` without filtering dotfiles | ℹ️ Info (deferred) | A local `.DS_Store` could fail `mix ci`; the host half was fixed in `a7c4365`; the contract half is explicitly deferred to its own PR under ADR 0021 (`27-REVIEW.md` IN-06) |
 | `test/support/fablebook/canon_generators.ex` | — | Intermittent `StreamData.TooManyDuplicatesError` in the property generator (roughly 1 run in 5-30) | ℹ️ Info (documented) | Recorded in `deferred-items.md` with cause and suggested fix; not observed in this verification's runs. Does not block the phase goal, but the generator should be hardened before it flakes the required `mix ci` gate |
 
-No `TBD`/`FIXME`/`XXX` markers were found in the phase implementation files (grep exit 1). No disabled tests, no circular test fixtures, no inline style or LiveView binding in the board.
+No `TBD`/`FIXME`/`XXX` markers were found in the phase implementation files, including the two files changed at `3a886ec` (grep exit 1). No disabled tests, no circular test fixtures, no inline style or LiveView binding in the board.
 
 ### Gaps Summary
 
-No gaps remain. The single prior gap is closed: `bin/verify_canon --self-test` prints `self-test: 5/5 passed` and exits 0 at `ffc5faf`, and the fixture still exercises the ratio-mismatch branch that renders `failures=`.
+No gaps remain. The prior `--self-test` gap stayed closed, and the `3a886ec` dialyzer cleanup changed no behavior: the two removed clauses were unreachable given the return types of every `with` clause and the `normalize_canon/1` contract, and the full check set is green at that revision.
 
-The canon foundation and the operator board are present, wired and behaviorally exercised: 136 root canon tests, 30 host canon/board tests, 47 operator-host verification tests, 9 durable-guard tests and 27 docs/ADR/planning tests pass; `bin/verify_canon --check-canon` is 12/12 and `--check-source` is 5/5; the manifest is current.
+The canon foundation and the operator board are present, wired and behaviorally exercised: 136 root canon tests, 30 host canon/board tests, 47 operator-host verification tests, 9 durable-guard tests and 27 docs/ADR/planning tests pass; `bin/verify_canon --check-canon` is 12/12 and `--check-source` is 5/5; the manifest is current; `mix dialyzer` reports zero errors.
 
 One truth is not browser-verified: no page overflow at the Canvas width. It is recorded as `not-run` with the Phase 29 operator-host browser harness as owner, and as a deferred item rather than an open human test. No browser pass is claimed.
 
 ---
 
-_Verified: 2026-12-21T03:14:50Z_
+_Verified: 2026-12-21T03:32:34Z_
 _Verifier: Claude (gsd-verifier)_
