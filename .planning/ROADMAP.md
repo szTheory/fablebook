@@ -144,7 +144,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 **Success Criteria** (what must be TRUE):
   1. A canon-backed Book fails the build on a missing persona or job with `:broken_citation`; missing citations on Area and Screen Scenarios warn until that Book's canon has its first persona and error after that, waivable per Scenario only; a Book without a canon reports the check `not-run`; the existing operator citations and golden bundles are migrated.
   2. The product canon declares the Operator console and Driver app Sections, their jobs and personas; the shipper persona, job and portal stay out of scope; `section:` groups Stories inside each tier.
-  3. The operator board's one, empty, loading, error, long, many, boundary, failed shipment, bulk selected and bulk done situations each render as a distinct Scenario with the source's declared copy, visibly distinct data and its source-declared scheme (eight of nine console cases are dark).
+  3. The operator board's one, empty, loading, error, long, many, boundary, failed shipment, bulk selected and bulk done situations each render as a distinct Scenario with the source's declared copy, visibly distinct data and its source-declared scheme (ten console cases: one light, nine dark).
   4. Every operator Screen Scenario cites the dispatcher persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; no two operator Scenarios render identically.
   5. The catalog reports orphan personas, uncovered jobs, broken citations and per-section state-class coverage, and `bin/verify_canon` runs in the `lint` job and `bin/pre_push`.
 **Plans:** 5 plans
