@@ -110,8 +110,9 @@ defmodule Fablebook.Canon do
 
   defp expand_under(cwd, path) do
     absolute = Path.expand(path, cwd)
+    prefix = if String.ends_with?(cwd, "/"), do: cwd, else: cwd <> "/"
 
-    if String.starts_with?(absolute, cwd <> "/"),
+    if String.starts_with?(absolute, prefix),
       do: {:ok, absolute},
       else: {:error, path_rejected(path)}
   end
