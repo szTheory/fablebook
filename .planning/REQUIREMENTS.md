@@ -27,8 +27,8 @@ Milestone selection: [INT-20261219-05](intent/sources/2026-12-19-05-return-to-th
 ### Operator console
 
 - [x] **SHOWCASE-01**: The operator dispatch board renders in the UI catalog as a real host-owned presentational Screen with the source's happy state and copy, mapped to its source `caseId`: 32 px rows, 13 px dense text, a 12-column grid with a compact rail, status words in text and mono ids; it renders without page overflow at the Canvas width. (CORE-03, CORE-07, ADR 0002, ADR 0003)
-- [ ] **SHOWCASE-02**: The operator board covers one, empty, loading, error, long, many, boundary, failed shipment, bulk selected and bulk done as distinct Scenarios with the source's declared copy and visibly distinct data; each Scenario authors its source-declared scheme (eight of nine console cases are dark) through host CSS classes. (CORE-08, ADR 0024, INT-20261219-05)
-- [ ] **SHOWCASE-03**: Every operator Screen Scenario cites the dispatcher persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; and no two operator Scenarios render identically (a pairwise render-hash check). (CORE-03, CORE-08, CANON-08, ADR 0024)
+- [x] **SHOWCASE-02**: The operator board covers one, empty, loading, error, long, many, boundary, failed shipment, bulk selected and bulk done as distinct Scenarios with the source's declared copy and visibly distinct data; each Scenario authors its source-declared scheme (eight of nine console cases are dark) through host CSS classes. (CORE-08, ADR 0024, INT-20261219-05)
+- [x] **SHOWCASE-03**: Every operator Screen Scenario cites the dispatcher persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; and no two operator Scenarios render identically (a pairwise render-hash check). (CORE-03, CORE-08, CANON-08, ADR 0024)
 
 ### Driver app
 
@@ -101,8 +101,8 @@ Deferred to a later milestone. Tracked but not in the current roadmap.
 | CANONCORE-04 | Phase 28 | Complete |
 | CANONCORE-05 | Phase 28 | Complete |
 | LOGCANON-02 | Phase 28 | Complete |
-| SHOWCASE-02 | Phase 28 | Pending |
-| SHOWCASE-03 | Phase 28 | Pending |
+| SHOWCASE-02 | Phase 28 | Complete |
+| SHOWCASE-03 | Phase 28 | Complete |
 | LOGCANON-03 | Phase 29 | Pending |
 | LOGCANON-04 | Phase 29 | Pending |
 | LOGCANON-05 | Phase 29 | Pending |

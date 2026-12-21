@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 28
 current_phase_name: Citation enforcement and operator state set
 status: executing
-stopped_at: Completed 28-03-PLAN.md
-last_updated: "2026-12-21T07:05:34.631Z"
+stopped_at: Completed 28-04-PLAN.md
+last_updated: "2026-12-21T13:44:02.728Z"
 last_activity: 2026-12-21
 last_activity_desc: Phase 27 complete, transitioned to Phase 28
-state_head: 3c9032b6b6d81e61fe2e055bb474da8e37c26930
+state_head: 02c27e58384537aa92f4bfb6373a828f4af94a1b
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 10
-  completed_plans: 8
+  completed_plans: 9
   percent: 20
 ---
 
@@ -57,6 +57,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 28 P01 | 21min | 3 tasks | 5 files |
 | Phase 28 P02 | 16min | 3 tasks | 12 files |
 | Phase 28 P03 | 8min | 3 tasks | 14 files |
+| Phase 28 P04 | 16 | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 28]: Story section and state_classes validate at compile time, reach the catalog, and drive Story-first section grouping with a declaration fallback; Scenario waivers are exactly %{reason: nonempty}.
 - [Phase 28]: Citation enforcement skips canon-less Books (:not_run) so legacy fixtures keep building; coverage findings are sorted for order independence while build enforcement scans traversal order.
 - [Phase 28]: Section titles are unique within each layer and after the brand/product merge; the driver persona and job are declared before their Scenarios so coverage reports them as orphan and uncovered without failing the build.
+- [Phase 28]: The happy board bulk bar stays literal; every other state renders its bulk or result bar from the bulk attr.
+- [Phase 28]: Message and note rows are single-track lx-row variants with one aria-colspan=7 gridcell, avoiding a nested grid or a second template.
+- [Phase 28]: The :one state class is a reasoned Story-scoped waiver; no one-row screen is invented.
 
 ### Pending Todos
 
@@ -104,8 +108,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-21T07:05:34.565Z
-Stopped at: Completed 28-03-PLAN.md
+Last session: 2026-12-21T13:44:02.599Z
+Stopped at: Completed 28-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
