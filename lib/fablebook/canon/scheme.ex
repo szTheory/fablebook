@@ -83,6 +83,13 @@ defmodule Fablebook.Canon.Scheme do
       {:error, %Error{} = error} ->
         {:error, error}
 
+      {:error, :enoent} ->
+        {:error,
+         invalid("Scheme file is missing", %{
+           file: path,
+           fix: "Add design/brand/tokens/scheme.json"
+         })}
+
       _ ->
         {:error,
          invalid("Scheme file is not a JSON object", %{

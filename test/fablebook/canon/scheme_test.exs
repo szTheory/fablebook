@@ -87,6 +87,17 @@ defmodule Fablebook.Canon.SchemeTest do
   end
 
   @tag :tmp_dir
+  test "a missing scheme file names the missing file", %{tmp_dir: dir} do
+    assert {:ok, loaded} = Tokens.load([@tokens])
+    path = Path.join(dir, "scheme.json")
+
+    assert {:error, %Error{type: :canon_invalid, message: message, details: %{file: ^path}}} =
+             Scheme.load(path, loaded.tokens)
+
+    assert message =~ "missing"
+  end
+
+  @tag :tmp_dir
   test "a default that names no declared scheme fails with canon_invalid", %{tmp_dir: dir} do
     scheme = read_json(@scheme)
     scheme = Map.put(scheme, "default", "banana")
