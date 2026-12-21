@@ -589,6 +589,7 @@ h2 {
 .lx-row.lx-message-row {
   grid-template-columns: minmax(0, 1fr);
   padding: 0;
+  border-top: 1px solid var(--lx-hairline);
 }
 
 .lx-state {
@@ -705,6 +706,7 @@ h2 {
 
 .lx-pager {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--lx-space-2);
   margin-top: var(--lx-space-1);
 }
