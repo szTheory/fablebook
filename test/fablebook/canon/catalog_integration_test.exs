@@ -77,6 +77,32 @@ defmodule Fablebook.Canon.CatalogIntegrationTest do
             }} = Catalog.build(CanonFixtures.ListCanonBook)
   end
 
+  test "a brand and product Section with the same title fail :canon_invalid" do
+    dir = "test/fixtures/tmp_canon_duplicate_section"
+    File.rm_rf!(dir)
+    File.mkdir_p!(Path.join(dir, "canon"))
+    File.cp_r!("test/fixtures/canon/brand", Path.join([dir, "canon", "brand"]))
+    File.cp_r!("test/fixtures/canon/product", Path.join([dir, "canon", "product"]))
+    File.cp!("test/fixtures/canon/provenance.json", Path.join([dir, "canon", "provenance.json"]))
+    on_exit(fn -> File.rm_rf(dir) end)
+
+    File.mkdir_p!(Path.join([dir, "canon", "brand", "sections"]))
+
+    File.write!(
+      Path.join([dir, "canon", "brand", "sections", "brand-console.md"]),
+      "---\nkind: section\nid: brand-console\nstatus: assumed\nowner: brand\nreviewed: \"2026-12-20\"\ntitle: \"Operator console\"\n---\nA brand Section.\n"
+    )
+
+    assert {:error,
+            %Error{
+              type: :canon_invalid,
+              details: %{key: "title", value: "Operator console", fix: fix}
+            }} =
+             Canon.load(%{brand: "#{dir}/canon/brand", product: "#{dir}/canon/product"})
+
+    assert fix =~ "brand/sections/brand-console.md"
+  end
+
   test "a resolver under the product token root fails closed" do
     root = "test/fixtures/tmp_canon_resolver"
     File.rm_rf!(root)

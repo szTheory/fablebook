@@ -160,6 +160,56 @@ defmodule Fablebook.Canon.EntryTest do
              ])
   end
 
+  test "rejects two Sections with the same title naming both files" do
+    first =
+      entry_at(
+        "section",
+        "operator-console",
+        "design/product/sections/operator-console.md",
+        "title: \"Operator console\"\n"
+      )
+
+    second =
+      entry_at(
+        "section",
+        "driver-app",
+        "design/product/sections/driver-app.md",
+        "title: \"Operator console\"\n"
+      )
+
+    assert {:error, %Error{type: :canon_invalid, details: details}} =
+             Entry.validate_set([first, second])
+
+    assert %{file: file, key: "title", value: "Operator console", fix: fix} = details
+    assert file == second.file
+    assert fix =~ first.file
+    assert fix =~ "Rename or merge the Sections"
+  end
+
+  test "validate_set accepts distinct Section titles and ignores non-Section titles" do
+    assert :ok =
+             Entry.validate_set([
+               entry_at(
+                 "section",
+                 "operator-console",
+                 "design/product/sections/operator-console.md",
+                 "title: \"Operator console\"\n"
+               ),
+               entry_at(
+                 "section",
+                 "driver-app",
+                 "design/product/sections/driver-app.md",
+                 "title: \"Driver app\"\n"
+               ),
+               entry_at(
+                 "rule",
+                 "status-words",
+                 "design/brand/rules/status-words.md",
+                 "title: \"Operator console\"\n"
+               )
+             ])
+  end
+
   test "passes unknown keys through in data" do
     entry = entry("rule", "waived", "waiver:\n  reason: Product override.\n")
 
