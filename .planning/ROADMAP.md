@@ -147,7 +147,21 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   3. The operator board's one, empty, loading, error, long, many, boundary, failed shipment, bulk selected and bulk done situations each render as a distinct Scenario with the source's declared copy, visibly distinct data and its source-declared scheme (eight of nine console cases are dark).
   4. Every operator Screen Scenario cites the dispatcher persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; no two operator Scenarios render identically.
   5. The catalog reports orphan personas, uncovered jobs, broken citations and per-section state-class coverage, and `bin/verify_canon` runs in the `lint` job and `bin/pre_push`.
-**Plans**: 5 (estimate)
+**Plans:** 5 plans
+**Wave 1**
+- [ ] 28-01-PLAN.md — Story sections, state classes and Scenario waivers
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 28-02-PLAN.md — Citation enforcement, coverage and operator citation migration
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 28-03-PLAN.md — Product canon Sections, driver persona/job and Section references
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 28-04-PLAN.md — Nine operator board states, CSS, coverage and pairwise proof
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 28-05-PLAN.md — `bin/verify_canon` checks, lane wiring, wording and evidence
 **UI hint**: yes
 
 ### Phase 29: Foundations, cheap checks and operator browser harness
