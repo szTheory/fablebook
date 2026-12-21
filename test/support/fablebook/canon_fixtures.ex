@@ -60,6 +60,17 @@ defmodule Fablebook.CanonFixtures.MembershipBook do
   end
 end
 
+defmodule Fablebook.CanonFixtures.ListCanonBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    Fablebook.CanonFixtures.book("list_fixture",
+      brand: "test/fixtures/tmp_canon_list/brand",
+      product: "test/fixtures/tmp_canon_list/product"
+    )
+  end
+end
+
 defmodule Fablebook.CanonFixtures.AbsoluteCanonBook do
   @moduledoc false
 

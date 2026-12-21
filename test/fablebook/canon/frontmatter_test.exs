@@ -43,7 +43,8 @@ defmodule Fablebook.Canon.FrontmatterTest do
     {"an unterminated quote", "---\nnote: \"a\n---\n"},
     {"an unterminated inline list", "---\nnote: [a, b\n---\n"},
     {"an empty inline list item", "---\nnote: [a, , b]\n---\n"},
-    {"a fourth nesting level", "---\na:\n  b:\n    c:\n      d: e\n---\n"}
+    {"a fourth nesting level", "---\na:\n  b:\n    c:\n      d: e\n---\n"},
+    {"a top-level block list", "---\n- one\n- two\n---\n"}
   ]
 
   for {what, document} <- @rejections do

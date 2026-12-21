@@ -308,6 +308,9 @@ defmodule Fablebook.Canon.Frontmatter do
 
   defp complete(data, [], _file) when is_map(data), do: :ok
 
+  defp complete(_data, [], file),
+    do: error(file, 1, nil, nil, "Write the frontmatter as 'key: value' pairs.")
+
   defp complete(_data, [{line, _, _} | _], file),
     do: error(file, line, nil, nil, "Align every top-level key at the left margin.")
 

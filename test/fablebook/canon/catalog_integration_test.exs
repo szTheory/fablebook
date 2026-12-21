@@ -61,6 +61,22 @@ defmodule Fablebook.Canon.CatalogIntegrationTest do
             }} = Catalog.build(CanonFixtures.MalformedBook)
   end
 
+  test "a top-level block list surfaces :canon_invalid through Catalog.build/1" do
+    root = "test/fixtures/tmp_canon_list"
+    File.rm_rf!(root)
+    File.mkdir_p!(Path.join(root, "brand"))
+    File.mkdir_p!(Path.join(root, "product"))
+    on_exit(fn -> File.rm_rf(root) end)
+
+    File.write!(Path.join([root, "brand", "list.md"]), "---\n- one\n- two\n---\n")
+
+    assert {:error,
+            %Error{
+              type: :canon_invalid,
+              details: %{file: _, line: _, key: _, value: _, fix: _}
+            }} = Catalog.build(CanonFixtures.ListCanonBook)
+  end
+
   test "membership includes canon digests and changes when a canon file changes" do
     dir = "test/fixtures/tmp_canon_membership"
     File.rm_rf!(dir)
