@@ -476,6 +476,260 @@ defmodule OperatorHost.DispatchBoardTest do
     refute fragment =~ "No shipments match these filters."
   end
 
+  @board_state_ids [
+    "board_empty",
+    "board_loading",
+    "board_error",
+    "board_long",
+    "board_many",
+    "board_boundary",
+    "board_failed_shipment",
+    "board_bulk_selected",
+    "board_bulk_done"
+  ]
+
+  test "the loading board renders five hidden skeleton rows and an aria-busy grid" do
+    fragment = render_scenario("board_loading")
+
+    assert fragment =~ ~s(data-state="loading")
+    assert fragment =~ ~s(aria-busy="true")
+    assert fragment =~ ~s(aria-rowcount="6")
+    assert fragment =~ ~s(aria-label="Dispatch board, 0 shipments")
+    assert length(Regex.scan(~r/class="lx-row lx-skeleton-row"/, fragment)) == 5
+    assert length(Regex.scan(~r/role="gridcell"/, fragment)) == 35
+    assert fragment =~ "Loading"
+    assert length(Regex.scan(~r/<button /, fragment)) == 0
+  end
+
+  test "the error board renders an alert block with the exact copy" do
+    fragment = render_scenario("board_error")
+
+    assert fragment =~ ~s(data-state="error")
+    assert fragment =~ ~s(aria-rowcount="2")
+    assert fragment =~ ~s(aria-label="Dispatch board, 0 shipments")
+    assert fragment =~ ~s(role="alert")
+    assert fragment =~ "Could not load shipments."
+    assert fragment =~ "The board was last updated at 14:20 CET."
+
+    assert fragment =~
+             ~r/<button type="button" class="lx-state-action" tabindex="-1" aria-disabled="true">\s*Try again\s*<\/button>/
+  end
+
+  test "the long board renders one row and four language-tagged notes in source order" do
+    fragment = render_scenario("board_long")
+
+    assert fragment =~ ~s(data-state="long")
+    assert fragment =~ ~s(aria-rowcount="3")
+    assert fragment =~ ~s(aria-label="Dispatch board, 1 shipment")
+    assert length(Regex.scan(~r/data-shipment-id="/, fragment)) == 1
+    assert length(Regex.scan(~r/aria-selected="false"/, fragment)) == 1
+    refute fragment =~ ~s(aria-selected="true")
+
+    notes = [
+      {"de", "Zustellfenster überschritten"},
+      {"de", "Rückfrage beim Disponenten offen"},
+      {"fr", "Livraison reportée d’une heure"},
+      {"fr", "Destinataire prévenu"}
+    ]
+
+    positions =
+      Enum.map(notes, fn {lang, text} ->
+        assert fragment =~ ~s(lang="#{lang}")
+
+        case :binary.match(fragment, text) do
+          {position, _length} -> position
+          :nomatch -> flunk("the note #{inspect(text)} is missing")
+        end
+      end)
+
+    assert positions == Enum.sort(positions)
+  end
+
+  test "the many board renders four rows and the pager with Previous disabled" do
+    fragment = render_scenario("board_many")
+
+    assert fragment =~ ~s(data-state="many")
+    assert fragment =~ ~s(aria-rowcount="5")
+    assert fragment =~ ~s(aria-label="Dispatch board, 4 shipments")
+
+    chunks = fragment |> String.split(~s(data-shipment-id=")) |> tl()
+    ids = ["LGX-0417-DE", "LGX-0421-DE", "LGX-0398-FR", "LGX-0377-DE"]
+    assert length(chunks) == 4
+
+    for {chunk, id} <- Enum.zip(chunks, ids) do
+      assert String.starts_with?(chunk, id <> "\"")
+    end
+
+    assert fragment =~ "1 to 50 of 1,284"
+    assert fragment =~ ~r/class="lx-pager-button lx-pager-button-disabled"[^>]*>\s*Previous/
+    assert fragment =~ ~r/class="lx-pager-button"[^>]*>\s*Next/
+    assert length(Regex.scan(~r/tabindex="-1" aria-disabled="true"/, fragment)) == 2
+  end
+
+  test "the boundary board renders the last-page pager and the selection cap" do
+    fragment = render_scenario("board_boundary")
+
+    assert fragment =~ ~s(data-state="boundary")
+    assert fragment =~ ~s(aria-rowcount="2")
+    assert fragment =~ ~s(aria-label="Dispatch board, 1 shipment")
+    assert fragment =~ "1,251 to 1,284 of 1,284"
+    assert fragment =~ ~r/class="lx-pager-button"[^>]*>\s*Previous/
+    assert fragment =~ ~r/class="lx-pager-button lx-pager-button-disabled"[^>]*>\s*Next/
+    assert fragment =~ "500 selected, the most at once."
+    assert length(Regex.scan(~r/class="lx-bulk"/, fragment)) == 1
+    assert length(Regex.scan(~r/<button /, fragment)) == 2
+  end
+
+  test "the failed board renders the selected row and the in-place recovery note" do
+    fragment = render_scenario("board_failed_shipment")
+
+    assert fragment =~ ~s(data-state="failed")
+    assert fragment =~ ~s(aria-rowcount="3")
+    assert fragment =~ ~s(aria-label="Dispatch board, 1 shipment")
+    assert length(Regex.scan(~r/aria-selected="true"/, fragment)) == 1
+    assert fragment =~ "Nobody was at the dock."
+
+    assert fragment =~
+             ~r/<button type="button" class="lx-note-action" tabindex="-1" aria-disabled="true">\s*Reassign\s*<\/button>/
+
+    assert fragment =~
+             ~r/<button type="button" class="lx-note-action" tabindex="-1" aria-disabled="true">\s*Try again\s*<\/button>/
+
+    refute fragment =~ "lx-bulk"
+  end
+
+  test "the bulk-selected board renders two selected rows and the bulk bar" do
+    fragment = render_scenario("board_bulk_selected")
+
+    assert fragment =~ ~s(data-state="bulk_selected")
+    assert fragment =~ ~s(aria-rowcount="3")
+    assert fragment =~ ~s(aria-label="Dispatch board, 2 shipments")
+    assert length(Regex.scan(~r/aria-selected="true"/, fragment)) == 2
+    assert fragment =~ "12 selected"
+
+    for label <- ["Reassign", "Retry", "Export"] do
+      assert fragment =~ label
+    end
+
+    assert fragment =~ ~r/class="lx-bulk-button lx-bulk-main" aria-disabled="true">\s*Reassign/
+    assert length(Regex.scan(~r/class="lx-bulk-button/, fragment)) == 3
+  end
+
+  test "the bulk-done board renders the assigned row, the result bar and no buttons" do
+    fragment = render_scenario("board_bulk_done")
+
+    assert fragment =~ ~s(data-state="bulk_done")
+    assert fragment =~ ~s(aria-rowcount="2")
+    assert fragment =~ ~s(aria-label="Dispatch board, 1 shipment")
+    assert fragment =~ ~s(aria-selected="false")
+    assert fragment =~ ~s(<span class="lx-chip lx-chip-neutral">Assigned</span>)
+    assert fragment =~ "Not provided"
+    assert fragment =~ "12 shipments reassigned."
+    assert length(Regex.scan(~r/<button /, fragment)) == 0
+    refute fragment =~ ~s(role="status")
+    refute fragment =~ ~s(role="alert")
+    refute fragment =~ "aria-live"
+  end
+
+  test "the error board carries no bulk bar" do
+    refute render_scenario("board_error") =~ "lx-bulk"
+  end
+
+  test "the single-row states render only unselected rows" do
+    for id <- ["board_long", "board_many", "board_boundary", "board_bulk_done"] do
+      fragment = render_scenario(id)
+      rows = length(Regex.scan(~r/data-shipment-id="/, fragment))
+      assert length(Regex.scan(~r/aria-selected="false"/, fragment)) == rows
+      refute fragment =~ ~s(aria-selected="true"), "#{id} selected a row"
+    end
+  end
+
+  test "every state carries the notice footer once and no inline style, binding or signal" do
+    footer_pattern =
+      ~r/<footer\b(?=[^>]*\brole="contentinfo")(?=[^>]*\bclass="illustrative-notice")[^>]*>(.*?)<\/footer>/s
+
+    for id <- @board_state_ids do
+      fragment = render_scenario(id)
+      assert length(Regex.scan(footer_pattern, fragment)) == 1, "#{id} footer"
+      refute fragment =~ ~r/\bstyle\s*=/, id
+      refute fragment =~ ~r/\bphx-[a-z]/, id
+      refute fragment =~ ~r/#f0501e/i, id
+      refute fragment =~ ~r/#ff6a3d/i, id
+      refute fragment =~ ~r/\bJS\./, id
+    end
+  end
+
+  test "the state CSS matches the approved geometry and uses only existing roles" do
+    css = board_css()
+
+    assert state_declaration(css, ".lx-state", "padding") == "var(--lx-space-4)"
+    assert state_declaration(css, ".lx-state", "gap") == "var(--lx-space-2)"
+    assert state_declaration(css, ".lx-state-title", "font-size") == "28px"
+    assert state_declaration(css, ".lx-state-title", "line-height") == "34px"
+    assert state_declaration(css, ".lx-state-title", "font-weight") == "600"
+    assert state_declaration(css, ".lx-state-body", "font-size") == "13px"
+    assert state_declaration(css, ".lx-state-body", "line-height") == "18px"
+    assert state_declaration(css, ".lx-state-body", "color") == "var(--lx-secondary)"
+
+    assert state_declaration(css, ".lx-state-action", "padding") ==
+             "var(--lx-space-1) var(--lx-space-3)"
+
+    assert state_declaration(css, ".lx-state-action", "border") == "1px solid var(--lx-control-edge)"
+
+    assert state_declaration(css, ".lx-state-action", "border-radius") ==
+             "var(--lx-radius-console)"
+
+    assert state_declaration(css, ".lx-state-action", "font-weight") == "600"
+    assert state_declaration(css, ".lx-state-action", "color") == "var(--lx-ink)"
+
+    assert state_declaration(css, ".lx-state-action[aria-disabled=\"true\"]", "border-style") ==
+             "dashed"
+
+    assert state_declaration(css, ".lx-state-action[aria-disabled=\"true\"]", "color") ==
+             "var(--lx-secondary)"
+
+    assert state_declaration(css, ".lx-skeleton-row", "height") == "32px"
+    assert state_declaration(css, ".lx-skeleton", "height") == "10px"
+    assert state_declaration(css, ".lx-skeleton", "border-radius") == "2px"
+    assert state_declaration(css, ".lx-skeleton", "background") == "var(--lx-hairline)"
+
+    assert state_declaration(css, ".lx-note", "min-height") == "36px"
+    assert state_declaration(css, ".lx-note", "padding") == "var(--lx-space-2) var(--lx-space-3)"
+    assert state_declaration(css, ".lx-note-row", "grid-template-columns") == "minmax(0, 1fr) auto"
+    assert state_declaration(css, ".lx-note-row", "gap") == "var(--lx-space-2)"
+    assert state_declaration(css, ".lx-note-long", "gap") == "var(--lx-space-1)"
+    assert state_declaration(css, ".lx-note-long", "font-stretch") == "88%"
+    assert state_declaration(css, ".lx-note-line", "font-stretch") == "88%"
+
+    assert state_declaration(css, ".lx-pager", "gap") == "var(--lx-space-2)"
+    assert state_declaration(css, ".lx-pager", "margin-top") == "var(--lx-space-1)"
+    assert state_declaration(css, ".lx-pager-count", "margin-right") == "auto"
+
+    assert state_declaration(css, ".lx-pager-button", "padding") ==
+             "var(--lx-space-1) var(--lx-space-3)"
+
+    assert state_declaration(css, ".lx-pager-button", "border") ==
+             "1px solid var(--lx-control-edge)"
+
+    assert state_declaration(css, ".lx-pager-button", "border-radius") ==
+             "var(--lx-radius-console)"
+
+    assert css =~
+             ~r/@container lx-board \(width < 560px\) \{.*?\.lx-note-row\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s
+  end
+
+  defp state_declaration(css, selector, property) do
+    rule_pattern = Regex.compile!("#{Regex.escape(selector)}\\s*\\{([^{}]*)\\}", "s")
+    declaration_pattern = Regex.compile!("(?:^|[;\\n])\\s*#{Regex.escape(property)}\\s*:\\s*([^;]+);")
+
+    with [_, declarations] <- Regex.run(rule_pattern, css),
+         [_, value] <- Regex.run(declaration_pattern, declarations) do
+      String.trim(value)
+    else
+      _ -> nil
+    end
+  end
+
   defp render_scenario(id) do
     attrs = apply(OperatorHost.Book.DispatchBoard, String.to_atom(id), []).attrs
     render_component(&OperatorHost.Components.DispatchBoard.board/1, attrs)
