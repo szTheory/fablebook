@@ -42,19 +42,24 @@ defmodule Fablebook.Canon.Frontmatter do
 
   defp split_document(bytes, file) do
     case String.split(bytes, "\n") do
-      ["---" | rest] -> closing(rest, file, 2, [])
-      _ -> error(file, 1, nil, nil, ~s(Start the file with a "---" line.))
+      [first | rest] ->
+        if strip_cr(first) == "---",
+          do: closing(rest, file, 2, []),
+          else: error(file, 1, nil, nil, ~s(Start the file with a "---" line.))
+
+      _ ->
+        error(file, 1, nil, nil, ~s(Start the file with a "---" line.))
     end
   end
 
   defp closing([], file, line, _acc),
     do: error(file, line, nil, nil, ~s(Close the frontmatter with a "---" line.))
 
-  defp closing(["---" | body], _file, line, acc),
-    do: {:ok, Enum.reverse(acc), Enum.join(body, "\n"), line + 1}
-
-  defp closing([raw | rest], file, line, acc),
-    do: closing(rest, file, line + 1, [{line, strip_cr(raw)} | acc])
+  defp closing([raw | rest], file, line, acc) do
+    if strip_cr(raw) == "---",
+      do: {:ok, Enum.reverse(acc), Enum.join(rest, "\n"), line + 1},
+      else: closing(rest, file, line + 1, [{line, strip_cr(raw)} | acc])
+  end
 
   defp strip_cr(raw) do
     if String.ends_with?(raw, "\r"),

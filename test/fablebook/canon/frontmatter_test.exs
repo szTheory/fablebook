@@ -75,6 +75,15 @@ defmodule Fablebook.Canon.FrontmatterTest do
     assert body_line == 11
   end
 
+  test "accepts a CRLF document" do
+    document = "---\r\nkind: term\r\nid: shipment\r\n---\r\nBody.\r\n"
+
+    assert {:ok, %{data: data, body: body}} = Frontmatter.parse(document, @path)
+    assert data["kind"] == "term"
+    assert data["id"] == "shipment"
+    assert String.starts_with?(body, "Body.")
+  end
+
   test "a malformed document names file, line, key, value and a fix" do
     document = "---\nkind: term\nreviewed: 2026-12-20\n---\nbody\n"
 
