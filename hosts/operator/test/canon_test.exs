@@ -106,6 +106,8 @@ defmodule OperatorHost.CanonTest do
   end
 
   test "both schemes resolve every role and the heading is the product override", %{canon: canon} do
+    assert canon.scheme.default in ["light", "dark"]
+
     for scheme <- ["light", "dark"] do
       roles = canon.scheme.schemes[scheme]
 

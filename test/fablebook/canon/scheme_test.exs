@@ -87,6 +87,18 @@ defmodule Fablebook.Canon.SchemeTest do
   end
 
   @tag :tmp_dir
+  test "a default that names no declared scheme fails with canon_invalid", %{tmp_dir: dir} do
+    scheme = read_json(@scheme)
+    scheme = Map.put(scheme, "default", "banana")
+    path = write_scheme(dir, scheme)
+
+    assert {:ok, loaded} = Tokens.load([@tokens])
+
+    assert {:error, %Error{type: :canon_invalid, details: %{value: "banana"}}} =
+             Scheme.load(path, loaded.tokens)
+  end
+
+  @tag :tmp_dir
   test "a present DTCG resolver fails closed with the deferred fix", %{tmp_dir: dir} do
     write_scheme(dir, read_json(@scheme))
     File.write!(Path.join(dir, "product.resolver.json"), "{}")

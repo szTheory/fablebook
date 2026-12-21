@@ -143,7 +143,7 @@ defmodule Fablebook.CanonVerifier do
     end
   end
 
-  defp scheme_check(%{schemes: schemes}) do
+  defp scheme_check(%{schemes: schemes, default: default}) do
     parts =
       for name <- ["light", "dark"] do
         case Map.fetch(schemes, name) do
@@ -157,15 +157,16 @@ defmodule Fablebook.CanonVerifier do
       end
 
     label =
-      "scheme roles: " <>
+      "scheme roles: default #{inspect(default)}, " <>
         Enum.map_join(parts, ", ", fn {name, groups, roles} ->
           "#{name} (#{inspect(groups)} groups, #{inspect(roles)} roles)"
         end)
 
-    if Enum.all?(parts, fn {_name, groups, roles} -> groups == 6 and is_integer(roles) end) do
+    if Enum.all?(parts, fn {_name, groups, roles} -> groups == 6 and is_integer(roles) end) and
+         default in ["light", "dark"] do
       {label, :pass}
     else
-      {label, {:fail, "a scheme is missing, empty or has the wrong group count"}}
+      {label, {:fail, "a scheme is missing or default names no declared scheme"}}
     end
   end
 

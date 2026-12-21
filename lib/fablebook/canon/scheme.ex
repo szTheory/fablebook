@@ -106,7 +106,16 @@ defmodule Fablebook.Canon.Scheme do
      })}
   end
 
-  defp check_default(%{"default" => default}, _path) when is_binary(default), do: :ok
+  defp check_default(%{"default" => default}, _path) when default in ["dark", "light"], do: :ok
+
+  defp check_default(%{"default" => default}, path) when is_binary(default) do
+    {:error,
+     invalid("Scheme default must name a declared scheme", %{
+       file: path,
+       value: default,
+       fix: "Set default to light or dark"
+     })}
+  end
 
   defp check_default(_decoded, path) do
     {:error,
