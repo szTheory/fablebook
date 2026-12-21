@@ -145,7 +145,7 @@ defmodule OperatorHost.Components.DispatchBoard do
             <span class="lx-pager-count">{@pager.count}</span>
             <button
               type="button"
-              class={["lx-pager-button", @pager.previous == :disabled && "lx-pager-button-disabled"]}
+              class={pager_class(@pager.previous)}
               tabindex="-1"
               aria-disabled="true"
             >
@@ -153,7 +153,7 @@ defmodule OperatorHost.Components.DispatchBoard do
             </button>
             <button
               type="button"
-              class={["lx-pager-button", @pager.next == :disabled && "lx-pager-button-disabled"]}
+              class={pager_class(@pager.next)}
               tabindex="-1"
               aria-disabled="true"
             >
@@ -175,7 +175,7 @@ defmodule OperatorHost.Components.DispatchBoard do
             <button
               :for={button <- Map.get(@bulk, :buttons, [])}
               type="button"
-              class={["lx-bulk-button", button[:main] && "lx-bulk-main"]}
+              class={bulk_class(button)}
               aria-disabled="true"
             >
               {button.label}
@@ -203,6 +203,12 @@ defmodule OperatorHost.Components.DispatchBoard do
 
   defp skeleton_slots(%{state: :loading, skeleton_rows: rows}) when rows > 0, do: 1..rows
   defp skeleton_slots(_assigns), do: []
+
+  defp pager_class(:disabled), do: "lx-pager-button lx-pager-button-disabled"
+  defp pager_class(_side), do: "lx-pager-button"
+
+  defp bulk_class(%{main: true}), do: "lx-bulk-button lx-bulk-main"
+  defp bulk_class(_button), do: "lx-bulk-button"
 
   defp shipment_noun(1), do: "shipment"
   defp shipment_noun(_count), do: "shipments"
@@ -277,6 +283,228 @@ defmodule OperatorHost.Book.DispatchBoard do
     }
   end
 
+  @scenario title: "Loading board",
+            desc: "Skeleton rows keep the layout; the count says Loading.",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher",
+            group: "Board states",
+            state: :loading,
+            tags: ["case-console-loading"]
+  def board_loading do
+    %{
+      attrs: %{
+        rows: [],
+        selected_ids: [],
+        scheme: "dark",
+        case_id: "case-console-loading",
+        state: :loading,
+        skeleton_rows: 5,
+        bulk: %{lead: "Loading"},
+        citations: [citation("/cases/2"), citation("/copy/console-loading")]
+      }
+    }
+  end
+
+  @scenario title: "Board could not load",
+            desc: "The board names what failed and offers Try again.",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher",
+            group: "Board states",
+            state: :error,
+            tags: ["case-console-error"]
+  def board_error do
+    %{
+      attrs: %{
+        rows: [],
+        selected_ids: [],
+        scheme: "dark",
+        case_id: "case-console-error",
+        state: :error,
+        message: %{
+          title: "Could not load shipments.",
+          body: "The board was last updated at 14:20 CET.",
+          action: "Try again",
+          role: "alert"
+        },
+        citations: [
+          citation("/cases/3"),
+          citation("/copy/console-error-title"),
+          citation("/copy/console-error-hint"),
+          citation("/copy/console-error-action")
+        ]
+      }
+    }
+  end
+
+  @scenario title: "Long German and French labels",
+            desc: "Notes at 88 percent width wrap to two lines.",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher",
+            group: "Board states",
+            state: [:long, :intl],
+            tags: ["case-console-long-german-label"]
+  def board_long do
+    %{
+      attrs: %{
+        rows: [delayed_row()],
+        selected_ids: [],
+        scheme: "dark",
+        case_id: "case-console-long-german-label",
+        state: :long,
+        note: %{
+          kind: :long,
+          lines: [
+            %{lang: "de", text: "Zustellfenster überschritten"},
+            %{lang: "de", text: "Rückfrage beim Disponenten offen"},
+            %{lang: "fr", text: "Livraison reportée d’une heure"},
+            %{lang: "fr", text: "Destinataire prévenu"}
+          ]
+        },
+        citations: [
+          citation("/cases/4"),
+          citation("/copy/console-de-1"),
+          citation("/copy/console-de-2"),
+          citation("/copy/console-fr-1"),
+          citation("/copy/console-fr-2")
+        ]
+      }
+    }
+  end
+
+  @scenario title: "Many shipments",
+            desc: "The first page of 1,284 shipments with pagination.",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher",
+            group: "Board states",
+            state: :many,
+            tags: ["case-console-many"]
+  def board_many do
+    %{
+      attrs: %{
+        rows: [failed_row(), in_transit_dijon_row(), delayed_row(), delivered_row()],
+        selected_ids: [],
+        scheme: "dark",
+        case_id: "case-console-many",
+        state: :many,
+        pager: %{count: "1 to 50 of 1,284", previous: :disabled, next: :enabled},
+        citations: [citation("/cases/5"), citation("/copy/console-many-page")]
+      }
+    }
+  end
+
+  @scenario title: "Last page and selection limit",
+            desc: "The last page disables Next; the selection stops at 500.",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher",
+            group: "Board states",
+            state: :boundary,
+            tags: ["case-console-boundary"]
+  def board_boundary do
+    %{
+      attrs: %{
+        rows: [delivered_row()],
+        selected_ids: [],
+        scheme: "dark",
+        case_id: "case-console-boundary",
+        state: :boundary,
+        pager: %{count: "1,251 to 1,284 of 1,284", previous: :enabled, next: :disabled},
+        bulk: %{lead: "500 selected, the most at once."},
+        citations: [
+          citation("/cases/6"),
+          citation("/copy/console-boundary-page"),
+          citation("/copy/console-boundary-cap")
+        ]
+      }
+    }
+  end
+
+  @scenario title: "A failed shipment",
+            desc: "The row names what happened and offers Reassign and Try again in place.",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher",
+            group: "Board states",
+            state: :failed,
+            tags: ["case-console-failed-shipment"]
+  def board_failed_shipment do
+    %{
+      attrs: %{
+        rows: [failed_row()],
+        selected_ids: ["LGX-0417-DE"],
+        scheme: "dark",
+        case_id: "case-console-failed-shipment",
+        state: :failed,
+        note: %{kind: :failed, lead: "Nobody was at the dock.", actions: ["Reassign", "Try again"]},
+        citations: [
+          citation("/cases/9"),
+          citation("/copy/console-failed-note"),
+          citation("/copy/console-failed-reassign"),
+          citation("/copy/console-failed-retry")
+        ]
+      }
+    }
+  end
+
+  @scenario title: "Twelve selected",
+            desc: "The bulk bar names the count and offers Reassign, Retry and Export.",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher",
+            group: "Board states",
+            state: :bulk_selected,
+            tags: ["case-console-bulk"]
+  def board_bulk_selected do
+    %{
+      attrs: %{
+        rows: [failed_row(), delayed_row()],
+        selected_ids: ["LGX-0417-DE", "LGX-0398-FR"],
+        scheme: "dark",
+        case_id: "case-console-bulk",
+        state: :bulk_selected,
+        bulk: %{
+          lead: "12 selected",
+          buttons: [
+            %{label: "Reassign", main: true},
+            %{label: "Retry"},
+            %{label: "Export"}
+          ]
+        },
+        citations: [
+          citation("/cases/7"),
+          citation("/copy/console-bulk-count"),
+          citation("/copy/console-bulk-reassign"),
+          citation("/copy/console-bulk-retry"),
+          citation("/copy/console-bulk-export")
+        ]
+      }
+    }
+  end
+
+  @scenario title: "Twelve reassigned",
+            desc: "After Reassign the bar reports the result: “12 shipments reassigned.”",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher",
+            group: "Board states",
+            state: :bulk_done,
+            tags: ["case-console-bulk-done"]
+  def board_bulk_done do
+    %{
+      attrs: %{
+        rows: [assigned_row()],
+        selected_ids: [],
+        scheme: "dark",
+        case_id: "case-console-bulk-done",
+        state: :bulk_done,
+        bulk: %{lead: "12 shipments reassigned."},
+        citations: [
+          citation("/cases/8"),
+          citation("/shipments/0"),
+          citation("/flows/1"),
+          citation("/copy/console-bulk-count"),
+          citation("/copy/console-bulk-reassign")
+        ]
+      }
+    }
+  end
+
   defp citation(pointer) do
     %{
       path: @source_file,
@@ -288,51 +516,76 @@ defmodule OperatorHost.Book.DispatchBoard do
 
   defp rows do
     [
-      %{
-        status: "Failed",
-        status_class: "lx-chip-failed",
-        id: "LGX-0417-DE",
-        route: "Hamburg to Lyon",
-        driver: "M. Keller",
-        window: "Today, 14:00 to 16:00 CET",
-        weight: "412 kg"
-      },
-      %{
-        status: "In transit",
-        status_class: "lx-chip-neutral",
-        id: "LGX-0421-DE",
-        route: "Hamburg to Dijon",
-        driver: "S. Brandt",
-        window: "Today, 15:00 to 17:00 CET",
-        weight: "1,280 kg"
-      },
-      %{
-        status: "Delayed",
-        status_class: "lx-chip-delayed",
-        id: "LGX-0398-FR",
-        route: "Lyon to Basel",
-        driver: "A. Moreau",
-        window: "Today, 13:00 to 15:00 CET",
-        weight: "96 kg"
-      },
-      %{
-        status: "Delivered",
-        status_class: "lx-chip-delivered",
-        id: "LGX-0377-DE",
-        route: "Bremen to Hamburg",
-        driver: "S. Brandt",
-        window: "Today, 09:00 to 11:00 CET",
-        weight: "2,040 kg"
-      },
-      %{
-        status: "In transit",
-        status_class: "lx-chip-neutral",
-        id: "LGX-0430-FR",
-        route: "Strasbourg to Lyon",
-        driver: "J. Weber",
-        window: "Tomorrow, 08:00 to 10:00 CET",
-        weight: "740 kg"
-      }
+      failed_row(),
+      in_transit_dijon_row(),
+      delayed_row(),
+      delivered_row(),
+      in_transit_strasbourg_row()
     ]
+  end
+
+  defp failed_row do
+    %{
+      status: "Failed",
+      status_class: "lx-chip-failed",
+      id: "LGX-0417-DE",
+      route: "Hamburg to Lyon",
+      driver: "M. Keller",
+      window: "Today, 14:00 to 16:00 CET",
+      weight: "412 kg"
+    }
+  end
+
+  defp in_transit_dijon_row do
+    %{
+      status: "In transit",
+      status_class: "lx-chip-neutral",
+      id: "LGX-0421-DE",
+      route: "Hamburg to Dijon",
+      driver: "S. Brandt",
+      window: "Today, 15:00 to 17:00 CET",
+      weight: "1,280 kg"
+    }
+  end
+
+  defp delayed_row do
+    %{
+      status: "Delayed",
+      status_class: "lx-chip-delayed",
+      id: "LGX-0398-FR",
+      route: "Lyon to Basel",
+      driver: "A. Moreau",
+      window: "Today, 13:00 to 15:00 CET",
+      weight: "96 kg"
+    }
+  end
+
+  defp delivered_row do
+    %{
+      status: "Delivered",
+      status_class: "lx-chip-delivered",
+      id: "LGX-0377-DE",
+      route: "Bremen to Hamburg",
+      driver: "S. Brandt",
+      window: "Today, 09:00 to 11:00 CET",
+      weight: "2,040 kg"
+    }
+  end
+
+  defp in_transit_strasbourg_row do
+    %{
+      status: "In transit",
+      status_class: "lx-chip-neutral",
+      id: "LGX-0430-FR",
+      route: "Strasbourg to Lyon",
+      driver: "J. Weber",
+      window: "Tomorrow, 08:00 to 10:00 CET",
+      weight: "740 kg"
+    }
+  end
+
+  defp assigned_row do
+    failed_row()
+    |> Map.merge(%{status: "Assigned", status_class: "lx-chip-neutral", driver: "Not provided"})
   end
 end
