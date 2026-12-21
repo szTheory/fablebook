@@ -537,6 +537,97 @@ defmodule Fablebook.StoryTest do
     end)
   end
 
+  test "invalid Story sections and state classes report their declaration", %{dir: dir} do
+    cases = [
+      {"section_number", "section: 42", "42", "section"},
+      {"section_blank", ~s(section: ""), ~s(""), "section"},
+      {
+        "unknown_state_class",
+        "state_classes: [:happy, :not_a_class]",
+        ":not_a_class",
+        "state_classes"
+      },
+      {"empty_state_classes", "state_classes: []", "[]", "state_classes"},
+      {"duplicate_state_class", "state_classes: [:happy, :happy]", "[:happy, :happy]", "duplicate"}
+    ]
+
+    Enum.each(cases, fn {name, options, invalid_value, correction} ->
+      module_name = "Fablebook.StoryTest.InvalidSection#{System.unique_integer([:positive])}"
+
+      source = """
+      defmodule #{module_name} do
+        use Fablebook.Story, subject: &Fablebook.StoryTest.Subject.render/1, tier: :primitive, #{options}
+        @scenario desc: "Invalid section options."
+        def show, do: %{attrs: %{}}
+      end
+      """
+
+      path = Path.join(dir, "#{name}.ex")
+      File.write!(path, source)
+
+      error = assert_raise CompileError, fn -> Code.compile_file(path) end
+
+      assert error.file == path
+      assert error.description =~ invalid_value
+      assert error.description =~ correction
+    end)
+  end
+
+  test "invalid Scenario waivers report their declaration", %{dir: dir} do
+    cases = [
+      {"waiver_string", ~s(waiver: "why"), ~s("why"), "waiver"},
+      {"waiver_empty_map", "waiver: %{}", "%{}", "waiver"},
+      {"waiver_blank_reason", ~s(waiver: %{reason: "  "}), ~s("  "), "waiver"},
+      {
+        "waiver_extra_key",
+        ~s(waiver: %{reason: "ok", state: :happy}),
+        "state",
+        "waiver"
+      }
+    ]
+
+    Enum.each(cases, fn {name, waiver, invalid_value, correction} ->
+      module_name = "Fablebook.StoryTest.InvalidWaiver#{System.unique_integer([:positive])}"
+
+      source = """
+      defmodule #{module_name} do
+        use Fablebook.Story, subject: &Fablebook.StoryTest.Subject.render/1, tier: :primitive
+        @scenario desc: "Invalid Scenario waiver", #{waiver}
+        def show, do: %{attrs: %{}}
+      end
+      """
+
+      path = Path.join(dir, "#{name}.ex")
+      File.write!(path, source)
+
+      error = assert_raise CompileError, fn -> Code.compile_file(path) end
+
+      assert error.file == path
+      assert error.description =~ invalid_value
+      assert error.description =~ correction
+    end)
+  end
+
+  test "the public state-class set appends the new classes in canonical order" do
+    assert Fablebook.Story.state_classes() == [
+             :happy,
+             :empty,
+             :one,
+             :many,
+             :boundary,
+             :loading,
+             :error,
+             :denied,
+             :stale,
+             :long,
+             :intl,
+             :huge,
+             :failed,
+             :bulk_selected,
+             :bulk_done
+           ]
+  end
+
   test "Fablebook errors accept only the documented closed type set" do
     assert :unsupported_subject in Fablebook.Error.types()
 
