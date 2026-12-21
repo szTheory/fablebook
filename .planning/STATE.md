@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 28
 current_phase_name: Citation enforcement and operator state set
 status: executing
-stopped_at: Completed 28-02-PLAN.md
-last_updated: "2026-12-21T06:56:44.131Z"
+stopped_at: Completed 28-03-PLAN.md
+last_updated: "2026-12-21T07:05:34.631Z"
 last_activity: 2026-12-21
 last_activity_desc: Phase 27 complete, transitioned to Phase 28
-state_head: 62b2f1276e0669d74bada7c110886296e0692c7c
+state_head: 3c9032b6b6d81e61fe2e055bb474da8e37c26930
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 10
-  completed_plans: 7
+  completed_plans: 8
   percent: 20
 ---
 
@@ -30,9 +30,9 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 28 (Citation enforcement and operator state set) — EXECUTING
-Plan: 01 complete, 02 to 05 pending
+Plan: 01 to 03 complete, 04 to 05 pending
 Status: Executing
-Last activity: 2026-12-21 — Completed 28-01 (Story section, state classes and Scenario waiver)
+Last activity: 2026-12-21 — Completed 28-03 (Product Sections, driver entries and duplicate-title rejection)
 
 ## Performance Metrics
 
@@ -56,6 +56,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 27 P05 | 35min | 3 tasks | 5 files |
 | Phase 28 P01 | 21min | 3 tasks | 5 files |
 | Phase 28 P02 | 16min | 3 tasks | 12 files |
+| Phase 28 P03 | 8min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 27]: ADR 0012 and ADR 0020 carry the Phase 27 amendments; bin/verify_canon is the only source-cache reader and never prints pass for an unrun check; the canon-source guard lands in its own commit.
 - [Phase 28]: Story section and state_classes validate at compile time, reach the catalog, and drive Story-first section grouping with a declaration fallback; Scenario waivers are exactly %{reason: nonempty}.
 - [Phase 28]: Citation enforcement skips canon-less Books (:not_run) so legacy fixtures keep building; coverage findings are sorted for order independence while build enforcement scans traversal order.
+- [Phase 28]: Section titles are unique within each layer and after the brand/product merge; the driver persona and job are declared before their Scenarios so coverage reports them as orphan and uncovered without failing the build.
 
 ### Pending Todos
 
@@ -102,8 +104,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-21T06:56:44.068Z
-Stopped at: Completed 28-02-PLAN.md
+Last session: 2026-12-21T07:05:34.565Z
+Stopped at: Completed 28-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
