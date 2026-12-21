@@ -220,7 +220,26 @@ defmodule OperatorHost.Book.DispatchBoard do
   use Fablebook.Story,
     subject: &OperatorHost.Components.DispatchBoard.board/1,
     tier: :screen,
-    section: "Operator console"
+    section: "Operator console",
+    state_classes: [
+      :happy,
+      :empty,
+      :loading,
+      :error,
+      :long,
+      :intl,
+      :many,
+      :boundary,
+      :failed,
+      :bulk_selected,
+      :bulk_done,
+      :one
+    ],
+    waiver: %{
+      reason:
+        "The pinned source declares no one-row console case; the boundary case is the nearest single-row evidence and is already distinct.",
+      states: [:one]
+    }
 
   @source_commit "6189eb2f013496644ece948f287d69a6695c1156"
   @source_file "records/logistify/logistify-records.json"
@@ -433,7 +452,11 @@ defmodule OperatorHost.Book.DispatchBoard do
         scheme: "dark",
         case_id: "case-console-failed-shipment",
         state: :failed,
-        note: %{kind: :failed, lead: "Nobody was at the dock.", actions: ["Reassign", "Try again"]},
+        note: %{
+          kind: :failed,
+          lead: "Nobody was at the dock.",
+          actions: ["Reassign", "Try again"]
+        },
         citations: [
           citation("/cases/9"),
           citation("/copy/console-failed-note"),

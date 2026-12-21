@@ -4,7 +4,7 @@ defmodule OperatorHost.DispatchBoardTest do
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
 
-  alias Fablebook.Catalog
+  alias Fablebook.{Catalog, Render}
 
   @endpoint OperatorHost.Endpoint
   @root "/admin/dev/fablebook"
@@ -674,7 +674,8 @@ defmodule OperatorHost.DispatchBoardTest do
     assert state_declaration(css, ".lx-state-action", "padding") ==
              "var(--lx-space-1) var(--lx-space-3)"
 
-    assert state_declaration(css, ".lx-state-action", "border") == "1px solid var(--lx-control-edge)"
+    assert state_declaration(css, ".lx-state-action", "border") ==
+             "1px solid var(--lx-control-edge)"
 
     assert state_declaration(css, ".lx-state-action", "border-radius") ==
              "var(--lx-radius-console)"
@@ -682,8 +683,8 @@ defmodule OperatorHost.DispatchBoardTest do
     assert state_declaration(css, ".lx-state-action", "font-weight") == "600"
     assert state_declaration(css, ".lx-state-action", "color") == "var(--lx-ink)"
 
-    assert state_declaration(css, ".lx-state-action[aria-disabled=\"true\"]", "border-style") ==
-             "dashed"
+    assert state_declaration(css, ".lx-state-action[aria-disabled=\"true\"]", "border") ==
+             "1px dashed var(--lx-control-edge)"
 
     assert state_declaration(css, ".lx-state-action[aria-disabled=\"true\"]", "color") ==
              "var(--lx-secondary)"
@@ -695,7 +696,10 @@ defmodule OperatorHost.DispatchBoardTest do
 
     assert state_declaration(css, ".lx-note", "min-height") == "36px"
     assert state_declaration(css, ".lx-note", "padding") == "var(--lx-space-2) var(--lx-space-3)"
-    assert state_declaration(css, ".lx-note-row", "grid-template-columns") == "minmax(0, 1fr) auto"
+
+    assert state_declaration(css, ".lx-note-row", "grid-template-columns") ==
+             "minmax(0, 1fr) auto"
+
     assert state_declaration(css, ".lx-note-row", "gap") == "var(--lx-space-2)"
     assert state_declaration(css, ".lx-note-long", "gap") == "var(--lx-space-1)"
     assert state_declaration(css, ".lx-note-long", "font-stretch") == "88%"
@@ -718,9 +722,84 @@ defmodule OperatorHost.DispatchBoardTest do
              ~r/@container lx-board \(width < 560px\) \{.*?\.lx-note-row\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s
   end
 
+  test "no two operator Scenarios render identically under an identity-stripped hash" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+    scenarios =
+      for story <- catalog.stories,
+          story.section == "Operator console",
+          scenario <- story.scenarios,
+          do: scenario
+
+    assert length(scenarios) == 12
+
+    hashes =
+      Enum.map(scenarios, fn scenario ->
+        assert {:ok, iodata} = Render.render(scenario, %{}, :canvas)
+        markup = iodata |> IO.iodata_to_binary() |> strip_identity()
+        key = scenario.story_id <> "/" <> scenario.id
+        {key, Base.encode16(:crypto.hash(:sha256, markup), case: :lower)}
+      end)
+
+    values = Enum.map(hashes, &elem(&1, 1))
+    assert length(Enum.uniq(values)) == length(values)
+
+    by_key = Map.new(hashes)
+
+    assert by_key["dispatch_board/board_bulk_selected"] !=
+             by_key["dispatch_board/board_bulk_done"]
+  end
+
+  test "operator coverage reports no gaps, the one waiver and the dispatcher citations" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+    assert catalog.coverage.citations.status == :ok
+    assert catalog.coverage.citations.waived == 2
+    assert catalog.coverage.orphan_personas == ["persona-driver"]
+    assert catalog.coverage.uncovered_jobs == ["job-driver"]
+
+    assert [operator] =
+             Enum.filter(catalog.coverage.sections, &(&1.section == "Operator console"))
+
+    assert operator.gaps == []
+    assert :one in operator.waived
+
+    operator_scenarios =
+      for story <- catalog.stories,
+          story.section == "Operator console",
+          scenario <- story.scenarios,
+          do: scenario
+
+    assert operator_scenarios != []
+
+    for scenario <- operator_scenarios do
+      citations = MapSet.new(scenario.citations, &{&1.kind, &1.id})
+      assert MapSet.member?(citations, {:persona, "persona-dispatcher"}), scenario.id
+      assert MapSet.member?(citations, {:job, "job-dispatcher"}), scenario.id
+    end
+  end
+
+  test "operator coverage is equal under reversed Story and Scenario order" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+    reversed =
+      catalog.stories
+      |> Enum.reverse()
+      |> Enum.map(&%{&1 | scenarios: Enum.reverse(&1.scenarios)})
+
+    assert Catalog.coverage(catalog.stories, catalog.canon) ==
+             Catalog.coverage(reversed, catalog.canon)
+  end
+
+  defp strip_identity(markup) do
+    Regex.replace(~r/\sdata-(?:case-id|state|source-ref|screen)="[^"]*"/, markup, "")
+  end
+
   defp state_declaration(css, selector, property) do
     rule_pattern = Regex.compile!("#{Regex.escape(selector)}\\s*\\{([^{}]*)\\}", "s")
-    declaration_pattern = Regex.compile!("(?:^|[;\\n])\\s*#{Regex.escape(property)}\\s*:\\s*([^;]+);")
+
+    declaration_pattern =
+      Regex.compile!("(?:^|[;\\n])\\s*#{Regex.escape(property)}\\s*:\\s*([^;]+);")
 
     with [_, declarations] <- Regex.run(rule_pattern, css),
          [_, value] <- Regex.run(declaration_pattern, declarations) do

@@ -631,7 +631,7 @@ h2 {
 }
 
 .lx-state-action[aria-disabled="true"] {
-  border-style: dashed;
+  border: 1px dashed var(--lx-control-edge);
   color: var(--lx-secondary);
 }
 
@@ -729,7 +729,7 @@ h2 {
 }
 
 .lx-pager-button-disabled {
-  border-style: dashed;
+  border: 1px dashed var(--lx-control-edge);
   color: var(--lx-secondary);
 }
 
