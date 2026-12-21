@@ -46,7 +46,13 @@ defmodule Fablebook.Canon.ProvenanceTest do
   end
 
   test "absolute, parent, current, NUL and tilde paths are rejected" do
-    for unsafe <- ["/etc/passwd", "../secret", "canon/./brand", "canon/brand" <> <<0>>, "~/secret"] do
+    for unsafe <- [
+          "/etc/passwd",
+          "../secret",
+          "canon/./brand",
+          "canon/brand" <> <<0>>,
+          "~/secret"
+        ] do
       overrides = %{"files" => [%{"path" => unsafe, "sha256" => @zero_hash}]}
 
       with_temp_provenance(overrides, fn path ->

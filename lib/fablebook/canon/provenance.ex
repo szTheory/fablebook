@@ -334,7 +334,8 @@ defmodule Fablebook.Canon.Provenance do
   defp path_rejected(path) do
     Error.new(:path_rejected, "Provenance path is outside the host root", %{
       path: path,
-      fix: "Use a host-root-relative path without '.', '..', NUL, a leading slash or a leading tilde"
+      fix:
+        "Use a host-root-relative path without '.', '..', NUL, a leading slash or a leading tilde"
     })
   end
 
