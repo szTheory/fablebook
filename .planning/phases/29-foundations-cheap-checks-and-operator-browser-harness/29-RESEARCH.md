@@ -513,27 +513,27 @@ end
 | A6 | `lazy_html` in the operator host test is sufficient for text/attribute extraction; no browser is needed for the copy checks | §3.8 | A raw-token pass may be preferred; the vendored tokenizer is available |
 | A7 | The 24 known-difference rows fit the frontmatter parser when every value is quoted | §3.3 | A value containing `: ` or starting with `#` must be quoted |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Operator server path (A vs B).**
    - What we know: ADR 0027 forbids serving in test; the dev listener is allowed; `phoenix_test_playwright` only needs `base_url`.
    - What's unclear: whether the separate dev-server process is stable enough in the pinned container and whether the owner prefers a one-process test listener.
-   - Recommendation: implement Path A; if it proves brittle, record an ADR 0027 amendment for Path B (Bandit `only: [:dev, :test]`, `server: FABLEBOOK_E2E == "1"` in test, prod untouched).
+   - RESOLVED: implement Path A; if it proves brittle, record an ADR 0027 amendment for Path B (Bandit `only: [:dev, :test]`, `server: FABLEBOOK_E2E == "1"` in test, prod untouched). Plan 04 Task 1 implements Path A.
 
 2. **"Canon entries" count (29 vs 30).**
    - What we know: provenance `entries` is 29 today; adding the rule makes it 30; merged entries become 29.
    - What's unclear: which count the UI-SPEC's "29" meant.
-   - Recommendation: render `length(provenance["entries"])` (30) because the UI-SPEC's data-source table names provenance `entries`; pin 30 and correct the UI-SPEC note.
+   - RESOLVED: render `length(provenance["entries"])` (30) because the UI-SPEC's data-source table names provenance `entries`; pin 30 and correct the UI-SPEC note. Plan 01 pins 30.
 
 3. **Retired-wording semantics.**
    - What we know: the owner decision says glossary rejected terms + voice rejected side; the board legitimately says "Could not load shipments."
    - What's unclear: whether an exception list is acceptable or the canon `avoid` data should be split into "words to avoid" vs "retired phrases".
-   - Recommendation: keep the data-derived set, add a one-line documented exception for the verb "load", and record the decision in the phase evidence.
+   - RESOLVED: keep the data-derived set, add a one-line documented exception for the verb "load", and record the decision in the phase evidence. Plan 01 adds `avoid_exceptions: [load]`; Plan 03 asserts it.
 
 4. **`bin/verify_canon` contract-test separation.**
    - What we know: `canon_verify_wiring_test.exs` pins the modes and roots; ADR 0021 forbids editing it with `lib/`/`.github/` changes.
    - What's unclear: whether the plan needs new wiring assertions.
-   - Recommendation: keep `canon_verify_wiring_test.exs` untouched; add new behavior assertions in a non-contract test or a separate test-only PR.
+   - RESOLVED: keep `canon_verify_wiring_test.exs` untouched; add new behavior assertions in a non-contract test or a separate test-only PR. Plan 03 proves the new checks by running the script.
 
 ## Environment Availability
 
