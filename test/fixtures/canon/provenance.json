@@ -8,7 +8,7 @@
   "files": [
     {
       "path": "canon/brand/tokens/acme.tokens.json",
-      "sha256": "12aa841e1084850915450f422ff2677f8f9edffa665cf83310fd63812cc8553c"
+      "sha256": "0fffd673dfcd50a464902bcdd2265063ecc01e94e09f91e9db70b32008554718"
     },
     {
       "path": "canon/product/tokens/board.tokens.json",
