@@ -264,7 +264,6 @@ defmodule Fablebook.Catalog do
 
   defp load_canon(nil), do: {:ok, nil}
   defp load_canon(%{} = declaration), do: Canon.load(declaration)
-  defp load_canon(_declaration), do: canon_error()
 
   @doc false
   def topic(book_module) when is_atom(book_module),

@@ -104,7 +104,6 @@ defmodule Fablebook.Canon do
       {:ok, absolute}
     else
       {:error, %Error{} = error} -> {:error, error}
-      _ -> {:error, path_rejected(path)}
     end
   end
 
