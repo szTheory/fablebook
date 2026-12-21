@@ -48,6 +48,8 @@ Selected in INT-20261219-04. Scope, evidence and non-goals: [recommendation](res
 
 **Adopted scope decisions:** one Logistify Book with two Sections and one product canon (ADR 0020 amendment; the v1 three-Book split stays later); canon is Logistify-only and host-owned; the token reader uses a compatibility profile plus a scheme/role manifest rather than a strict resolver; the two OFL fonts are copied with their licenses and no logo, photo, sound or other asset is; all source-declared states per surface with reasoned Waivers; minimal Foundations, not the full CANON-05/06/07 lints, Themes, Directions or `mix fablebook.tokens`.
 
+**Progress:** Phase 27 delivered (PR #185, merge `9a69a51`): the own-code canon parser, DTCG token profile, scheme/role manifest, brand→product layering with waivers, provenance without a runtime cache read, the real host canon, and the operator dispatch board as the opening Canvas. Phases 28 to 31 remain.
+
 **Non-goals:** shipper portal, print, other twins, Placement/static render (they follow the showcase), full workbench UX, bundle-with-canon, a strict DTCG resolver, axe/sweep/visual baselines, installer, and any release, tag, publish or deployment. Product maturity moves to applied canon, Book/Scenarios and runnable demo; it is not dogfood.
 
 ## Last Completed Milestone: v0.17 Canvas Browser Fidelity
@@ -683,4 +685,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-20 after the v0.19 milestone start*
+*Last updated: 2026-12-21 after Phase 27*
