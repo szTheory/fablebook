@@ -40,7 +40,8 @@ defmodule OperatorHost.Book.ScenarioControls do
     }
 
   @scenario title: "Controls demonstration",
-            desc: "A compiled Scenario with every approved control type."
+            desc: "A compiled Scenario with every approved control type.",
+            waiver: %{reason: "A controls fixture, not product content."}
   def primary do
     %{
       attrs: %{
@@ -70,6 +71,8 @@ defmodule OperatorHost.Book.ScenarioEmptyControls do
     subject: &OperatorHost.Book.ScenarioEmptyControlsComponent.render/1,
     tier: :screen
 
-  @scenario title: "No editable attrs", desc: "This Scenario has no declared controls."
+  @scenario title: "No editable attrs",
+            desc: "This Scenario has no declared controls.",
+            waiver: %{reason: "A controls fixture, not product content."}
   def primary, do: %{attrs: %{}}
 end

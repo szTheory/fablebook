@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.19
 milestone_name: Logistify Showcase and Design Canon
-current_phase: 28
-current_phase_name: Citation enforcement and operator state set
+current_phase: 29
+current_phase_name: Foundations, cheap checks and operator browser harness
 status: planning
-stopped_at: Phase 27 complete, ready to plan Phase 28
-last_updated: "2026-12-21T03:17:43.517Z"
-last_activity: 2026-12-20
-last_activity_desc: Phase 27 complete, transitioned to Phase 28
-state_head: 692fcfa26f74937dd7b5a948a92edf911db4b4f7
+stopped_at: Phase 28 complete, ready to plan Phase 29
+last_updated: "2026-12-21T15:43:01.616Z"
+last_activity: 2026-12-21
+last_activity_desc: Phase 28 complete, transitioned to Phase 29
+state_head: e25d875b212945c5cb9a05569df7dcbd08d545c1
 progress:
   total_phases: 5
-  completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
-  percent: 20
+  completed_phases: 2
+  total_plans: 10
+  completed_plans: 10
+  percent: 40
 ---
 
 # Project State
@@ -25,14 +25,14 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 27 — Canon foundation and operator board
+**Current focus:** Phase 28 — Citation enforcement and operator state set
 
 ## Current Position
 
-Phase: 28 — Citation enforcement and operator state set
+Phase: 29 — Foundations, cheap checks and operator browser harness
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-20 — Phase 27 complete, transitioned to Phase 28
+Last activity: 2026-12-21 — Phase 28 complete, transitioned to Phase 29
 
 ## Performance Metrics
 
@@ -54,6 +54,11 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 27 P03 | 32min | 4 tasks | 61 files |
 | Phase 27 P04 | 55min | 3 tasks | 12 files |
 | Phase 27 P05 | 35min | 3 tasks | 5 files |
+| Phase 28 P01 | 21min | 3 tasks | 5 files |
+| Phase 28 P02 | 16min | 3 tasks | 12 files |
+| Phase 28 P03 | 8min | 3 tasks | 14 files |
+| Phase 28 P04 | 16 | 3 tasks | 6 files |
+| Phase 28 P05 | 40min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -72,6 +77,14 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 27]: The dispatch board is the opening Canvas; the opening pins moved to dispatch_board/dispatch_board while the legacy fixed-Scenario pins stayed on @scenario.
 - [Phase 27]: Board color roles alias duplicate literals so each raw color appears once per scheme block; the board test resolves aliases for the contrast check.
 - [Phase 27]: ADR 0012 and ADR 0020 carry the Phase 27 amendments; bin/verify_canon is the only source-cache reader and never prints pass for an unrun check; the canon-source guard lands in its own commit.
+- [Phase 28]: Story section and state_classes validate at compile time, reach the catalog, and drive Story-first section grouping with a declaration fallback; Scenario waivers are exactly %{reason: nonempty}.
+- [Phase 28]: Citation enforcement skips canon-less Books (:not_run) so legacy fixtures keep building; coverage findings are sorted for order independence while build enforcement scans traversal order.
+- [Phase 28]: Section titles are unique within each layer and after the brand/product merge; the driver persona and job are declared before their Scenarios so coverage reports them as orphan and uncovered without failing the build.
+- [Phase 28]: The happy board bulk bar stays literal; every other state renders its bulk or result bar from the bulk attr.
+- [Phase 28]: Message and note rows are single-track lx-row variants with one aria-colspan=7 gridcell, avoiding a nested grid or a second template.
+- [Phase 28]: The :one state class is a reasoned Story-scoped waiver; no one-row screen is invented.
+- [Phase 28]: The canon provenance-entry check is containment plus existence, not set equality: Layers.merge/2 dedupes the product orange-not-status rule over the brand one, so the merged canon has 28 files against 29 provenance listings.
+- [Phase 28]: bin/verify_canon --check-canon runs in the existing lint job and bin/pre_push; the wiring guard lands in its own test-only PR (#187) under ADR 0021.
 
 ### Pending Todos
 
@@ -98,10 +111,10 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T23:47:48.832Z
-Stopped at: Phase 27 complete, ready to plan Phase 28
+Last session: 2026-12-21T14:24:23.837Z
+Stopped at: Phase 28 complete, ready to plan Phase 29
 Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-plan-phase 27` — plan Phase 27 (canon foundation and operator board)
+- `/gsd-execute-phase 28` — execute the remaining Phase 28 plans (28-03 to 28-05)

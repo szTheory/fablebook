@@ -35,7 +35,9 @@ defmodule OperatorHost.Book.DispatcherRecovery do
   use Fablebook.Story,
     subject: &Fablebook.Render.operator_content/1,
     tier: :screen,
-    controls: %{summary: %{label: "Summary", type: :text}}
+    controls: %{summary: %{label: "Summary", type: :text}},
+    section: "Operator console",
+    state_classes: [:happy, :error]
 
   @source_commit "6189eb2f013496644ece948f287d69a6695c1156"
   @source_file "records/logistify/logistify-records.json"
@@ -43,8 +45,8 @@ defmodule OperatorHost.Book.DispatcherRecovery do
 
   @scenario title: "A failed shipment",
             desc: "A failed driver stop reaches the dispatcher, who sees the shipment as Failed.",
-            persona: "ops-lead",
-            job: "JOB-01",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher",
             group: "Exceptions",
             state: :error
   def failed_shipment do
@@ -75,8 +77,8 @@ defmodule OperatorHost.Book.DispatcherRecovery do
 
   @scenario title: "Twelve shipments reassigned",
             desc: "The dispatcher sees the bulk reassignment result and the source gaps.",
-            persona: "ops-lead",
-            job: "JOB-02",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher",
             group: "Bulk operations",
             state: :happy
   def bulk_reassignment do

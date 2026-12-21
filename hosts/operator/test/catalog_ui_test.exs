@@ -297,6 +297,25 @@ defmodule OperatorHost.CatalogUITest do
              ~r{<a[^>]*href="#{@book_path}/screen/dispatcher_screen"[^>]*>\s*Dispatcher\s*</a>}
   end
 
+  test "the board and recovery components group under the Operator console Section" do
+    body = get(build_conn(), @root) |> html_response(200)
+
+    assert body =~ "<h3>Operator console</h3>"
+    refute body =~ "<h3>Board</h3>"
+    refute body =~ "<h3>Dispatcher</h3>"
+
+    overview =
+      render_live_state(
+        OperatorHost.Book,
+        :book,
+        %{"book_id" => "operator", "view" => "overview"},
+        "http://localhost#{@book_path}?view=overview"
+      )
+
+    assert overview =~ "<h3>Operator console</h3>"
+    refute overview =~ "<h3>Dispatcher</h3>"
+  end
+
   test "the catalog presents plural tiers high-to-low and declared Unstoried candidates" do
     assert {:ok, catalog} = Catalog.build(OperatorHost.CatalogUITestBook)
     html = render_components(catalog)

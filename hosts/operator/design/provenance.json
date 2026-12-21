@@ -52,6 +52,9 @@
     "design/product/personas/persona-dispatcher.md",
     "design/product/jobs/job-dispatcher.md",
     "design/product/sections/operator-console.md",
+    "design/product/sections/driver-app.md",
+    "design/product/personas/persona-driver.md",
+    "design/product/jobs/job-driver.md",
     "design/product/journeys/dispatcher-recovery.md",
     "design/product/rules/orange-not-status.md"
   ],

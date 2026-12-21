@@ -630,8 +630,8 @@ defmodule OperatorHost.CatalogReloadTest do
 
       @scenario title: #{inspect(title)},
                 desc: #{inspect(description)},
-                persona: "operator",
-                job: "JOB-RELOAD"
+                persona: "persona-dispatcher",
+                job: "job-dispatcher"
       def added, do: %{id: "reload_probe"}
     end
     """
@@ -669,7 +669,7 @@ defmodule OperatorHost.CatalogReloadTest do
         subject: #{subject},
         tier: #{inspect(tier)}#{options}
 
-      @scenario desc: "Subject kind probe.", persona: "operator", job: "JOB-SUBJECT-PROBE"
+      @scenario desc: "Subject kind probe.", persona: "persona-dispatcher", job: "job-dispatcher"
       def show, do: %{attrs: %{}}
     end
     """

@@ -9,6 +9,7 @@ mix format --check-formatted
 mix compile --warnings-as-errors
 mix credo --strict
 mix xref graph --format cycles --label compile-connected --fail-above 0
+bin/verify_canon --check-canon
 
 base=$(git merge-base HEAD origin/main 2>/dev/null || echo HEAD~1)
 tests=$(git diff --name-only --diff-filter=AM "$base" -- 'test/**/*_test.exs' | grep -v '^test/contract/tier_sweep_' || true)

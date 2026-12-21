@@ -11,8 +11,21 @@ defmodule Fablebook.Story do
   """
 
   @tiers [:primitive, :pattern, :area, :screen]
-  @story_option_keys [:subject, :tier, :controls, :waiver]
-  @scenario_option_keys [:title, :desc, :persona, :job, :twin, :state, :group, :tags]
+
+  @story_option_keys [:subject, :tier, :controls, :waiver, :section, :state_classes]
+
+  @scenario_option_keys [
+    :title,
+    :desc,
+    :persona,
+    :job,
+    :twin,
+    :state,
+    :group,
+    :tags,
+    :waiver
+  ]
+
   @state_classes [
     :happy,
     :empty,
@@ -25,8 +38,14 @@ defmodule Fablebook.Story do
     :stale,
     :long,
     :intl,
-    :huge
+    :huge,
+    :failed,
+    :bulk_selected,
+    :bulk_done
   ]
+
+  @doc "Returns the closed state-class set in canonical order."
+  def state_classes, do: @state_classes
 
   defmacro __using__(options) do
     metadata = validate_story_options!(options, __CALLER__)
@@ -144,15 +163,21 @@ defmodule Fablebook.Story do
     subject = normalize_subject!(subject_ast, env)
     controls = option_literal!(options, :controls, env)
     waiver = option_literal!(options, :waiver, env)
+    section = option_literal!(options, :section, env)
+    state_classes = option_literal!(options, :state_classes, env)
 
     validate_controls!(controls, env)
     validate_waiver!(waiver, env)
+    validate_section!(section, env)
+    validate_state_classes!(state_classes, env)
 
     %{
       subject: subject,
       tier: tier,
       controls: controls,
       waiver: waiver,
+      section: section,
+      state_classes: state_classes,
       source_line: env.line
     }
   end
@@ -270,14 +295,96 @@ defmodule Fablebook.Story do
 
   defp validate_waiver!(nil, _env), do: :ok
 
-  defp validate_waiver!(%{reason: reason}, env) when is_binary(reason) do
+  defp validate_waiver!(%{reason: reason, states: states} = waiver, env)
+       when map_size(waiver) == 2 and is_binary(reason) and is_list(states) do
+    with :ok <- validate_waiver_reason(reason, env) do
+      validate_waiver_states(states, env)
+    end
+  end
+
+  defp validate_waiver!(%{reason: reason} = waiver, env)
+       when map_size(waiver) == 1 and is_binary(reason) do
+    validate_waiver_reason(reason, env)
+  end
+
+  defp validate_waiver!(waiver, env),
+    do: compile_error!(env, waiver, "waiver must be a Story-scoped map with a nonempty reason")
+
+  defp validate_waiver_reason(reason, env) do
     if nonempty_string?(reason),
       do: :ok,
       else: compile_error!(env, reason, "write a nonempty waiver reason")
   end
 
-  defp validate_waiver!(waiver, env),
-    do: compile_error!(env, waiver, "waiver must be a Story-scoped map with a nonempty reason")
+  defp validate_waiver_states(states, env) do
+    cond do
+      states == [] ->
+        compile_error!(env, states, "waiver states must be a nonempty list of state classes")
+
+      length(Enum.uniq(states)) != length(states) ->
+        compile_error!(env, states, "waiver states must not duplicate a class")
+
+      Enum.any?(states, &(not is_atom(&1) or &1 not in @state_classes)) ->
+        compile_error!(
+          env,
+          states,
+          "waiver states must use state classes from #{inspect(@state_classes)}"
+        )
+
+      true ->
+        :ok
+    end
+  end
+
+  defp validate_section!(nil, _env), do: :ok
+
+  defp validate_section!(section, env) when is_binary(section) do
+    if nonempty_string?(section),
+      do: :ok,
+      else: compile_error!(env, section, "use a nonempty string for section")
+  end
+
+  defp validate_section!(section, env),
+    do: compile_error!(env, section, "use a nonempty string for section")
+
+  defp validate_state_classes!(nil, _env), do: :ok
+
+  defp validate_state_classes!(classes, env) when is_list(classes) and classes != [] do
+    cond do
+      length(Enum.uniq(classes)) != length(classes) ->
+        compile_error!(env, classes, "state_classes must not duplicate a class")
+
+      Enum.any?(classes, &(not is_atom(&1) or &1 not in @state_classes)) ->
+        compile_error!(
+          env,
+          classes,
+          "state_classes must use state classes from #{inspect(@state_classes)}"
+        )
+
+      true ->
+        :ok
+    end
+  end
+
+  defp validate_state_classes!(classes, env),
+    do:
+      compile_error!(
+        env,
+        classes,
+        "state_classes must be a nonempty list of state classes from #{inspect(@state_classes)}"
+      )
+
+  defp validate_scenario_waiver!(nil, _env), do: :ok
+
+  defp validate_scenario_waiver!(%{reason: reason} = waiver, env)
+       when map_size(waiver) == 1 and is_binary(reason) do
+    if nonempty_string?(reason),
+      do: :ok,
+      else: compile_error!(env, reason, "write a nonempty waiver reason for waiver")
+  end
+
+  defp validate_scenario_waiver!(waiver, env),
+    do: compile_error!(env, waiver, "waiver must be a map with exactly a nonempty reason")
 
   defp validate_scenario!(metadata, env) do
     validate_scenario_keyword_list!(metadata, env)
@@ -285,6 +392,7 @@ defmodule Fablebook.Story do
     validate_scenario_literals!(metadata, env)
     validate_scenario_text!(metadata, env)
     validate_scenario_citations!(metadata, env)
+    validate_scenario_waiver!(Keyword.get(metadata, :waiver), env)
   end
 
   defp validate_scenario_keyword_list!(metadata, env) do

@@ -26,6 +26,7 @@ jobs:
       - run: MIX_ENV="test" mix credo --strict
       - run: MIX_ENV="test" mix compile --warnings-as-errors
       - run: MIX_ENV="test" mix xref graph --format cycles --label compile-connected --fail-above 0
+      - run: bin/verify_canon --check-canon
   core:
     name: core (${{ matrix.partition }})
     runs-on: ubuntu-24.04

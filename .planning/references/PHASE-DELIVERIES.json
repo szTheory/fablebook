@@ -260,6 +260,16 @@
       "reviewed_head": "4d53fc0a20e76bb712b438363d4bdb3de4c6138a",
       "merge_commit": "3abf913d96427de84040c1d5aece6b97e17b0ddd",
       "ci_run": "https://github.com/szTheory/fablebook/actions/runs/50646325906"
+    },
+    {
+      "milestone": "v0.19",
+      "milestone_key": "logistify-showcase",
+      "phase": "27",
+      "status": "merged",
+      "pr": 185,
+      "reviewed_head": "a6693bfbb4459f7d6ac24bc621e819e6f0d1163f",
+      "merge_commit": "9a69a51a3ec3bd236ca6e8e8542963882d3de200",
+      "ci_run": "https://github.com/szTheory/fablebook/actions/runs/50722189863"
     }
   ]
 }
