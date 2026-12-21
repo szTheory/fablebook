@@ -1,7 +1,7 @@
 defmodule Fablebook.CatalogCitationsTest do
   use ExUnit.Case, async: false
 
-  alias Fablebook.{Catalog, CatalogCitationFixtures, Canon, Error}
+  alias Fablebook.{Canon, Catalog, CatalogCitationFixtures, Error}
 
   test "a canon-backed Book whose Screen Scenario cites the canon builds with an ok citation status" do
     assert {:ok, catalog} = Catalog.build(CatalogCitationFixtures.CitedBook)

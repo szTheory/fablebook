@@ -1,7 +1,7 @@
 defmodule Fablebook.CatalogCoverageTest do
   use ExUnit.Case, async: false
 
-  alias Fablebook.{Catalog, CatalogCitationFixtures, Canon}
+  alias Fablebook.{Canon, Catalog, CatalogCitationFixtures}
 
   test "coverage reports per-section applicable, covered, waived and gaps" do
     assert {:ok, catalog} = Catalog.build(CatalogCitationFixtures.CitedBook)
