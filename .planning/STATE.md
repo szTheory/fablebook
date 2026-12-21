@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 28
 current_phase_name: Citation enforcement and operator state set
 status: executing
-stopped_at: Phase 27 complete, ready to plan Phase 28
-last_updated: "2026-12-21T06:21:00.514Z"
+stopped_at: Completed 28-01-PLAN.md
+last_updated: "2026-12-21T06:29:17.114Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 27 complete, transitioned to Phase 28
-state_head: 93ea06d6f6eabce86719f73709b53fe0f572682b
+state_head: 7000ba3bd253fe24a7400d41e97166998277681d
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 10
-  completed_plans: 5
+  completed_plans: 6
   percent: 20
 ---
 
@@ -25,14 +25,14 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 27 — Canon foundation and operator board
+**Current focus:** Phase 28 — Citation enforcement and operator state set
 
 ## Current Position
 
-Phase: 28 (Citation enforcement and operator state set) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-20 — Phase 27 complete, transitioned to Phase 28
+Phase: 28 (Citation enforcement and operator state set) — EXECUTING
+Plan: 01 complete, 02 to 05 pending
+Status: Executing
+Last activity: 2026-12-21 — Completed 28-01 (Story section, state classes and Scenario waiver)
 
 ## Performance Metrics
 
@@ -54,6 +54,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 27 P03 | 32min | 4 tasks | 61 files |
 | Phase 27 P04 | 55min | 3 tasks | 12 files |
 | Phase 27 P05 | 35min | 3 tasks | 5 files |
+| Phase 28 P01 | 21min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 27]: The dispatch board is the opening Canvas; the opening pins moved to dispatch_board/dispatch_board while the legacy fixed-Scenario pins stayed on @scenario.
 - [Phase 27]: Board color roles alias duplicate literals so each raw color appears once per scheme block; the board test resolves aliases for the contrast check.
 - [Phase 27]: ADR 0012 and ADR 0020 carry the Phase 27 amendments; bin/verify_canon is the only source-cache reader and never prints pass for an unrun check; the canon-source guard lands in its own commit.
+- [Phase 28]: Story section and state_classes validate at compile time, reach the catalog, and drive Story-first section grouping with a declaration fallback; Scenario waivers are exactly %{reason: nonempty}.
 
 ### Pending Todos
 
@@ -98,10 +100,10 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-20T23:47:48.832Z
-Stopped at: Phase 27 complete, ready to plan Phase 28
+Last session: 2026-12-21T06:29:17.053Z
+Stopped at: Completed 28-01-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-plan-phase 27` — plan Phase 27 (canon foundation and operator board)
+- `/gsd-execute-phase 28` — execute the remaining Phase 28 plans (28-02 to 28-05)
