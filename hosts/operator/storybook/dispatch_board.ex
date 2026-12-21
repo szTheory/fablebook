@@ -113,7 +113,8 @@ defmodule OperatorHost.Book.DispatchBoard do
 
   use Fablebook.Story,
     subject: &OperatorHost.Components.DispatchBoard.board/1,
-    tier: :screen
+    tier: :screen,
+    section: "Operator console"
 
   @source_commit "6189eb2f013496644ece948f287d69a6695c1156"
   @source_file "records/logistify/logistify-records.json"
