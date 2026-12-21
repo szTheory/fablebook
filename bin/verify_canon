@@ -34,6 +34,7 @@ defmodule Fablebook.CanonVerifier do
 
   @repo_root Path.expand("..", __DIR__)
   @host_root Path.join(@repo_root, "hosts/operator")
+  @book_file Path.join([@host_root, "storybook", "operator_book.ex"])
   @brand_root Path.join(@host_root, "design/brand")
   @token_file Path.join(@brand_root, "tokens/logistify.tokens.json")
   @cache_root Path.join([@repo_root, ".cache", "brand_sources", "logistify-brand"])
@@ -85,7 +86,10 @@ defmodule Fablebook.CanonVerifier do
             fields_check(canon.entries),
             token_hash_check(),
             scheme_check(canon.scheme),
-            contrast_check(canon.contrast)
+            contrast_check(canon.contrast),
+            notice_check(canon.provenance),
+            section_reference_check(canon.entries),
+            provenance_entry_check(canon.entries, canon.provenance)
           ] ++ provenance_checks(canon.provenance)
 
         summarize(checks)
@@ -186,6 +190,104 @@ defmodule Fablebook.CanonVerifier do
     else
       {label, {:fail, "bad pairs: #{inspect(bad)}"}}
     end
+  end
+
+  defp notice_check(provenance) do
+    provenance_notice = Enum.any?(provenance["notices"] || [], &not_cleared?/1)
+    book_notice = File.read(@book_file) |> book_notice?()
+
+    label = "notices: provenance and the operator Book both carry the name-not-cleared notice"
+
+    if provenance_notice and book_notice do
+      {label, :pass}
+    else
+      {label,
+       {:fail, "provenance notice: #{provenance_notice}, operator Book notice: #{book_notice}"}}
+    end
+  end
+
+  defp not_cleared?(notice) when is_binary(notice),
+    do: String.contains?(String.downcase(notice), "not cleared")
+
+  defp not_cleared?(_notice), do: false
+
+  defp book_notice?({:ok, text}), do: String.contains?(text, "not cleared for real-world use")
+  defp book_notice?({:error, _reason}), do: false
+
+  defp section_reference_check(entries) do
+    sections = Enum.filter(entries, &(&1.kind == "section"))
+    section_ids = Enum.map(sections, & &1.id)
+    personas = Enum.filter(entries, &(&1.kind == "persona"))
+    jobs = Enum.filter(entries, &(&1.kind == "job"))
+
+    problems = [
+      {"Sections without a title", for(section <- sections, not nonempty(section.data["title"]), do: section.file)},
+      {"personas or jobs with an undeclared section",
+       for(
+         entry <- personas ++ jobs,
+         not declared_section?(entry, section_ids),
+         do: {entry.file, entry.data["section"]}
+       )},
+      {"Sections referenced by no persona or job",
+       for(
+         id <- section_ids,
+         not Enum.any?(personas, &(&1.data["section"] == id)) or
+           not Enum.any?(jobs, &(&1.data["section"] == id)),
+         do: id
+       )},
+      {"duplicate Section titles", duplicate_titles(sections)}
+    ]
+
+    label =
+      "section references: #{length(sections)} Sections, " <>
+        "#{length(personas)} personas and #{length(jobs)} jobs resolve to them"
+
+    case Enum.reject(problems, fn {_label, found} -> found == [] end) do
+      [] -> {label, :pass}
+      found -> {label, {:fail, render_problems(found)}}
+    end
+  end
+
+  defp declared_section?(entry, section_ids) do
+    section = entry.data["section"]
+    nonempty(section) and section in section_ids
+  end
+
+  defp duplicate_titles(sections) do
+    sections
+    |> Enum.map(& &1.data["title"])
+    |> Enum.frequencies()
+    |> Enum.filter(fn {_title, count} -> count > 1 end)
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.sort()
+  end
+
+  defp nonempty(value), do: is_binary(value) and value != ""
+
+  defp render_problems(problems) do
+    Enum.map_join(problems, "; ", fn {label, found} -> "#{label}: #{inspect(found)}" end)
+  end
+
+  defp provenance_entry_check(entries, provenance) do
+    listed = (provenance["entries"] || []) |> Enum.sort()
+    loaded = entries |> Enum.map(&host_relative(&1.file)) |> Enum.sort()
+    missing_from_provenance = loaded -- listed
+    missing_on_disk = Enum.reject(listed, &File.regular?(Path.join(@host_root, &1)))
+
+    label = "provenance entries: every canon file is listed and every listed file exists"
+
+    if missing_from_provenance == [] and missing_on_disk == [] do
+      {label, :pass}
+    else
+      {label,
+       {:fail,
+        "missing from provenance: #{inspect(missing_from_provenance)}, " <>
+          "listed but missing on disk: #{inspect(missing_on_disk)}"}}
+    end
+  end
+
+  defp host_relative(repo_relative) do
+    @repo_root |> Path.join(repo_relative) |> Path.relative_to(@host_root)
   end
 
   defp provenance_checks(provenance) do
@@ -316,7 +418,8 @@ defmodule Fablebook.CanonVerifier do
         self_case("missing required field", fn -> self_missing_field() end),
         self_case("invalid token value", fn -> self_invalid_token(parent) end),
         self_case("bad contrast pair", fn -> self_bad_contrast() end),
-        self_case("bad provenance hash", fn -> self_bad_provenance(parent) end)
+        self_case("bad provenance hash", fn -> self_bad_provenance(parent) end),
+        self_case("duplicate Section title", fn -> self_duplicate_section() end)
       ]
 
       Enum.each(results, fn
@@ -419,6 +522,36 @@ defmodule Fablebook.CanonVerifier do
     case Provenance.verify(provenance, dir) do
       {:error, %Error{} = error} -> assert_render(error, ["file=", "expected=", "actual=", "fix="])
       :ok -> {:error, "a bad provenance hash was accepted"}
+    end
+  end
+
+  defp self_duplicate_section do
+    first = %Entry{
+      id: "section-one",
+      kind: "section",
+      status: "proposal",
+      owner: "Fablebook",
+      reviewed: ~D[2026-12-20],
+      file: "hosts/operator/design/product/sections/section-one.md",
+      data: %{"title" => "Operator console"},
+      body: ""
+    }
+
+    second = %{first | id: "section-two", file: "hosts/operator/design/product/sections/section-two.md"}
+
+    case Entry.validate_set([first, second]) do
+      {:error, %Error{} = error} ->
+        rendered = render_error(error)
+        missing = Enum.reject([first.file, second.file], &String.contains?(rendered, &1))
+
+        if missing == [] do
+          {:ok, rendered}
+        else
+          {:error, "rendered error is missing #{inspect(missing)}: #{rendered}"}
+        end
+
+      :ok ->
+        {:error, "duplicate Section titles were accepted"}
     end
   end
 
