@@ -3,7 +3,7 @@ phase: "27"
 slug: "canon-foundation-and-operator-board"
 status: validated
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: "2026-12-20"
 ---
 
@@ -93,3 +93,13 @@ No framework install is needed; `stream_data` and `lazy_html` already exist.
 - [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** approved 2026-12-20
+
+---
+
+## Validation Audit Trail
+
+| Audit Date | Requirements | Covered | Partial | Missing | Run By |
+|------------|--------------|---------|---------|---------|--------|
+| 2026-12-20 | 6 | 6 | 0 | 0 | gsd-validate-phase (artifact cross-reference) |
+
+Coverage evidence at the audit: `test/fablebook/canon/{frontmatter,entry,tokens,scheme,contrast,layers,provenance,catalog_integration,adr_amendments}_test.exs` (136 passed), `hosts/operator/test/canon_test.exs` and `dispatch_board_test.exs` (30 passed), `test/contract/canon_source_test.exs` (9 passed), and `bin/verify_operator_host` (47 passed). The local browser overflow measurement remains `not-run` (no operator harness until Phase 29); the structural invariants are the automated evidence.
