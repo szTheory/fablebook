@@ -56,7 +56,8 @@
     "design/product/personas/persona-driver.md",
     "design/product/jobs/job-driver.md",
     "design/product/journeys/dispatcher-recovery.md",
-    "design/product/rules/orange-not-status.md"
+    "design/product/rules/orange-not-status.md",
+    "design/product/rules/known-source-differences.md"
   ],
   "notices": [
     "Logistify is a fictional brand. The name is not cleared for real-world use."

@@ -285,4 +285,59 @@ defmodule OperatorHost.CanonTest do
     assert entry.body =~ german
     assert entry.body =~ french
   end
+
+  test "every term carries an avoid list and no body Avoid line", %{canon: canon} do
+    terms = Enum.filter(canon.entries, &(&1.kind == "term"))
+    assert length(terms) == 12
+
+    for term <- terms do
+      avoid = term.data["avoid"]
+      assert is_list(avoid) and avoid != [], "#{term.id} has no avoid list"
+      assert Enum.all?(avoid, &is_binary/1)
+      refute term.body =~ "Avoid:", "#{term.id} still carries a body Avoid line"
+    end
+  end
+
+  test "the shipment term records the load exception and plain prose", %{canon: canon} do
+    shipment = Enum.find(canon.entries, &(&1.kind == "term" and &1.id == "shipment"))
+    assert shipment.data["avoid"] == ["order", "package", "load"]
+    assert shipment.data["avoid_exceptions"] == ["load"]
+    refute shipment.body =~ "`"
+  end
+
+  test "both jobs carry their title", %{canon: canon} do
+    assert entry_data(canon, "job", "job-dispatcher")["title"] == "Run the dispatch day"
+    assert entry_data(canon, "job", "job-driver")["title"] == "Work the stops"
+  end
+
+  test "the known source differences rule parses with 24 rows", %{canon: canon} do
+    rule =
+      Enum.find(canon.entries, &(&1.kind == "rule" and &1.id == "known-source-differences"))
+
+    assert rule
+    assert rule.status == "proposal"
+    assert String.trim(rule.body) == "Where this Book deliberately differs from the pinned source."
+
+    differences = rule.data["differences"]
+    assert length(differences) == 24
+    assert Enum.map(differences, & &1["number"]) == Enum.to_list(1..24)
+
+    for row <- differences do
+      for key <- ["number", "source", "contract", "why"] do
+        assert Map.has_key?(row, key), "difference #{row["number"]} is missing #{key}"
+      end
+    end
+  end
+
+  test "provenance lists the new rule file and totals 30", %{canon: canon} do
+    entries = canon.provenance["entries"]
+    assert "design/product/rules/known-source-differences.md" in entries
+    assert length(entries) == 30
+  end
+
+  defp entry_data(canon, kind, id) do
+    canon.entries
+    |> Enum.find(&(&1.kind == kind and &1.id == id))
+    |> Map.fetch!(:data)
+  end
 end
