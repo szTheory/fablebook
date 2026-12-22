@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 29
 current_phase_name: Foundations, cheap checks and operator browser harness
 status: executing
-stopped_at: Completed 29-02-PLAN.md
-last_updated: "2026-12-22T02:29:14.429Z"
+stopped_at: Completed 29-03-PLAN.md
+last_updated: "2026-12-22T02:51:13.769Z"
 last_activity: 2026-12-21
 last_activity_desc: Phase 29 execution started
-state_head: 49c3938458939ec64320c7aca9699722c14e8f4d
+state_head: ca761e5f2095b0b507607b912821dbe1e149f5a9
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 14
-  completed_plans: 12
+  completed_plans: 13
   percent: 40
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 29 (Foundations, cheap checks and operator browser harness) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-12-21 — Phase 29 execution started
 
@@ -61,6 +61,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 28 P05 | 40min | 3 tasks | 5 files |
 | Phase 29 P01 | 6h58m | 4 tasks | 22 files |
 | Phase 29 P02 | 28m | 3 tasks | 3 files |
+| Phase 29 P03 | 16m | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -93,6 +94,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 29]: The rendered-board conformance check is scoped to the DispatchBoard story's ten board Scenarios; the two DispatcherRecovery Scenarios are out of the Logistify conformance scope.
 - [Phase 29]: The conformance exception list is literal for the 22px wordmark size, the 14/18/20/22px line heights, the 6px/10px control padding and the -1px visually-hidden margin; heights, widths, borders, radii, font-stretch and grid tracks are not collected.
 - [Phase 29]: The source lint lives in test/fablebook/ and scans only hosts/operator/storybook/*.ex; CSS stays out of scope as the declaration layer.
+- [Phase 29]: Retired wording is derived from term avoid minus avoid_exceptions plus the voice Not this: phrases; no second matching rule is invented.
+- [Phase 29]: The shipment load exception is proven load-bearing against board_error's Could not load shipments.; whole-word matching already permits board_loading's Loading.
+- [Phase 29]: Copy checks scan only Operator console Scenarios over text nodes and the five accessible names, never Foundations, the chrome or canon prose.
 
 ### Pending Todos
 
@@ -119,8 +123,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-22T02:29:13.743Z
-Stopped at: Completed 29-02-PLAN.md
+Last session: 2026-12-22T02:51:13.523Z
+Stopped at: Completed 29-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
