@@ -108,6 +108,26 @@ defmodule OperatorHost.CanonCopyTest do
     end
   end
 
+  describe "Driver app scope" do
+    test "all ten Driver app Scenarios scan clean over text and accessible names",
+         %{catalog: catalog} do
+      scenarios = driver_scenarios(catalog)
+
+      assert length(scenarios) == 10
+      assert {checked, []} = scan_scenarios(scenarios, forbidden_terms(catalog))
+      assert checked > 0
+    end
+
+    test "the rendered driver fragments use Delivered as the only status word",
+         %{catalog: catalog} do
+      strings = catalog |> driver_scenarios() |> Enum.flat_map(&scenario_strings/1)
+
+      refute Enum.any?(strings, &Regex.match?(~r/(?<![\p{L}\p{N}])completed(?![\p{L}\p{N}])/u, &1))
+      refute Enum.any?(strings, &Regex.match?(~r/(?<![\p{L}\p{N}])fulfilled(?![\p{L}\p{N}])/u, &1))
+      assert Enum.any?(strings, &Regex.match?(~r/(?<![\p{L}\p{N}])delivered(?![\p{L}\p{N}])/u, &1))
+    end
+  end
+
   defp vacuous?({0, []}), do: true
   defp vacuous?(_result), do: false
 
@@ -119,6 +139,13 @@ defmodule OperatorHost.CanonCopyTest do
   defp operator_scenarios(catalog) do
     for story <- catalog.stories,
         story.section == @operator_section,
+        scenario <- story.scenarios,
+        do: scenario
+  end
+
+  defp driver_scenarios(catalog) do
+    for story <- catalog.stories,
+        story.section == "Driver app",
         scenario <- story.scenarios,
         do: scenario
   end

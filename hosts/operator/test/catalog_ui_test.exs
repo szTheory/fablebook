@@ -809,6 +809,34 @@ defmodule OperatorHost.CatalogUITest do
       assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
     end
 
+    test "the driver persona and job cards cite the ten driver Scenarios without moving the pinned counts" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      html = render_foundations(catalog)
+
+      assert length(Regex.scan(~r/class="foundations-citation-link"/, html)) == 44
+
+      persona = card_slice(html, "canon-persona-driver")
+      job = card_slice(html, "canon-job-driver")
+
+      for slice <- [persona, job] do
+        assert length(Regex.scan(~r/class="foundations-citation-link"/, slice)) == 10
+        assert slice =~ "/scenario/driver_next_stop"
+        assert slice =~ "/scenario/driver_long"
+        assert slice =~ "/scenario/driver_failed_stop"
+        refute slice =~ "No Scenario cites this persona yet."
+        refute slice =~ "No Scenario cites this job yet."
+      end
+
+      assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 12
+      assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2
+      assert length(Regex.scan(~r/data-kind="job"/, html)) == 2
+      assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
+      assert length(Regex.scan(~r/class="foundations-difference-row"/, html)) == 24
+      assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
+      assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
+      assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
+    end
+
     test "rows render in a deterministic order" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
       html = render_foundations(catalog)
@@ -1020,6 +1048,12 @@ defmodule OperatorHost.CatalogUITest do
     ~r/<article[^>]*data-kind="#{kind}"[^>]*id="([^"]+)"/
     |> Regex.scan(html, capture: :all_but_first)
     |> List.flatten()
+  end
+
+  defp card_slice(html, id) do
+    [_before, after_id] = String.split(html, ~s(id="#{id}"), parts: 2)
+    [slice, _after_article] = String.split(after_id, "</article>", parts: 2)
+    slice
   end
 
   defp contrast_pairs(html) do
