@@ -1,7 +1,8 @@
 ---
 phase: "31"
 slug: "recovery-journey-and-evidence"
-status: draft
+status: approved
+reviewed_at: "2026-12-22"
 shadcn_initialized: false
 preset: none
 created: "2026-12-22"
@@ -108,12 +109,12 @@ The approved chrome type scale is inherited unchanged: **five sizes, two weights
 Schibsted Grotesk. Phase 31 adds no size and no weight.
 
 **Owner-approved exception to the four-size cap.** The five-size scale is the Phase 10 chrome
-scale, re-approved in the Phase 25 and Phase 26 contracts and treated as locked by the Phase 29
-checker ("the five sizes below are the Phase 10 approved contract … changing the scale is a
-redesign and is out of scope"). Phase 31 inherits it unchanged; reducing it to four sizes would
-be a chrome redesign outside this phase and would ripple through the shipped Foundations, board
-and driver surfaces. This contract therefore records the inherited scale as an owner-approved
-exception, not a new five-size design.
+scale, re-approved in the Phase 25 and Phase 26 contracts (`25-UI-SPEC.md`: "the five sizes below
+are the Phase 10 approved contract … Changing the scale is a redesign and is out of scope"), and
+scored 4/4 Typography in both `25-UI-REVIEW.md` and `26-UI-REVIEW.md` ("Exactly five sizes
+(13/14/16/20/24) and two weights (400/600)"). Phase 31 inherits it unchanged; reducing it to four
+sizes would be a chrome redesign outside this phase. This contract records the inherited scale as
+an owner-approved exception, not a new five-size design.
 
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
@@ -489,11 +490,10 @@ Required review artifacts:
 | `assumed` / `proposal` confirmation | The owner reviews the status badges on Foundations, the Journeys listing and the Journey detail and confirms or leaves each non-confirmed entry. Confirmation is recorded in the canon entry status or an intent source, never invented in the UI. |
 | Not-run ledger | Every check that did not run is recorded as `not-run`, never `pass`. |
 
-**Recorded owner decision (not implemented unilaterally):** the Book title is still
-`Logistify operator console` while the Book now contains the Driver app Section. The Phase 31
-review decides whether to rename it (recommended: `Logistify`); a rename ripples through the
-sidebar, Foundations copy, bundle goldens and pinned tests, so it is a deliberate follow-up, not a
-silent edit.
+**Owner decision (locked):** the Book title becomes `Logistify` (INT-20261222-01), reflecting
+that the Book holds both the Operator console and Driver app Sections. The rename touches the
+sidebar, Foundations copy and pinned tests; any pinned title-copy test change lands in its own
+test-only PR under ADR 0021.
 
 ---
 
