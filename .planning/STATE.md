@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.19
 milestone_name: Logistify Showcase and Design Canon
-current_phase: 30
-current_phase_name: Driver app screens
-status: verifying
-stopped_at: Completed 30-03-PLAN.md
-last_updated: "2026-12-22T16:22:02.305Z"
+current_phase: 31
+current_phase_name: Recovery Journey and evidence
+status: planning
+stopped_at: Phase 30 complete, ready to plan Phase 31
+last_updated: "2026-12-22T20:11:13.123Z"
 last_activity: 2026-12-22
-last_activity_desc: Phase 30 execution started
-state_head: ffdafc0d35e1420aab52e7e51fcc68ed9ab2ff0f
+last_activity_desc: Phase 30 complete, transitioned to Phase 31
+state_head: b6c935dd2ecd0764e0d8be5249f458a4882ad160
 progress:
   total_phases: 5
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 17
   completed_plans: 17
-  percent: 60
+  percent: 80
 ---
 
 # Project State
@@ -29,10 +29,10 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 
 ## Current Position
 
-Phase: 30 (Driver app screens) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-12-22 — Phase 30 execution started
+Phase: 31 — Recovery Journey and evidence
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-22 — Phase 30 complete, transitioned to Phase 31
 
 ## Performance Metrics
 
@@ -139,7 +139,7 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 ## Session Continuity
 
 Last session: 2026-12-22T15:49:19.747Z
-Stopped at: Completed 30-03-PLAN.md
+Stopped at: Phase 30 complete, ready to plan Phase 31
 Resume file: None
 
 ## Operator Next Steps
