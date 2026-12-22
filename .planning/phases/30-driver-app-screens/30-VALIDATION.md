@@ -1,9 +1,9 @@
 ---
 phase: "30"
 slug: "driver-app-screens"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-22"
 ---
 
@@ -40,17 +40,17 @@ Task IDs are filled by the planner; this map fixes the requirement → proof bin
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| TBD | TBD | TBD | SHOWCASE-04 | structural | `cd hosts/operator && MIX_ENV=test mix test test/driver_app_test.exs --warnings-as-errors` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | SHOWCASE-04 | structural (CSS) | same file — role values, Signal only in the lane rule, zero Steel, no Secondary text, block before `.lx-board {` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | SHOWCASE-05 | structural | same file — every state class covered or waived, `gaps == []` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | SHOWCASE-05 | structural | same file — source copy and visibly distinct data | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | SHOWCASE-06 | structural | same file — citations to `persona-driver`/`job-driver`, first pointer `/cases/N` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | SHOWCASE-06 | structural | same file — identity-stripped SHA-256 pairwise distinctness | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | SHOWCASE-06 | structural | `cd hosts/operator && MIX_ENV=test mix test test/dispatch_board_test.exs test/canon_test.exs` — orphan/uncovered `[]` | ✅ | ⬜ pending |
-| TBD | TBD | TBD | SHOWCASE-05 | structural | `cd hosts/operator && MIX_ENV=test mix test test/canon_copy_test.exs` — Driver app scope clean | ✅ | ⬜ pending |
-| TBD | TBD | TBD | SHOWCASE-04 | structural | `mix test test/fablebook/storybook_value_lint_test.exs` | ✅ | ⬜ pending |
-| TBD | TBD | TBD | SHOWCASE-04/05/06 | structural | `cd hosts/operator && MIX_ENV=test mix fablebook.manifest --check`; `bin/verify_operator_host_prod` | ✅ | ⬜ pending |
-| TBD | TBD | TBD | regression | structural | `cd hosts/operator && MIX_ENV=test mix test test/dispatch_board_test.exs test/canon_conformance_test.exs` | ✅ | ⬜ pending |
+| 30-01-T1 | 01 | 1 | SHOWCASE-04 | structural | `cd hosts/operator && MIX_ENV=test mix test test/driver_app_test.exs --warnings-as-errors` | ✅ | ✅ green |
+| 30-01-T3 | 01 | 1 | SHOWCASE-04 | structural (CSS) | same file — role values, Signal only in the lane rule, zero Steel, no Secondary text, block before `.lx-board {` | ✅ | ✅ green |
+| 30-02-T3 | 02 | 2 | SHOWCASE-05 | structural | same file — every state class covered or waived, `gaps == []` | ✅ | ✅ green |
+| 30-01-T2 | 01 | 1 | SHOWCASE-05 | structural | same file — source copy and visibly distinct data | ✅ | ✅ green |
+| 30-02-T3 | 02 | 2 | SHOWCASE-06 | structural | same file — citations to `persona-driver`/`job-driver`, first pointer `/cases/N` | ✅ | ✅ green |
+| 30-02-T3 | 02 | 2 | SHOWCASE-06 | structural | same file — identity-stripped SHA-256 pairwise distinctness | ✅ | ✅ green |
+| 30-01-T1 / 30-03-T2 | 01/03 | 1/3 | SHOWCASE-06 | structural | `cd hosts/operator && MIX_ENV=test mix test test/dispatch_board_test.exs test/canon_test.exs` — orphan/uncovered `[]` | ✅ | ✅ green |
+| 30-03-T3 | 03 | 3 | SHOWCASE-05 | structural | `cd hosts/operator && MIX_ENV=test mix test test/canon_copy_test.exs` — Driver app scope clean | ✅ | ✅ green |
+| 30-02-T1 | 02 | 2 | SHOWCASE-04 | structural | `mix test test/fablebook/storybook_value_lint_test.exs` | ✅ | ✅ green |
+| 30-03-T1/T2 | 03 | 3 | SHOWCASE-04/05/06 | structural | `cd hosts/operator && MIX_ENV=test mix fablebook.manifest --check`; `bin/verify_operator_host_prod` | ✅ | ✅ green |
+| 30-01-T3 | 01 | 1 | regression | structural | `cd hosts/operator && MIX_ENV=test mix test test/dispatch_board_test.exs test/canon_conformance_test.exs` | ✅ | ✅ green |
 | — | — | — | Browser proof | e2e | Phase 31 `e2e` leg | **not-run in Phase 30** | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -59,9 +59,9 @@ Task IDs are filled by the planner; this map fixes the requirement → proof bin
 
 ## Wave 0 Requirements
 
-- [ ] `hosts/operator/test/driver_app_test.exs` — structural, conformance, coverage, citation and pairwise-hash checks.
-- [ ] A Driver app scope test inside `hosts/operator/test/canon_copy_test.exs` (additive).
-- [ ] The three component modules under `hosts/operator/lib/operator_host/components/` (implementation).
+- [x] `hosts/operator/test/driver_app_test.exs` — structural, conformance, coverage, citation and pairwise-hash checks.
+- [x] A Driver app scope test inside `hosts/operator/test/canon_copy_test.exs` (additive).
+- [x] The three component modules under `hosts/operator/lib/operator_host/components/` (implementation).
 
 *No framework install is needed; ExUnit and every helper already exist.*
 
@@ -78,11 +78,11 @@ Task IDs are filled by the planner; this map fixes the requirement → proof bin
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 120s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** validated 2026-12-22
