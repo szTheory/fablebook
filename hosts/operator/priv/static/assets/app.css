@@ -447,6 +447,16 @@ h2 {
   font-stretch: 88%;
 }
 
+@container lx-driver (width < 360px) {
+  .lx-driver-frame {
+    padding: var(--lx-space-3);
+  }
+
+  .lx-driver-lane {
+    gap: var(--lx-space-1);
+  }
+}
+
 .lx-board {
   --lx-paper: #f4f6f8;
   --lx-panel: #ffffff;
