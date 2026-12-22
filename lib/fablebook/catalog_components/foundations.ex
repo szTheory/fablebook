@@ -626,13 +626,15 @@ defmodule Fablebook.CatalogComponents.Foundations do
   end
 
   defp citations_by(scenarios, kind) do
-    scenarios
-    |> Enum.reduce(%{}, fn scenario, acc ->
-      Enum.reduce(scenario.citations, acc, fn citation, inner ->
-        if citation.kind == kind,
-          do: Map.update(inner, citation.id, [scenario], &[scenario | &1]),
-          else: inner
-      end)
+    citations =
+      for scenario <- scenarios,
+          citation <- scenario.citations,
+          citation.kind == kind,
+          do: {citation.id, scenario}
+
+    citations
+    |> Enum.reduce(%{}, fn {id, scenario}, acc ->
+      Map.update(acc, id, [scenario], &[scenario | &1])
     end)
     |> Map.new(fn {id, list} -> {id, Enum.reverse(list)} end)
   end
