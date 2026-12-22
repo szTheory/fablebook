@@ -1159,30 +1159,7 @@ defmodule Fablebook.Catalog do
          )}
 
       {:ok, provenance} when is_list(provenance) ->
-        if Enum.all?(provenance, &is_binary/1) do
-          case Enum.reject(provenance, &Map.has_key?(personas, &1)) do
-            [] ->
-              {:ok, provenance}
-
-            missing ->
-              {:error,
-               journey_broken(
-                 entry,
-                 "provenance",
-                 missing,
-                 "Cite a persona that exists in the Book canon."
-               )}
-          end
-        else
-          {:error,
-           journey_error(
-             :canon_invalid,
-             entry,
-             "provenance",
-             provenance,
-             "Write provenance as a list of persona ids."
-           )}
-        end
+        provenance_ids(entry, provenance, personas)
 
       {:ok, provenance} ->
         {:error,
@@ -1192,6 +1169,36 @@ defmodule Fablebook.Catalog do
            "provenance",
            provenance,
            "Write provenance as a list of persona ids."
+         )}
+    end
+  end
+
+  defp provenance_ids(entry, provenance, personas) do
+    if Enum.all?(provenance, &is_binary/1),
+      do: provenance_against_canon(entry, provenance, personas),
+      else:
+        {:error,
+         journey_error(
+           :canon_invalid,
+           entry,
+           "provenance",
+           provenance,
+           "Write provenance as a list of persona ids."
+         )}
+  end
+
+  defp provenance_against_canon(entry, provenance, personas) do
+    case Enum.reject(provenance, &Map.has_key?(personas, &1)) do
+      [] ->
+        {:ok, provenance}
+
+      missing ->
+        {:error,
+         journey_broken(
+           entry,
+           "provenance",
+           missing,
+           "Cite a persona that exists in the Book canon."
          )}
     end
   end

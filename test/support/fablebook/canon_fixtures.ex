@@ -27,8 +27,8 @@ defmodule Fablebook.CanonFixtures.Book do
 
   def __fablebook_book__ do
     Fablebook.CanonFixtures.book("canon_fixture",
-      brand: "test/fixtures/canon/brand",
-      product: "test/fixtures/canon/product"
+      brand: "test/fixtures/tmp_canon_journey/brand",
+      product: "test/fixtures/tmp_canon_journey/product"
     )
     |> Map.put(:story_modules, [Fablebook.CanonFixtures.Book.JourneyFixture])
   end

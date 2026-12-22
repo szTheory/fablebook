@@ -505,6 +505,7 @@ defmodule Fablebook.CatalogTest do
     File.cp_r!("test/fixtures/canon/brand", Path.join([dir, "canon", "brand"]))
     File.cp_r!("test/fixtures/canon/product", Path.join([dir, "canon", "product"]))
     File.cp!("test/fixtures/canon/provenance.json", Path.join([dir, "canon", "provenance.json"]))
+    File.mkdir_p!(Path.join([dir, "canon", "product", "journeys"]))
 
     File.write!(
       Path.join([dir, "canon", "product", "journeys", "dispatcher-recovery.md"]),

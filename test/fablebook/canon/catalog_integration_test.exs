@@ -6,6 +6,39 @@ defmodule Fablebook.Canon.CatalogIntegrationTest do
   alias Fablebook.CanonFixtures
   alias Fablebook.{Catalog, Error}
 
+  setup_all do
+    dir = "test/fixtures/tmp_canon_journey"
+    File.rm_rf!(dir)
+    File.mkdir_p!(dir)
+    File.cp_r!("test/fixtures/canon/brand", Path.join(dir, "brand"))
+    File.cp_r!("test/fixtures/canon/product", Path.join(dir, "product"))
+    File.cp!("test/fixtures/canon/provenance.json", Path.join(dir, "provenance.json"))
+    File.mkdir_p!(Path.join([dir, "product", "journeys"]))
+
+    File.write!(
+      Path.join([dir, "product", "journeys", "dispatcher-recovery.md"]),
+      """
+      ---
+      kind: journey
+      id: dispatcher-recovery
+      status: proposal
+      owner: "Fablebook"
+      reviewed: "2026-12-20"
+      title: "Dispatcher recovery"
+      job: "job-dispatcher"
+      provenance: ["persona-dispatcher"]
+      steps:
+        - title: "Find the failed shipment"
+          scenario: "journey_fixture/fixture_step"
+      ---
+      A driver reports a failed stop so the dispatcher can reassign the shipment.
+      """
+    )
+
+    on_exit(fn -> File.rm_rf(dir) end)
+    :ok
+  end
+
   test "a canon-backed Book resolves the canon onto the Catalog" do
     assert {:ok, catalog} = Catalog.build(CanonFixtures.Book)
     assert %Fablebook.Canon{} = canon = catalog.canon
@@ -31,6 +64,9 @@ defmodule Fablebook.Canon.CatalogIntegrationTest do
     assert step.title == "Find the failed shipment"
     assert step.scenario.story_id == "journey_fixture"
     assert step.scenario.id == "fixture_step"
+
+    assert {:ok, again} = Catalog.build(CanonFixtures.Book)
+    assert again.journeys == catalog.journeys
   end
 
   test "the product layer overrides the brand rule and token with waivers" do
