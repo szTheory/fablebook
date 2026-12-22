@@ -5,6 +5,10 @@ defmodule Fablebook.Catalog do
   The result is assembled on demand and contains only compiled module and
   function references declared by the Book. Request strings are resolved by
   exact comparison and are never converted to atoms or modules.
+
+  The `journeys` field holds the Book canon's journeys resolved against the
+  built Scenarios; a Book without canon, or a canon without a journey, holds an
+  empty list.
   """
 
   alias Fablebook.{Canon, ComponentInfo, Error, Rules, Telemetry}
@@ -42,6 +46,24 @@ defmodule Fablebook.Catalog do
           scenario_groups: [{String.t() | nil, [scenario()]}]
         }
   @type page :: %{id: String.t(), title: String.t()}
+
+  @type journey_step :: %{
+          number: pos_integer(),
+          title: String.t() | nil,
+          description: String.t() | nil,
+          action: String.t() | nil,
+          scenario: scenario() | nil
+        }
+
+  @type journey :: %{
+          id: String.t(),
+          title: String.t() | nil,
+          body: binary(),
+          status: String.t(),
+          job_id: String.t() | nil,
+          provenance_ids: [String.t()],
+          steps: [journey_step()]
+        }
 
   @type component :: %{
           id: String.t(),
@@ -91,7 +113,8 @@ defmodule Fablebook.Catalog do
           stories: [story()],
           components: [component()],
           canon: Canon.t() | nil,
-          coverage: coverage()
+          coverage: coverage(),
+          journeys: [journey()]
         }
 
   @tiers [:primitive, :pattern, :area, :screen]
@@ -160,6 +183,7 @@ defmodule Fablebook.Catalog do
          {:ok, stories} <- build_stories(modules, book),
          :ok <- ensure_unique_ids(stories),
          {:ok, coverage} <- build_coverage(stories, canon),
+         {:ok, journeys} <- resolve_journeys(canon, stories),
          {:ok, components} <- build_components(book.components, stories, reader) do
       {:ok,
        %{
@@ -168,7 +192,8 @@ defmodule Fablebook.Catalog do
          stories: stories,
          components: components,
          canon: canon,
-         coverage: coverage
+         coverage: coverage,
+         journeys: journeys
        }}
     else
       false -> {:error, :invalid_attrs}
@@ -1025,6 +1050,110 @@ defmodule Fablebook.Catalog do
       nil -> {:ok, coverage(stories, canon)}
       %{error: %Error{} = error} -> {:error, error}
     end
+  end
+
+  defp resolve_journeys(nil, _stories), do: {:ok, []}
+
+  defp resolve_journeys(%Canon{entries: entries}, stories) do
+    scenarios = index_scenarios(stories)
+
+    entries
+    |> Enum.filter(&(&1.kind == "journey"))
+    |> Enum.reduce_while({:ok, []}, fn entry, {:ok, acc} ->
+      case resolve_journey(entry, scenarios) do
+        {:ok, journey} -> {:cont, {:ok, [journey | acc]}}
+        {:error, %Error{} = error} -> {:halt, {:error, error}}
+      end
+    end)
+    |> case do
+      {:ok, journeys} -> {:ok, Enum.sort_by(journeys, & &1.id)}
+      error -> error
+    end
+  end
+
+  defp index_scenarios(stories) do
+    for story <- stories, scenario <- story.scenarios, into: %{} do
+      {{scenario.story_id, scenario.id}, scenario}
+    end
+  end
+
+  defp resolve_journey(entry, scenarios) do
+    with {:ok, steps} <- resolve_steps(entry, Map.get(entry.data, "steps", []), scenarios) do
+      {:ok,
+       %{
+         id: entry.id,
+         title: Map.get(entry.data, "title"),
+         body: entry.body,
+         status: entry.status,
+         job_id: Map.get(entry.data, "job"),
+         provenance_ids: Map.get(entry.data, "provenance") || [],
+         steps: steps
+       }}
+    end
+  end
+
+  defp resolve_steps(entry, steps, scenarios) when is_list(steps) do
+    steps
+    |> Enum.with_index(1)
+    |> Enum.reduce_while({:ok, []}, fn {step, number}, {:ok, acc} ->
+      case resolve_step(entry, step, number, scenarios) do
+        {:ok, resolved} -> {:cont, {:ok, [resolved | acc]}}
+        {:error, %Error{} = error} -> {:halt, {:error, error}}
+      end
+    end)
+    |> case do
+      {:ok, resolved} -> {:ok, Enum.reverse(resolved)}
+      error -> error
+    end
+  end
+
+  defp resolve_step(entry, step, number, scenarios) when is_map(step) do
+    title = Map.get(step, "title")
+
+    case Map.fetch(step, "scenario") do
+      :error ->
+        {:ok, step_map(number, title, step, nil)}
+
+      {:ok, reference} when is_binary(reference) ->
+        case Map.fetch(scenarios, split_reference(reference)) do
+          {:ok, scenario} -> {:ok, step_map(number, title, step, scenario)}
+          :error -> {:error, step_broken(entry, number, title, reference)}
+        end
+
+      {:ok, _reference} ->
+        {:ok, step_map(number, title, step, nil)}
+    end
+  end
+
+  defp step_map(number, title, step, scenario) do
+    %{
+      number: number,
+      title: title,
+      description: Map.get(step, "description"),
+      action: Map.get(step, "action"),
+      scenario: scenario
+    }
+  end
+
+  defp split_reference(reference) when is_binary(reference) do
+    case String.split(reference, "/") do
+      [_single] -> nil
+      parts -> {parts |> Enum.drop(-1) |> Enum.join("/"), List.last(parts)}
+    end
+  end
+
+  defp step_broken(entry, number, title, reference) do
+    Error.new(:broken_citation, "A Journey step references a Scenario absent from the Book", %{
+      journey_id: entry.id,
+      step: %{number: number, title: title},
+      key: "scenario",
+      value: reference,
+      reference: reference,
+      file: entry.file,
+      line: Map.get(entry.key_lines, "steps", 1),
+      fix:
+        "Point the step at an existing Scenario as <story_id>/<scenario_id>, or add that Scenario."
+    })
   end
 
   defp sort_findings(findings) do

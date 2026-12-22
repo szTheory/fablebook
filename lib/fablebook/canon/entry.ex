@@ -8,7 +8,18 @@ defmodule Fablebook.Canon.Entry do
   @message "Canon entry is invalid"
 
   @enforce_keys [:id, :kind, :status, :owner, :reviewed, :file, :data, :body]
-  defstruct [:id, :kind, :status, :owner, :reviewed, :layer, :file, :data, :body]
+  defstruct [
+    :id,
+    :kind,
+    :status,
+    :owner,
+    :reviewed,
+    :layer,
+    :file,
+    :data,
+    :body,
+    key_lines: %{}
+  ]
 
   @type t :: %__MODULE__{
           id: String.t(),
@@ -19,7 +30,8 @@ defmodule Fablebook.Canon.Entry do
           layer: String.t() | nil,
           file: String.t(),
           data: map(),
-          body: binary()
+          body: binary(),
+          key_lines: %{optional(String.t()) => pos_integer()}
         }
 
   @spec kinds() :: [String.t()]
@@ -47,7 +59,8 @@ defmodule Fablebook.Canon.Entry do
          reviewed: reviewed,
          file: file,
          data: data,
-         body: body
+         body: body,
+         key_lines: key_lines
        }}
     end
   end

@@ -33,6 +33,8 @@ defmodule Fablebook.Canon.EntryTest do
     assert entry.file == @path
     assert entry.data["ui_label"] == "Shipment"
     assert entry.body == "A shipment is the unit a dispatcher tracks.\n"
+    assert entry.key_lines == frontmatter.key_lines
+    assert entry.key_lines["ui_label"] == 7
   end
 
   test "a malformed document returns canon_invalid naming the file and value" do

@@ -24,6 +24,15 @@ defmodule Fablebook.Canon.CatalogIntegrationTest do
     assert map_size(canon.digests) > 0
   end
 
+  test "the canon journey resolves its step against the built Story" do
+    assert {:ok, catalog} = Catalog.build(CanonFixtures.Book)
+    assert [%{id: "dispatcher-recovery", steps: [step]}] = catalog.journeys
+    assert step.number == 1
+    assert step.title == "Find the failed shipment"
+    assert step.scenario.story_id == "journey_fixture"
+    assert step.scenario.id == "fixture_step"
+  end
+
   test "the product layer overrides the brand rule and token with waivers" do
     assert {:ok, catalog} = Catalog.build(CanonFixtures.Book)
     canon = catalog.canon
