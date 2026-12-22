@@ -14,7 +14,7 @@ defmodule OperatorHost.Components.HandOver do
   def hand_over(assigns) do
     ~H"""
     <div
-      class="lx-driver"
+      class="lx-driver-screen"
       data-screen="hand_over"
       data-state="hand_over"
       data-scheme={@scheme}

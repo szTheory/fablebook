@@ -30,7 +30,7 @@ defmodule OperatorHost.Components.StopScreen do
   def stop(assigns) do
     ~H"""
     <div
-      class="lx-driver"
+      class="lx-driver-screen"
       data-screen="stop"
       data-state={@state}
       data-scheme={@scheme}

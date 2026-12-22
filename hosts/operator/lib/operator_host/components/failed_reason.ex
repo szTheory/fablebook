@@ -12,7 +12,7 @@ defmodule OperatorHost.Components.FailedReason do
   def failed_reason(assigns) do
     ~H"""
     <div
-      class="lx-driver"
+      class="lx-driver-screen"
       data-screen="failed"
       data-state="failed"
       data-scheme={@scheme}

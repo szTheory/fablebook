@@ -60,7 +60,7 @@ defmodule OperatorHost.DriverAppTest do
     body = get(build_conn(), @driver_scenario) |> html_response(200)
 
     assert body =~ "data-canvas-document"
-    assert length(Regex.scan(~r/class="lx-driver"/, body)) == 1
+    assert length(Regex.scan(~r/class="lx-driver-screen"/, body)) == 1
     assert body =~ ~s(data-screen="stop")
     assert body =~ ~s(data-state="next_stop")
     assert body =~ ~s(data-scheme="light")
@@ -90,7 +90,7 @@ defmodule OperatorHost.DriverAppTest do
 
   test "the driver CSS section sits before the board block" do
     css = File.read!(@app_css)
-    {driver_offset, _} = :binary.match(css, ".lx-driver")
+    {driver_offset, _} = :binary.match(css, ".lx-driver-screen")
     {board_offset, _} = :binary.match(css, ".lx-board {")
 
     assert driver_offset < board_offset
@@ -191,7 +191,7 @@ defmodule OperatorHost.DriverAppTest do
     assert Enum.all?(css_values(css, "min-height"), &(&1 in @driver_min_heights))
     assert Enum.all?(css_values(css, "border-radius"), &(&1 in @driver_radii))
 
-    assert css_declaration(css, ".lx-driver", "max-width") == "440px"
+    assert css_declaration(css, ".lx-driver-screen", "max-width") == "440px"
     assert css_declaration(css, ".lx-driver-frame", "min-height") == "640px"
     assert css_declaration(css, ".lx-driver-stop", "width") == "12px"
     assert css_declaration(css, ".lx-driver-stop", "height") == "12px"
@@ -212,7 +212,7 @@ defmodule OperatorHost.DriverAppTest do
     assert length(Regex.scan(~r/font-stretch:\s*88%/, css)) == 1
 
     assert css =~
-             ~r/\.lx-driver\[data-state="long"\] \.lx-driver-instruction\s*\{[^}]*font-stretch:\s*88%/
+             ~r/\.lx-driver-screen\[data-state="long"\] \.lx-driver-instruction\s*\{[^}]*font-stretch:\s*88%/
   end
 
   test "every driver role literal is a canon value and the shared roles match the board",
@@ -280,7 +280,7 @@ defmodule OperatorHost.DriverAppTest do
   test "the hand-over renders its own driver root with the source copy and a decorative signature" do
     fragment = render_component(&OperatorHost.Components.HandOver.hand_over/1, @hand_over_attrs)
 
-    assert length(Regex.scan(~r/class="lx-driver"/, fragment)) == 1
+    assert length(Regex.scan(~r/class="lx-driver-screen"/, fragment)) == 1
     assert fragment =~ ~s(data-screen="hand_over")
     assert fragment =~ ~s(data-state="hand_over")
     assert fragment =~ ~s(data-case-id="case-driver-hand-over")
@@ -301,7 +301,7 @@ defmodule OperatorHost.DriverAppTest do
     fragment =
       render_component(&OperatorHost.Components.FailedReason.failed_reason/1, @failed_attrs)
 
-    assert length(Regex.scan(~r/class="lx-driver"/, fragment)) == 1
+    assert length(Regex.scan(~r/class="lx-driver-screen"/, fragment)) == 1
     assert fragment =~ ~s(data-screen="failed")
     assert fragment =~ ~s(data-state="failed")
     assert fragment =~ ~s(data-case-id="case-driver-failed-stop")
@@ -328,8 +328,8 @@ defmodule OperatorHost.DriverAppTest do
 
     assert hand_over =~ ~s(data-screen="hand_over")
     assert failed =~ ~s(data-screen="failed")
-    assert length(Regex.scan(~r/class="lx-driver"/, hand_over)) == 1
-    assert length(Regex.scan(~r/class="lx-driver"/, failed)) == 1
+    assert length(Regex.scan(~r/class="lx-driver-screen"/, hand_over)) == 1
+    assert length(Regex.scan(~r/class="lx-driver-screen"/, failed)) == 1
   end
 
   test "the signature area declares a fixed height, a hairline border and the driver radius" do
@@ -519,13 +519,13 @@ defmodule OperatorHost.DriverAppTest do
 
   defp driver_css do
     [before_board | _] = String.split(File.read!(@app_css), ".lx-board {", parts: 2)
-    [_before_driver, driver] = String.split(before_board, ".lx-driver", parts: 2)
-    ".lx-driver" <> driver
+    [_before_driver, driver] = String.split(before_board, ".lx-driver-screen", parts: 2)
+    ".lx-driver-screen" <> driver
   end
 
   defp driver_light_block(css) do
     [block] =
-      Regex.run(~r/\.lx-driver\[data-scheme="light"\]\s*\{([^{}]*)\}/s, css,
+      Regex.run(~r/\.lx-driver-screen\[data-scheme="light"\]\s*\{([^{}]*)\}/s, css,
         capture: :all_but_first
       )
 
