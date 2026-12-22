@@ -597,7 +597,9 @@ live("/fablebook/book/:book_id/journeys/:journey_id", Fablebook.BookLive, :journ
 | A4 | The `e2e` job duration stays under its 20-minute timeout with five lazy frames and two extra geometry tests | Pattern 7 | Hosted duration grows; the job is off the critical path at 132 s today. |
 | A5 | A `provenance:` list on a journey entry needs no new frontmatter grammar | Pattern 1 | If the parser rejects it, a small parser change lands with its own property tests. |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+Resolved by the Phase 31 plans: Q1 by 31-04 (test-only canon on the long-names Book), Q2 by 31-03 (childless sidebar, recorded reachability change), Q3 by 31-03 (recorded, no fallback group), and Q4 by 31-02 plus 31-03 (test-only move, title pins with the rename; deviation recorded as Q48 in `.planning/intent/OPEN-QUESTIONS.md`).
 
 1. **Where does the long-title Step regression live after `journey_previews` is removed?**
    - What we know: the UI-SPEC calls the vanilla fixture's long step titles "the regression case", but RECOVERY-03 removes the only mechanism that renders them there.

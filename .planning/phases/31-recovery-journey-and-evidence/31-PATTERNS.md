@@ -1,8 +1,8 @@
 # Phase 31: Recovery Journey and evidence - Pattern Map
 
 **Mapped:** 2026-12-22
-**Files analyzed:** 24 (3 new, 21 modified)
-**Analogs found:** 23 / 24
+**Files analyzed:** 26 entries (5 new, 21 modified)
+**Analogs found:** 25 / 26
 
 Every analog path below was verified with `git ls-files -- <path>` in this checkout (tracked source, not a build or capability mirror).
 
@@ -16,7 +16,6 @@ Every analog path below was verified with `git ls-files -- <path>` in this check
 | `lib/fablebook/canon/entry.ex` | model | transform (frontmatter → struct) | itself | exact |
 | `lib/fablebook/catalog.ex` | service | batch (canon × stories → catalog) | `build_coverage/2` in same file | exact |
 | `lib/fablebook/book_live.ex` | controller (LiveView) | request-response | `assign_journey/3` in same file | exact |
-| `lib/fablebook/catalog_components/foundations.ex` | component | transform (canon → HEEx) | itself (`status_badge/1`) | exact |
 | `hosts/operator/storybook/operator_book.ex` | config (Book + session provider) | request-response | itself | exact |
 | `hosts/operator/lib/operator_host.ex` | route | request-response | same `live_session` block | exact |
 | `hosts/vanilla/lib/vanilla_web/router.ex` | route | request-response | same file | exact |
@@ -34,6 +33,8 @@ Every analog path below was verified with `git ls-files -- <path>` in this check
 | `hosts/operator/test/catalog_reload_test.exs` | test | integration | itself | exact |
 | `hosts/vanilla/test/vanilla_web/ui_contract_backstops_browser_test.exs` | test | event-driven | itself | exact |
 | `hosts/vanilla/test/vanilla_web/host_consumption_browser_test.exs` | test | event-driven | itself | exact |
+| `hosts/vanilla/test/fixtures/long_names_canon/**` (new) | config (test canon fixture) | file-I/O | `hosts/operator/design/**` + `test/fixtures/canon/**` | exact |
+| `hosts/vanilla/test/vanilla_web/long_names_canon_test.exs` (new) | test | integration (canon build + router) | `test/fablebook/canon/catalog_integration_test.exs` | exact |
 | `test/fablebook/catalog_test.exs` | test | unit | itself + fixture Book modules | exact |
 | `test/fablebook/canon/catalog_integration_test.exs` | test | integration | itself | exact |
 | `hosts/operator/storybook/driver_app.ex` | config (stale comment) | — | itself | exact |
@@ -237,7 +238,9 @@ The detail route passes `nil` as `expected_query`, exactly like `canonical_canva
 
 ---
 
-### `lib/fablebook/catalog_components/foundations.ex` (component, transform)
+### `lib/fablebook/catalog_components/foundations.ex` (component, transform — READ-ONLY analog)
+
+**Read-only:** this file is not modified by Phase 31. It is read for its assign-then-render shape and `status_badge/1` so the Journey status badge matches the shipped Foundations badge; the Journey chrome lives in `book_live.ex` and `fablebook.css`.
 
 **Analog:** itself. Reuse the assign-then-render shape and the status badge; do not extend `CatalogComponents.tier_groups/1` (it groups components by tier, a different domain).
 
