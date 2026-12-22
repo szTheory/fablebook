@@ -183,8 +183,25 @@ None - no external service configuration required.
 
 ## Next Phase Readiness
 
-- Phase 30's phase gate is green locally: `bin/verify_operator_host`, `bin/verify_canon --check-canon`, `bin/verify_canon --self-test` and `mix ci` all pass.
-- The final head is pushed on the phase branch and its hosted CI run is the phase receipt; the browser leg and owner review stay `not-run` for Phase 31.
+- Phase 30's phase gate is green locally: `bin/verify_operator_host`, `bin/verify_canon --check-canon`, `bin/verify_canon --self-test` and `mix ci` all pass on the committed head.
+- The browser leg and owner review stay `not-run` for Phase 31.
+
+## Hosted Receipt Blocker (external, not this plan)
+
+The phase branch `gsd/phase-30-driver-app-screens` was pushed and PR #191 opened. The hosted run on the final head (`ffdafc0`) is **red**, but only on the dependency-audit jobs — not on any phase-30 work:
+
+- `lint`, `core (1)`, `core (4)`, `floor (1-4)`, `dialyzer` and `e2e` all passed on that head, which proves the phase-30 code, tests, manifest, compiled-ID pin and production boundary are green in CI.
+- `security`, `core (2)` and `core (3)` failed on `mix hex.audit` because a **new advisory published on 2026-12-22** — `EEF-CVE-2026-155471` (LOW, "Uploaded files can be read by every local user (Plug.Upload temporary directory)") — affects `plug < 1.21.0`, and the root, operator and vanilla locks pin `plug 1.20.5`. This affects any head, including `main`, and is unrelated to Phase 30.
+- Run: https://github.com/szTheory/fablebook/actions/runs/51101380755
+
+**Why it is not fixed here:** the fixed version is `plug 1.21.0` (per OSV). Bumping it is not a routine lock refresh: plug 1.21.0 changes `plug/lib/plug/builder.ex`, whose exact source is pinned in `test/fixtures/guards/exact_sources.tar.gz`, an archive the project treats as immutable and that prior dependency bumps (`7c444bd`, `69e5a46`, `19ba0a9`) never touched. Keeping the source evidence valid would require either mutating that archive or adding a new source-normalization mechanism — an architectural decision outside plan `30-03`. The attempted bump was reverted, leaving the phase head on the verified code.
+
+**Recommended next step:** a standalone `fix(deps)` PR (the `19ba0a9` pattern) that bumps `plug` to `1.21.0` in the root, operator and vanilla locks, updates the boundary allowlist, the sweep-evidence lock overlay and the contract test, and — as a separate owner-signed decision — either regenerates the exact-sources archive for the changed plug source or adds a reviewed source normalization. Once that lands and the audit is green, re-run CI on the phase head to obtain the green receipt.
+
+## Next Phase Readiness (blocked)
+
+- The Phase 30 implementation is complete and locally green, but the hosted phase receipt is blocked by the external `plug` advisory above.
+- Browser proof and owner review remain `not-run` for Phase 31.
 
 ---
 

@@ -6,10 +6,10 @@ current_phase: 30
 current_phase_name: Driver app screens
 status: verifying
 stopped_at: Completed 30-03-PLAN.md
-last_updated: "2026-12-22T15:49:19.878Z"
+last_updated: "2026-12-22T16:22:02.305Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 30 execution started
-state_head: d79c1cdf057d923bf26cecec1e093ff1deb81b51
+state_head: ffdafc0d35e1420aab52e7e51fcc68ed9ab2ff0f
 progress:
   total_phases: 5
   completed_phases: 3
@@ -145,3 +145,7 @@ Resume file: None
 ## Operator Next Steps
 
 - `/gsd-execute-phase 29` — execute the remaining Phase 29 plans (29-02 to 29-04)
+
+### Blockers
+
+- Hosted phase-30 receipt blocked by external advisory EEF-CVE-2026-155471 (plug < 1.21.0); bumping plug changes a pinned exact-source (builder.ex) requiring an immutable-archive/source-normalization decision. Phase code is locally green; see 30-03-SUMMARY.md Hosted Receipt Blocker.
