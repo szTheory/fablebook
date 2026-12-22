@@ -383,7 +383,7 @@ defmodule OperatorHost.CatalogReloadTest do
       assert length(owner_diagnostics) == 2, inspect(diagnostics)
 
       assert Enum.any?(owner_diagnostics, fn diagnostic ->
-               diagnostic.file =~ "operator_book.ex" and diagnostic.position == 35
+               diagnostic.file =~ "operator_book.ex" and diagnostic.position == 41
              end)
 
       assert Enum.any?(owner_diagnostics, fn diagnostic ->
@@ -398,13 +398,13 @@ defmodule OperatorHost.CatalogReloadTest do
                [
                  {
                    "storybook/operator_book.ex",
-                   35,
+                   41,
                    "Story OperatorHost.Book.DispatcherRecovery claims component subject {:component, Fablebook.Render, :operator_content, 1} more than once in Book OperatorHost.Book. Give this subject to one Story. Other declaration(s): OperatorHost.Book.Journeys.Phase10ReloadProbe at storybook/phase10_reload_probe.ex:2."
                  },
                  {
                    "storybook/phase10_reload_probe.ex",
                    2,
-                   "Story OperatorHost.Book.Journeys.Phase10ReloadProbe claims component subject {:component, Fablebook.Render, :operator_content, 1} more than once in Book OperatorHost.Book. Give this subject to one Story. Other declaration(s): OperatorHost.Book.DispatcherRecovery at storybook/operator_book.ex:35."
+                   "Story OperatorHost.Book.Journeys.Phase10ReloadProbe claims component subject {:component, Fablebook.Render, :operator_content, 1} more than once in Book OperatorHost.Book. Give this subject to one Story. Other declaration(s): OperatorHost.Book.DispatcherRecovery at storybook/operator_book.ex:41."
                  }
                ]
 
