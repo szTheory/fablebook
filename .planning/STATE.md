@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 29
 current_phase_name: Foundations, cheap checks and operator browser harness
 status: executing
-stopped_at: Completed 29-01-PLAN.md
-last_updated: "2026-12-22T02:00:05.521Z"
+stopped_at: Completed 29-02-PLAN.md
+last_updated: "2026-12-22T02:29:14.429Z"
 last_activity: 2026-12-21
 last_activity_desc: Phase 29 execution started
-state_head: 256af42ee5d6cdef4696d3ea5e7f11920a01ddfc
+state_head: 49c3938458939ec64320c7aca9699722c14e8f4d
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 14
-  completed_plans: 11
+  completed_plans: 12
   percent: 40
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 29 (Foundations, cheap checks and operator browser harness) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-12-21 — Phase 29 execution started
 
@@ -60,6 +60,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 28 P04 | 16 | 3 tasks | 6 files |
 | Phase 28 P05 | 40min | 3 tasks | 5 files |
 | Phase 29 P01 | 6h58m | 4 tasks | 22 files |
+| Phase 29 P02 | 28m | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -89,6 +90,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 29]: Foundations is a book-level ?view=foundations view that reads only catalog.canon; token swatches, specimens and contrast samples use SVG presentation attributes and canon prose is escaped paragraphs.
 - [Phase 29]: A canon-less Book hides the Foundations link; a direct foundations URL renders the overview and normalizes to ?view=overview through a pending-patch assign cleared before push_patch(replace: true).
 - [Phase 29]: Status badges use the chrome xs token 4px 8px (not the UI-SPEC 2px 8px), and provenance renders 30 entries against 29 merged canon entries after the known-source-differences rule is added.
+- [Phase 29]: The rendered-board conformance check is scoped to the DispatchBoard story's ten board Scenarios; the two DispatcherRecovery Scenarios are out of the Logistify conformance scope.
+- [Phase 29]: The conformance exception list is literal for the 22px wordmark size, the 14/18/20/22px line heights, the 6px/10px control padding and the -1px visually-hidden margin; heights, widths, borders, radii, font-stretch and grid tracks are not collected.
+- [Phase 29]: The source lint lives in test/fablebook/ and scans only hosts/operator/storybook/*.ex; CSS stays out of scope as the declaration layer.
 
 ### Pending Todos
 
@@ -115,8 +119,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-22T01:59:48.334Z
-Stopped at: Completed 29-01-PLAN.md
+Last session: 2026-12-22T02:29:13.743Z
+Stopped at: Completed 29-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
