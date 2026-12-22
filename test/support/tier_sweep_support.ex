@@ -8791,9 +8791,9 @@ defmodule Fablebook.Test.TierSweepSupport do
           function_plug: :escapes_caller_opts_then_quotes_call,
           citations: [
             "plug/lib/plug/builder.ex:326",
-            "plug/lib/plug/builder.ex:358",
-            "plug/lib/plug/builder.ex:382",
-            "plug/lib/plug/builder.ex:384"
+            "plug/lib/plug/builder.ex:370",
+            "plug/lib/plug/builder.ex:403",
+            "plug/lib/plug/builder.ex:405"
           ]
         },
         %{
@@ -8804,8 +8804,8 @@ defmodule Fablebook.Test.TierSweepSupport do
           function_plug: :escapes_caller_opts_then_quotes_call,
           citations: [
             "plug/lib/plug/builder.ex:326",
-            "plug/lib/plug/builder.ex:368",
-            "plug/lib/plug/builder.ex:372"
+            "plug/lib/plug/builder.ex:380",
+            "plug/lib/plug/builder.ex:384"
           ]
         },
         %{
@@ -8848,49 +8848,49 @@ defmodule Fablebook.Test.TierSweepSupport do
         %{
           path: :module_function_dispatch,
           citations: [
-            "plug/lib/plug/builder.ex:346",
-            "plug/lib/plug/builder.ex:349",
-            "plug/lib/plug/builder.ex:353"
+            "plug/lib/plug/builder.ex:358",
+            "plug/lib/plug/builder.ex:361",
+            "plug/lib/plug/builder.ex:365"
           ]
         },
         %{
           path: :compile_mode_module_init,
           citations: [
-            "plug/lib/plug/builder.ex:357",
-            "plug/lib/plug/builder.ex:358",
-            "plug/lib/plug/builder.ex:360"
+            "plug/lib/plug/builder.ex:369",
+            "plug/lib/plug/builder.ex:370",
+            "plug/lib/plug/builder.ex:372"
           ]
         },
         %{
           path: :runtime_mode_module_init,
-          citations: ["plug/lib/plug/builder.ex:367", "plug/lib/plug/builder.ex:368"]
+          citations: ["plug/lib/plug/builder.ex:379", "plug/lib/plug/builder.ex:380"]
         },
         %{
           path: :function_plug_options_and_call,
           citations: [
-            "plug/lib/plug/builder.ex:371",
-            "plug/lib/plug/builder.ex:372",
-            "plug/lib/plug/builder.ex:376",
-            "plug/lib/plug/builder.ex:420",
-            "plug/lib/plug/builder.ex:424"
+            "plug/lib/plug/builder.ex:383",
+            "plug/lib/plug/builder.ex:384",
+            "plug/lib/plug/builder.ex:388",
+            "plug/lib/plug/builder.ex:435",
+            "plug/lib/plug/builder.ex:439"
           ]
         },
         %{
           path: :compile_mode_module_alias_and_atom_path,
           citations: [
-            "plug/lib/plug/builder.ex:382",
-            "plug/lib/plug/builder.ex:383",
-            "plug/lib/plug/builder.ex:384"
+            "plug/lib/plug/builder.ex:403",
+            "plug/lib/plug/builder.ex:404",
+            "plug/lib/plug/builder.ex:405"
           ]
         },
         %{
           path: :dynamic_callback_boundary,
           status: :caller_selected_callback_not_resolved_here,
           citations: [
-            "plug/lib/plug/builder.ex:358",
-            "plug/lib/plug/builder.ex:368",
-            "plug/lib/plug/builder.ex:420",
-            "plug/lib/plug/builder.ex:424"
+            "plug/lib/plug/builder.ex:370",
+            "plug/lib/plug/builder.ex:380",
+            "plug/lib/plug/builder.ex:435",
+            "plug/lib/plug/builder.ex:439"
           ]
         }
       ],
@@ -9016,29 +9016,28 @@ defmodule Fablebook.Test.TierSweepSupport do
       {"plug/lib/plug/builder.ex:328", "unless init_mode in [:compile, :runtime] do"},
       {"plug/lib/plug/builder.ex:329", "raise ArgumentError, \"\"\""},
       {"plug/lib/plug/builder.ex:332", "Supported values include :compile or :runtime."},
-      {"plug/lib/plug/builder.ex:337",
-       "Enum.reduce(pipeline, conn, fn {plug, opts, guards}, acc ->"},
-      {"plug/lib/plug/builder.ex:339", "|> init_plug(init_mode)"},
-      {"plug/lib/plug/builder.ex:340", "|> quote_plug(init_mode, acc, env, builder_opts)"},
-      {"plug/lib/plug/builder.ex:346",
+      {"plug/lib/plug/builder.ex:348", "Enum.reduce(rest, last, fn entry, acc ->"},
+      {"plug/lib/plug/builder.ex:350", "|> init_plug(init_mode)"},
+      {"plug/lib/plug/builder.ex:351", "|> quote_plug(init_mode, acc, env, builder_opts)"},
+      {"plug/lib/plug/builder.ex:358",
        "defp module_plug?(plug), do: match?(~c\"Elixir.\" ++ _, Atom.to_charlist(plug))"},
-      {"plug/lib/plug/builder.ex:349", "defp init_plug({plug, opts, guards}, init_mode) do"},
-      {"plug/lib/plug/builder.ex:353", "init_fun_plug(plug, opts, guards)"},
-      {"plug/lib/plug/builder.ex:357", "defp init_module_plug(plug, opts, guards, :compile) do"},
-      {"plug/lib/plug/builder.ex:358", "initialized_opts = plug.init(opts)"},
-      {"plug/lib/plug/builder.ex:360", "if function_exported?(plug, :call, 2) do"},
-      {"plug/lib/plug/builder.ex:367", "defp init_module_plug(plug, opts, guards, :runtime) do"},
-      {"plug/lib/plug/builder.ex:368",
+      {"plug/lib/plug/builder.ex:361", "defp init_plug({plug, opts, guards}, init_mode) do"},
+      {"plug/lib/plug/builder.ex:365", "init_fun_plug(plug, opts, guards)"},
+      {"plug/lib/plug/builder.ex:369", "defp init_module_plug(plug, opts, guards, :compile) do"},
+      {"plug/lib/plug/builder.ex:370", "initialized_opts = plug.init(opts)"},
+      {"plug/lib/plug/builder.ex:372", "if function_exported?(plug, :call, 2) do"},
+      {"plug/lib/plug/builder.ex:379", "defp init_module_plug(plug, opts, guards, :runtime) do"},
+      {"plug/lib/plug/builder.ex:380",
        "{:module, plug, quote(do: unquote(plug).init(unquote(escape(opts)))), guards}"},
-      {"plug/lib/plug/builder.ex:371", "defp init_fun_plug(plug, opts, guards) do"},
-      {"plug/lib/plug/builder.ex:372", "{:function, plug, escape(opts), guards}"},
-      {"plug/lib/plug/builder.ex:376", "Macro.escape(opts, unquote: true)"},
-      {"plug/lib/plug/builder.ex:382",
+      {"plug/lib/plug/builder.ex:383", "defp init_fun_plug(plug, opts, guards) do"},
+      {"plug/lib/plug/builder.ex:384", "{:function, plug, escape(opts), guards}"},
+      {"plug/lib/plug/builder.ex:388", "Macro.escape(opts, unquote: true)"},
+      {"plug/lib/plug/builder.ex:403",
        "parts = [:\"Elixir\" | Enum.map(Module.split(plug), &String.to_atom/1)]"},
-      {"plug/lib/plug/builder.ex:383", "alias = {:__aliases__, [line: env.line], parts}"},
-      {"plug/lib/plug/builder.ex:384", "_ = Macro.expand(alias, env)"},
-      {"plug/lib/plug/builder.ex:420", "quote do: unquote(plug)(conn, unquote(opts))"},
-      {"plug/lib/plug/builder.ex:424", "quote do: unquote(plug).call(conn, unquote(opts))"},
+      {"plug/lib/plug/builder.ex:404", "alias = {:__aliases__, [line: env.line], parts}"},
+      {"plug/lib/plug/builder.ex:405", "_ = Macro.expand(alias, env)"},
+      {"plug/lib/plug/builder.ex:435", "quote do: unquote(plug)(conn, unquote(opts))"},
+      {"plug/lib/plug/builder.ex:439", "quote do: unquote(plug).call(conn, unquote(opts))"},
       {"phoenix/lib/phoenix/controller/pipeline.ex:75", "defmacro __before_compile__(env) do"},
       {"phoenix/lib/phoenix/controller/pipeline.ex:77",
        "plugs = [action | Module.get_attribute(env.module, :plugs)]"},
@@ -9190,9 +9189,9 @@ defmodule Fablebook.Test.TierSweepSupport do
         matcher: inspect(matcher),
         citation: citation,
         source_proof: [
-          "plug/lib/plug/builder.ex:358",
-          "plug/lib/plug/builder.ex:382",
-          "plug/lib/plug/builder.ex:384"
+          "plug/lib/plug/builder.ex:370",
+          "plug/lib/plug/builder.ex:403",
+          "plug/lib/plug/builder.ex:405"
         ],
         scope: :this_exact_mfa_only
       }
