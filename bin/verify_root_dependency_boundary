@@ -29,8 +29,8 @@ allowed_test_only_change() {
         '+  "phoenix_live_view": {:hex, :phoenix_live_view, "1.2.16", "ca25a0e6fa2889aacf4fa562b046eff4b1a6962c1d0bc96eaaacde34c5b9030c", [:mix], [{:igniter, ">= 0.6.16 and < 1.0.0-0", [hex: :igniter, repo: "hexpm", optional: true]}, {:jason, "~> 1.0", [hex: :jason, repo: "hexpm", optional: true]}, {:lazy_html, "~> 0.1.0", [hex: :lazy_html, repo: "hexpm", optional: true]}, {:phoenix, "~> 1.6.15 or ~> 1.7.0 or ~> 1.8.0", [hex: :phoenix, repo: "hexpm", optional: false]}, {:phoenix_html, "~> 3.3 or ~> 4.0", [hex: :phoenix_html, repo: "hexpm", optional: false]}, {:phoenix_template, "~> 1.0", [hex: :phoenix_template, repo: "hexpm", optional: false]}, {:phoenix_view, "~> 2.0", [hex: :phoenix_view, repo: "hexpm", optional: true]}, {:plug, "~> 1.15", [hex: :plug, repo: "hexpm", optional: false]}, {:telemetry, "~> 0.4.2 or ~> 1.0", [hex: :telemetry, repo: "hexpm", optional: false]}], "hexpm", "791e7a36c8c3288366362f515a2fe52e561a31fcb20ea6e1e8c12e108028ed5d"},'|'+  "phoenix_live_view": {:hex, :phoenix_live_view, "1.2.18", "fbc7cbb8316701058a3a27690a610e4b5e4da9b0ac1817c009e057a722403e02", [:mix], [{:igniter, ">= 0.6.16 and < 1.0.0-0", [hex: :igniter, repo: "hexpm", optional: true]}, {:jason, "~> 1.0", [hex: :jason, repo: "hexpm", optional: true]}, {:lazy_html, "~> 0.1.0", [hex: :lazy_html, repo: "hexpm", optional: true]}, {:phoenix, "~> 1.6.15 or ~> 1.7.0 or ~> 1.8.0", [hex: :phoenix, repo: "hexpm", optional: false]}, {:phoenix_html, "~> 3.3 or ~> 4.0", [hex: :phoenix_html, repo: "hexpm", optional: false]}, {:phoenix_template, "~> 1.0", [hex: :phoenix_template, repo: "hexpm", optional: false]}, {:phoenix_view, "~> 2.0", [hex: :phoenix_view, repo: "hexpm", optional: true]}, {:plug, "~> 1.15", [hex: :plug, repo: "hexpm", optional: false]}, {:telemetry, "~> 0.4.2 or ~> 1.0", [hex: :telemetry, repo: "hexpm", optional: false]}], "hexpm", "c9f00643b82eb62ffb5c97f2c95ddfb79a1114aebc89d811e04672d2a78a1cbf"},'|'+  "telemetry": {:hex, :telemetry, "1.4.3", "d0333fa869361e6833d6ff8e806ff4d8553fe1332fcce0af86c7381951a1dc2f", [:rebar3], [], "hexpm", "17a63581cf2e832a238287f5fe6811e8ca1f333249f1376ad653164a3c4770d4"},'|'+  "websock_adapter": {:hex, :websock_adapter, "0.7.2", "2a70852d206daa9e75669030e9be9622f8919ff1e558665b9844413f4f9b4d84", [:mix], [{:bandit, ">= 0.6.0", [hex: :bandit, repo: "hexpm", optional: true]}, {:plug, "~> 1.14", [hex: :plug, repo: "hexpm", optional: false]}, {:plug_cowboy, "~> 2.6", [hex: :plug_cowboy, repo: "hexpm", optional: true]}, {:roadrunner_plug, ">= 0.1.0", [hex: :roadrunner_plug, repo: "hexpm", optional: true]}, {:websock, "~> 0.5", [hex: :websock, repo: "hexpm", optional: false]}], "hexpm", "f9e80710008783864177c81e9d8418d05769ce10a26e9e538f5ed72e283f7358"},')
           [[ "$file" == "mix.lock" ]] && return 0
           ;;
-        '+  "phoenix": {:hex, :phoenix, "1.8.18", "2651b3039c0fa712ae4ae7afceea65849c185a93fa74cc37ce8d1a2dd775e2fd", [:mix], [{:bandit, "~> 1.0", [hex: :bandit, repo: "hexpm", optional: true]}, {:jason, "~> 1.0", [hex: :jason, repo: "hexpm", optional: true]}, {:phoenix_pubsub, "~> 2.4", [hex: :phoenix_pubsub, repo: "hexpm", optional: false]}, {:phoenix_template, "~> 1.0", [hex: :phoenix_template, repo: "hexpm", optional: false]}, {:phoenix_view, "~> 2.0", [hex: :phoenix_view, repo: "hexpm", optional: true]}, {:plug, "~> 1.14", [hex: :plug, repo: "hexpm", optional: false]}, {:plug_cowboy, "~> 2.7", [hex: :plug_cowboy, repo: "hexpm", optional: true]}, {:plug_crypto, "~> 2.2", [hex: :plug_crypto, repo: "hexpm", optional: false]}, {:telemetry, "~> 0.4 or ~> 1.0", [hex: :telemetry, repo: "hexpm", optional: false]}, {:websock_adapter, "~> 0.5", [hex: :websock_adapter, repo: "hexpm", optional: false]}], "hexpm", "ca4a627c785835c13c645baa45af645271eb7287eae1e57ea6f53e1fe72858b6"},'|'+  "plug": {:hex, :plug, "1.20.5", "bdeefbcf8cd551ca0e63fef50c15c2b63e9fefee18c9d2e12f2a3772c78f072d", [:mix], [{:mime, "~> 1.0 or ~> 2.0", [hex: :mime, repo: "hexpm", optional: false]}, {:plug_crypto, "~> 1.1.1 or ~> 1.2 or ~> 2.0", [hex: :plug_crypto, repo: "hexpm", optional: false]}, {:telemetry, "~> 0.4.3 or ~> 1.0", [hex: :telemetry, repo: "hexpm", optional: false]}], "hexpm", "a52c27132d14e7cbbb0aeee2d038cdd74e204a8b3850ef2c16b2bb56369f01d2"},')
-          [[ "$file" == "mix.lock" ]] && return 0
+        '+  "phoenix": {:hex, :phoenix, "1.8.18", "2651b3039c0fa712ae4ae7afceea65849c185a93fa74cc37ce8d1a2dd775e2fd", [:mix], [{:bandit, "~> 1.0", [hex: :bandit, repo: "hexpm", optional: true]}, {:jason, "~> 1.0", [hex: :jason, repo: "hexpm", optional: true]}, {:phoenix_pubsub, "~> 2.4", [hex: :phoenix_pubsub, repo: "hexpm", optional: false]}, {:phoenix_template, "~> 1.0", [hex: :phoenix_template, repo: "hexpm", optional: false]}, {:phoenix_view, "~> 2.0", [hex: :phoenix_view, repo: "hexpm", optional: true]}, {:plug, "~> 1.14", [hex: :plug, repo: "hexpm", optional: false]}, {:plug_cowboy, "~> 2.7", [hex: :plug_cowboy, repo: "hexpm", optional: true]}, {:plug_crypto, "~> 2.2", [hex: :plug_crypto, repo: "hexpm", optional: false]}, {:telemetry, "~> 0.4 or ~> 1.0", [hex: :telemetry, repo: "hexpm", optional: false]}, {:websock_adapter, "~> 0.5", [hex: :websock_adapter, repo: "hexpm", optional: false]}], "hexpm", "ca4a627c785835c13c645baa45af645271eb7287eae1e57ea6f53e1fe72858b6"},'|'+  "plug": {:hex, :plug, "1.21.0", "23c12020ee609dd19b54da828f274380bab3accfbee6495729f4f7ce7d434a20", [:mix], [{:mime, "~> 1.0 or ~> 2.0", [hex: :mime, repo: "hexpm", optional: false]}, {:plug_crypto, "~> 1.1.1 or ~> 1.2 or ~> 2.0", [hex: :plug_crypto, repo: "hexpm", optional: false]}, {:telemetry, "~> 0.4.3 or ~> 1.0", [hex: :telemetry, repo: "hexpm", optional: false]}], "hexpm", "eca731ea114a05e34e78fe6f8ecf08fb1b7327cb9a93d009262ce13f5a3412e5"},')
+          return 0
           ;;
         '+  "cc_precompiler": {:hex, :cc_precompiler, "0.1.11", "8c844d0b9fb98a3edea067f94f616b3f6b29b959b6b3bf25fee94ffe34364768", [:mix], [{:elixir_make, "~> 0.7", [hex: :elixir_make, repo: "hexpm", optional: false]}], "hexpm", "3427232caf0835f94680e5bcf082408a70b48ad68a5f5c0b02a3bea9f3a075b9"},')
           return 0
@@ -77,6 +77,22 @@ allowed_package_files_change() {
 allowed_security_patch_removal() {
   local file="$1"
   local change="$2"
+
+  if [[ "$file" == "mix.lock" ]]; then
+    case "$change" in
+      '-  "plug": {:hex, :plug, "1.20.5", "bdeefbcf8cd551ca0e63fef50c15c2b63e9fefee18c9d2e12f2a3772c78f072d", [:mix], [{:mime, "~> 1.0 or ~> 2.0", [hex: :mime, repo: "hexpm", optional: false]}, {:plug_crypto, "~> 1.1.1 or ~> 1.2 or ~> 2.0", [hex: :plug_crypto, repo: "hexpm", optional: false]}, {:telemetry, "~> 0.4.3 or ~> 1.0", [hex: :telemetry, repo: "hexpm", optional: false]}], "hexpm", "a52c27132d14e7cbbb0aeee2d038cdd74e204a8b3850ef2c16b2bb56369f01d2"},')
+        return 0
+        ;;
+    esac
+  fi
+
+  if [[ "$file" == "mix.floor.lock" ]]; then
+    case "$change" in
+      '-  "plug": {:hex, :plug, "1.20.3", "56c480c633ec2ce10140e236e15233bf576e1d323887d7c96711bd02ab5160db", [:mix], [{:mime, "~> 1.0 or ~> 2.0", [hex: :mime, repo: "hexpm", optional: false]}, {:plug_crypto, "~> 1.1.1 or ~> 1.2 or ~> 2.0", [hex: :plug_crypto, repo: "hexpm", optional: false]}, {:telemetry, "~> 0.4.3 or ~> 1.0", [hex: :telemetry, repo: "hexpm", optional: false]}], "hexpm", "be266aee1b8536ef6409d58cf39a3121319f0ec47cfa1b24024485aa0e76ad76"},')
+        return 0
+        ;;
+    esac
+  fi
 
   [[ "$file" == "mix.lock" ]] || return 1
 
@@ -132,8 +148,20 @@ self_test() {
     fail "policy self-test rejected an approved plug security-patch removal"
   fi
 
-  if ! allowed_test_only_change "mix.lock" "+  \"plug\": {:hex, :plug, \"1.20.5\", \"bdeefbcf8cd551ca0e63fef50c15c2b63e9fefee18c9d2e12f2a3772c78f072d\", [:mix], [{:mime, \"~> 1.0 or ~> 2.0\", [hex: :mime, repo: \"hexpm\", optional: false]}, {:plug_crypto, \"~> 1.1.1 or ~> 1.2 or ~> 2.0\", [hex: :plug_crypto, repo: \"hexpm\", optional: false]}, {:telemetry, \"~> 0.4.3 or ~> 1.0\", [hex: :telemetry, repo: \"hexpm\", optional: false]}], \"hexpm\", \"a52c27132d14e7cbbb0aeee2d038cdd74e204a8b3850ef2c16b2bb56369f01d2\"},"; then
+  if ! allowed_security_patch_removal "mix.lock" "-  \"plug\": {:hex, :plug, \"1.20.5\", \"bdeefbcf8cd551ca0e63fef50c15c2b63e9fefee18c9d2e12f2a3772c78f072d\", [:mix], [{:mime, \"~> 1.0 or ~> 2.0\", [hex: :mime, repo: \"hexpm\", optional: false]}, {:plug_crypto, \"~> 1.1.1 or ~> 1.2 or ~> 2.0\", [hex: :plug_crypto, repo: \"hexpm\", optional: false]}, {:telemetry, \"~> 0.4.3 or ~> 1.0\", [hex: :telemetry, repo: \"hexpm\", optional: false]}], \"hexpm\", \"a52c27132d14e7cbbb0aeee2d038cdd74e204a8b3850ef2c16b2bb56369f01d2\"},"; then
+    fail "policy self-test rejected an approved plug 1.20.5 removal"
+  fi
+
+  if ! allowed_security_patch_removal "mix.floor.lock" "-  \"plug\": {:hex, :plug, \"1.20.3\", \"56c480c633ec2ce10140e236e15233bf576e1d323887d7c96711bd02ab5160db\", [:mix], [{:mime, \"~> 1.0 or ~> 2.0\", [hex: :mime, repo: \"hexpm\", optional: false]}, {:plug_crypto, \"~> 1.1.1 or ~> 1.2 or ~> 2.0\", [hex: :plug_crypto, repo: \"hexpm\", optional: false]}, {:telemetry, \"~> 0.4.3 or ~> 1.0\", [hex: :telemetry, repo: \"hexpm\", optional: false]}], \"hexpm\", \"be266aee1b8536ef6409d58cf39a3121319f0ec47cfa1b24024485aa0e76ad76\"},"; then
+    fail "policy self-test rejected an approved floor plug 1.20.3 removal"
+  fi
+
+  if ! allowed_test_only_change "mix.lock" "+  \"plug\": {:hex, :plug, \"1.21.0\", \"23c12020ee609dd19b54da828f274380bab3accfbee6495729f4f7ce7d434a20\", [:mix], [{:mime, \"~> 1.0 or ~> 2.0\", [hex: :mime, repo: \"hexpm\", optional: false]}, {:plug_crypto, \"~> 1.1.1 or ~> 1.2 or ~> 2.0\", [hex: :plug_crypto, repo: \"hexpm\", optional: false]}, {:telemetry, \"~> 0.4.3 or ~> 1.0\", [hex: :telemetry, repo: \"hexpm\", optional: false]}], \"hexpm\", \"eca731ea114a05e34e78fe6f8ecf08fb1b7327cb9a93d009262ce13f5a3412e5\"},"; then
     fail "policy self-test rejected an approved plug security-patch addition"
+  fi
+
+  if ! allowed_test_only_change "mix.floor.lock" "+  \"plug\": {:hex, :plug, \"1.21.0\", \"23c12020ee609dd19b54da828f274380bab3accfbee6495729f4f7ce7d434a20\", [:mix], [{:mime, \"~> 1.0 or ~> 2.0\", [hex: :mime, repo: \"hexpm\", optional: false]}, {:plug_crypto, \"~> 1.1.1 or ~> 1.2 or ~> 2.0\", [hex: :plug_crypto, repo: \"hexpm\", optional: false]}, {:telemetry, \"~> 0.4.3 or ~> 1.0\", [hex: :telemetry, repo: \"hexpm\", optional: false]}], \"hexpm\", \"eca731ea114a05e34e78fe6f8ecf08fb1b7327cb9a93d009262ce13f5a3412e5\"},"; then
+    fail "policy self-test rejected an approved floor plug security-patch addition"
   fi
 
   if allowed_test_only_change "mix.floor.lock" "+  \"plug\": {:hex, :plug, \"1.20.5\", \"bdeefbcf8cd551ca0e63fef50c15c2b63e9fefee18c9d2e12f2a3772c78f072d\", [:mix], [{:mime, \"~> 1.0 or ~> 2.0\", [hex: :mime, repo: \"hexpm\", optional: false]}, {:plug_crypto, \"~> 1.1.1 or ~> 1.2 or ~> 2.0\", [hex: :plug_crypto, repo: \"hexpm\", optional: false]}, {:telemetry, \"~> 0.4.3 or ~> 1.0\", [hex: :telemetry, repo: \"hexpm\", optional: false]}], \"hexpm\", \"a52c27132d14e7cbbb0aeee2d038cdd74e204a8b3850ef2c16b2bb56369f01d2\"},"; then

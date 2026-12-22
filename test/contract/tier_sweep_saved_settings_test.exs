@@ -46,7 +46,7 @@ defmodule Fablebook.Contract.TierSweepSavedSettingsTest do
     on_exit(fn -> File.rm_rf!(evidence.archive_root) end)
 
     assert SweepEvidence.archive_sha256() ==
-             "7d4bd66fe72224cf49f849148b5e737443588ca66c12873938bfa30fa3d0ea58"
+             "351d441b7a161c10bba7ea23d50517ef04213a0a25b3e6c6c9c1c721359016ab"
 
     lane = evidence.lane.name
 
