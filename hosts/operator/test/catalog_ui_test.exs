@@ -915,6 +915,90 @@ defmodule OperatorHost.CatalogUITest do
     end
   end
 
+  describe "Foundations fallback for a canon-less Book" do
+    test "a canon-less Book hides the Foundations sidebar link" do
+      html =
+        render_live_state(
+          OperatorHost.EmptyComponentsBook,
+          :book,
+          %{"book_id" => "empty_components", "view" => "overview"},
+          "http://localhost#{@root}/book/empty_components?view=overview"
+        )
+
+      refute html =~ "view=foundations"
+    end
+
+    test "a direct foundations URL renders the overview and normalizes with a replace patch" do
+      {:ok, socket} =
+        Fablebook.BookLive.mount(
+          %{},
+          %{"book" => OperatorHost.EmptyComponentsBook},
+          %Phoenix.LiveView.Socket{}
+        )
+
+      socket = Phoenix.Component.assign(socket, :live_action, :book)
+
+      {:noreply, socket} =
+        Fablebook.BookLive.handle_params(
+          %{"book_id" => "empty_components", "view" => "foundations"},
+          "http://localhost#{@root}/book/empty_components?view=foundations",
+          socket
+        )
+
+      assert socket.assigns.book_view == "overview"
+
+      assert socket.redirected ==
+               {:live, :patch,
+                %{to: "#{@root}/book/empty_components?view=overview", kind: :replace}}
+
+      html =
+        socket.assigns
+        |> Fablebook.BookLive.render()
+        |> Phoenix.HTML.Safe.to_iodata()
+        |> IO.iodata_to_binary()
+
+      assert html =~ ~s(<h1>Empty components</h1>)
+      refute html =~ "view=foundations"
+    end
+
+    test "the normalized overview request does not patch again" do
+      {:ok, socket} =
+        Fablebook.BookLive.mount(
+          %{},
+          %{"book" => OperatorHost.EmptyComponentsBook},
+          %Phoenix.LiveView.Socket{}
+        )
+
+      socket = Phoenix.Component.assign(socket, :live_action, :book)
+
+      {:noreply, socket} =
+        Fablebook.BookLive.handle_params(
+          %{"book_id" => "empty_components", "view" => "overview"},
+          "http://localhost#{@root}/book/empty_components?view=overview",
+          socket
+        )
+
+      assert socket.redirected == nil
+    end
+
+    test "a canon-bearing Book renders foundations without a patch" do
+      {:ok, socket} =
+        Fablebook.BookLive.mount(%{}, %{"book" => OperatorHost.Book}, %Phoenix.LiveView.Socket{})
+
+      socket = Phoenix.Component.assign(socket, :live_action, :book)
+
+      {:noreply, socket} =
+        Fablebook.BookLive.handle_params(
+          %{"book_id" => "operator", "view" => "foundations"},
+          "http://localhost#{@book_path}?view=foundations",
+          socket
+        )
+
+      assert socket.redirected == nil
+      assert socket.assigns.book_view == "foundations"
+    end
+  end
+
   defp render_foundations(catalog, canon \\ nil) do
     render_component(&CatalogComponents.Foundations.foundations/1,
       catalog: catalog,

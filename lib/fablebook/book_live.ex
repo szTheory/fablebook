@@ -73,11 +73,20 @@ defmodule Fablebook.BookLive do
 
     socket = assign_current_route(socket, params, uri)
 
-    {:noreply,
-     socket
-     |> assign_scenario_url_state(pending_edit)
-     |> assign_canvas_render()
-     |> assign_canvas_home(uri)}
+    case socket.assigns.book_view_pending_patch do
+      nil ->
+        {:noreply,
+         socket
+         |> assign_scenario_url_state(pending_edit)
+         |> assign_canvas_render()
+         |> assign_canvas_home(uri)}
+
+      pending ->
+        {:noreply,
+         socket
+         |> assign(:book_view_pending_patch, nil)
+         |> push_patch(to: pending, replace: true)}
+    end
   end
 
   defp assign_canvas_home(%{assigns: %{live_action: :canvas, unavailable: false}} = socket, uri) do
@@ -1126,6 +1135,7 @@ defmodule Fablebook.BookLive do
       selected_story: nil,
       selected_screen: nil,
       book_view: nil,
+      book_view_pending_patch: nil,
       journey_overview: false,
       scenario_result: nil,
       canvas_render: nil,
@@ -1237,7 +1247,9 @@ defmodule Fablebook.BookLive do
   defp assign_book_selection(%{"view" => "foundations"}, uri, socket, catalog, info) do
     cond do
       is_nil(catalog.canon) ->
-        assign_book_view(socket, catalog, info, "overview")
+        socket
+        |> assign_book_view(catalog, info, "overview")
+        |> assign(:book_view_pending_patch, book_overview_path(info))
 
       canonical_book_view_uri?(uri, info, "foundations") ->
         assign_book_view(socket, catalog, info, "foundations")
