@@ -10,20 +10,36 @@ fail() {
 script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
 repo_root="$(cd -- "$script_dir/.." && pwd -P)"
 host_dir="$repo_root/hosts/vanilla"
+operator_dir="$repo_root/hosts/operator"
+operator_port="${FABLEBOOK_OPERATOR_PORT:-4019}"
+operator_url="http://127.0.0.1:$operator_port"
 
 export FABLEBOOK_E2E=1
 export PORT="${PORT:-4017}"
 
 command -v node >/dev/null 2>&1 || fail "node is required for the browser runner"
 command -v npm >/dev/null 2>&1 || fail "npm is required for the browser runner"
+command -v curl >/dev/null 2>&1 || fail "curl is required to wait for the operator dev server"
 
 [[ -d "$host_dir" ]] || fail "missing host project at $host_dir"
+[[ -d "$operator_dir" ]] || fail "missing host project at $operator_dir"
 
 run_mix() {
   (
     cd -- "$host_dir" || exit 1
     env -u MIX_EXS -u MIX_LOCKFILE -u MIX_DEPS_PATH -u MIX_BUILD_PATH -u FABLEBOOK_FLOOR \
       MIX_ENV=test mix "$@"
+  )
+}
+
+operator_mix() {
+  local mix_env="$1"
+  shift
+
+  (
+    cd -- "$operator_dir" || exit 1
+    env -u MIX_EXS -u MIX_LOCKFILE -u MIX_DEPS_PATH -u MIX_BUILD_PATH -u FABLEBOOK_FLOOR \
+      MIX_ENV="$mix_env" "$@"
   )
 }
 
@@ -36,6 +52,78 @@ run_mix deps.get --check-locked || fail "host dependency fetch failed"
 run_mix compile --warnings-as-errors || fail "host compile failed"
 run_mix assets.setup || fail "asset tool setup failed"
 run_mix assets.build || fail "asset build failed"
-run_mix test --only browser --warnings-as-errors || fail "browser proofs failed"
+run_mix test --only browser --warnings-as-errors || fail "vanilla browser proofs failed"
+
+operator_log="$(mktemp "${TMPDIR:-/tmp}/fablebook-operator-e2e.XXXXXX")"
+operator_pid=""
+
+stop_operator() {
+  if [[ -n "$operator_pid" ]]; then
+    kill "$operator_pid" 2>/dev/null || true
+    wait "$operator_pid" 2>/dev/null || true
+    operator_pid=""
+  fi
+}
+
+cleanup() {
+  stop_operator
+  rm -f "$operator_log"
+}
+
+trap cleanup EXIT INT TERM
+
+operator_mix test mix deps.get --check-locked || fail "operator dependency fetch failed"
+
+(
+  cd -- "$operator_dir" || exit 1
+  exec env -u MIX_EXS -u MIX_LOCKFILE -u MIX_DEPS_PATH -u MIX_BUILD_PATH -u FABLEBOOK_FLOOR \
+    MIX_ENV=dev FABLEBOOK_OPERATOR_SERVER=1 FABLEBOOK_OPERATOR_PORT="$operator_port" \
+    mix phx.server
+) >"$operator_log" 2>&1 &
+operator_pid=$!
+
+ready=0
+for _ in $(seq 1 180); do
+  if curl -fsS "$operator_url/" >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+
+  if ! kill -0 "$operator_pid" 2>/dev/null; then
+    cat -- "$operator_log" >&2 || true
+    fail "operator dev server exited before it became ready"
+  fi
+
+  sleep 1
+done
+
+if [[ "$ready" != 1 ]]; then
+  cat -- "$operator_log" >&2 || true
+  fail "operator dev server did not become ready at $operator_url"
+fi
+
+(
+  cd -- "$operator_dir" || exit 1
+  env -u MIX_EXS -u MIX_LOCKFILE -u MIX_DEPS_PATH -u MIX_BUILD_PATH -u FABLEBOOK_FLOOR \
+    MIX_ENV=test FABLEBOOK_E2E=1 FABLEBOOK_OPERATOR_E2E_URL="$operator_url" \
+    mix test --only browser --warnings-as-errors
+) || {
+  cat -- "$operator_log" >&2 || true
+  fail "operator browser proofs failed"
+}
+
+stop_operator
+
+port_free=0
+for _ in $(seq 1 30); do
+  if ! curl -fsS "$operator_url/" >/dev/null 2>&1; then
+    port_free=1
+    break
+  fi
+
+  sleep 1
+done
+
+[[ "$port_free" == 1 ]] || fail "operator port $operator_port stayed open after the run"
 
 printf 'e2e verification passed\n'
