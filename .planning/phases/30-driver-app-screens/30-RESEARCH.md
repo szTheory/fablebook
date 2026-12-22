@@ -522,24 +522,24 @@ Source: `hosts/operator/test/dispatch_board_test.exs:852-864`.
 | A5 | Driver scenarios are never bundled, so the strict `OperatorHost.Bundle` sanitizer policy stays as-is. | Anti-patterns | If someone later bundles a driver Scenario, the sanitizer rejects `button` and every `data-*` attribute. |
 | A6 | The UI-SPEC's Scenario `desc` strings are authored situation text, not source copy, so slight paraphrase against the case descriptions is acceptable. | Source data | Low: `desc` is required metadata and is not rendered in the canvas. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **What is the declared component `id` for `stop_screen`, and does `Driver app` appear once or twice?**
+1. **(RESOLVED)** **What is the declared component `id` for `stop_screen`, and does `Driver app` appear once or twice?** Resolution: `30-01` declares `id: "driver_app"`, `section: "Driver app"`, `tier: :screen`, so `component_label/1` equals the Section title, the heading is suppressed and `Driver app` appears once. No navigation code is added.
    - What we know: the UI-SPEC says "Only `stop_screen` is declared in the Book's `components` list" and that the section heading is suppressed "because the Story label equals the Section title (`component_section_heading?/2`), so `Driver app` appears once". The code suppresses the heading only when `String.downcase(section) != String.downcase(component_label(entry))` is false — `[VERIFIED: lib/fablebook/catalog_components.ex:160-164]` — and `component_label/1` strips a `_screen` suffix then humanizes — `[VERIFIED: lib/fablebook/catalog_components.ex:190-194]`. With `id: "stop_screen"` the label is `Stop`, so the heading **is** shown (`Driver app` h3 plus a `Stop` entry), and `Driver app` also appears as the Story title in the sidebar's Journeys list.
    - What's unclear: the UI-SPEC never states the component `id`.
    - Recommendation: declare `id: "driver_app"`, `section: "Driver app"`, `tier: :screen`, `subject: %{module: OperatorHost.Components.StopScreen, function: :stop, arity: 1}`. Then `component_label` is `Driver app`, the heading is suppressed, and the UI-SPEC's stated visual outcome holds. If the planner prefers id `stop_screen`, accept the h3 and drop any "appears once" assertion. Do not add navigation code either way.
 
-2. **Does "Foundations renders unchanged" need to be narrowed in the plan?**
+2. **(RESOLVED)** **Does "Foundations renders unchanged" need to be narrowed in the plan?** Resolution: yes — `30-03` records the narrow change (the two driver cards gain ten citing links each; forty-four total with the dispatcher cards) as intended LOGCANON-03 behavior, and asserts the unchanged counts and the 24-row difference table.
    - What we know: the driver citations make the two cards render `Citing Scenarios` with ten links each. Every pinned count and the 24-row difference table are unaffected.
    - What's unclear: whether the owner meant "Foundations is out of scope" (true) or "Foundations output is byte-identical" (false).
    - Recommendation: record the narrow change in the plan and in the `Recorded-Output-Change:` trailer as intended LOGCANON-03 behavior, and assert the unchanged counts.
 
-3. **Should `driver_app_test.exs` be added to `bin/verify_operator_host`?**
+3. **(RESOLVED)** **Should `driver_app_test.exs` be added to `bin/verify_operator_host`?** Resolution: yes — `30-01` adds it to the second `mix test` list beside `dispatch_board_test.exs`, so the driver checks run in `core:3` and `floor:3`.
    - What we know: the script runs two explicit `mix test` invocations with file lists (`bin/verify_operator_host:7-8`), and `test/contract/ci_scripts_test.exs` pins only the dispatcher's command list, not the script's internal file list.
    - What's unclear: nothing material.
    - Recommendation: yes — add it to the second list beside `dispatch_board_test.exs`. Otherwise the new test only runs locally.
 
-4. **How should the driver's 17/20/24 px type and 2/160/440/640 px geometry be verified?**
+4. **(RESOLVED)** **How should the driver's 17/20/24 px type and 2/160/440/640 px geometry be verified?** Resolution: a driver-scoped allowlist test in `30-01` (type ∈ 16/17/20/24, weights ∈ 400/600, `min-height` ∈ 56/640, radius ∈ 2px or `var(--lx-radius-driver)`, lane square 12px) plus the `height: 160px` signature assertion in `30-02`; `canon_conformance_test.exs` is not extended and no tokens are added.
    - What we know: `canon_conformance_test.exs`'s rendered-value check uses the canon's typography sizes (`56/28/16/13/12`) and dimensions, so `17px` would be a violation there. The driver's values are the source's declared density, not canon tokens.
    - What's unclear: whether the owner wants a driver-specific allowlist test or a canon token addition.
    - Recommendation: a driver-scoped allowlist test (type ∈ 16/17/20/24, weights ∈ 400/600, `min-height` targets ∈ 56px, radius ∈ 8px, lane square 12px, signature 160px) asserted over the driver CSS only. Do not extend `canon_conformance_test.exs` and do not add tokens.
