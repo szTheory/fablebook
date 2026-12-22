@@ -85,6 +85,10 @@ defmodule Fablebook.CanonVerifier do
           [
             entries_check(canon.entries),
             fields_check(canon.entries),
+            token_files_check(),
+            bodies_check(canon.entries),
+            term_avoid_check(canon.entries),
+            job_title_check(canon.entries),
             token_hash_check(),
             scheme_check(canon.scheme),
             contrast_check(canon.contrast),
@@ -129,6 +133,78 @@ defmodule Fablebook.CanonVerifier do
       {label, {:fail, "missing #{inspect(missing)}"}}
     end
   end
+
+  defp token_files_check do
+    brand_files = token_files(Path.join(@brand_root, "tokens"))
+    product_files = token_files(Path.join([@host_root, "design/product/tokens"]))
+
+    label =
+      "token files: #{length(brand_files)} brand and #{length(product_files)} product files load"
+
+    with true <- brand_files != [] and product_files != [],
+         {:ok, brand} <- Tokens.load(brand_files, []),
+         {:ok, _product} <- Tokens.load(product_files, resolve_against: brand.tokens) do
+      {label, :pass}
+    else
+      false -> {label, {:fail, "a token directory has no *.tokens.json file"}}
+      {:error, %Error{} = error} -> {label, {:fail, render_error(error)}}
+    end
+  end
+
+  defp token_files(dir) do
+    case File.ls(dir) do
+      {:ok, names} ->
+        names
+        |> Enum.filter(&String.ends_with?(&1, ".tokens.json"))
+        |> Enum.map(&Path.join(dir, &1))
+        |> Enum.sort()
+
+      {:error, _reason} ->
+        []
+    end
+  end
+
+  defp bodies_check(entries) do
+    empty = for entry <- entries, String.trim(entry.body) == "", do: entry.file
+    label = "entry bodies: every entry has a non-empty body"
+
+    if empty == [] do
+      {label, :pass}
+    else
+      {label, {:fail, "empty bodies: #{inspect(empty)}"}}
+    end
+  end
+
+  defp term_avoid_check(entries) do
+    bad = for term <- entries, term.kind == "term", not valid_avoid?(term.data["avoid"]), do: term.file
+
+    label = "term avoid lists: every term declares a non-empty avoid list of non-empty strings"
+
+    if bad == [] do
+      {label, :pass}
+    else
+      {label, {:fail, "terms without avoid: #{inspect(bad)}"}}
+    end
+  end
+
+  defp valid_avoid?(list) when is_list(list) do
+    list != [] and Enum.all?(list, &(is_binary(&1) and String.trim(&1) != ""))
+  end
+
+  defp valid_avoid?(_list), do: false
+
+  defp job_title_check(entries) do
+    bad = for job <- entries, job.kind == "job", not valid_title?(job.data["title"]), do: job.file
+    label = "job titles: every job declares a non-empty title"
+
+    if bad == [] do
+      {label, :pass}
+    else
+      {label, {:fail, "jobs without a title: #{inspect(bad)}"}}
+    end
+  end
+
+  defp valid_title?(title), do: is_binary(title) and String.trim(title) != ""
 
   defp token_hash_check do
     label = "token file hash: #{Path.relative_to(@token_file, @repo_root)}"

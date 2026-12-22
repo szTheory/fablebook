@@ -4,7 +4,6 @@ id: delivered
 status: assumed
 owner: "Fablebook"
 reviewed: "2026-12-20"
+avoid: [completed, fulfilled]
 ---
 The recipient has the shipment and the stop is closed.
-
-Avoid: completed, fulfilled.

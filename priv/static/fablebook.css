@@ -93,6 +93,7 @@
 .book-link,
 .journey-link,
 .scenario-link,
+.book-view-link,
 .component-entry > a.component-name {
   display: flex;
   min-height: 44px;
@@ -103,6 +104,12 @@
   text-decoration: none;
   overflow-wrap: anywhere;
   transition: background-color 120ms ease-out;
+}
+
+.book-view-list {
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
 }
 
 .components-tree {
@@ -317,6 +324,7 @@ a.component-name {
 .book-link:hover,
 .journey-link:hover,
 .scenario-link:hover,
+.book-view-link:hover,
 .component-entry > a.component-name:hover {
   background: #f6f4ef;
 }
@@ -333,6 +341,7 @@ a.component-name {
 .book-link[aria-current="page"],
 .journey-link[aria-current="page"],
 .scenario-link[aria-current="page"],
+.book-view-link[aria-current="page"],
 .component-entry > a.component-name[aria-current="page"] {
   position: relative;
   border-color: #17181c;
@@ -343,6 +352,7 @@ a.component-name {
 .book-link[aria-current="page"]::before,
 .journey-link[aria-current="page"]::before,
 .scenario-link[aria-current="page"]::before,
+.book-view-link[aria-current="page"]::before,
 .component-entry > a.component-name[aria-current="page"]::before {
   position: absolute;
   top: 8px;
@@ -775,6 +785,401 @@ a.component-name {
   font-weight: 600;
 }
 
+.foundations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.foundations-section > h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.foundations-subheading {
+  margin: 24px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.foundations-color-group {
+  margin: 0 0 16px;
+}
+
+.foundations-group-label {
+  margin: 0 0 8px;
+  color: #17181c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.foundations-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundations-swatch {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.foundations-token-path,
+.foundations-token-value {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.foundations-token-path {
+  color: #17181c;
+}
+
+.foundations-token-value {
+  color: #37393f;
+}
+
+.foundations-note {
+  max-width: 65ch;
+  margin: 8px 0 0;
+  color: #37393f;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.foundations-font-line {
+  max-width: 65ch;
+  margin: 0 0 8px;
+  color: #37393f;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.foundations-type-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundations-type-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.foundations-type-specimen {
+  display: block;
+  width: 100%;
+  height: 80px;
+  fill: #17181c;
+}
+
+.foundations-type-values {
+  min-width: 0;
+  margin: 0;
+  color: #37393f;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.foundations-type-values span {
+  display: block;
+}
+
+.foundations-table-scroll {
+  overflow-x: auto;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+}
+
+.foundations-table-scroll:focus-visible {
+  outline: 2px solid #17181c;
+  outline-offset: 4px;
+}
+
+.foundations-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.foundations-table-roles {
+  min-width: 560px;
+}
+
+.foundations-table-glossary {
+  min-width: 640px;
+}
+
+.foundations-table-contrast {
+  min-width: 720px;
+}
+
+.foundations-table-differences {
+  min-width: 760px;
+}
+
+.foundations-table th {
+  padding: 8px 12px;
+  border-bottom: 1px solid #d9d6ce;
+  background: #f6f4ef;
+  color: #37393f;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.foundations-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #d9d6ce;
+  color: #17181c;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+
+.foundations-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.foundations-empty {
+  max-width: 65ch;
+  margin: 0;
+  color: #37393f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.foundations-intro {
+  max-width: 65ch;
+  margin: 0 0 12px;
+  color: #37393f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.foundations-cell-paragraph {
+  margin: 0 0 16px;
+  line-height: 1.4;
+}
+
+.foundations-cell-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.foundations-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  color: #37393f;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.foundations-status[data-status="confirmed"] {
+  border-color: #17181c;
+  color: #17181c;
+}
+
+.foundations-status[data-status="proposal"] {
+  border-style: dashed;
+}
+
+.foundations-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundations-card {
+  padding: 16px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.foundations-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.foundations-card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.foundations-card-meta {
+  margin: 0 0 8px;
+  color: #37393f;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.foundations-card-meta a {
+  color: #17181c;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.foundations-card-body {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.foundations-card-body:last-child {
+  margin-bottom: 0;
+}
+
+.foundations-citations-heading {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.foundations-citations {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundations-citation-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #17181c;
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.foundations-citations-empty {
+  margin: 0;
+  color: #37393f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.foundations-contrast-pair {
+  font-weight: 600;
+}
+
+.foundations-contrast-sample {
+  display: block;
+  width: 96px;
+  height: 32px;
+}
+
+.foundations-contrast-values {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.foundations-provenance {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.foundations-provenance dt {
+  color: #37393f;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.foundations-provenance dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.foundations-notice,
+.foundations-proposal-note {
+  max-width: 65ch;
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  background: #f6f4ef;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.foundations-proposal-note {
+  margin: 0 0 16px;
+}
+
+.foundations-difference-number {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.foundations-table-differences th:first-child,
+.foundations-table-differences td:first-child {
+  width: 6%;
+  white-space: nowrap;
+}
+
+.foundations-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.foundations-heading-row > h2 {
+  margin: 0;
+}
+
 .screen-view {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1139,6 +1544,16 @@ a.component-name {
 
   .canvas-document {
     padding: 8px;
+  }
+
+  .foundations-provenance {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .foundations-type-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

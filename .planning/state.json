@@ -16,7 +16,7 @@
     {
       "number": "29",
       "name": "Foundations, cheap checks and operator browser harness",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "30",
@@ -31,8 +31,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan phase 29)",
-    "reason": "Phase 3 of 5 — needs a plan"
+    "label": "Advance to the next step (verify)",
+    "reason": "Phase 3 of 5 · 40% · ready to verify"
   },
-  "updated_at": "2026-12-21T15:43:01.634Z"
+  "updated_at": "2026-12-22T03:09:01.995Z"
 }

@@ -37,7 +37,8 @@ defmodule OperatorHost.MixProject do
     end
   end
 
-  defp elixirc_paths(env) when env in [:dev, :test], do: ["lib", "storybook"]
+  defp elixirc_paths(:dev), do: ["lib", "storybook"]
+  defp elixirc_paths(:test), do: ["lib", "storybook", "test/support"]
   defp elixirc_paths(_env), do: ["lib"]
 
   defp compilers(env) when env in [:dev, :test], do: Mix.compilers() ++ [:fablebook]
@@ -52,6 +53,7 @@ defmodule OperatorHost.MixProject do
       {:phoenix, ">= 1.8.17 and < 2.0.0"},
       {:phoenix_live_view, ">= 1.2.9 and < 2.0.0"},
       {:lazy_html, "~> 0.1.0", only: :test},
+      {:phoenix_test_playwright, "== 0.19.0", only: :test, runtime: false},
       {:jason, "~> 1.4", only: [:dev, :test]}
     ]
 

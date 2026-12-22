@@ -709,6 +709,332 @@ defmodule OperatorHost.CatalogUITest do
     end
   end
 
+  describe "Foundations view" do
+    test "the route renders the Tokens section from the catalog canon" do
+      html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
+
+      assert html =~ ~s(<h1>Foundations</h1>)
+      assert html =~ "Logistify operator console — Foundations"
+      assert html =~ "The canon this Book renders with: its tokens, terms, personas and jobs."
+
+      for label <- ["Light", "Dark", "Secondary", "Signal", "Status"] do
+        assert html =~ ~s(<p class="foundations-group-label">#{label}</p>)
+      end
+
+      assert html =~ "Orange is artwork, never a status."
+      assert length(Regex.scan(~r/class="foundations-swatch"/, html)) == 34
+      assert length(Regex.scan(~r/class="foundations-type-specimen"/, html)) == 6
+      assert html =~ "Sans: Archivo"
+      assert html =~ "Mono: Red Hat Mono"
+      assert html =~ "The same values apply in both schemes."
+
+      for role <- ["space-1", "space-2", "space-3", "space-4", "console", "press", "enter"] do
+        assert html =~ "<td>#{role}</td>"
+      end
+
+      refute html =~ "book-overview-collections"
+      refute html =~ ~s(id="book-overview-journeys-heading")
+    end
+
+    test "the sidebar link appears only with a canon and marks the current view" do
+      html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
+
+      assert html =~
+               ~r/<a[^>]*href="[^"]*view=foundations"[^>]*aria-current="page"[^>]*>\s*Foundations\s*<\/a>/
+
+      overview = get(build_conn(), "#{@book_path}?view=overview") |> html_response(200)
+      assert overview =~ ~s(href="#{@book_path}?view=foundations")
+      refute overview =~ ~r/<a[^>]*view=foundations[^>]*aria-current="page"/
+    end
+
+    test "the component carries no inline style and no LiveView binding" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      html = render_foundations(catalog)
+
+      refute html =~ ~r/\bstyle\s*=/
+      refute html =~ ~r/\sphx-/
+      assert html =~ "foundations-swatch"
+    end
+
+    test "the chrome stylesheets carry no Signal hex" do
+      for path <- [
+            Path.expand("../../../assets/css/fablebook.css", __DIR__),
+            Path.expand("../../../priv/static/fablebook.css", __DIR__)
+          ] do
+        css = File.read!(path)
+        refute css =~ ~r/#f0501e/i
+        refute css =~ ~r/#ff6a3d/i
+      end
+    end
+  end
+
+  describe "Foundations sections" do
+    test "all seven sections render in the locked order with their content" do
+      html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
+
+      order = [
+        "foundations-tokens",
+        "foundations-glossary",
+        "foundations-personas",
+        "foundations-jobs",
+        "foundations-contrast",
+        "foundations-provenance",
+        "foundations-differences"
+      ]
+
+      positions = Enum.map(order, &index(html, ~s(id="#{&1}")))
+      assert positions == Enum.sort(positions)
+
+      assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 12
+      assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2
+      assert length(Regex.scan(~r/data-kind="job"/, html)) == 2
+      assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
+      assert length(Regex.scan(~r/class="foundations-difference-row"/, html)) == 24
+      assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
+
+      assert html =~ "order, package"
+      assert html =~ "Citing Scenarios"
+
+      assert html =~
+               "Declared pairs, with the ratio stated in the canon. The build fails if a pair falls below its minimum."
+
+      assert html =~ "Where this Book deliberately differs from the pinned source."
+      assert html =~ "4.5:1"
+      assert html =~ "3:1"
+      assert html =~ "6189eb2f013496644ece948f287d69a6695c1156"
+      assert html =~ "Logistify is a fictional brand. The name is not cleared for real-world use."
+      assert html =~ "Entries marked proposal or assumed await a person's confirmation."
+
+      assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
+      assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
+    end
+
+    test "rows render in a deterministic order" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      html = render_foundations(catalog)
+      assert render_foundations(catalog) == html
+
+      assert glossary_terms(html) == [
+               "Assignment",
+               "Carrier",
+               "Delivered",
+               "Delivery window",
+               "Failed",
+               "Pallet",
+               "Proof of delivery",
+               "Recipient",
+               "Route",
+               "Shipment",
+               "Shipper",
+               "Stop"
+             ]
+
+      assert article_ids(html, "persona") == ["canon-persona-dispatcher", "canon-persona-driver"]
+      assert article_ids(html, "job") == ["canon-job-dispatcher", "canon-job-driver"]
+
+      assert contrast_pairs(html) == [
+               "body",
+               "descriptor",
+               "caption",
+               "application-copy",
+               "hero",
+               "link",
+               "focus",
+               "artwork"
+             ]
+
+      assert difference_numbers(html) == Enum.to_list(1..24)
+    end
+
+    test "the proposal note is absent when every rendered entry is confirmed" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      confirmed = %{
+        catalog.canon
+        | entries: Enum.map(catalog.canon.entries, &%{&1 | status: "confirmed"})
+      }
+
+      html = render_foundations(catalog, confirmed)
+      refute html =~ "Entries marked proposal or assumed await a person's confirmation."
+    end
+
+    test "each section renders its documented empty sentence when its kind is absent" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      canon = catalog.canon
+
+      glossary_empty =
+        render_foundations(catalog, %{canon | entries: without_kind(canon.entries, "term")})
+
+      assert glossary_empty =~ "No terms are declared in this canon."
+      assert glossary_empty =~ ~s(id="foundations-glossary")
+
+      personas_empty =
+        render_foundations(catalog, %{canon | entries: without_kind(canon.entries, "persona")})
+
+      assert personas_empty =~ "No personas are declared in this canon."
+      assert personas_empty =~ "Assignment"
+
+      jobs_empty =
+        render_foundations(catalog, %{canon | entries: without_kind(canon.entries, "job")})
+
+      assert jobs_empty =~ "No jobs are declared in this canon."
+
+      contrast_empty = render_foundations(catalog, %{canon | contrast: %{}})
+      assert contrast_empty =~ "No contrast pairs are declared in this canon."
+
+      differences_empty =
+        render_foundations(catalog, %{canon | entries: without_kind(canon.entries, "rule")})
+
+      assert differences_empty =~ "No known source differences are declared."
+
+      tokenless = %{
+        canon
+        | tokens:
+            Map.new(
+              Enum.reject(canon.tokens, fn {_path, token} ->
+                token.type in ["color", "typography"]
+              end)
+            ),
+          scheme: %{canon.scheme | schemes: %{"light" => %{}, "dark" => %{}}}
+      }
+
+      tokens_empty = render_foundations(catalog, tokenless)
+      assert tokens_empty =~ "No color tokens are declared in this canon."
+      assert tokens_empty =~ "No type tokens are declared in this canon."
+      assert tokens_empty =~ "No spacing, radius or motion roles are declared in this canon."
+    end
+
+    test "a persona whose job entry is missing shows the job id as text" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      canon = %{catalog.canon | entries: without_kind(catalog.canon.entries, "job")}
+
+      html = render_foundations(catalog, canon)
+
+      assert html =~ "<code>job-dispatcher</code>"
+      refute html =~ ~s(href="#canon-job-dispatcher")
+    end
+  end
+
+  describe "Foundations fallback for a canon-less Book" do
+    test "a canon-less Book hides the Foundations sidebar link" do
+      html =
+        render_live_state(
+          OperatorHost.EmptyComponentsBook,
+          :book,
+          %{"book_id" => "empty_components", "view" => "overview"},
+          "http://localhost#{@root}/book/empty_components?view=overview"
+        )
+
+      refute html =~ "view=foundations"
+    end
+
+    test "a direct foundations URL renders the overview and normalizes with a replace patch" do
+      {:ok, socket} =
+        Fablebook.BookLive.mount(
+          %{},
+          %{"book" => OperatorHost.EmptyComponentsBook},
+          %Phoenix.LiveView.Socket{}
+        )
+
+      socket = Phoenix.Component.assign(socket, :live_action, :book)
+
+      {:noreply, socket} =
+        Fablebook.BookLive.handle_params(
+          %{"book_id" => "empty_components", "view" => "foundations"},
+          "http://localhost#{@root}/book/empty_components?view=foundations",
+          socket
+        )
+
+      assert socket.assigns.book_view == "overview"
+
+      assert socket.redirected ==
+               {:live, :patch,
+                %{to: "#{@root}/book/empty_components?view=overview", kind: :replace}}
+
+      html =
+        socket.assigns
+        |> Fablebook.BookLive.render()
+        |> Phoenix.HTML.Safe.to_iodata()
+        |> IO.iodata_to_binary()
+
+      assert html =~ ~s(<h1>Empty components</h1>)
+      refute html =~ "view=foundations"
+    end
+
+    test "the normalized overview request does not patch again" do
+      {:ok, socket} =
+        Fablebook.BookLive.mount(
+          %{},
+          %{"book" => OperatorHost.EmptyComponentsBook},
+          %Phoenix.LiveView.Socket{}
+        )
+
+      socket = Phoenix.Component.assign(socket, :live_action, :book)
+
+      {:noreply, socket} =
+        Fablebook.BookLive.handle_params(
+          %{"book_id" => "empty_components", "view" => "overview"},
+          "http://localhost#{@root}/book/empty_components?view=overview",
+          socket
+        )
+
+      assert socket.redirected == nil
+    end
+
+    test "a canon-bearing Book renders foundations without a patch" do
+      {:ok, socket} =
+        Fablebook.BookLive.mount(%{}, %{"book" => OperatorHost.Book}, %Phoenix.LiveView.Socket{})
+
+      socket = Phoenix.Component.assign(socket, :live_action, :book)
+
+      {:noreply, socket} =
+        Fablebook.BookLive.handle_params(
+          %{"book_id" => "operator", "view" => "foundations"},
+          "http://localhost#{@book_path}?view=foundations",
+          socket
+        )
+
+      assert socket.redirected == nil
+      assert socket.assigns.book_view == "foundations"
+    end
+  end
+
+  defp render_foundations(catalog, canon \\ nil) do
+    render_component(&CatalogComponents.Foundations.foundations/1,
+      catalog: catalog,
+      canon: canon || catalog.canon,
+      info: catalog.book,
+      scenario_path: fn entry -> "/scenario/#{entry.id}" end
+    )
+  end
+
+  defp without_kind(entries, kind), do: Enum.reject(entries, &(&1.kind == kind))
+
+  defp glossary_terms(html) do
+    ~r/<tr class="foundations-glossary-row">\s*<td>([^<]+)<\/td>/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> List.flatten()
+  end
+
+  defp article_ids(html, kind) do
+    ~r/<article[^>]*data-kind="#{kind}"[^>]*id="([^"]+)"/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> List.flatten()
+  end
+
+  defp contrast_pairs(html) do
+    ~r/<td class="foundations-contrast-pair">([^<]+)<\/td>/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> List.flatten()
+  end
+
+  defp difference_numbers(html) do
+    ~r/<td class="foundations-difference-number">(\d+)<\/td>/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> List.flatten()
+    |> Enum.map(&String.to_integer/1)
+  end
+
   defp render_components(catalog, previews \\ %{}) do
     render_component(&CatalogComponents.components/1,
       catalog: catalog,

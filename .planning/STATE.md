@@ -4,17 +4,17 @@ milestone: v0.19
 milestone_name: Logistify Showcase and Design Canon
 current_phase: 29
 current_phase_name: Foundations, cheap checks and operator browser harness
-status: planning
-stopped_at: Phase 28 complete, ready to plan Phase 29
-last_updated: "2026-12-21T15:43:01.616Z"
+status: verifying
+stopped_at: Completed 29-04-PLAN.md
+last_updated: "2026-12-22T03:09:04.264Z"
 last_activity: 2026-12-21
-last_activity_desc: Phase 28 complete, transitioned to Phase 29
-state_head: e25d875b212945c5cb9a05569df7dcbd08d545c1
+last_activity_desc: Phase 29 execution started
+state_head: 29d2bf083705467fa82da951b370127e4e32ae88
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 10
-  completed_plans: 10
+  total_plans: 14
+  completed_plans: 14
   percent: 40
 ---
 
@@ -25,14 +25,14 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 28 — Citation enforcement and operator state set
+**Current focus:** Phase 29 — Foundations, cheap checks and operator browser harness
 
 ## Current Position
 
-Phase: 29 — Foundations, cheap checks and operator browser harness
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-21 — Phase 28 complete, transitioned to Phase 29
+Phase: 29 (Foundations, cheap checks and operator browser harness) — EXECUTING
+Plan: 4 of 4
+Status: Phase complete — ready for verification
+Last activity: 2026-12-21 — Phase 29 execution started
 
 ## Performance Metrics
 
@@ -59,6 +59,10 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 28 P03 | 8min | 3 tasks | 14 files |
 | Phase 28 P04 | 16 | 3 tasks | 6 files |
 | Phase 28 P05 | 40min | 3 tasks | 5 files |
+| Phase 29 P01 | 6h58m | 4 tasks | 22 files |
+| Phase 29 P02 | 28m | 3 tasks | 3 files |
+| Phase 29 P03 | 16m | 3 tasks | 3 files |
+| Phase 29 P04 | 15min | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -85,6 +89,18 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 28]: The :one state class is a reasoned Story-scoped waiver; no one-row screen is invented.
 - [Phase 28]: The canon provenance-entry check is containment plus existence, not set equality: Layers.merge/2 dedupes the product orange-not-status rule over the brand one, so the merged canon has 28 files against 29 provenance listings.
 - [Phase 28]: bin/verify_canon --check-canon runs in the existing lint job and bin/pre_push; the wiring guard lands in its own test-only PR (#187) under ADR 0021.
+- [Phase 29]: Foundations is a book-level ?view=foundations view that reads only catalog.canon; token swatches, specimens and contrast samples use SVG presentation attributes and canon prose is escaped paragraphs.
+- [Phase 29]: A canon-less Book hides the Foundations link; a direct foundations URL renders the overview and normalizes to ?view=overview through a pending-patch assign cleared before push_patch(replace: true).
+- [Phase 29]: Status badges use the chrome xs token 4px 8px (not the UI-SPEC 2px 8px), and provenance renders 30 entries against 29 merged canon entries after the known-source-differences rule is added.
+- [Phase 29]: The rendered-board conformance check is scoped to the DispatchBoard story's ten board Scenarios; the two DispatcherRecovery Scenarios are out of the Logistify conformance scope.
+- [Phase 29]: The conformance exception list is literal for the 22px wordmark size, the 14/18/20/22px line heights, the 6px/10px control padding and the -1px visually-hidden margin; heights, widths, borders, radii, font-stretch and grid tracks are not collected.
+- [Phase 29]: The source lint lives in test/fablebook/ and scans only hosts/operator/storybook/*.ex; CSS stays out of scope as the declaration layer.
+- [Phase 29]: Retired wording is derived from term avoid minus avoid_exceptions plus the voice Not this: phrases; no second matching rule is invented.
+- [Phase 29]: The shipment load exception is proven load-bearing against board_error's Could not load shipments.; whole-word matching already permits board_loading's Loading.
+- [Phase 29]: Copy checks scan only Operator console Scenarios over text nodes and the five accessible names, never Foundations, the chrome or canon prose.
+- [Phase 29]: The operator host keeps server: false in test; bin/verify_e2e starts a separate MIX_ENV=dev server and targets it through FABLEBOOK_OPERATOR_E2E_URL (ADR 0027 unchanged).
+- [Phase 29]: Playwright stays in hosts/vanilla/assets; the operator host declares it test-only and adds no Node toolchain.
+- [Phase 29]: The hosted e2e receipt is not-run in this plan; the local 29.11 s run is recorded and no hosted improvement is claimed.
 
 ### Pending Todos
 
@@ -111,10 +127,10 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-21T14:24:23.837Z
-Stopped at: Phase 28 complete, ready to plan Phase 29
+Last session: 2026-12-22T03:09:04.019Z
+Stopped at: Completed 29-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-execute-phase 28` — execute the remaining Phase 28 plans (28-03 to 28-05)
+- `/gsd-execute-phase 29` — execute the remaining Phase 29 plans (29-02 to 29-04)
