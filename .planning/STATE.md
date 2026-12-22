@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 30
 current_phase_name: Driver app screens
 status: executing
-stopped_at: Phase 29 complete, ready to plan Phase 30
-last_updated: "2026-12-22T15:18:53.720Z"
-last_activity: 2026-12-21
-last_activity_desc: Phase 29 complete, transitioned to Phase 30
-state_head: ea6b847059790e5d34d1b9442498524452bfed12
+stopped_at: Completed 30-01-PLAN.md
+last_updated: "2026-12-22T15:26:00.509Z"
+last_activity: 2026-12-22
+last_activity_desc: Phase 30 execution started
+state_head: 6ab499c078faa55e67c251720977d17b896ac700
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 17
-  completed_plans: 14
+  completed_plans: 15
   percent: 60
 ---
 
@@ -25,14 +25,14 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 29 — Foundations, cheap checks and operator browser harness
+**Current focus:** Phase 30 — Driver app screens
 
 ## Current Position
 
-Phase: 30 (Driver app screens) — READY TO EXECUTE
-Plan: Not started
+Phase: 30 (Driver app screens) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-12-21 — Phase 29 complete, transitioned to Phase 30
+Last activity: 2026-12-22 — Phase 30 execution started
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 29 P02 | 28m | 3 tasks | 3 files |
 | Phase 29 P03 | 16m | 3 tasks | 3 files |
 | Phase 29 P04 | 15min | 3 tasks | 12 files |
+| Phase 30 P01 | 4min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -101,6 +102,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 29]: The operator host keeps server: false in test; bin/verify_e2e starts a separate MIX_ENV=dev server and targets it through FABLEBOOK_OPERATOR_E2E_URL (ADR 0027 unchanged).
 - [Phase 29]: Playwright stays in hosts/vanilla/assets; the operator host declares it test-only and adds no Node toolchain.
 - [Phase 29]: The hosted e2e receipt is not-run in this plan; the local 29.11 s run is recorded and no hosted improvement is claimed.
+- [Phase 30]: Component id driver_app suppresses the duplicate Driver app Section heading.
+- [Phase 30]: Driver citations use the real stop indices /stops/2, /stops/5 and /stops/8.
+- [Phase 30]: Driver CSS section sits before .lx-board so the board extraction stays Signal-free.
 
 ### Pending Todos
 
@@ -127,8 +131,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-22T03:09:04.019Z
-Stopped at: Phase 29 complete, ready to plan Phase 30
+Last session: 2026-12-22T15:26:00.363Z
+Stopped at: Completed 30-01-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
