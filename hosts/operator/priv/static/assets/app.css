@@ -265,6 +265,132 @@ h2 {
   }
 }
 
+.lx-driver[data-scheme="light"] {
+  --lx-paper: #f4f6f8;
+  --lx-panel: #ffffff;
+  --lx-ink: #1b222c;
+  --lx-secondary: #566170;
+  --lx-hairline: #c9d1da;
+  --lx-control-edge: #7c8795;
+  --lx-status-delivered-text: #1a6f49;
+  --lx-status-delivered-chip: #dcefe5;
+  --lx-space-1: 4px;
+  --lx-space-2: 8px;
+  --lx-space-3: 12px;
+  --lx-space-4: 16px;
+  --lx-radius-driver: 8px;
+  --lx-signal: #f0501e;
+}
+
+.lx-driver {
+  container: lx-driver / inline-size;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--lx-hairline);
+  border-radius: var(--lx-radius-driver);
+  background: var(--lx-panel);
+  color: var(--lx-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+.lx-driver-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 640px;
+  padding: var(--lx-space-4);
+  gap: var(--lx-space-4);
+}
+
+.lx-driver-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lx-space-2);
+}
+
+.lx-driver-body {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  gap: var(--lx-space-2);
+}
+
+.lx-driver-label {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.lx-driver-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.lx-driver-instruction {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 28px;
+}
+
+.lx-driver-lane {
+  display: flex;
+  gap: var(--lx-space-2);
+}
+
+.lx-driver-stop {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.lx-driver-stop[data-stop="done"] {
+  border: 1px solid var(--lx-ink);
+  background: var(--lx-ink);
+}
+
+.lx-driver-stop[data-stop="next"] {
+  border: 1px solid var(--lx-signal);
+  background: var(--lx-signal);
+}
+
+.lx-driver-stop[data-stop="upcoming"] {
+  border: 1px solid var(--lx-hairline);
+  background: transparent;
+}
+
+.lx-driver-primary {
+  min-height: 56px;
+  width: 100%;
+  padding: 0 var(--lx-space-4);
+  border: 1px solid var(--lx-ink);
+  border-radius: var(--lx-radius-driver);
+  background: var(--lx-ink);
+  color: var(--lx-panel);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.lx-driver-secondary {
+  min-height: 56px;
+  width: 100%;
+  padding: 0 var(--lx-space-4);
+  border: 1px solid var(--lx-control-edge);
+  border-radius: var(--lx-radius-driver);
+  background: transparent;
+  color: var(--lx-ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
 .lx-board {
   --lx-paper: #f4f6f8;
   --lx-panel: #ffffff;

@@ -755,8 +755,8 @@ defmodule OperatorHost.DispatchBoardTest do
 
     assert catalog.coverage.citations.status == :ok
     assert catalog.coverage.citations.waived == 2
-    assert catalog.coverage.orphan_personas == ["persona-driver"]
-    assert catalog.coverage.uncovered_jobs == ["job-driver"]
+    assert catalog.coverage.orphan_personas == []
+    assert catalog.coverage.uncovered_jobs == []
 
     assert [operator] =
              Enum.filter(catalog.coverage.sections, &(&1.section == "Operator console"))
