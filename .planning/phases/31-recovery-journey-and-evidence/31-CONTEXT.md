@@ -20,6 +20,7 @@ Make the recovery Journey a first-class canon entry that renders end to end with
 - Each step may declare an action with an accessible name; the terminal read step declares none.
 
 ### Catalog surface
+- The Book title becomes `Logistify` (owner direction, INT-20261222-01), reflecting both Sections; the rename touches the sidebar, Foundations copy and pinned tests.
 - The Journey is a first-class catalog entry with its own id and route; each step links to its Scenario.
 - The sidebar separates Screens from Journeys.
 - The existing `?view=journeys` listing becomes the canon Journeys listing; a Journey detail route renders the five steps.

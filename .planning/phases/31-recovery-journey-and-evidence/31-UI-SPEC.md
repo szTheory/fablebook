@@ -56,7 +56,7 @@ React/Next/Vite. There is no component package to enumerate.
 
 ### Chrome inventory
 
-Enumerated by `grep -oE '(^|,)[[:space:]]*[.#][a-zA-Z][a-zA-Z0-9_-]*' assets/css/fablebook.css | tr -d ' ,' | sort -u | wc -l` — 130 selectors — hand-authored chrome CSS (`assets/css/fablebook.css`, shipped to `priv/static/fablebook.css`) — 2026-12-22. Hooks: `grep -oE 'Fablebook[A-Za-z]+' priv/static/fablebook.js | sort -u` — 3 hooks plus the `FablebookHooks` global — 2026-12-22. Host components: `grep -rh "^defmodule OperatorHost.Components" hosts/operator/lib/operator_host/components hosts/operator/storybook | wc -l` — 4 modules — 2026-12-22.
+Enumerated by `grep -oE '(^|,)[[:space:]]*[.#][a-zA-Z][a-zA-Z0-9_-]*' assets/css/fablebook.css | tr -d ' ,' | sort -u | wc -l` — 130 selectors — hand-authored chrome CSS (`assets/css/fablebook.css`, shipped to `priv/static/fablebook.css`), no package version — 2026-12-22. Hooks: `grep -oE 'Fablebook[A-Za-z]+' priv/static/fablebook.js | sort -u` — 3 hooks plus the `FablebookHooks` global — 2026-12-22. Host components: `grep -rh "^defmodule OperatorHost.Components" hosts/operator/lib/operator_host/components hosts/operator/storybook | wc -l` — 4 modules — 2026-12-22.
 
 This inventory is **non-exhaustive** and is not a closed allowlist. Phase 31 reuses these chrome
 patterns and adds a small additive set of `journey-*` selectors (listed under Journey Component
@@ -106,6 +106,14 @@ target minimum; 767px mobile breakpoint; 960px step-list cap; 1280px page cap.
 
 The approved chrome type scale is inherited unchanged: **five sizes, two weights**, host-supplied
 Schibsted Grotesk. Phase 31 adds no size and no weight.
+
+**Owner-approved exception to the four-size cap.** The five-size scale is the Phase 10 chrome
+scale, re-approved in the Phase 25 and Phase 26 contracts and treated as locked by the Phase 29
+checker ("the five sizes below are the Phase 10 approved contract … changing the scale is a
+redesign and is out of scope"). Phase 31 inherits it unchanged; reducing it to four sizes would
+be a chrome redesign outside this phase and would ripple through the shipped Foundations, board
+and driver surfaces. This contract therefore records the inherited scale as an owner-approved
+exception, not a new five-size design.
 
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
