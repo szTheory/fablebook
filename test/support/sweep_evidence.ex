@@ -13,7 +13,7 @@ defmodule Fablebook.Test.SweepEvidence do
   end
 
   @archive Path.expand("../fixtures/guards/exact_sources.tar.gz", __DIR__)
-  @archive_sha "7d4bd66fe72224cf49f849148b5e737443588ca66c12873938bfa30fa3d0ea58"
+  @archive_sha "351d441b7a161c10bba7ea23d50517ef04213a0a25b3e6c6c9c1c721359016ab"
   @core_archive_lock_sha "4638a2d1c25b5be2bfaf6b6a3309e9147612f343aa694d64b2af99cc46f33a85"
   @floor_archive_lock_sha "ed16eae1dcb479e37c695cf818aab14e45ee818e3c794c3dddbee4dc2ffd3847"
   @phoenix_1_8_17_router_sha "7282ca1a4b80ef27022bd0b65f8aa14fd091f05a07a095b96d51364d6db896be"
@@ -35,10 +35,10 @@ defmodule Fablebook.Test.SweepEvidence do
      "6a4742054740496bfabefc95253f978d8f595f07bb601039b7a18b384a873916"},
     {"ca4a627c785835c13c645baa45af645271eb7287eae1e57ea6f53e1fe72858b6",
      "e7355c35889305bc539eb09dae2393abcbaf0f65f6874a3f0dcb5f0ec53737fe"},
-    {"1.20.5", "1.20.3"},
-    {"bdeefbcf8cd551ca0e63fef50c15c2b63e9fefee18c9d2e12f2a3772c78f072d",
+    {"1.21.0", "1.20.3"},
+    {"23c12020ee609dd19b54da828f274380bab3accfbee6495729f4f7ce7d434a20",
      "56c480c633ec2ce10140e236e15233bf576e1d323887d7c96711bd02ab5160db"},
-    {"a52c27132d14e7cbbb0aeee2d038cdd74e204a8b3850ef2c16b2bb56369f01d2",
+    {"eca731ea114a05e34e78fe6f8ecf08fb1b7327cb9a93d009262ce13f5a3412e5",
      "be266aee1b8536ef6409d58cf39a3121319f0ec47cfa1b24024485aa0e76ad76"},
     {"1.2.18", "1.2.13"},
     {"fbc7cbb8316701058a3a27690a610e4b5e4da9b0ac1817c009e057a722403e02",
@@ -64,7 +64,12 @@ defmodule Fablebook.Test.SweepEvidence do
     {"21fd4d6a33c6af4e86b95156a49815a59140c2ba4ef8cf19565dbb7be881633e",
      "3477e2dd5a4f61820341169031bdfe21275f659923bea9c5c0ea2aa1c3fcc046"},
     {"~> 2.4", "~> 2.1"},
-    {"~> 2.2", "~> 1.2 or ~> 2.0"}
+    {"~> 2.2", "~> 1.2 or ~> 2.0"},
+    {"1.21.0", "1.20.3"},
+    {"23c12020ee609dd19b54da828f274380bab3accfbee6495729f4f7ce7d434a20",
+     "56c480c633ec2ce10140e236e15233bf576e1d323887d7c96711bd02ab5160db"},
+    {"eca731ea114a05e34e78fe6f8ecf08fb1b7327cb9a93d009262ce13f5a3412e5",
+     "be266aee1b8536ef6409d58cf39a3121319f0ec47cfa1b24024485aa0e76ad76"}
   ]
   @refs %{
     "core" => %{
@@ -393,12 +398,12 @@ defmodule Fablebook.Test.SweepEvidence do
       {"core", @core_archive_lock_sha, false} ->
         verify_overlay!("core", bytes, expected_sha, runtime_sha, @core_lock_patch, %{
           overlay:
-            "phoenix-1.8.16-to-1.8.18+plug-1.20.3-to-1.20.5+phoenix_live_view-1.2.13-to-1.2.18+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
+            "phoenix-1.8.16-to-1.8.18+plug-1.20.3-to-1.21.0+phoenix_live_view-1.2.13-to-1.2.18+telemetry-1.4.2-to-1.4.3+websock_adapter-0.7.0-to-0.7.2"
         })
 
       {"floor", @floor_archive_lock_sha, false} ->
         verify_overlay!("floor", bytes, expected_sha, runtime_sha, @floor_lock_patch, %{
-          overlay: "phoenix-1.8.9-to-1.8.17"
+          overlay: "phoenix-1.8.9-to-1.8.17+plug-1.20.3-to-1.21.0"
         })
 
       _ ->
