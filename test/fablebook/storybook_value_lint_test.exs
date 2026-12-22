@@ -12,7 +12,9 @@ defmodule Fablebook.StorybookValueLintTest do
   ]
 
   test "operator screen modules carry no raw color or length literal" do
-    hits = scan(Path.wildcard("hosts/operator/storybook/*.ex"), @patterns)
+    paths = Path.wildcard("hosts/operator/storybook/*.ex")
+    assert paths != [], "no operator screen modules matched hosts/operator/storybook/*.ex"
+    hits = scan(paths, @patterns)
 
     assert hits == [], "raw color or length literal found: #{Enum.join(hits, ", ")}"
   end

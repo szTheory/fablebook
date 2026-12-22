@@ -43,7 +43,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   attr :catalog, :map, required: true
   attr :canon, :map, required: true
-  attr :info, :map, required: true
   attr :scenario_path, :any, required: true
 
   def foundations(assigns) do
@@ -343,7 +342,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
           <dd><code>{@provenance["source"]["commit"]}</code></dd>
           <dt>Files checked</dt>
           <dd>{length(@provenance["files"])}</dd>
-          <dt>Canon entries</dt>
+          <dt>Provenance entries</dt>
           <dd>{length(@provenance["entries"])}</dd>
         </dl>
         <p :for={notice <- @provenance["notices"]} class="foundations-notice">{notice}</p>
@@ -545,7 +544,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
       %{
         term: humanize(entry.id),
         paragraphs: paragraphs(entry.body),
-        avoid: avoid_label(entry.data["avoid"]),
+        avoid: avoid_label(entry.data["avoid"], entry.data["avoid_exceptions"]),
         status: entry.status
       }
     end)
@@ -553,8 +552,12 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   defp humanize(id), do: id |> String.replace("-", " ") |> String.capitalize()
 
-  defp avoid_label(list) when is_list(list) and list != [], do: Enum.join(list, ", ")
-  defp avoid_label(_value), do: "—"
+  defp avoid_label(list, exceptions) when is_list(list) and list != [] do
+    excluded = List.wrap(exceptions)
+    list |> Enum.reject(&(&1 in excluded)) |> Enum.join(", ")
+  end
+
+  defp avoid_label(_list, _exceptions), do: "—"
 
   defp paragraphs(body) do
     body

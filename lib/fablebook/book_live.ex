@@ -205,6 +205,7 @@ defmodule Fablebook.BookLive do
 
           {:noreply,
            socket
+           |> assign(:book_view_pending_patch, nil)
            |> assign_current_route(socket.assigns.current_params, socket.assigns.current_uri)
            |> assign_canvas_render()}
 
@@ -662,7 +663,6 @@ defmodule Fablebook.BookLive do
             :if={@book_view == "foundations" && @catalog && @catalog.canon}
             catalog={@catalog}
             canon={@catalog.canon}
-            info={@book_info}
             scenario_path={fn entry -> book_path(@book_info, entry) end}
           />
         </section>

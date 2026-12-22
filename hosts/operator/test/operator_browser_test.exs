@@ -124,7 +124,7 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["proposalNote"] == true
     assert data["personaStatus"] == "proposal"
     assert data["jobStatus"] == "proposal"
-    assert data["shipmentAvoid"] == "order, package, load"
+    assert data["shipmentAvoid"] == "order, package"
     assert data["provenance"] =~ "6189eb2f013496644ece948f287d69a6695c1156"
 
     assert_no_errors()

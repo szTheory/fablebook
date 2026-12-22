@@ -792,7 +792,7 @@ defmodule OperatorHost.CatalogUITest do
       assert length(Regex.scan(~r/class="foundations-difference-row"/, html)) == 24
       assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
 
-      assert html =~ "order, package, load"
+      assert html =~ "order, package"
       assert html =~ "Citing Scenarios"
 
       assert html =~
@@ -806,7 +806,7 @@ defmodule OperatorHost.CatalogUITest do
       assert html =~ "Entries marked proposal or assumed await a person's confirmation."
 
       assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
-      assert html =~ ~r/<dt>Canon entries<\/dt>\s*<dd>30<\/dd>/
+      assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
     end
 
     test "rows render in a deterministic order" do
