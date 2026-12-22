@@ -41,7 +41,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 - [x] **Phase 27: Canon foundation and operator board** - Load the Logistify canon through Fablebook's own parser, token profile and scheme/role manifest, and render the operator dispatch board's happy state as a real host-owned Screen (completed 2026-12-20)
 - [x] **Phase 28: Citation enforcement and operator state set** - Resolve and enforce citations, complete the operator board's state set, and declare coverage (completed 2026-12-21)
 - [x] **Phase 29: Foundations, cheap checks and operator browser harness** - Present the canon in Foundations, run the cheap canon checks in the existing lanes, and put the operator-host browser harness in place (completed 2026-12-21)
-- [ ] **Phase 30: Driver app screens** - Render the driver stop, hand-over and failed-reason screens as real host-owned components covering the source's declared states
+- [x] **Phase 30: Driver app screens** - Render the driver stop, hand-over and failed-reason screens as real host-owned components covering the source's declared states (completed 2026-12-22)
 - [ ] **Phase 31: Recovery Journey and evidence** - Make the recovery Journey a first-class entry with zero gaps, prove the showcase in a browser, and put it to the owner
 
 | Phase | Plans Complete | Status | Completed |
@@ -49,7 +49,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 | 27. Canon foundation and operator board | 5/5 | Complete    | 2026-12-20 |
 | 28. Citation enforcement and operator state set | 5/5 | Complete    | 2026-12-21 |
 | 29. Foundations, cheap checks and operator browser harness | 4/4 | Complete    | 2026-12-21 |
-| 30. Driver app screens | 3/3 | In Progress | - |
+| 30. Driver app screens | 3/3 | Complete    | 2026-12-22 |
 | 31. Recovery Journey and evidence | 0/4 | Not started | - |
 
 <details>
@@ -194,7 +194,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   2. Next stop, completed, empty, loading, offline, long, many, boundary, hand-over and failed stop each render as a distinct Scenario with the source's declared copy, visibly distinct data and its source-declared scheme; the source's no-bulk rule is a reasoned Waiver, not a duplicate screen.
   3. Every driver Scenario cites the driver persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; no two driver Scenarios render identically.
   4. The Operator console and Driver app Sections both navigate inside the one Book and canon, and the existing operator Scenarios still render unchanged.
-**Plans:** 3/3 plans executed
+**Plans:** 3/3 plans complete
 **Wave 1**
 - [x] 30-01-PLAN.md — The driver stop screen end to end: three host layers, the driver CSS section, and the stop screen's eight states
 
