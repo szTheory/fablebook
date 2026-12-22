@@ -370,7 +370,7 @@ h2 {
   border: 1px solid var(--lx-ink);
   border-radius: var(--lx-radius-driver);
   background: var(--lx-ink);
-  color: var(--lx-panel);
+  color: var(--lx-paper);
   font-family: inherit;
   font-size: 17px;
   font-weight: 600;

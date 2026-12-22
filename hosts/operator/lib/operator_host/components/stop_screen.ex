@@ -16,7 +16,7 @@ defmodule OperatorHost.Components.StopScreen do
   attr(:primary, :map, default: nil)
   attr(:secondary, :map, default: nil)
   attr(:message, :map, default: nil)
-  attr(:skeletons, :integer, default: 0)
+  attr(:skeletons, :boolean, default: false)
   attr(:title, :string, default: nil)
   attr(:summary, :string, default: nil)
   attr(:reasons, :list, default: [])
@@ -49,14 +49,9 @@ defmodule OperatorHost.Components.StopScreen do
             <p class="lx-driver-body-copy">{@message.body}</p>
           </div>
 
-          <h1 :if={@address} class="lx-driver-title">{@address}</h1>
+          <h1 :if={@address && @message == nil} class="lx-driver-title">{@address}</h1>
 
-          <p
-            :for={line <- @instruction}
-            :if={@instruction != []}
-            class="lx-driver-instruction"
-            lang={line.lang}
-          >
+          <p :for={line <- @instruction} class="lx-driver-instruction" lang={line.lang}>
             {line.text}
           </p>
 
@@ -66,7 +61,7 @@ defmodule OperatorHost.Components.StopScreen do
             <span :for={stop <- @lane} class="lx-driver-stop" data-stop={stop}></span>
           </div>
 
-          <div :if={@skeletons > 0} class="lx-driver-skeletons" aria-hidden="true">
+          <div :if={@skeletons} class="lx-driver-skeletons" aria-hidden="true">
             <span class="lx-driver-bar" data-bar="address"></span>
             <span class="lx-driver-bar" data-bar="instruction"></span>
             <div class="lx-driver-lane">

@@ -178,7 +178,7 @@ defmodule OperatorHost.Book.DriverApp do
         scheme: "light",
         case_id: "case-driver-loading",
         label: "Loading your stops",
-        skeletons: 1,
+        skeletons: true,
         citations: [citation("/cases/26"), citation("/copy/driver-loading")]
       }
     }
