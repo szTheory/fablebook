@@ -4,12 +4,17 @@ defmodule OperatorHost.DriverAppTest do
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
 
-  alias Fablebook.Catalog
+  alias Fablebook.{Catalog, Render}
 
   @endpoint OperatorHost.Endpoint
   @driver_scenario "/admin/dev/fablebook/canvas/operator/driver_app/driver_next_stop"
   @app_css Path.expand("../priv/static/assets/app.css", __DIR__)
   @components_dir Path.expand("../lib/operator_host/components", __DIR__)
+  @driver_story Path.expand("../storybook/driver_app.ex", __DIR__)
+
+  @driver_order ~w(driver_next_stop driver_completed driver_empty driver_loading
+                   driver_offline driver_long driver_many driver_boundary
+                   driver_hand_over driver_failed_stop)
 
   @hand_over_attrs %{
     screen: :hand_over,
@@ -293,7 +298,8 @@ defmodule OperatorHost.DriverAppTest do
   end
 
   test "the failed-reason screen renders four inert reason buttons and no stop shell" do
-    fragment = render_component(&OperatorHost.Components.FailedReason.failed_reason/1, @failed_attrs)
+    fragment =
+      render_component(&OperatorHost.Components.FailedReason.failed_reason/1, @failed_attrs)
 
     assert length(Regex.scan(~r/class="lx-driver"/, fragment)) == 1
     assert fragment =~ ~s(data-screen="failed")
@@ -331,7 +337,9 @@ defmodule OperatorHost.DriverAppTest do
 
     assert css_declaration(css, ".lx-driver-signature", "height") == "160px"
     assert css_declaration(css, ".lx-driver-signature", "min-height") == nil
-    assert css_declaration(css, ".lx-driver-signature", "border") == "1px solid var(--lx-hairline)"
+
+    assert css_declaration(css, ".lx-driver-signature", "border") ==
+             "1px solid var(--lx-hairline)"
 
     assert css_declaration(css, ".lx-driver-signature", "border-radius") ==
              "var(--lx-radius-driver)"
@@ -341,11 +349,12 @@ defmodule OperatorHost.DriverAppTest do
     assert css_declaration(css, ".lx-driver-reason", "text-align") == "left"
   end
 
-  test "the driver components carry no raw color, length, style or binding literal" do
+  test "the driver components and Story carry no raw color, length, style or binding literal" do
     sources =
-      for name <- ["stop_screen.ex", "hand_over.ex", "failed_reason.ex"] do
-        Path.join(@components_dir, name)
-      end
+      [@driver_story] ++
+        for name <- ["stop_screen.ex", "hand_over.ex", "failed_reason.ex"] do
+          Path.join(@components_dir, name)
+        end
 
     for source <- sources do
       text = File.read!(source)
@@ -408,6 +417,97 @@ defmodule OperatorHost.DriverAppTest do
       assert finding, "#{id} has no declared_component_input finding"
       assert finding.status == :pass, "#{id} declared_component_input was #{finding.status}"
     end
+  end
+
+  test "the ten driver Scenarios are declared in order and cite the persona, job and case" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+    scenarios = driver_scenarios(catalog)
+
+    assert Enum.map(scenarios, & &1.id) == @driver_order
+
+    for scenario <- scenarios do
+      citations = MapSet.new(scenario.citations, &{&1.kind, &1.id})
+      assert MapSet.member?(citations, {:persona, "persona-driver"}), scenario.id
+      assert MapSet.member?(citations, {:job, "job-driver"}), scenario.id
+
+      [first | _] = apply(OperatorHost.Book.DriverApp, scenario.function, []).attrs.citations
+      assert first.pointer =~ ~r|^/cases/\d+$|, scenario.id
+    end
+  end
+
+  test "Driver app coverage has no gaps and waives the two bulk classes" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+    assert catalog.coverage.citations.status == :ok
+
+    assert [driver] = Enum.filter(catalog.coverage.sections, &(&1.section == "Driver app"))
+    assert driver.gaps == []
+    assert :bulk_selected in driver.waived
+    assert :bulk_done in driver.waived
+  end
+
+  test "an empty driver Story reports its classes as gaps and a canon-less Book is not_run" do
+    coverage =
+      Catalog.coverage(
+        [%{section: "Driver app", state_classes: [:happy], scenarios: [], waiver: nil}],
+        nil
+      )
+
+    assert coverage.orphan_personas == :not_run
+    assert coverage.uncovered_jobs == :not_run
+    assert [section] = coverage.sections
+    assert section.section == "Driver app"
+    assert :happy in section.gaps
+  end
+
+  test "no two driver Scenarios render identically under an identity-stripped hash" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+    scenarios = driver_scenarios(catalog)
+
+    hashes =
+      Enum.map(scenarios, fn scenario ->
+        assert {:ok, iodata} = Render.render(scenario, %{}, :canvas)
+        markup = iodata |> IO.iodata_to_binary() |> strip_identity()
+
+        {scenario.story_id <> "/" <> scenario.id,
+         Base.encode16(:crypto.hash(:sha256, markup), case: :lower)}
+      end)
+
+    values = Enum.map(hashes, &elem(&1, 1))
+    assert length(values) == 10
+    assert length(Enum.uniq(values)) == length(values)
+
+    by_key = Map.new(hashes)
+    assert by_key["driver_app/driver_completed"] != by_key["driver_app/driver_next_stop"]
+  end
+
+  test "each driver Scenario carries its own case identity" do
+    assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+    for scenario <- driver_scenarios(catalog) do
+      attrs = apply(OperatorHost.Book.DriverApp, scenario.function, []).attrs
+      fragment = render_component(&OperatorHost.Components.StopScreen.stop/1, attrs)
+      assert fragment =~ ~s(data-case-id="#{attrs.case_id}"), scenario.id
+    end
+  end
+
+  test "a hostile address renders escaped through the public component" do
+    attrs = OperatorHost.Book.DriverApp.driver_next_stop().attrs
+    hostile = Map.put(attrs, :address, ~s|<script>alert("x")</script>|)
+    fragment = render_component(&OperatorHost.Components.StopScreen.stop/1, hostile)
+
+    assert fragment =~ "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;"
+    refute fragment =~ "<script>alert"
+  end
+
+  defp driver_scenarios(catalog) do
+    for story <- catalog.stories,
+        story.section == "Driver app",
+        scenario <- story.scenarios,
+        do: scenario
+  end
+
+  defp strip_identity(markup) do
+    Regex.replace(~r/\sdata-(?:case-id|state|source-ref|screen)="[^"]*"/, markup, "")
   end
 
   defp one_heading?(fragment), do: length(Regex.scan(~r/<h1\b/, fragment)) == 1
