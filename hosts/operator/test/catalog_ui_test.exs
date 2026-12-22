@@ -768,13 +768,187 @@ defmodule OperatorHost.CatalogUITest do
     end
   end
 
-  defp render_foundations(catalog) do
+  describe "Foundations sections" do
+    test "all seven sections render in the locked order with their content" do
+      html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
+
+      order = [
+        "foundations-tokens",
+        "foundations-glossary",
+        "foundations-personas",
+        "foundations-jobs",
+        "foundations-contrast",
+        "foundations-provenance",
+        "foundations-differences"
+      ]
+
+      positions = Enum.map(order, &index(html, ~s(id="#{&1}")))
+      assert positions == Enum.sort(positions)
+
+      assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 12
+      assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2
+      assert length(Regex.scan(~r/data-kind="job"/, html)) == 2
+      assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
+      assert length(Regex.scan(~r/class="foundations-difference-row"/, html)) == 24
+      assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
+
+      assert html =~ "order, package, load"
+      assert html =~ "Citing Scenarios"
+
+      assert html =~
+               "Declared pairs, with the ratio stated in the canon. The build fails if a pair falls below its minimum."
+
+      assert html =~ "Where this Book deliberately differs from the pinned source."
+      assert html =~ "4.5:1"
+      assert html =~ "3:1"
+      assert html =~ "6189eb2f013496644ece948f287d69a6695c1156"
+      assert html =~ "Logistify is a fictional brand. The name is not cleared for real-world use."
+      assert html =~ "Entries marked proposal or assumed await a person's confirmation."
+
+      assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
+      assert html =~ ~r/<dt>Canon entries<\/dt>\s*<dd>30<\/dd>/
+    end
+
+    test "rows render in a deterministic order" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      html = render_foundations(catalog)
+      assert render_foundations(catalog) == html
+
+      assert glossary_terms(html) == [
+               "Assignment",
+               "Carrier",
+               "Delivered",
+               "Delivery window",
+               "Failed",
+               "Pallet",
+               "Proof of delivery",
+               "Recipient",
+               "Route",
+               "Shipment",
+               "Shipper",
+               "Stop"
+             ]
+
+      assert article_ids(html, "persona") == ["canon-persona-dispatcher", "canon-persona-driver"]
+      assert article_ids(html, "job") == ["canon-job-dispatcher", "canon-job-driver"]
+
+      assert contrast_pairs(html) == [
+               "body",
+               "descriptor",
+               "caption",
+               "application-copy",
+               "hero",
+               "link",
+               "focus",
+               "artwork"
+             ]
+
+      assert difference_numbers(html) == Enum.to_list(1..24)
+    end
+
+    test "the proposal note is absent when every rendered entry is confirmed" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      confirmed = %{
+        catalog.canon
+        | entries: Enum.map(catalog.canon.entries, &%{&1 | status: "confirmed"})
+      }
+
+      html = render_foundations(catalog, confirmed)
+      refute html =~ "Entries marked proposal or assumed await a person's confirmation."
+    end
+
+    test "each section renders its documented empty sentence when its kind is absent" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      canon = catalog.canon
+
+      glossary_empty =
+        render_foundations(catalog, %{canon | entries: without_kind(canon.entries, "term")})
+
+      assert glossary_empty =~ "No terms are declared in this canon."
+      assert glossary_empty =~ ~s(id="foundations-glossary")
+
+      personas_empty =
+        render_foundations(catalog, %{canon | entries: without_kind(canon.entries, "persona")})
+
+      assert personas_empty =~ "No personas are declared in this canon."
+      assert personas_empty =~ "Assignment"
+
+      jobs_empty =
+        render_foundations(catalog, %{canon | entries: without_kind(canon.entries, "job")})
+
+      assert jobs_empty =~ "No jobs are declared in this canon."
+
+      contrast_empty = render_foundations(catalog, %{canon | contrast: %{}})
+      assert contrast_empty =~ "No contrast pairs are declared in this canon."
+
+      differences_empty =
+        render_foundations(catalog, %{canon | entries: without_kind(canon.entries, "rule")})
+
+      assert differences_empty =~ "No known source differences are declared."
+
+      tokenless = %{
+        canon
+        | tokens:
+            Map.new(
+              Enum.reject(canon.tokens, fn {_path, token} ->
+                token.type in ["color", "typography"]
+              end)
+            ),
+          scheme: %{canon.scheme | schemes: %{"light" => %{}, "dark" => %{}}}
+      }
+
+      tokens_empty = render_foundations(catalog, tokenless)
+      assert tokens_empty =~ "No color tokens are declared in this canon."
+      assert tokens_empty =~ "No type tokens are declared in this canon."
+      assert tokens_empty =~ "No spacing, radius or motion roles are declared in this canon."
+    end
+
+    test "a persona whose job entry is missing shows the job id as text" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      canon = %{catalog.canon | entries: without_kind(catalog.canon.entries, "job")}
+
+      html = render_foundations(catalog, canon)
+
+      assert html =~ "<code>job-dispatcher</code>"
+      refute html =~ ~s(href="#canon-job-dispatcher")
+    end
+  end
+
+  defp render_foundations(catalog, canon \\ nil) do
     render_component(&CatalogComponents.Foundations.foundations/1,
       catalog: catalog,
-      canon: catalog.canon,
+      canon: canon || catalog.canon,
       info: catalog.book,
-      scenario_path: fn _entry -> nil end
+      scenario_path: fn entry -> "/scenario/#{entry.id}" end
     )
+  end
+
+  defp without_kind(entries, kind), do: Enum.reject(entries, &(&1.kind == kind))
+
+  defp glossary_terms(html) do
+    ~r/<tr class="foundations-glossary-row">\s*<td>([^<]+)<\/td>/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> List.flatten()
+  end
+
+  defp article_ids(html, kind) do
+    ~r/<article[^>]*data-kind="#{kind}"[^>]*id="([^"]+)"/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> List.flatten()
+  end
+
+  defp contrast_pairs(html) do
+    ~r/<td class="foundations-contrast-pair">([^<]+)<\/td>/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> List.flatten()
+  end
+
+  defp difference_numbers(html) do
+    ~r/<td class="foundations-difference-number">(\d+)<\/td>/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> List.flatten()
+    |> Enum.map(&String.to_integer/1)
   end
 
   defp render_components(catalog, previews \\ %{}) do
