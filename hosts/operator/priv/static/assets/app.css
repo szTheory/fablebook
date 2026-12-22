@@ -391,6 +391,39 @@ h2 {
   line-height: 26px;
 }
 
+.lx-driver-signature {
+  position: relative;
+  height: 160px;
+  border: 1px solid var(--lx-hairline);
+  border-radius: var(--lx-radius-driver);
+  background: var(--lx-paper);
+}
+
+.lx-driver-signature::after {
+  content: "";
+  position: absolute;
+  right: var(--lx-space-4);
+  bottom: 24px;
+  left: var(--lx-space-4);
+  height: 1px;
+  background: var(--lx-hairline);
+}
+
+.lx-driver-reason {
+  min-height: 56px;
+  width: 100%;
+  padding: 0 var(--lx-space-4);
+  border: 1px solid var(--lx-control-edge);
+  border-radius: var(--lx-radius-driver);
+  background: transparent;
+  color: var(--lx-ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 26px;
+  text-align: left;
+}
+
 .lx-driver-message {
   display: flex;
   flex-direction: column;

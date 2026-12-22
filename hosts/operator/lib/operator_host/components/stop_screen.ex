@@ -21,6 +21,12 @@ defmodule OperatorHost.Components.StopScreen do
   attr(:summary, :string, default: nil)
   attr(:reasons, :list, default: [])
 
+  def stop(%{screen: :hand_over} = assigns),
+    do: OperatorHost.Components.HandOver.hand_over(assigns)
+
+  def stop(%{screen: :failed} = assigns),
+    do: OperatorHost.Components.FailedReason.failed_reason(assigns)
+
   def stop(assigns) do
     ~H"""
     <div

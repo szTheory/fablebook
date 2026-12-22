@@ -9,6 +9,29 @@ defmodule OperatorHost.DriverAppTest do
   @endpoint OperatorHost.Endpoint
   @driver_scenario "/admin/dev/fablebook/canvas/operator/driver_app/driver_next_stop"
   @app_css Path.expand("../priv/static/assets/app.css", __DIR__)
+  @components_dir Path.expand("../lib/operator_host/components", __DIR__)
+
+  @hand_over_attrs %{
+    screen: :hand_over,
+    state: :hand_over,
+    scheme: "light",
+    case_id: "case-driver-hand-over",
+    title: "Recipient signs",
+    summary: "3 pallets, 412 kg.",
+    primary: %{label: "Confirm delivery"},
+    secondary: %{label: "Back"},
+    citations: [%{pointer: "/cases/22"}]
+  }
+
+  @failed_attrs %{
+    screen: :failed,
+    state: :failed,
+    scheme: "light",
+    case_id: "case-driver-failed-stop",
+    title: "What happened?",
+    reasons: ["Nobody was there", "Refused", "Address not found", "Something else"],
+    citations: [%{pointer: "/cases/24"}]
+  }
 
   @driver_font_sizes ~w(16px 17px 20px 24px)
   @driver_font_weights ~w(400 600)
@@ -246,6 +269,95 @@ defmodule OperatorHost.DriverAppTest do
     refute Enum.all?(css_values(seeded, "font-size"), &(&1 in @driver_font_sizes))
     refute css =~ "--lx-steel"
     assert seeded =~ "--lx-steel"
+  end
+
+  test "the hand-over renders its own driver root with the source copy and a decorative signature" do
+    fragment = render_component(&OperatorHost.Components.HandOver.hand_over/1, @hand_over_attrs)
+
+    assert length(Regex.scan(~r/class="lx-driver"/, fragment)) == 1
+    assert fragment =~ ~s(data-screen="hand_over")
+    assert fragment =~ ~s(data-state="hand_over")
+    assert fragment =~ ~s(data-case-id="case-driver-hand-over")
+    assert fragment =~ ~s(data-source-ref="/cases/22")
+    assert fragment =~ "Recipient signs"
+    assert fragment =~ "3 pallets, 412 kg."
+    assert fragment =~ "Confirm delivery"
+    assert fragment =~ "Back"
+    assert fragment =~ ~s(class="lx-driver-signature" aria-hidden="true")
+    assert length(Regex.scan(~r/<h1\b/, fragment)) == 1
+    assert length(Regex.scan(~r/<button\b/, fragment)) == 2
+    refute fragment =~ "lx-driver-lane"
+    refute fragment =~ "lx-driver-label"
+    refute fragment =~ "lx-driver-status"
+  end
+
+  test "the failed-reason screen renders four inert reason buttons and no stop shell" do
+    fragment = render_component(&OperatorHost.Components.FailedReason.failed_reason/1, @failed_attrs)
+
+    assert length(Regex.scan(~r/class="lx-driver"/, fragment)) == 1
+    assert fragment =~ ~s(data-screen="failed")
+    assert fragment =~ ~s(data-state="failed")
+    assert fragment =~ ~s(data-case-id="case-driver-failed-stop")
+    assert fragment =~ "What happened?"
+    assert length(Regex.scan(~r/class="lx-driver-reason"/, fragment)) == 4
+    assert length(Regex.scan(~r/aria-disabled="true"/, fragment)) == 4
+    assert length(Regex.scan(~r/tabindex="-1"/, fragment)) == 4
+
+    for reason <- ["Nobody was there", "Refused", "Address not found", "Something else"] do
+      assert fragment =~ reason
+    end
+
+    assert length(Regex.scan(~r/<h1\b/, fragment)) == 1
+    refute fragment =~ "lx-driver-lane"
+    refute fragment =~ "lx-driver-label"
+    refute fragment =~ "lx-driver-status"
+    refute fragment =~ "lx-driver-primary"
+    refute fragment =~ "lx-driver-secondary"
+  end
+
+  test "the screen dispatch returns the delegated root unchanged with one driver root" do
+    hand_over = render_component(&OperatorHost.Components.StopScreen.stop/1, @hand_over_attrs)
+    failed = render_component(&OperatorHost.Components.StopScreen.stop/1, @failed_attrs)
+
+    assert hand_over =~ ~s(data-screen="hand_over")
+    assert failed =~ ~s(data-screen="failed")
+    assert length(Regex.scan(~r/class="lx-driver"/, hand_over)) == 1
+    assert length(Regex.scan(~r/class="lx-driver"/, failed)) == 1
+  end
+
+  test "the signature area declares a fixed height, a hairline border and the driver radius" do
+    css = driver_css()
+
+    assert css_declaration(css, ".lx-driver-signature", "height") == "160px"
+    assert css_declaration(css, ".lx-driver-signature", "min-height") == nil
+    assert css_declaration(css, ".lx-driver-signature", "border") == "1px solid var(--lx-hairline)"
+
+    assert css_declaration(css, ".lx-driver-signature", "border-radius") ==
+             "var(--lx-radius-driver)"
+
+    assert css_declaration(css, ".lx-driver-signature", "background") == "var(--lx-paper)"
+    assert css_declaration(css, ".lx-driver-reason", "min-height") == "56px"
+    assert css_declaration(css, ".lx-driver-reason", "text-align") == "left"
+  end
+
+  test "the driver components carry no raw color, length, style or binding literal" do
+    sources =
+      for name <- ["stop_screen.ex", "hand_over.ex", "failed_reason.ex"] do
+        Path.join(@components_dir, name)
+      end
+
+    for source <- sources do
+      text = File.read!(source)
+      refute text =~ ~r/#[0-9a-fA-F]{6}\b/, source
+      refute text =~ ~r/\brgba?\(/, source
+      refute text =~ ~r/\bhsla?\(/, source
+      refute text =~ ~r/\b\d+(?:\.\d+)?px\b/, source
+      refute text =~ ~r/\b\d+(?:\.\d+)?rem\b/, source
+      refute text =~ ~r/\bstyle\s*=/, source
+      refute text =~ ~r/\bphx-[a-z]/, source
+      refute text =~ ~r/\bJS\./, source
+      refute text =~ "raw(", source
+    end
   end
 
   defp one_heading?(fragment), do: length(Regex.scan(~r/<h1\b/, fragment)) == 1
