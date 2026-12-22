@@ -318,8 +318,8 @@ The card is a presentational component: no `phx-*`, no hook, no network access, 
 | Part | Markup | Geometry |
 |------|--------|----------|
 | Step index | `<ol class="journey-step-index">` with one `<a href="#journey-step-{n}">` per step | 24px bottom margin, 24px left padding; each link 44px minimum target, wrapping |
-| Step item | `<li id="journey-step-{n}" class="journey-step">` | 16px top padding, 1px hairline top border, `scroll-margin-top: 16px` |
-| Step heading | `<h3 tabindex="-1">` | 16px / 600 / 1.4, ink, `width: fit-content`, 4px bottom margin; native fragment focus via `tabindex="-1"` |
+| Step item | `<li class="journey-step">` | 16px top padding, 1px hairline top border |
+| Step heading | `<h3 id="journey-step-{n}" tabindex="-1">` | 16px / 600 / 1.4, ink, `width: fit-content`, 4px bottom margin, `scroll-margin-top: 16px`; the fragment id and `tabindex="-1"` sit on the same element, so a fragment visit focuses the heading itself (`document.activeElement` is the `h3`) |
 | Step description | `<p class="journey-step-description">` | 14px / 1.5, ink, `max-width: 65ch`, 8px bottom margin; omitted when the canon declares none |
 | Scenario label | `<p class="journey-step-scenario">Scenario: <a class="journey-step-scenario-link" href="{scenario_path}">{Scenario title}</a></p>` | 13px muted label, 14px ink link with underline; 44px minimum target |
 | Scenario frame | `<iframe class="journey-step-frame" loading="lazy" title="{Scenario title}" src="{canvas_src}">` | full width, 680px minimum height, 1px hairline border; the shipped Canvas |
@@ -392,8 +392,7 @@ exactly like the Foundations link.
 2. **Links.** Sidebar rows, breadcrumb, cards, step index, Scenario links and action links all use
    the chrome's `:focus-visible` ring (`2px solid #17181C`, `4px` offset) and a 44px minimum
    target.
-3. **Headings.** `h1` page title; `h2` `Steps`; `h3` step headings with `tabindex="-1"` so a
-   fragment link focuses the step. On the listing, card titles are `h2`; in the overview
+3. **Headings.** `h1` page title; `h2` `Steps`; `h3` step headings carry `id="journey-step-{n}"` and `tabindex="-1"` on the same element, so a fragment link focuses the heading itself. On the listing, card titles are `h2`; in the overview
    collection they are `h3` under the collection `h2`. No heading level is skipped.
 4. **Frames.** Each frame has a `title` equal to its Scenario title and `loading="lazy"`. The step
    description and the `Scenario:` link carry the meaning; nothing is conveyed by the frame alone.
@@ -432,7 +431,7 @@ Routes (operator host `/admin/dev` mount):
 |-------|-------|-----------|
 | Catalog chrome | `{book_path}?view=overview` | `.catalog-sidebar` sticky white with the 1px hairline right border; `.catalog-main` 32px padding, white; the shipped stylesheet is present |
 | Journeys listing | `{book_path}?view=journeys` | `h1` is `Journeys`; one `.journey-entry-card` for `Dispatcher recovery`; its meta shows `Job: Run the dispatch day · 5 steps`; the card links to `{book_path}/journeys/dispatcher-recovery` |
-| Journey detail | `{book_path}/journeys/dispatcher-recovery` | `h1` is `Dispatcher recovery`; five `.journey-step` items with ids `journey-step-1..5`; zero `.journey-step-gap`; five `.journey-step-scenario-link` links; action labels `["Report a problem", "Nobody was there", "Reassign", "Reassign"]`; step 5 shows `End of journey.` and no action link |
+| Journey detail | `{book_path}/journeys/dispatcher-recovery` | `h1` is `Dispatcher recovery`; five `.journey-step` items whose `h3` headings carry ids `journey-step-1..5` with `tabindex="-1"`; zero `.journey-step-gap`; five `.journey-step-scenario-link` links; action labels `["Report a problem", "Nobody was there", "Reassign", "Reassign"]`; step 5 shows `End of journey.` and no action link |
 | Journey frames | same route | Every step has an `iframe.journey-step-frame` whose `src` contains the step's Scenario id; each frame's Canvas document loads |
 | Driver geometry | `{book_path}/journey/driver_app?scenario=driver_next_stop` | inside the iframe: `.lx-driver-screen` computed width ≤ 440px, `.lx-driver-primary` height 56px, `.lx-driver-title` font-size 24px, `.lx-driver-instruction` font-size 20px, body copy 17px |
 | Board geometry | `{book_path}/journey/dispatch_board?scenario=dispatch_board` | inside the iframe: `.lx-topbar` 44px, `.lx-rail` 156px, `.lx-row[aria-selected]` 32px and 13px, no board or document overflow (unchanged from Phase 29) |

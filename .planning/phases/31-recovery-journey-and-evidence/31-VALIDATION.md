@@ -29,7 +29,8 @@ created: "2026-12-22"
 
 - **After every task commit:** `bin/pre_push` plus the focused host test.
 - **After every plan wave:** the journey, catalog, board, driver, canon and copy host tests plus `bin/verify_operator_host`.
-- **Before `/gsd-verify-work`:** `mix ci`, `bin/verify_operator_host`, `bin/verify_e2e` and a hosted exact-head `e2e` run.
+- **Red window:** the `e2e` leg is red from plan 31-02's childless sidebar switch through plan 31-04's browser repoint. Record it as red, never as `pass`, and do not merge the phase PR while it is red.
+- **Before `/gsd-verify-work`:** `mix ci`, `bin/verify_operator_host`, `bin/verify_vanilla_host`, `bin/verify_e2e` and a hosted exact-head `e2e` run.
 - **Max feedback latency:** ~120 seconds for the focused set.
 
 ---
@@ -40,14 +41,16 @@ created: "2026-12-22"
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
 | TBD | 01 | 1 | RECOVERY-01 | unit/structural | canon entry resolves five story-qualified steps; a missing Scenario fails the build | ❌ W0 | ⬜ pending |
 | TBD | 01 | 1 | RECOVERY-01 | unit | `Entry.key_lines` carries the line for a typed journey error | ❌ W0 | ⬜ pending |
-| TBD | 02 | 2 | RECOVERY-03 | structural (test-only move) | `hosts/operator/test/journey_catalog_test.exs` with unchanged Story-route expectations | ❌ W0 | ⬜ pending |
-| TBD | 03 | 3 | RECOVERY-02/03 | structural | detail route, listing, sidebar split, five steps, action-to-screen check | ❌ W0 | ⬜ pending |
-| TBD | 03 | 3 | RECOVERY-03 | structural | no two Journey steps render identically; zero gaps | ❌ W0 | ⬜ pending |
-| TBD | 03 | 3 | RECOVERY-03 | structural | Book title `Logistify` in the catalog and regenerated manifest | ❌ W0 | ⬜ pending |
-| TBD | 04 | 4 | RECOVERY-03 | structural | vanilla long-title canon resolves two steps; both routers declare the detail route | ❌ W0 | ⬜ pending |
-| TBD | 05 | 5 | RECOVERY-03 | structural | `journey_previews` removed everywhere; Story route renders `Available states`; vanilla browser tests repointed | ❌ W0 | ⬜ pending |
-| TBD | 06 | 6 | EVID-01 | e2e | `bin/verify_e2e` proves catalog, board, driver and Journey with geometry, fonts, zero errors, 320 px | ❌ W0 | ⬜ pending |
-| TBD | 06 | 6 | EVID-02 | evidence | owner-review record: 8 routes, viewports, local screenshots, canon-caught-issues, assumed/proposal confirmation | ❌ W0 | ⬜ pending |
+| TBD | 01 | 1 | RECOVERY-02 | structural | `journey_action_test.exs` matches every declared action to a rendered accessible name, with a negative control | ❌ W0 | ⬜ pending |
+| TBD | 02 | 2 | RECOVERY-03 | structural (behavior-neutral move) | `hosts/operator/test/journey_catalog_test.exs` with unchanged Story-route expectations, dispatched in `bin/verify_operator_host` | ❌ W0 | ⬜ pending |
+| TBD | 02 | 2 | RECOVERY-02/03 | structural | detail route, listing, sidebar split, five steps with the id and `tabindex="-1"` on each `h3` | ❌ W0 | ⬜ pending |
+| TBD | 02 | 2 | RECOVERY-03 | structural | no two Journey steps render identically; zero gaps | ❌ W0 | ⬜ pending |
+| TBD | 02 | 2 | RECOVERY-03 | structural | Book title `Logistify` in the catalog and regenerated manifest | ❌ W0 | ⬜ pending |
+| TBD | 02 | 2 | RECOVERY-03 | structural | `.scenario-link` assertions retired or re-based onto `.journey-link[aria-current="page"]` with a canon equivalent | ❌ W0 | ⬜ pending |
+| TBD | 03 | 3 | RECOVERY-03 | structural | vanilla long-title canon resolves two steps; both routers declare the detail route | ❌ W0 | ⬜ pending |
+| TBD | 04 | 4 | RECOVERY-03 | structural | `journey_previews` removed everywhere; Story route renders `Available states`; vanilla browser tests repointed and `e2e` green again | ❌ W0 | ⬜ pending |
+| TBD | 05 | 5 | EVID-01 | e2e | `bin/verify_e2e` proves catalog, board, driver and Journey with geometry, fonts, zero errors, 320 px | ❌ W0 | ⬜ pending |
+| TBD | 05 | 5 | EVID-02 | evidence | owner-review record: 8 routes, viewports, local screenshots, canon-caught-issues, assumed/proposal confirmation | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -55,13 +58,19 @@ created: "2026-12-22"
 
 ## Wave 0 Requirements
 
-- [ ] `hosts/operator/test/journey_catalog_test.exs` (the test-only move).
-- [ ] A test-only canon fixture for the long-title regression on the vanilla host.
-- [ ] The Journey detail route, listing and sidebar tests.
-- [ ] The operator browser assertions for the Journey.
-- [ ] Every new operator test file added to `bin/verify_operator_host`'s explicit list.
+Every Wave 0 artifact is created by a named plan task; there is no separate pre-plan scaffolding wave.
+
+- [ ] `hosts/operator/test/journey_catalog_test.exs` — the behavior-neutral move (31-02 task 1), then the detail, listing and sidebar tests (31-02 tasks 2-3).
+- [ ] `hosts/operator/test/journey_action_test.exs` — the action-to-screen check (31-01 task 2).
+- [ ] Root resolver cases in `test/fablebook/catalog_test.exs` (31-01 task 3).
+- [ ] A test-only canon fixture for the long-title regression on the vanilla host (31-03 task 1).
+- [ ] The Journey detail route, listing and sidebar tests (31-02 tasks 2-3).
+- [ ] The operator browser assertions for the Journey (31-05 task 1).
+- [ ] Every new operator test file added to `bin/verify_operator_host`'s explicit list (31-02 task 1, 31-01 task 2).
 
 *No framework install is needed.*
+
+**Flag reconciliation:** `wave_0_complete` and `nyquist_compliant` stay `false` until execution. Both are sign-off assertions, not plan intent: the files above do not exist yet, and the flags flip when their creating tasks land and the sampling-continuity checks pass. The Wave 0 gap is closed by construction because every item names its creating task, so it is not an unknown.
 
 ---
 
@@ -81,6 +90,7 @@ created: "2026-12-22"
 - [ ] Wave 0 covers all MISSING references
 - [ ] No watch-mode flags
 - [ ] Feedback latency < 120s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [ ] `nyquist_compliant: true` set in frontmatter (at execution sign-off, with the reason above recorded)
+- [ ] `e2e` red window recorded, never `pass`
 
 **Approval:** pending
