@@ -48,7 +48,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 |-------|----------------|--------|-----------|
 | 27. Canon foundation and operator board | 5/5 | Complete    | 2026-12-20 |
 | 28. Citation enforcement and operator state set | 5/5 | Complete    | 2026-12-21 |
-| 29. Foundations, cheap checks and operator browser harness | 3/4 | In Progress | - |
+| 29. Foundations, cheap checks and operator browser harness | 4/4 | In Progress | - |
 | 30. Driver app screens | 0/4 | Not started | - |
 | 31. Recovery Journey and evidence | 0/4 | Not started | - |
 
@@ -174,14 +174,14 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   2. The rendered Logistify UI uses role-backed CSS custom properties copied from the canon; a conformance check fails on an undeclared color, type or spacing value, and a source lint rejects raw hex/rgb/hsl/px/rem in the Logistify screen modules.
   3. Glossary and retired-wording checks over rendered text and accessible names, the declared contrast pairs and a `thisNotThat` copy check run in the existing lanes; `bin/verify_canon` validates every entry, token file, the provenance commit and the name-not-cleared notice.
   4. The operator-host `e2e` leg runs from `bin/verify_e2e` with the host-only, test-only Playwright dependency and the vanilla assets directory, proving the catalog and the operator board with computed geometry, `document.fonts.ready` and zero console or page errors on hosted exact-head CI.
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans executed
 **Wave 1**
 - [x] 29-01-PLAN.md — Foundations surface and canon data
 - [x] 29-02-PLAN.md — Role-backed conformance and source lint
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 29-03-PLAN.md — Data-derived copy checks and `bin/verify_canon` delta
-- [ ] 29-04-PLAN.md — Operator browser harness and e2e leg
+- [x] 29-04-PLAN.md — Operator browser harness and e2e leg
 **UI hint**: yes
 
 ### Phase 30: Driver app screens
