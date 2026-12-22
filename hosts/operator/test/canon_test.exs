@@ -137,19 +137,34 @@ defmodule OperatorHost.CanonTest do
     assert catalog.coverage.uncovered_jobs == []
   end
 
-  test "the journey has five steps and two scenario references", %{canon: canon} do
+  test "the journey has five story-qualified steps and the driver persona as provenance", %{
+    canon: canon
+  } do
     journey = Enum.find(canon.entries, &(&1.kind == "journey" and &1.id == "dispatcher-recovery"))
+    assert journey.data["title"] == "Dispatcher recovery"
+    assert journey.data["job"] == "job-dispatcher"
+    assert journey.data["provenance"] == ["persona-driver"]
     assert is_list(journey.data["steps"])
     assert length(journey.data["steps"]) == 5
 
-    scenarios =
-      journey.data["steps"]
-      |> Enum.map(& &1["scenario"])
-      |> Enum.reject(&is_nil/1)
+    assert Enum.map(journey.data["steps"], & &1["scenario"]) == [
+             "driver_app/driver_next_stop",
+             "driver_app/driver_failed_stop",
+             "dispatch_board/board_failed_shipment",
+             "dispatch_board/board_bulk_selected",
+             "dispatch_board/board_bulk_done"
+           ]
 
-    assert scenarios == [
-             "dispatcher_recovery/failed_shipment",
-             "dispatcher_recovery/bulk_reassignment"
+    assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+    assert [resolved] = catalog.journeys
+    assert resolved.id == "dispatcher-recovery"
+
+    assert Enum.map(resolved.steps, & &1.scenario.id) == [
+             "driver_next_stop",
+             "driver_failed_stop",
+             "board_failed_shipment",
+             "board_bulk_selected",
+             "board_bulk_done"
            ]
   end
 
@@ -316,7 +331,9 @@ defmodule OperatorHost.CanonTest do
 
     assert rule
     assert rule.status == "proposal"
-    assert String.trim(rule.body) == "Where this Book deliberately differs from the pinned source."
+
+    assert String.trim(rule.body) ==
+             "Where this Book deliberately differs from the pinned source."
 
     differences = rule.data["differences"]
     assert length(differences) == 24

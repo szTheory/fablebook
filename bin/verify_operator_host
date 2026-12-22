@@ -5,6 +5,6 @@ script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
 
 cd -- "$script_dir/../hosts/operator"
 env MIX_ENV=test mix test test/{bundle,operator_host,controls_security,generic_bundle,canon}_test.exs --warnings-as-errors
-env MIX_ENV=test mix test test/{catalog_ui_test,catalog_reload_test,canon_conformance_test,canon_copy_test,controls_copy_test,scenario_fixture_test,dispatch_board_test,driver_app_test}.exs --warnings-as-errors
+env MIX_ENV=test mix test test/{catalog_ui_test,catalog_reload_test,canon_conformance_test,canon_copy_test,controls_copy_test,scenario_fixture_test,dispatch_board_test,driver_app_test,journey_action_test}.exs --warnings-as-errors
 
 exec "$script_dir/verify_operator_host_prod"
