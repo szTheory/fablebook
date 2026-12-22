@@ -195,8 +195,13 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   3. Every driver Scenario cites the driver persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; no two driver Scenarios render identically.
   4. The Operator console and Driver app Sections both navigate inside the one Book and canon, and the existing operator Scenarios still render unchanged.
 **Plans:** 3 plans
+**Wave 1**
 - [ ] 30-01-PLAN.md — The driver stop screen end to end: three host layers, the driver CSS section, and the stop screen's eight states
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 30-02-PLAN.md — Hand-over and failed-reason screens, then driver coverage, citations, order and pairwise distinctness
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 30-03-PLAN.md — Regenerate the recorded outputs, flip the driver-absence expectations, and prove the copy scope and the narrow Foundations change
 **UI hint**: yes
 
