@@ -901,20 +901,20 @@ PR B moves the repeated operator-host steps of `core` and `floor` into `bin/veri
 
 Owner direction: INT-20261029-08, INT-20261120-13, INT-20261125-08; ADR 0010 (a check that did not run is `not-run`). This plan adds the operator leg to the existing `e2e` job through `bin/verify_e2e`; it adds no job, workflow or YAML step.
 
-Run: not-run
-Head: not-run
-Event: not-run
-Conclusion: not-run
-e2e job duration: not-run
-Longest non-gate job: not-run
-Critical path: not-run
-Queue: not-run
-Gate: not-run
+Run: https://github.com/szTheory/fablebook/actions/runs/50969752235
+Head: 02f04e9b908f668c9c85932e1fd2e9b004964ca6
+Event: pull_request
+Conclusion: success
+e2e job duration: 2m12s (132 s)
+Longest non-gate job: floor (3) 5m45s
+Critical path: 5m47s (created 04:11:22Z → ci-gate 04:17:12Z)
+Queue: ~3 s (created 04:11:22Z, jobs started 04:11:25Z)
+Gate: 3 s
 Local verify_e2e duration: 29.11 s
 
-The hosted fields are `not-run` because this plan was executed before the phase branch was pushed and before the PR's exact-head `e2e` run existed. The follow-up owner is the phase PR's exact-head CI run; read the `e2e` job duration with `gh run view <run-id> --json jobs` (job `completedAt` minus `startedAt`) and replace every `not-run` field above with that receipt. No hosted duration is claimed here.
+The hosted receipt is the PR #189 exact-head run above. The `e2e` job ran the vanilla and operator legs from `bin/verify_e2e` in 2m12s, well under the 20-minute job timeout; the critical path remains the slowest partition leg, not `e2e`. No CI change was made from this measurement.
 
-The local figure is one developer-machine observation of the whole script: the vanilla leg passed 11 browser tests in 4.0 s and the new operator leg passed 6 browser tests in 4.7 s, with the rest being dependency checks, compiles, the asset build and the operator dev-server start. It is not comparable to a hosted job duration.
+The local figure is one developer-machine observation of the whole script: the vanilla leg passed 11 browser tests in 4.0 s and the operator leg passed 7 browser tests in 4.7 s (including the 768×1024 overflow and table-scroll assertions), with the rest being dependency checks, compiles, the asset build and the operator dev-server start. It is not comparable to a hosted job duration.
 
-Comparison with the Phase 24 e2e receipt (133 s): the Phase 24 `e2e` job finished 230 s under the 363 s floor (1) critical path, so the second leg changes the critical path only if the hosted `e2e` job grows past the slowest partition leg. The local operator browser test adds about 5 s of test time plus a dev-server start; no hosted delta is measured, so no improvement is claimed and no CI change is made. All gates, lanes and coverage are preserved.
+Comparison with the Phase 24 e2e receipt (133 s): the Phase 29 `e2e` job finished in 132 s, so the added operator leg did not measurably change the job duration; the critical path remains the slowest partition leg (floor (3) 5m45s), not `e2e`. All gates, lanes and coverage are preserved.
 
