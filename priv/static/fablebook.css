@@ -800,7 +800,7 @@ a.component-name {
 }
 
 .foundations-subheading {
-  margin: 16px 0 8px;
+  margin: 24px 0 8px;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
@@ -923,6 +923,22 @@ a.component-name {
   font-size: 13px;
 }
 
+.foundations-table-roles {
+  min-width: 560px;
+}
+
+.foundations-table-glossary {
+  min-width: 640px;
+}
+
+.foundations-table-contrast {
+  min-width: 720px;
+}
+
+.foundations-table-differences {
+  min-width: 760px;
+}
+
 .foundations-table th {
   padding: 8px 12px;
   border-bottom: 1px solid #d9d6ce;
@@ -941,7 +957,7 @@ a.component-name {
   line-height: 1.4;
   text-align: left;
   vertical-align: top;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 .foundations-table tr:last-child td {
@@ -965,7 +981,7 @@ a.component-name {
 }
 
 .foundations-cell-paragraph {
-  margin: 0 0 8px;
+  margin: 0 0 16px;
   line-height: 1.4;
 }
 
@@ -982,6 +998,7 @@ a.component-name {
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .foundations-status[data-status="confirmed"] {
@@ -1041,7 +1058,7 @@ a.component-name {
 }
 
 .foundations-card-body {
-  margin: 0 0 8px;
+  margin: 0 0 16px;
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1142,6 +1159,25 @@ a.component-name {
 
 .foundations-difference-number {
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.foundations-table-differences th:first-child,
+.foundations-table-differences td:first-child {
+  width: 6%;
+  white-space: nowrap;
+}
+
+.foundations-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.foundations-heading-row > h2 {
+  margin: 0;
 }
 
 .screen-view {
@@ -1510,11 +1546,13 @@ a.component-name {
     padding: 8px;
   }
 
-  .foundations-type-row {
+  .foundations-provenance {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .foundations-provenance {
+@media (max-width: 1023px) {
+  .foundations-type-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }

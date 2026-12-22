@@ -77,12 +77,7 @@ defmodule OperatorHost.OperatorBrowserTest do
       js(conn, """
       () => {
         const text = (el) => (el ? el.textContent.trim().replace(/\\s+/g, " ") : null)
-        const heading = (el) => {
-          const clone = el.cloneNode(true)
-          clone.querySelectorAll(".foundations-status").forEach((node) => node.remove())
-          return text(clone)
-        }
-        const headings = Array.from(document.querySelectorAll(".foundations-section > h2")).map(heading)
+        const headings = Array.from(document.querySelectorAll(".foundations-section h2")).map(text)
         const status = (id) => {
           const badge = document.querySelector("#" + id + " .foundations-status")
           return badge ? badge.getAttribute("data-status") : null
@@ -156,6 +151,28 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert js(
              conn,
              "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"
+           ) == true
+
+    assert_no_errors()
+  end
+
+  @tag browser_context_opts: [viewport: %{width: 768, height: 1024}]
+  test "Foundations has no page overflow at 768 by 1024 and every table wrapper scrolls", %{conn: conn} do
+    conn = visit(conn, @foundations)
+    assert_has(conn, "h1", text: "Foundations")
+
+    assert js(
+             conn,
+             "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"
+           ) == true
+
+    assert js(
+             conn,
+             """
+             () => Array.from(document.querySelectorAll(".foundations-table-scroll"))
+               .filter((el) => el.querySelector("table"))
+               .every((el) => el.scrollWidth > el.clientWidth)
+             """
            ) == true
 
     assert_no_errors()

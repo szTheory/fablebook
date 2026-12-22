@@ -108,7 +108,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :if={@specimens != []} class="foundations-font-line">{@font_line}</p>
         <ul :if={@specimens != []} class="foundations-type-list">
           <li :for={specimen <- @specimens} class="foundations-type-row">
-            <svg class="foundations-type-specimen" viewBox="0 0 320 80" aria-hidden="true">
+            <svg class="foundations-type-specimen" aria-hidden="true">
               <text
                 x="0"
                 y="60"
@@ -138,7 +138,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
           aria-label="Role values"
           tabindex="0"
         >
-          <table class="foundations-table">
+          <table class="foundations-table foundations-table-roles">
             <caption class="visually-hidden">Role values</caption>
             <thead>
               <tr>
@@ -173,7 +173,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
           aria-label="Glossary terms"
           tabindex="0"
         >
-          <table class="foundations-table">
+          <table class="foundations-table foundations-table-glossary">
             <caption class="visually-hidden">Glossary terms</caption>
             <thead>
               <tr>
@@ -277,7 +277,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
             aria-label="Contrast pairs"
             tabindex="0"
           >
-            <table class="foundations-table">
+            <table class="foundations-table foundations-table-contrast">
               <caption class="visually-hidden">Contrast pairs</caption>
               <thead>
                 <tr>
@@ -350,10 +350,10 @@ defmodule Fablebook.CatalogComponents.Foundations do
       </section>
 
       <section class="foundations-section" aria-labelledby="foundations-differences">
-        <h2 id="foundations-differences">
-          Known source differences
+        <div class="foundations-heading-row">
+          <h2 id="foundations-differences">Known source differences</h2>
           <.status_badge :if={@difference_rule} status={@difference_rule.status} />
-        </h2>
+        </div>
         <p :if={@difference_rule == nil} class="foundations-empty">
           No known source differences are declared.
         </p>
@@ -365,7 +365,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
             aria-label="Known source differences"
             tabindex="0"
           >
-            <table class="foundations-table">
+            <table class="foundations-table foundations-table-differences">
               <caption class="visually-hidden">Known source differences</caption>
               <thead>
                 <tr>
@@ -499,6 +499,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
   defp line_height(value) when is_number(value), do: format_number(value)
   defp line_height(value), do: dimension(value)
 
+  defp tracking(%{"value" => 0}), do: "0"
   defp tracking(nil), do: "0"
   defp tracking(value), do: dimension(value)
 
