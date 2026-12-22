@@ -20,7 +20,7 @@ Milestone selection: [INT-20261219-05](intent/sources/2026-12-19-05-return-to-th
 
 - [x] **LOGCANON-01**: The Logistify brand canon is checked in from the pinned v1.0 source with provenance: terms, voice, tone, microcopy rules, binding rules, the Logistify Twin and tokens; imported recommendations are `assumed` and agent-authored mappings `proposal`, never blanket `confirmed`; the two OFL font subsets and their license texts are copied into the host with provenance; no logo, photo, sound or other asset is copied; the name-not-cleared notice is preserved. (CANON-02, ADR 0012, INT-20261120-08, INT-20261110-08)
 - [x] **LOGCANON-02**: The Logistify product canon declares the Operator console and Driver app Sections and their jobs and personas, inherits the brand canon, keeps the shipper persona/job and portal out of scope, and `Fablebook.Story` accepts a `section:` option that groups Stories inside each tier. (CANON-09, ADR 0012, ADR 0023, INT-20261219-05)
-- [ ] **LOGCANON-03**: Foundations renders the canon in the UI catalog: token swatches (SVG or generated classes, never inline styles), type scale, glossary table, persona and job cards linking to the Scenarios that cite them, the eight declared contrast pairs, the source commit and a "known source differences" list; prose is a safe subset or escaped paragraphs. (CANON-04, ADR 0013)
+- [x] **LOGCANON-03**: Foundations renders the canon in the UI catalog: token swatches (SVG or generated classes, never inline styles), type scale, glossary table, persona and job cards linking to the Scenarios that cite them, the eight declared contrast pairs, the source commit and a "known source differences" list; prose is a safe subset or escaped paragraphs. (CANON-04, ADR 0013)
 - [ ] **LOGCANON-04**: The rendered Logistify UI uses role-backed CSS custom properties copied from the canon; a conformance check fails when a used color, type or spacing value is not declared in the canon, and a source lint rejects raw hex/rgb/hsl/px/rem in the Logistify screen modules. (CANON-03, ADR 0012)
 - [ ] **LOGCANON-05**: Cheap canon checks run in the existing lanes: glossary and retired-wording checks over rendered text and accessible names, the source's declared contrast pairs, and a `thisNotThat` copy check; `bin/verify_canon` runs in `lint` and `bin/pre_push`. (CANON-07 partial, ADR 0012, ADR 0030)
 
@@ -103,7 +103,7 @@ Deferred to a later milestone. Tracked but not in the current roadmap.
 | LOGCANON-02 | Phase 28 | Complete |
 | SHOWCASE-02 | Phase 28 | Complete |
 | SHOWCASE-03 | Phase 28 | Complete |
-| LOGCANON-03 | Phase 29 | Pending |
+| LOGCANON-03 | Phase 29 | Complete |
 | LOGCANON-04 | Phase 29 | Pending |
 | LOGCANON-05 | Phase 29 | Pending |
 | SHOWCASE-04 | Phase 30 | Pending |

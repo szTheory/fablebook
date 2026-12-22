@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 29
 current_phase_name: Foundations, cheap checks and operator browser harness
 status: executing
-stopped_at: Phase 29 UI-SPEC approved
-last_updated: "2026-12-21T18:55:57.204Z"
+stopped_at: Completed 29-01-PLAN.md
+last_updated: "2026-12-22T02:00:05.521Z"
 last_activity: 2026-12-21
-last_activity_desc: Phase 28 complete, transitioned to Phase 29
-state_head: 62b3842d166b3344995e663eca22292af82b125d
+last_activity_desc: Phase 29 execution started
+state_head: 256af42ee5d6cdef4696d3ea5e7f11920a01ddfc
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 14
-  completed_plans: 10
+  completed_plans: 11
   percent: 40
 ---
 
@@ -25,14 +25,14 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 28 — Citation enforcement and operator state set
+**Current focus:** Phase 29 — Foundations, cheap checks and operator browser harness
 
 ## Current Position
 
-Phase: 29 (Foundations, cheap checks and operator browser harness) — READY TO EXECUTE
-Plan: Not started
+Phase: 29 (Foundations, cheap checks and operator browser harness) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-12-21 — Phase 28 complete, transitioned to Phase 29
+Last activity: 2026-12-21 — Phase 29 execution started
 
 ## Performance Metrics
 
@@ -59,6 +59,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 28 P03 | 8min | 3 tasks | 14 files |
 | Phase 28 P04 | 16 | 3 tasks | 6 files |
 | Phase 28 P05 | 40min | 3 tasks | 5 files |
+| Phase 29 P01 | 6h58m | 4 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 28]: The :one state class is a reasoned Story-scoped waiver; no one-row screen is invented.
 - [Phase 28]: The canon provenance-entry check is containment plus existence, not set equality: Layers.merge/2 dedupes the product orange-not-status rule over the brand one, so the merged canon has 28 files against 29 provenance listings.
 - [Phase 28]: bin/verify_canon --check-canon runs in the existing lint job and bin/pre_push; the wiring guard lands in its own test-only PR (#187) under ADR 0021.
+- [Phase 29]: Foundations is a book-level ?view=foundations view that reads only catalog.canon; token swatches, specimens and contrast samples use SVG presentation attributes and canon prose is escaped paragraphs.
+- [Phase 29]: A canon-less Book hides the Foundations link; a direct foundations URL renders the overview and normalizes to ?view=overview through a pending-patch assign cleared before push_patch(replace: true).
+- [Phase 29]: Status badges use the chrome xs token 4px 8px (not the UI-SPEC 2px 8px), and provenance renders 30 entries against 29 merged canon entries after the known-source-differences rule is added.
 
 ### Pending Todos
 
@@ -111,10 +115,10 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-21T16:37:44.723Z
-Stopped at: Phase 29 UI-SPEC approved
-Resume file: /Users/jon/projects/fablebook/.planning/phases/29-foundations-cheap-checks-and-operator-browser-harness/29-UI-SPEC.md
+Last session: 2026-12-22T01:59:48.334Z
+Stopped at: Completed 29-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
-- `/gsd-execute-phase 28` — execute the remaining Phase 28 plans (28-03 to 28-05)
+- `/gsd-execute-phase 29` — execute the remaining Phase 29 plans (29-02 to 29-04)
