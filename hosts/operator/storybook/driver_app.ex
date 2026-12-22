@@ -41,6 +41,9 @@ defmodule OperatorHost.Book.DriverApp do
       Section; renaming it would ripple through the sidebar, Foundations copy and pinned tests.
   16. The driver column carries no illustrative-notice footer; that footer is required only for
       the two `dispatcher_recovery` canvases.
+  17. The contract's Id role (16 px Red Hat Mono, never wrapped) is declared for ids, but no
+      pinned driver case renders one, so no Scenario exercises it and the driver screens show no
+      id; the face stays available for ids when a case declares one.
 
   The hand-over summary is `3 pallets, 412 kg.` even though the shipment has 6 pallets and the
   stop hands over 3; the copy is the source's declared string.

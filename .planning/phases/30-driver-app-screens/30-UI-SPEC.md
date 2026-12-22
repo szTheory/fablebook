@@ -126,7 +126,7 @@ smaller than 16px.
 | Button | 17px | 600 | 26px | `Complete stop`, `Report a problem`, `Try again`, `Confirm delivery`, `Back`, `Disponent anrufen`, the four reasons |
 | Instruction | 20px | 400 | 28px | `Hand over 3 pallets.`, the two German lines |
 | Title / address | 24px | 600 | 30px | The address, `What happened?`, `Recipient signs`, `No stops today.`, `No signal.`, `Last stop.` |
-| Id | 16px | 400 | 22px | `LGX-0417-DE`, Red Hat Mono, never wrapped |
+| Id | 16px | 400 | 22px | `LGX-0417-DE`, Red Hat Mono, never wrapped. **Declared but unexercised:** no pinned driver case renders an id, so no Scenario shows one; recorded as a Story difference, never invented. |
 
 Weight set used: exactly **400** and **600**. No driver text is below 16px and no weight is
 below 400. The source's "never shrink the size" rule is carried by `font-stretch: 88%` on the
@@ -363,11 +363,11 @@ Coverage must report `gaps == []`.
 
 ### Root and shell
 
-Every driver screen renders one `.lx-driver` root:
+Every driver screen renders one `.lx-driver-screen` root (renamed from `.lx-driver` to avoid the board's Driver-column cell class):
 
 ```heex
 <div
-  class="lx-driver"
+  class="lx-driver-screen"
   data-screen={"stop | hand_over | failed"}
   data-state={"next_stop | completed | empty | loading | offline | long | many | boundary | hand_over | failed"}
   data-scheme="light"
@@ -383,13 +383,13 @@ Every driver screen renders one `.lx-driver` root:
 
 | Part | Markup | Geometry |
 |------|--------|----------|
-| Root | `.lx-driver` | `container: lx-driver / inline-size`; `width: 100%`; `max-width: 440px`; `margin: 0 auto`; 1px Hairline border; 8px radius; Panel ground; `overflow: hidden` |
+| Root | `.lx-driver-screen` | `container: lx-driver / inline-size`; `width: 100%`; `max-width: 440px`; `margin: 0 auto`; 1px Hairline border; 8px radius; Panel ground; `overflow: hidden` |
 | Frame | `.lx-driver-frame` | flex column; `min-height: 640px`; padding 16px; gap 16px |
 | Top | `.lx-driver-top` | the label or title; no bottom border |
 | Body | `.lx-driver-body` | `margin-top: auto`; flex column; gap 8px; content anchored to the lower portion for thumb reach |
 
 The root is a **bare phone-width column** on the Canvas background, with no device outline.
-The Canvas is white, so the 1px Hairline border and 8px radius make the column legible.
+The Canvas ground is `#f6f4ef`, so the white panel and its 1px Hairline border and 8px radius make the column legible.
 
 ### Stop screen anatomy
 
@@ -511,7 +511,7 @@ Phase 29 board conformance checks, which stay scoped to the `dispatch_board` Sto
 | Check | Claim |
 |-------|-------|
 | CSS placement | The driver CSS section is inserted **before** the `.lx-board {` block in `app.css`, so the board's `board_css/0` extraction (everything after `.lx-board {`) stays free of the driver's Signal hex and the Phase 29 Signal-absence assertion passes unchanged. |
-| Role values | The `.lx-driver[data-scheme="light"]` declaration block defines only canon values: Paper, Panel, Ink, Secondary, Steel, Hairline, Control Edge, the delivered status pair, the four space values, and `--lx-signal: #f0501e`. A drift test asserts every shared role equals the board's light block. |
+| Role values | The `.lx-driver[data-scheme="light"]` declaration block defines only canon values: Paper, Panel, Ink, Secondary, Hairline, Control Edge, the delivered status pair, the four space values, and `--lx-signal: #f0501e`. Steel and the focus role are deliberately omitted: the driver screens contain no links, and a check asserts zero Steel occurrences. A drift test asserts every shared role equals the board's light block. |
 | Type and target values | The driver CSS uses only 16 / 17 / 20 / 24px type, 400 / 600 weights, 56px targets, an 8px radius, 12px lane squares and a 160px signature area. A check asserts no other `font-size`, `font-weight` or `min-height` target value appears in the driver rules. |
 | Signal | Signal appears only in the lane's `[data-stop="next"]` rule. Zero Signal occurrences in the driver markup outside the decorative lane square. |
 | Steel | Zero Steel occurrences in the driver markup and driver rules. |
