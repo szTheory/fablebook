@@ -50,7 +50,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 | 28. Citation enforcement and operator state set | 5/5 | Complete    | 2026-12-21 |
 | 29. Foundations, cheap checks and operator browser harness | 4/4 | Complete    | 2026-12-21 |
 | 30. Driver app screens | 3/3 | Complete    | 2026-12-22 |
-| 31. Recovery Journey and evidence | 0/4 | Not started | - |
+| 31. Recovery Journey and evidence | 0/5 | Not started | - |
 
 <details>
 <summary>✅ v0.18 Chrome Asset Delivery (Phases 25 and 26) — SHIPPED 2026-12-20</summary>
@@ -215,5 +215,19 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   2. The Journey renders all five steps with real Scenarios and zero gaps; each step with a declared action has an interactive element with that accessible name; the terminal read step has no action and is honestly terminal.
   3. The UI catalog shows the Journey as a first-class entry with its own id and route and each step linked to its Scenario; the sidebar separates Screens from Journeys; the host-session `journey_previews` map is removed; the contract-test rename lands in its own PR under ADR 0021.
   4. The operator-host `e2e` leg proves the catalog, the operator board, the driver components and the Journey with computed geometry, fonts ready and zero console or page errors on hosted exact-head CI; the owner reviews named routes and viewports with screenshots as artifacts, records the "canon caught issues" report and confirms the `assumed`/`proposal` canon entries; no visual baseline is auto-accepted and anything unrun is `not-run`.
-**Plans**: 4 (estimate)
+**Plans:** 5 plans
+**Wave 1**
+- [ ] 31-02-PLAN.md — Test-only move of the Story-route Journey assertions
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 31-01-PLAN.md — Journey canon entry, build-time resolver and action-to-screen proof
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 31-03-PLAN.md — Journey listing, detail route, sidebar split and the `Logistify` rename
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 31-04-PLAN.md — Retire `journey_previews` and rehome the long-title regression
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 31-05-PLAN.md — Operator browser proof and owner review evidence
 **UI hint**: yes
