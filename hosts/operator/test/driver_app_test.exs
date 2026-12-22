@@ -39,7 +39,8 @@ defmodule OperatorHost.DriverAppTest do
   @driver_min_heights ~w(56px 640px)
   @driver_radii ["2px", "var(--lx-radius-driver)"]
   @driver_states ~w(driver_next_stop driver_completed driver_empty driver_loading
-                    driver_offline driver_long driver_many driver_boundary)
+                    driver_offline driver_long driver_many driver_boundary
+                    driver_hand_over driver_failed_stop)
 
   @shared_roles ~w(--lx-paper --lx-panel --lx-ink --lx-secondary --lx-hairline
                    --lx-control-edge --lx-status-delivered-text --lx-status-delivered-chip
@@ -357,6 +358,55 @@ defmodule OperatorHost.DriverAppTest do
       refute text =~ ~r/\bphx-[a-z]/, source
       refute text =~ ~r/\bJS\./, source
       refute text =~ "raw(", source
+    end
+  end
+
+  test "the hand-over Scenario renders the source copy, summary and two inert actions" do
+    fragment = render_scenario("driver_hand_over")
+
+    assert fragment =~ ~s(data-screen="hand_over")
+    assert fragment =~ ~s(data-state="hand_over")
+    assert fragment =~ ~s(data-case-id="case-driver-hand-over")
+    assert one_heading?(fragment)
+    assert fragment =~ "Recipient signs"
+    assert fragment =~ "3 pallets, 412 kg."
+    assert fragment =~ "Confirm delivery"
+    assert fragment =~ "Back"
+    assert fragment =~ ~s(aria-hidden="true")
+    assert length(Regex.scan(~r/<button\b/, fragment)) == 2
+    refute fragment =~ "lx-driver-lane"
+    refute fragment =~ "lx-driver-label"
+    refute fragment =~ "lx-driver-status"
+  end
+
+  test "the failed-reason Scenario renders the four declared reasons and no stop shell" do
+    fragment = render_scenario("driver_failed_stop")
+
+    assert fragment =~ ~s(data-screen="failed")
+    assert fragment =~ ~s(data-state="failed")
+    assert fragment =~ ~s(data-case-id="case-driver-failed-stop")
+    assert one_heading?(fragment)
+    assert fragment =~ "What happened?"
+    assert length(Regex.scan(~r/class="lx-driver-reason"/, fragment)) == 4
+
+    for reason <- ["Nobody was there", "Refused", "Address not found", "Something else"] do
+      assert fragment =~ reason
+    end
+
+    refute fragment =~ "lx-driver-lane"
+    refute fragment =~ "lx-driver-label"
+    refute fragment =~ "lx-driver-primary"
+    refute fragment =~ "lx-driver-secondary"
+  end
+
+  test "the delegated Scenarios pass the declared component input rule" do
+    for id <- ["driver_hand_over", "driver_failed_stop"] do
+      result = Fablebook.Testing.check_scenario({OperatorHost.Book, "driver_app", id}, %{})
+
+      finding = Enum.find(result.findings, &(&1.rule_id == "declared_component_input"))
+
+      assert finding, "#{id} has no declared_component_input finding"
+      assert finding.status == :pass, "#{id} declared_component_input was #{finding.status}"
     end
   end
 

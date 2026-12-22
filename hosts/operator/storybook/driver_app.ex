@@ -1,5 +1,50 @@
 defmodule OperatorHost.Book.DriverApp do
-  @moduledoc false
+  @moduledoc """
+  The driver app's three screens as one Story with ten Scenarios.
+
+  Every string is the pinned source copy, verbatim. The known source differences are recorded
+  here rather than appended to the canon's `known-source-differences` entry, so the Foundations
+  difference table stays unchanged:
+
+  1. The completed screen keeps stop 7's address, shows the `Delivered` chip, advances the lane
+     and removes the actions; its `Stop 7 of 12` label is composed from the source's
+     `Stop {seq} of {total}` pattern, because the source case declares no post-confirmation copy.
+  2. The completed case's `changing` value advances the route, but the screen keeps stop 7's
+     address; the route position is carried by the lane, not by a second address.
+  3. The loading prose says "The count says 'Loading'"; the declared copy entry
+     `Loading your stops` wins.
+  4. The German long case is a layout sample; the German lines and action keep `lang="de"` and
+     no translation of the English shell is invented.
+  5. The boundary stop's address is null; the screen renders nothing in the address position,
+     never a dash or placeholder.
+  6. The driver bulk case declares no bulk actions; `:bulk_selected` and `:bulk_done` are a
+     Story-scoped reasoned waiver, not a screen.
+  7. The source's driver viewport is 440 by 956; the column caps at 440 px and uses a 640 px
+     minimum height with bottom-anchored content, because the Canvas is not a phone.
+  8. The source's driver illustration is drawn at 60 percent; the contract uses the stated
+     density values, not the drawing's scale.
+  9. The hand-over picture names M. Keller as signing for 3 pallets and 412 kg, while the records
+     make M. Dupont the recipient and M. Keller the driver with 6 pallets; the screen names no
+     recipient or driver and keeps the source summary verbatim.
+  10. The dense-table picture uses `Zustellfenster überschritten` for a failure the records call
+      `Nobody was there`; the German phrase stays a layout sample and the failed-reason screen
+      uses the four declared reasons.
+  11. The base shipment record is `Failed` while the completed case declares `Delivered`; the
+      screen depicts the flow outcome and cites its case rather than rewriting the record.
+  12. The steel link color is links only; the driver screens contain no links, so Steel appears
+      zero times.
+  13. The source requires at least 7:1 for body text; all driver text is Ink and Secondary is
+      never used for text, because Secondary falls below the source's floor on both grounds.
+  14. The source's every-state page illustrates fragments, not full screens; the stop screen's
+      shell is reused across states and cited by the next-stop Scenario.
+  15. The Book title stays `Logistify operator console` while the Book now contains a Driver app
+      Section; renaming it would ripple through the sidebar, Foundations copy and pinned tests.
+  16. The driver column carries no illustrative-notice footer; that footer is required only for
+      the two `dispatcher_recovery` canvases.
+
+  The hand-over summary is `3 pallets, 412 kg.` even though the shipment has 6 pallets and the
+  stop hands over 3; the copy is the source's declared string.
+  """
 
   use Fablebook.Story,
     subject: &OperatorHost.Components.StopScreen.stop/1,
@@ -249,6 +294,65 @@ defmodule OperatorHost.Book.DriverApp do
           citation("/copy/driver-boundary-title"),
           citation("/copy/driver-boundary-hint"),
           citation("/stops/8")
+        ]
+      }
+    }
+  end
+
+  @scenario title: "The hand-over",
+            desc: "The recipient signs; 3 pallets; Confirm delivery or Back.",
+            persona: "persona-driver",
+            job: "job-driver",
+            group: "Hand-over and failure",
+            state: :happy,
+            tags: ["case-driver-hand-over"]
+  def driver_hand_over do
+    %{
+      attrs: %{
+        screen: :hand_over,
+        state: :hand_over,
+        scheme: "light",
+        case_id: "case-driver-hand-over",
+        title: "Recipient signs",
+        summary: "3 pallets, 412 kg.",
+        primary: %{label: "Confirm delivery"},
+        secondary: %{label: "Back"},
+        citations: [
+          citation("/cases/22"),
+          citation("/copy/driver-sign-title"),
+          citation("/copy/driver-sign-summary"),
+          citation("/copy/driver-confirm"),
+          citation("/copy/driver-back"),
+          citation("/stops/2")
+        ]
+      }
+    }
+  end
+
+  @scenario title: "What happened?",
+            desc: "Four one-tap reasons for a stop that did not complete.",
+            persona: "persona-driver",
+            job: "job-driver",
+            group: "Hand-over and failure",
+            state: :failed,
+            tags: ["case-driver-failed-stop"]
+  def driver_failed_stop do
+    %{
+      attrs: %{
+        screen: :failed,
+        state: :failed,
+        scheme: "light",
+        case_id: "case-driver-failed-stop",
+        title: "What happened?",
+        reasons: ["Nobody was there", "Refused", "Address not found", "Something else"],
+        citations: [
+          citation("/cases/24"),
+          citation("/copy/driver-failed-title"),
+          citation("/copy/driver-failed-1"),
+          citation("/copy/driver-failed-2"),
+          citation("/copy/driver-failed-3"),
+          citation("/copy/driver-failed-4"),
+          citation("/stops/2")
         ]
       }
     }
