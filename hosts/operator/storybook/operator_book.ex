@@ -20,6 +20,12 @@ defmodule OperatorHost.Book do
           subject: %{module: Fablebook.Render, function: :operator_content, arity: 1},
           tier: :screen,
           section: "Dispatcher"
+        },
+        %{
+          id: "driver_app",
+          subject: %{module: OperatorHost.Components.StopScreen, function: :stop, arity: 1},
+          tier: :screen,
+          section: "Driver app"
         }
       ],
       otp_app: :operator_host,

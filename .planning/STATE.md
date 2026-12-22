@@ -4,17 +4,17 @@ milestone: v0.19
 milestone_name: Logistify Showcase and Design Canon
 current_phase: 30
 current_phase_name: Driver app screens
-status: planning
-stopped_at: Phase 29 complete, ready to plan Phase 30
-last_updated: "2026-12-22T04:27:08.102Z"
-last_activity: 2026-12-21
-last_activity_desc: Phase 29 complete, transitioned to Phase 30
-state_head: 597832b97eda90e52c10f11065542512cbd538db
+status: verifying
+stopped_at: Completed 30-03-PLAN.md
+last_updated: "2026-12-22T16:22:02.305Z"
+last_activity: 2026-12-22
+last_activity_desc: Phase 30 execution started
+state_head: ffdafc0d35e1420aab52e7e51fcc68ed9ab2ff0f
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 14
-  completed_plans: 14
+  total_plans: 17
+  completed_plans: 17
   percent: 60
 ---
 
@@ -25,14 +25,14 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 29 — Foundations, cheap checks and operator browser harness
+**Current focus:** Phase 30 — Driver app screens
 
 ## Current Position
 
-Phase: 30 — Driver app screens
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-21 — Phase 29 complete, transitioned to Phase 30
+Phase: 30 (Driver app screens) — EXECUTING
+Plan: 3 of 3
+Status: Phase complete — ready for verification
+Last activity: 2026-12-22 — Phase 30 execution started
 
 ## Performance Metrics
 
@@ -63,6 +63,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 29 P02 | 28m | 3 tasks | 3 files |
 | Phase 29 P03 | 16m | 3 tasks | 3 files |
 | Phase 29 P04 | 15min | 3 tasks | 12 files |
+| Phase 30 P01 | 4min | 3 tasks | 7 files |
+| Phase 30 P02 | 5min | 3 tasks | 6 files |
+| Phase 30 P03 | 12min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -101,6 +104,14 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 29]: The operator host keeps server: false in test; bin/verify_e2e starts a separate MIX_ENV=dev server and targets it through FABLEBOOK_OPERATOR_E2E_URL (ADR 0027 unchanged).
 - [Phase 29]: Playwright stays in hosts/vanilla/assets; the operator host declares it test-only and adds no Node toolchain.
 - [Phase 29]: The hosted e2e receipt is not-run in this plan; the local 29.11 s run is recorded and no hosted improvement is claimed.
+- [Phase 30]: Component id driver_app suppresses the duplicate Driver app Section heading.
+- [Phase 30]: Driver citations use the real stop indices /stops/2, /stops/5 and /stops/8.
+- [Phase 30]: Driver CSS section sits before .lx-board so the board extraction stays Signal-free.
+- [Phase 30]: Delegate screen: :hand_over and :failed from StopScreen.stop/1 and return the delegated root unchanged, so each fragment has exactly one .lx-driver root.
+- [Phase 30]: Record the sixteen known source differences in the DriverApp module doc rather than appending rows to the known-source-differences canon entry.
+- [Phase 30]: Assert the declared_component_input finding directly instead of the whole verdict, because the driver persona/job citations report :gap without authoritative records.
+- [Phase 30]: Regenerate recorded outputs (manifest, bundle golden) from their producers and pin the tools' own reported values; never hand-edit.
+- [Phase 30]: Keep the Foundations change narrow: the two driver cards cite ten Scenarios each (forty-four links total) with every pinned count unchanged.
 
 ### Pending Todos
 
@@ -127,10 +138,14 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-22T03:09:04.019Z
-Stopped at: Phase 29 complete, ready to plan Phase 30
+Last session: 2026-12-22T15:49:19.747Z
+Stopped at: Completed 30-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
 - `/gsd-execute-phase 29` — execute the remaining Phase 29 plans (29-02 to 29-04)
+
+### Blockers
+
+- Hosted phase-30 receipt blocked by external advisory EEF-CVE-2026-155471 (plug < 1.21.0); bumping plug changes a pinned exact-source (builder.ex) requiring an immutable-archive/source-normalization decision. Phase code is locally green; see 30-03-SUMMARY.md Hosted Receipt Blocker.

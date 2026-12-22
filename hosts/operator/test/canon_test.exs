@@ -131,10 +131,10 @@ defmodule OperatorHost.CanonTest do
            end)
   end
 
-  test "the driver prerequisite is reported as orphan and uncovered, not a build failure" do
+  test "the driver persona and job are cited by the driver Scenarios, so neither is orphan or uncovered" do
     assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
-    assert catalog.coverage.orphan_personas == ["persona-driver"]
-    assert catalog.coverage.uncovered_jobs == ["job-driver"]
+    assert catalog.coverage.orphan_personas == []
+    assert catalog.coverage.uncovered_jobs == []
   end
 
   test "the journey has five steps and two scenario references", %{canon: canon} do

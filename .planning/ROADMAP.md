@@ -49,7 +49,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 | 27. Canon foundation and operator board | 5/5 | Complete    | 2026-12-20 |
 | 28. Citation enforcement and operator state set | 5/5 | Complete    | 2026-12-21 |
 | 29. Foundations, cheap checks and operator browser harness | 4/4 | Complete    | 2026-12-21 |
-| 30. Driver app screens | 0/4 | Not started | - |
+| 30. Driver app screens | 3/3 | In Progress | - |
 | 31. Recovery Journey and evidence | 0/4 | Not started | - |
 
 <details>
@@ -194,7 +194,15 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   2. Next stop, completed, empty, loading, offline, long, many, boundary, hand-over and failed stop each render as a distinct Scenario with the source's declared copy, visibly distinct data and its source-declared scheme; the source's no-bulk rule is a reasoned Waiver, not a duplicate screen.
   3. Every driver Scenario cites the driver persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; no two driver Scenarios render identically.
   4. The Operator console and Driver app Sections both navigate inside the one Book and canon, and the existing operator Scenarios still render unchanged.
-**Plans**: 4 (estimate)
+**Plans:** 3/3 plans executed
+**Wave 1**
+- [x] 30-01-PLAN.md — The driver stop screen end to end: three host layers, the driver CSS section, and the stop screen's eight states
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 30-02-PLAN.md — Hand-over and failed-reason screens, then driver coverage, citations, order and pairwise distinctness
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 30-03-PLAN.md — Regenerate the recorded outputs, flip the driver-absence expectations, and prove the copy scope and the narrow Foundations change
 **UI hint**: yes
 
 ### Phase 31: Recovery Journey and evidence

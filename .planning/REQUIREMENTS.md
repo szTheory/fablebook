@@ -32,9 +32,9 @@ Milestone selection: [INT-20261219-05](intent/sources/2026-12-19-05-return-to-th
 
 ### Driver app
 
-- [ ] **SHOWCASE-04**: The driver surface renders as real host-owned presentational components — the stop screen, the hand-over screen and the failed-reason screen — with the source's next-stop happy state and copy, 56 px targets, 17 px text, 24 px address and 20 px instruction, constrained to the driver app's 440 px phone width by container queries and host CSS. (CORE-03, CORE-07, ADR 0002, ADR 0003)
-- [ ] **SHOWCASE-05**: The driver components cover next stop, completed, empty, loading, offline, long, many, boundary, hand-over and failed stop as distinct Scenarios with the source's declared copy and visibly distinct data; the source's no-bulk rule is a reasoned Waiver, not a duplicate screen. (CORE-08, ADR 0024)
-- [ ] **SHOWCASE-06**: Every driver Scenario cites the driver persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; and no two driver Scenarios render identically (a pairwise render-hash check). (CORE-03, CORE-08, CANON-08, ADR 0024)
+- [x] **SHOWCASE-04**: The driver surface renders as real host-owned presentational components — the stop screen, the hand-over screen and the failed-reason screen — with the source's next-stop happy state and copy, 56 px targets, 17 px text, 24 px address and 20 px instruction, constrained to the driver app's 440 px phone width by container queries and host CSS. (CORE-03, CORE-07, ADR 0002, ADR 0003)
+- [x] **SHOWCASE-05**: The driver components cover next stop, completed, empty, loading, offline, long, many, boundary, hand-over and failed stop as distinct Scenarios with the source's declared copy and visibly distinct data; the source's no-bulk rule is a reasoned Waiver, not a duplicate screen. (CORE-08, ADR 0024)
+- [x] **SHOWCASE-06**: Every driver Scenario cites the driver persona and job from the canon; coverage is a Scenario or a reasoned Waiver for each applicable state class; and no two driver Scenarios render identically (a pairwise render-hash check). (CORE-03, CORE-08, CANON-08, ADR 0024)
 
 ### Recovery Journey
 
@@ -106,9 +106,9 @@ Deferred to a later milestone. Tracked but not in the current roadmap.
 | LOGCANON-03 | Phase 29 | Complete |
 | LOGCANON-04 | Phase 29 | Complete |
 | LOGCANON-05 | Phase 29 | Complete |
-| SHOWCASE-04 | Phase 30 | Pending |
-| SHOWCASE-05 | Phase 30 | Pending |
-| SHOWCASE-06 | Phase 30 | Pending |
+| SHOWCASE-04 | Phase 30 | Complete |
+| SHOWCASE-05 | Phase 30 | Complete |
+| SHOWCASE-06 | Phase 30 | Complete |
 | RECOVERY-01 | Phase 31 | Pending |
 | RECOVERY-02 | Phase 31 | Pending |
 | RECOVERY-03 | Phase 31 | Pending |
