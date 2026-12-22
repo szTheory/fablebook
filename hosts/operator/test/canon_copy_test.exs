@@ -63,6 +63,59 @@ defmodule OperatorHost.CanonCopyTest do
     end
   end
 
+  describe "full board and edges" do
+    test "all 12 Operator console Scenarios scan clean over text and accessible names",
+         %{catalog: catalog} do
+      scenarios = operator_scenarios(catalog)
+
+      assert length(scenarios) == 12
+      assert {checked, []} = scan_scenarios(scenarios, forbidden_terms(catalog))
+      assert checked > 0
+    end
+
+    test "the thisNotThat phrases are absent and the check stays on the Operator console scope",
+         %{catalog: catalog} do
+      scenarios = operator_scenarios(catalog)
+      phrases = forbidden(:phrase, this_not_that_phrases(catalog))
+
+      assert {_checked, []} = scan_scenarios(scenarios, phrases)
+      assert Enum.all?(scenarios, &(&1.story_id in ["dispatch_board", "dispatcher_recovery"]))
+
+      strings = Enum.flat_map(scenarios, &scenario_strings/1)
+      refute Enum.any?(strings, &String.contains?(&1, "foundations"))
+      refute Enum.any?(strings, &String.contains?(&1, "package"))
+      refute Enum.any?(strings, &String.contains?(&1, "consignment"))
+    end
+
+    test "a surface that renders zero strings passes vacuously and says so", %{catalog: catalog} do
+      result = scan_scenarios([], forbidden_terms(catalog))
+
+      assert {0, []} = result
+      assert vacuous?(result)
+      refute vacuous?({1, []})
+    end
+
+    test "accented German and French copy matches under NFC, case-insensitive word boundaries",
+         %{catalog: catalog} do
+      strings = scenario_strings(find_scenario(catalog, "board_long"))
+
+      assert matches_any?(strings, "überschritten")
+      assert matches_any?(strings, "ÜBERSCHRITTEN")
+      assert matches_any?(strings, :unicode.characters_to_nfd_binary("überschritten"))
+      assert matches_any?(strings, "reportée")
+      refute matches_any?(strings, "überschritt")
+      refute matches_any?(strings, "report")
+    end
+  end
+
+  defp vacuous?({0, []}), do: true
+  defp vacuous?(_result), do: false
+
+  defp matches_any?(strings, phrase) do
+    [{_kind, _phrase, regex}] = forbidden(:phrase, [phrase])
+    Enum.any?(strings, &Regex.match?(regex, &1))
+  end
+
   defp operator_scenarios(catalog) do
     for story <- catalog.stories,
         story.section == @operator_section,
@@ -82,7 +135,10 @@ defmodule OperatorHost.CanonCopyTest do
   end
 
   defp term_avoid_exceptions(catalog) do
-    catalog |> term_entries() |> Enum.flat_map(&(&1.data["avoid_exceptions"] || [])) |> Enum.uniq()
+    catalog
+    |> term_entries()
+    |> Enum.flat_map(&(&1.data["avoid_exceptions"] || []))
+    |> Enum.uniq()
   end
 
   defp retired_words(catalog), do: term_avoid_words(catalog) -- term_avoid_exceptions(catalog)
@@ -96,7 +152,8 @@ defmodule OperatorHost.CanonCopyTest do
   end
 
   defp forbidden_terms(catalog) do
-    forbidden(:avoid, retired_words(catalog)) ++ forbidden(:phrase, this_not_that_phrases(catalog))
+    forbidden(:avoid, retired_words(catalog)) ++
+      forbidden(:phrase, this_not_that_phrases(catalog))
   end
 
   defp forbidden(kind, values) do
