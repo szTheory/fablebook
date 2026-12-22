@@ -391,6 +391,62 @@ h2 {
   line-height: 26px;
 }
 
+.lx-driver-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lx-space-2);
+}
+
+.lx-driver-body-copy {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 26px;
+}
+
+.lx-driver-status {
+  align-self: flex-start;
+  padding: var(--lx-space-1) var(--lx-space-2);
+  border-radius: var(--lx-radius-driver);
+  color: var(--lx-status-delivered-text);
+  background: var(--lx-status-delivered-chip);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.lx-driver-skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lx-space-2);
+}
+
+.lx-driver-bar {
+  display: block;
+  border-radius: var(--lx-radius-driver);
+  background: var(--lx-hairline);
+}
+
+.lx-driver-bar[data-bar="address"] {
+  height: 24px;
+}
+
+.lx-driver-bar[data-bar="instruction"] {
+  height: 20px;
+}
+
+.lx-driver-bar[data-bar="button"] {
+  height: 56px;
+}
+
+.lx-driver-stop[data-stop="skeleton"] {
+  background: var(--lx-hairline);
+}
+
+.lx-driver[data-state="long"] .lx-driver-instruction {
+  font-stretch: 88%;
+}
+
 .lx-board {
   --lx-paper: #f4f6f8;
   --lx-panel: #ffffff;

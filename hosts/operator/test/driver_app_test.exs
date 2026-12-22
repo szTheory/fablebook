@@ -48,6 +48,94 @@ defmodule OperatorHost.DriverAppTest do
     assert driver_offset < board_offset
   end
 
+  test "the completed stop keeps the address, shows the Delivered chip and advances the lane" do
+    fragment = render_scenario("driver_completed")
+
+    assert one_heading?(fragment)
+    assert fragment =~ "Stop 7 of 12"
+    assert fragment =~ "Rue de la Gare 4, Lyon"
+    assert fragment =~ ~s(class="lx-driver-status")
+    assert fragment =~ "Delivered"
+    assert length(Regex.scan(~r/data-stop="done"/, fragment)) == 1
+    assert length(Regex.scan(~r/data-stop="next"/, fragment)) == 1
+    assert length(Regex.scan(~r/<button\b/, fragment)) == 0
+  end
+
+  test "the empty route says nothing more than the two sentences" do
+    fragment = render_scenario("driver_empty")
+
+    assert one_heading?(fragment)
+    assert fragment =~ "No stops today."
+    assert fragment =~ "Rest well."
+    assert length(Regex.scan(~r/<button\b/, fragment)) == 0
+    assert length(Regex.scan(~r/data-stop="/, fragment)) == 0
+    refute fragment =~ "lx-driver-label"
+    refute fragment =~ ~s(role="status")
+    refute fragment =~ ~s(role="alert")
+    refute fragment =~ "aria-live"
+  end
+
+  test "the loading route shows static skeleton bars and five squares, never a spinner" do
+    fragment = render_scenario("driver_loading")
+
+    assert fragment =~ ~s(aria-busy="true")
+    assert fragment =~ "Loading your stops"
+    assert length(Regex.scan(~r/data-bar="address"/, fragment)) == 1
+    assert length(Regex.scan(~r/data-bar="instruction"/, fragment)) == 1
+    assert length(Regex.scan(~r/data-bar="button"/, fragment)) == 1
+    assert length(Regex.scan(~r/data-stop="skeleton"/, fragment)) == 5
+    assert length(Regex.scan(~r/<h1\b/, fragment)) == 0
+    refute fragment =~ "spinner"
+  end
+
+  test "the offline route alerts with the saved-on-phone hint and an inert retry" do
+    fragment = render_scenario("driver_offline")
+
+    assert one_heading?(fragment)
+    assert fragment =~ ~s(role="alert")
+    assert fragment =~ "No signal."
+    assert fragment =~ "Your stops are saved on this phone."
+    assert fragment =~ "Try again"
+    assert fragment =~ ~s(aria-disabled="true")
+    refute fragment =~ "lx-driver-label"
+    assert length(Regex.scan(~r/<button\b/, fragment)) == 1
+  end
+
+  test "the long state renders both German lines and the German action" do
+    fragment = render_scenario("driver_long")
+
+    assert one_heading?(fragment)
+    assert fragment =~ ~s(data-state="long")
+    assert fragment =~ "Zustellfenster überschritten"
+    assert fragment =~ "Rückfrage beim Disponenten offen. Bitte anrufen."
+    assert fragment =~ "Disponent anrufen"
+    assert length(Regex.scan(~r/lang="de"/, fragment)) == 3
+  end
+
+  test "the many route shows the position label with no instruction" do
+    fragment = render_scenario("driver_many")
+
+    assert one_heading?(fragment)
+    assert fragment =~ "Stop 12 of 41"
+    assert fragment =~ "Rue de la Gare 4, Lyon"
+    refute fragment =~ "lx-driver-instruction"
+    assert length(Regex.scan(~r/data-stop="next"/, fragment)) == 1
+  end
+
+  test "the boundary stop says nothing in the address position and carries one lane square" do
+    fragment = render_scenario("driver_boundary")
+
+    assert one_heading?(fragment)
+    assert fragment =~ "Stop 41 of 41"
+    assert fragment =~ "Last stop."
+    assert fragment =~ "Then you are done."
+    refute fragment =~ "Rue de la Gare"
+    assert length(Regex.scan(~r/data-stop="/, fragment)) == 1
+    assert length(Regex.scan(~r/<button\b/, fragment)) == 1
+  end
+
+  defp one_heading?(fragment), do: length(Regex.scan(~r/<h1\b/, fragment)) == 1
+
   defp render_scenario(id) do
     attrs = apply(OperatorHost.Book.DriverApp, String.to_atom(id), []).attrs
     render_component(&OperatorHost.Components.StopScreen.stop/1, attrs)
