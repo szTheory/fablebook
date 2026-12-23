@@ -1,9 +1,9 @@
 ---
 phase: "31"
 slug: "recovery-journey-and-evidence"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-22"
 ---
 
@@ -39,18 +39,18 @@ created: "2026-12-22"
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| TBD | 01 | 1 | RECOVERY-01 | unit/structural | canon entry resolves five story-qualified steps; a missing Scenario fails the build | ❌ W0 | ⬜ pending |
-| TBD | 01 | 1 | RECOVERY-01 | unit | `Entry.key_lines` carries the line for a typed journey error | ❌ W0 | ⬜ pending |
-| TBD | 01 | 1 | RECOVERY-02 | structural | `journey_action_test.exs` matches every declared action to a rendered accessible name, with a negative control | ❌ W0 | ⬜ pending |
-| TBD | 02 | 2 | RECOVERY-03 | structural (behavior-neutral move) | `hosts/operator/test/journey_catalog_test.exs` with unchanged Story-route expectations, dispatched in `bin/verify_operator_host` | ❌ W0 | ⬜ pending |
-| TBD | 02 | 2 | RECOVERY-02/03 | structural | detail route, listing, sidebar split, five steps with the id and `tabindex="-1"` on each `h3` | ❌ W0 | ⬜ pending |
-| TBD | 02 | 2 | RECOVERY-03 | structural | no two Journey steps render identically; zero gaps | ❌ W0 | ⬜ pending |
-| TBD | 02 | 2 | RECOVERY-03 | structural | Book title `Logistify` in the catalog and regenerated manifest | ❌ W0 | ⬜ pending |
-| TBD | 02 | 2 | RECOVERY-03 | structural | `.scenario-link` assertions retired or re-based onto `.journey-link[aria-current="page"]` with a canon equivalent | ❌ W0 | ⬜ pending |
-| TBD | 03 | 3 | RECOVERY-03 | structural | vanilla long-title canon resolves two steps; both routers declare the detail route | ❌ W0 | ⬜ pending |
-| TBD | 04 | 4 | RECOVERY-03 | structural | `journey_previews` removed everywhere; Story route renders `Available states`; vanilla browser tests repointed and `e2e` green again | ❌ W0 | ⬜ pending |
-| TBD | 05 | 5 | EVID-01 | e2e | `bin/verify_e2e` proves catalog, board, driver and Journey with geometry, fonts, zero errors, 320 px | ❌ W0 | ⬜ pending |
-| TBD | 05 | 5 | EVID-02 | evidence | owner-review record: 8 routes, viewports, local screenshots, canon-caught-issues, assumed/proposal confirmation | ❌ W0 | ⬜ pending |
+| done | 01 | 1 | RECOVERY-01 | unit/structural | canon entry resolves five story-qualified steps; a missing Scenario fails the build | ✅ | ✅ green |
+| done | 01 | 1 | RECOVERY-01 | unit | `Entry.key_lines` carries the line for a typed journey error | ✅ | ✅ green |
+| done | 01 | 1 | RECOVERY-02 | structural | `journey_action_test.exs` matches every declared action to a rendered accessible name, with a negative control | ✅ | ✅ green |
+| done | 02 | 2 | RECOVERY-03 | structural (behavior-neutral move) | `hosts/operator/test/journey_catalog_test.exs` with unchanged Story-route expectations, dispatched in `bin/verify_operator_host` | ✅ | ✅ green |
+| done | 02 | 2 | RECOVERY-02/03 | structural | detail route, listing, sidebar split, five steps with the id and `tabindex="-1"` on each `h3` | ✅ | ✅ green |
+| done | 02 | 2 | RECOVERY-03 | structural | no two Journey steps render identically; zero gaps | ✅ | ✅ green |
+| done | 02 | 2 | RECOVERY-03 | structural | Book title `Logistify` in the catalog and regenerated manifest | ✅ | ✅ green |
+| done | 02 | 2 | RECOVERY-03 | structural | `.scenario-link` assertions retired or re-based onto `.journey-link[aria-current="page"]` with a canon equivalent | ✅ | ✅ green |
+| done | 03 | 3 | RECOVERY-03 | structural | vanilla long-title canon resolves two steps; both routers declare the detail route | ✅ | ✅ green |
+| done | 04 | 4 | RECOVERY-03 | structural | `journey_previews` removed everywhere; Story route renders `Available states`; vanilla browser tests repointed and `e2e` green again | ✅ | ✅ green |
+| done | 05 | 5 | EVID-01 | e2e | `bin/verify_e2e` proves catalog, board, driver and Journey with geometry, fonts, zero errors, 320 px | ✅ | ✅ green |
+| done | 05 | 5 | EVID-02 | evidence | owner-review record: 8 routes, viewports, local screenshots, canon-caught-issues, assumed/proposal confirmation | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -93,4 +93,4 @@ Every Wave 0 artifact is created by a named plan task; there is no separate pre-
 - [ ] `nyquist_compliant: true` set in frontmatter (at execution sign-off, with the reason above recorded)
 - [ ] `e2e` red window recorded, never `pass`
 
-**Approval:** pending
+**Approval:** validated 2026-12-23
