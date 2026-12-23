@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: executing
-stopped_at: Completed 31-02-PLAN.md
-last_updated: "2026-12-23T00:32:43.990Z"
+stopped_at: Completed 31-03-PLAN.md
+last_updated: "2026-12-23T00:38:40.923Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 31 execution started
-state_head: 95a1119694ad8422b8050e368c90f558f82d872a
+state_head: e9a669e79831ba7ef785aafdb6cdbbbd96c16870
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 22
-  completed_plans: 19
+  completed_plans: 20
   percent: 80
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 31 (Recovery Journey and evidence) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-12-22 — Phase 31 execution started
 
@@ -68,6 +68,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 30 P03 | 12min | 3 tasks | 8 files |
 | Phase 31 P01 | 26min | 3 tasks | 12 files |
 | Phase 31 P02 | 28 | 4 tasks | 16 files |
+| Phase 31 P03 | 4min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -122,6 +123,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 31]: Render the canon Journey detail, listing and overview from catalog.journeys and catalog.canon.entries only, with raw-id fallbacks for a missing job or persona title.
 - [Phase 31]: Make the sidebar Journeys group childless and canon-driven, hiding it when catalog.journeys is empty, and keep the .journey-link aria-current cue.
 - [Phase 31]: Rename the Book to Logistify on its existing line and regenerate the manifest under one Recorded-Output-Change trailer.
+- [Phase 31]: Copy the operator scheme and token file into the fixture so every declared role and all eight contrast pairs resolve without inventing new values.
+- [Phase 31]: Write each step's scenario reference from the compiled __fablebook_story__/0 id, not a name-derived guess.
+- [Phase 31]: Mirror the main router's Book routes in a test-only live_session that carries no preview data.
 
 ### Pending Todos
 
@@ -148,8 +152,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-23T00:32:43.787Z
-Stopped at: Completed 31-02-PLAN.md
+Last session: 2026-12-23T00:38:35.376Z
+Stopped at: Completed 31-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
