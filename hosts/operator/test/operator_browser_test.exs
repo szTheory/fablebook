@@ -1,8 +1,8 @@
 defmodule OperatorHost.OperatorBrowserTest do
   @moduledoc """
-  Phase 29: the operator-host browser leg. A fresh full page load proves the
-  catalog chrome, the Foundations view and the operator board geometry with
-  computed values, fonts ready and zero console or page errors.
+  The operator-host browser leg. A fresh full page load proves the catalog
+  chrome, the Foundations view, the Journeys listing and detail, the operator
+  board and driver geometry, fonts ready and zero console or page errors.
   """
   use PhoenixTest.Playwright.Case, async: false
 
@@ -11,8 +11,13 @@ defmodule OperatorHost.OperatorBrowserTest do
   @moduletag browser: :chromium
 
   @book_path "/admin/dev/fablebook/book/operator"
+  @overview "#{@book_path}?view=overview"
   @foundations "#{@book_path}?view=foundations"
+  @journeys "#{@book_path}?view=journeys"
+  @journey_detail "#{@book_path}/journeys/dispatcher-recovery"
   @board "#{@book_path}/journey/dispatch_board?scenario=dispatch_board"
+  @driver_next "#{@book_path}/journey/driver_app?scenario=driver_next_stop"
+  @driver_failed "#{@book_path}/journey/driver_app?scenario=driver_failed_stop"
 
   @css_hash Fablebook.Assets.current_hash(:css)
 
@@ -22,8 +27,8 @@ defmodule OperatorHost.OperatorBrowserTest do
   end
 
   test "the chrome and shipped stylesheet are applied on a fresh full page load", %{conn: conn} do
-    conn = visit(conn, @foundations)
-    assert_has(conn, "h1", text: "Foundations")
+    conn = visit(conn, @overview)
+    assert_has(conn, "h1", text: "Logistify")
 
     data =
       js(conn, """
@@ -157,7 +162,9 @@ defmodule OperatorHost.OperatorBrowserTest do
   end
 
   @tag browser_context_opts: [viewport: %{width: 768, height: 1024}]
-  test "Foundations has no page overflow at 768 by 1024 and every table wrapper scrolls", %{conn: conn} do
+  test "Foundations has no page overflow at 768 by 1024 and every table wrapper scrolls", %{
+    conn: conn
+  } do
     conn = visit(conn, @foundations)
     assert_has(conn, "h1", text: "Foundations")
 
@@ -178,11 +185,118 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
-  test "fonts are ready and the canon families load inside the canvas", %{conn: conn} do
-    conn = visit(conn, @board)
-    wait_for_canvas(conn, ".lx-board")
+  test "the Journeys listing renders the canon Journey card", %{conn: conn} do
+    conn = visit(conn, @journeys)
+    assert_has(conn, "h1", text: "Journeys")
 
-    assert js(conn, "() => document.fonts.ready.then(() => document.fonts.status)") == "loaded"
+    data =
+      js(conn, """
+      () => {
+        const text = (el) => (el ? el.textContent.trim().replace(/\\s+/g, " ") : null)
+        const cards = Array.from(document.querySelectorAll(".journey-entry-card"))
+        const card = cards.find(
+          (entry) => text(entry.querySelector(".journey-entry-title")) === "Dispatcher recovery"
+        )
+        return {
+          count: cards.length,
+          title: card ? text(card.querySelector(".journey-entry-title")) : null,
+          meta: card ? text(card.querySelector(".journey-entry-meta")) : null,
+          href: card ? card.querySelector(".journey-entry-title a").getAttribute("href") : null
+        }
+      }
+      """)
+
+    assert data["count"] == 1
+    assert data["title"] == "Dispatcher recovery"
+    assert data["meta"] == "Job: Run the dispatch day · 5 steps"
+    assert data["href"] == @journey_detail
+
+    assert_no_errors()
+  end
+
+  test "the Journey detail renders five steps with their actions and a terminal step", %{
+    conn: conn
+  } do
+    conn = visit(conn, @journey_detail)
+    assert_has(conn, "h1", text: "Dispatcher recovery")
+
+    data =
+      js(conn, """
+      () => {
+        const text = (el) => (el ? el.textContent.trim().replace(/\\s+/g, " ") : null)
+        const steps = Array.from(document.querySelectorAll(".journey-step"))
+        const heading = (step) => step.querySelector("h3")
+        return {
+          h1: text(document.querySelector("h1")),
+          stepCount: steps.length,
+          headingIds: steps.map((step) => (heading(step) ? heading(step).id : null)),
+          tabindexes: steps.map((step) =>
+            heading(step) ? heading(step).getAttribute("tabindex") : null
+          ),
+          gaps: document.querySelectorAll(".journey-step-gap").length,
+          scenarioLinks: document.querySelectorAll(".journey-step-scenario-link").length,
+          actions: Array.from(document.querySelectorAll(".journey-step-action")).map(text),
+          lastActions: steps[4] ? steps[4].querySelectorAll(".journey-step-action").length : -1,
+          lastTerminal: steps[4] ? text(steps[4].querySelector(".journey-step-terminal")) : null,
+          srcs: Array.from(document.querySelectorAll(".journey-step-frame")).map((frame) =>
+            frame.getAttribute("src")
+          )
+        }
+      }
+      """)
+
+    assert data["h1"] == "Dispatcher recovery"
+    assert data["stepCount"] == 5
+    assert data["headingIds"] == Enum.map(1..5, &"journey-step-#{&1}")
+    assert data["tabindexes"] == List.duplicate("-1", 5)
+    assert data["gaps"] == 0
+    assert data["scenarioLinks"] == 5
+    assert data["actions"] == ["Report a problem", "Nobody was there", "Reassign", "Reassign"]
+    assert data["lastActions"] == 0
+    assert data["lastTerminal"] == "End of journey."
+
+    assert length(data["srcs"]) == 5
+    assert Enum.at(data["srcs"], 0) =~ "driver_next_stop"
+    assert Enum.at(data["srcs"], 1) =~ "driver_failed_stop"
+    assert Enum.at(data["srcs"], 2) =~ "board_failed_shipment"
+    assert Enum.at(data["srcs"], 3) =~ "board_bulk_selected"
+    assert Enum.at(data["srcs"], 4) =~ "board_bulk_done"
+
+    assert_no_errors()
+  end
+
+  test "every Journey frame loads its Canvas after scrolling into view", %{conn: conn} do
+    conn = visit(conn, @journey_detail)
+
+    for {index, selector} <- [
+          {1, ".lx-driver-screen"},
+          {2, ".lx-driver-screen"},
+          {3, ".lx-board"},
+          {4, ".lx-board"},
+          {5, ".lx-board"}
+        ] do
+      wait_for_frame(
+        conn,
+        ".journey-step-list > li:nth-child(#{index}) .journey-step-frame",
+        selector
+      )
+    end
+
+    assert js(
+             conn,
+             """
+             () => Array.from(document.querySelectorAll(".journey-step-frame"))
+               .map((frame) => !!(frame.contentDocument &&
+                 frame.contentDocument.querySelector(".lx-board, .lx-driver-screen")))
+             """
+           ) == [true, true, true, true, true]
+
+    assert_no_errors()
+  end
+
+  test "the driver next stop screen keeps its geometry inside the canvas iframe", %{conn: conn} do
+    conn = visit(conn, @driver_next)
+    wait_for_canvas(conn, ".lx-driver-screen")
 
     data =
       js(conn, """
@@ -190,15 +304,143 @@ defmodule OperatorHost.OperatorBrowserTest do
         const frame = document.querySelector("iframe#book-canvas")
         const doc = frame && frame.contentDocument
         if (!doc) return null
+        const win = frame.contentWindow
+        const style = (selector) => {
+          const el = doc.querySelector(selector)
+          if (!el) return null
+          const computed = win.getComputedStyle(el)
+          return { width: computed.width, height: computed.height, fontSize: computed.fontSize }
+        }
+        return {
+          screen: style(".lx-driver-screen"),
+          primary: style(".lx-driver-primary"),
+          title: style(".lx-driver-title"),
+          instruction: style(".lx-driver-instruction")
+        }
+      }
+      """)
+
+    screen_width = data["screen"]["width"] |> Float.parse() |> elem(0)
+
+    assert screen_width <= 440
+    assert data["primary"]["height"] == "56px"
+    assert data["primary"]["fontSize"] == "17px"
+    assert data["title"]["fontSize"] == "24px"
+    assert data["instruction"]["fontSize"] == "20px"
+
+    assert_no_errors()
+  end
+
+  test "the driver failed reason screen keeps its geometry inside the canvas iframe", %{
+    conn: conn
+  } do
+    conn = visit(conn, @driver_failed)
+    wait_for_canvas(conn, ".lx-driver-screen")
+
+    data =
+      js(conn, """
+      () => {
+        const frame = document.querySelector("iframe#book-canvas")
+        const doc = frame && frame.contentDocument
+        if (!doc) return null
+        const win = frame.contentWindow
+        const style = (selector) => {
+          const el = doc.querySelector(selector)
+          if (!el) return null
+          const computed = win.getComputedStyle(el)
+          return { width: computed.width, fontSize: computed.fontSize }
+        }
+        return { screen: style(".lx-driver-screen"), title: style(".lx-driver-title") }
+      }
+      """)
+
+    failed_screen_width = data["screen"]["width"] |> Float.parse() |> elem(0)
+
+    assert failed_screen_width <= 440
+    assert data["title"]["fontSize"] == "24px"
+
+    assert_no_errors()
+  end
+
+  @tag browser_context_opts: [viewport: %{width: 320, height: 800}]
+  test "the Journey detail keeps its headings and action labels inside the page at 320 by 800", %{
+    conn: conn
+  } do
+    conn = visit(conn, @journey_detail)
+    assert_has(conn, "h1", text: "Dispatcher recovery")
+
+    data =
+      js(conn, """
+      () => {
+        const fits = (el) =>
+          getComputedStyle(el).overflowWrap === "anywhere" && el.scrollWidth <= el.clientWidth + 1
+        const headings = Array.from(document.querySelectorAll(".journey-step-list h3"))
+        const actions = Array.from(document.querySelectorAll(".journey-step-action"))
+        return {
+          pageOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          headings: headings.length,
+          headingsFit: headings.every(fits),
+          actions: actions.length,
+          actionsFit: actions.every(fits)
+        }
+      }
+      """)
+
+    assert data["pageOverflow"] == true
+    assert data["headings"] == 5
+    assert data["headingsFit"] == true
+    assert data["actions"] == 4
+    assert data["actionsFit"] == true
+
+    assert_no_errors()
+  end
+
+  test "fonts are ready in the parent and every Journey frame", %{conn: conn} do
+    conn = visit(conn, @journey_detail)
+
+    for {index, selector} <- [
+          {1, ".lx-driver-screen"},
+          {2, ".lx-driver-screen"},
+          {3, ".lx-board"},
+          {4, ".lx-board"},
+          {5, ".lx-board"}
+        ] do
+      wait_for_frame(
+        conn,
+        ".journey-step-list > li:nth-child(#{index}) .journey-step-frame",
+        selector
+      )
+    end
+
+    parent =
+      js(conn, """
+      () => document.fonts.ready.then(() => ({
+        status: document.fonts.status,
+        schibsted: document.fonts.check('13px "Schibsted Grotesk"')
+      }))
+      """)
+
+    assert parent == %{"status" => "loaded", "schibsted" => true}
+
+    frames =
+      js(conn, """
+      () => Promise.all(Array.from(document.querySelectorAll(".journey-step-frame")).map((frame) => {
+        const doc = frame && frame.contentDocument
+        if (!doc) return null
         return doc.fonts.ready.then(() => ({
           status: doc.fonts.status,
           archivo: doc.fonts.check('13px Archivo'),
           mono: doc.fonts.check('13px "Red Hat Mono"')
         }))
-      }
+      }))
       """)
 
-    assert data == %{"status" => "loaded", "archivo" => true, "mono" => true}
+    assert length(frames) == 5
+    assert Enum.all?(frames, &(&1["status"] == "loaded" and &1["archivo"] == true))
+
+    # The driver screens declare Archivo only; the board screens add Red Hat Mono.
+    for frame <- Enum.drop(frames, 2), do: assert(frame["mono"] == true)
+
     assert_no_errors()
   end
 
@@ -244,16 +486,20 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert Agent.get(OperatorHost.E2e.Errors, & &1) == []
   end
 
-  defp wait_for_canvas(conn, selector) do
+  defp wait_for_canvas(conn, selector), do: wait_for_frame(conn, "iframe#book-canvas", selector)
+
+  defp wait_for_frame(conn, frame_selector, selector) do
     wait_for_function(
       conn,
       """
       () => {
-        const frame = document.querySelector("iframe#book-canvas")
-        return !!(frame && frame.contentDocument && frame.contentDocument.querySelector("#{selector}"))
+        const frame = document.querySelector("#{frame_selector}")
+        if (!frame) return false
+        frame.scrollIntoView()
+        return !!(frame.contentDocument && frame.contentDocument.querySelector("#{selector}"))
       }
       """,
-      "the canvas iframe never loaded #{selector}"
+      "the #{frame_selector} frame never loaded #{selector}"
     )
   end
 
