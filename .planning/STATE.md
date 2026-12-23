@@ -6,10 +6,10 @@ current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: verifying
 stopped_at: Completed 31-05-PLAN.md
-last_updated: "2026-12-23T01:27:57.252Z"
+last_updated: "2026-12-23T04:37:03.569Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 31 execution started
-state_head: af1ce73adf34a4cd4ca77deaafbf49e5db15360a
+state_head: 20ac232118e90db862793d2b3ae4d4199f0e4c3d
 progress:
   total_phases: 5
   completed_phases: 4
@@ -17,6 +17,8 @@ progress:
   completed_plans: 22
   percent: 80
 ---
+
+Total Phases: 5
 
 # Project State
 
@@ -73,6 +75,12 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 31 P05 | 28min | 3 tasks | 2 files |
 
 ## Accumulated Context
+
+### Roadmap Evolution
+
+- Phase 32 added: Viewing toolbar: viewport presets, theme switch and stepping (INT-20261223-02).
+- Phase 33 added: Docs surface: domain language and jobs-to-be-done (INT-20261223-01, INT-20261223-04).
+- Phase 34 added: Coverage ratchets: screen states and avoided words (INT-20261222-02).
 
 ### Decisions
 

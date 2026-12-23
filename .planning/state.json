@@ -27,12 +27,32 @@
       "number": "31",
       "name": "Recovery Journey and evidence",
       "status": "in_progress"
+    },
+    {
+      "number": "32",
+      "name": "Viewing toolbar: viewport presets, theme switch and stepping",
+      "status": "pending"
+    },
+    {
+      "number": "33",
+      "name": "Docs surface: domain language and jobs-to-be-done",
+      "status": "pending"
+    },
+    {
+      "number": "34",
+      "name": "Coverage ratchets: screen states and avoided words",
+      "status": "pending"
+    },
+    {
+      "number": "36",
+      "name": "Viewing toolbar: viewport presets, theme switch and stepping",
+      "status": "pending"
     }
   ],
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step (verify)",
-    "reason": "Phase 5 of 5 · 80% · ready to verify"
+    "reason": "Phase 5 of 8 · 80% · ready to verify"
   },
-  "updated_at": "2026-12-23T01:27:44.867Z"
+  "updated_at": "2026-12-23T04:37:28.554Z"
 }
