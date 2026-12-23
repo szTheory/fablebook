@@ -490,6 +490,54 @@ h2 {
   }
 }
 
+.lx-driver-map {
+  flex: 1;
+  border: 1px solid var(--lx-hairline);
+  border-radius: var(--lx-radius-driver);
+  background-color: color-mix(in srgb, var(--lx-ink) 5%, var(--lx-paper));
+  background-image:
+    radial-gradient(circle, var(--lx-ink) 0 5px, transparent 5px),
+    radial-gradient(circle, transparent 0 5px, var(--lx-panel) 5px 7px, transparent 7px),
+    linear-gradient(
+      116deg,
+      transparent 0 57%,
+      var(--lx-hairline) 57% 57.4%,
+      var(--lx-panel) 57.4% 63%,
+      var(--lx-hairline) 63% 63.4%,
+      transparent 63.4%
+    ),
+    linear-gradient(
+      0deg,
+      transparent 0 27%,
+      var(--lx-hairline) 27% 27.4%,
+      var(--lx-panel) 27.4% 31%,
+      var(--lx-hairline) 31% 31.4%,
+      transparent 31.4%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 0 66%,
+      var(--lx-hairline) 66% 66.4%,
+      var(--lx-panel) 66.4% 70%,
+      var(--lx-hairline) 70% 70.4%,
+      transparent 70.4%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--lx-ink) 8%, transparent) 0 1px,
+      transparent 1px 26px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--lx-ink) 8%, transparent) 0 1px,
+      transparent 1px 26px
+    );
+  background-position: 68% 29%, 68% 29%, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-size: 14px 14px, 14px 14px, auto, auto, auto, auto, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat,
+    repeat;
+}
+
 .lx-board {
   --lx-paper: #f4f6f8;
   --lx-panel: #ffffff;

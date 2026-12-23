@@ -503,11 +503,11 @@ defmodule OperatorHost.OperatorBookTest do
     refute body =~ ~s(class="screen-states")
   end
 
-  test "main surfaces stay white and selected sidebar items keep the bookmark marker" do
+  test "the main surface stays white and the canvas sits on the chrome paper" do
     css = File.read!(@shipped_css)
 
     assert css =~ ~r/\.catalog-main\s*\{[^}]*background:\s*#fff;/s
-    assert css =~ ~r/\.canvas-document\s*\{[^}]*background:\s*#fff;/s
+    assert css =~ ~r/\.canvas-document\s*\{[^}]*background:\s*#f6f4ef;/s
     assert css =~ ~r{\.journey-link\[aria-current="page"\]::before}
     assert css =~ ~r{\.scenario-link\[aria-current="page"\]::before}
     assert css =~ ~r{clip-path:\s*polygon\(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%\)}

@@ -24,6 +24,8 @@ defmodule OperatorHost.Components.FailedReason do
           <h1 class="lx-driver-title">{@title}</h1>
         </div>
 
+        <div class="lx-driver-map" aria-hidden="true"></div>
+
         <div class="lx-driver-body">
           <button
             :for={reason <- @reasons}

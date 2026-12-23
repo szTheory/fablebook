@@ -26,6 +26,8 @@ defmodule OperatorHost.Components.HandOver do
           <h1 class="lx-driver-title">{@title}</h1>
         </div>
 
+        <div class="lx-driver-map" aria-hidden="true"></div>
+
         <div class="lx-driver-body">
           <p class="lx-driver-body-copy">{@summary}</p>
 

@@ -44,6 +44,9 @@ defmodule OperatorHost.Book.DriverApp do
   17. The contract's Id role (16 px Red Hat Mono, never wrapped) is declared for ids, but no
       pinned driver case renders one, so no Scenario exercises it and the driver screens show no
       id; the face stays available for ids when a case declares one.
+  18. The source names no map. The screens fill their empty top area with a decorative map panel
+      drawn only from Ink, Panel and Hairline tokens. It carries no streets, labels, pins or
+      data and is `aria-hidden`, so it is artwork, never information.
 
   The hand-over summary is `3 pallets, 412 kg.` even though the shipment has 6 pallets and the
   stop hands over 3; the copy is the source's declared string.
