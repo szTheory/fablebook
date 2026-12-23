@@ -42,11 +42,6 @@
       "number": "34",
       "name": "Coverage ratchets: screen states and avoided words",
       "status": "pending"
-    },
-    {
-      "number": "36",
-      "name": "Viewing toolbar: viewport presets, theme switch and stepping",
-      "status": "pending"
     }
   ],
   "next": {
