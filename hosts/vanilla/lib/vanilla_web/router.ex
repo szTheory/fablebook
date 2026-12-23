@@ -1,3 +1,17 @@
+defmodule VanillaWeb.Book.Session do
+  @moduledoc false
+
+  @doc false
+  def session(conn) do
+    %{
+      "book" => VanillaWeb.Storybook,
+      "asset_base" => "/dev/fablebook/assets",
+      "csp_nonce_assign_key" => :csp_nonce,
+      "csp_nonce" => conn.assigns[:csp_nonce]
+    }
+  end
+end
+
 if Mix.env() == :test do
   defmodule VanillaWeb.LongNamesRouter do
     @moduledoc false
@@ -9,7 +23,6 @@ if Mix.env() == :test do
     pipeline :browser do
       plug :accepts, ["html"]
       plug :fetch_session
-      plug VanillaWeb.Plugs.E2eJourneyPreview
       plug :fetch_live_flash
       plug :put_root_layout, html: {VanillaWeb.Layouts, :root}
       plug :protect_from_forgery
@@ -43,7 +56,6 @@ defmodule VanillaWeb.Router do
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
-    plug VanillaWeb.Plugs.E2eJourneyPreview
     plug :fetch_live_flash
     plug :put_root_layout, html: {VanillaWeb.Layouts, :root}
     plug :protect_from_forgery
@@ -84,7 +96,7 @@ defmodule VanillaWeb.Router do
 
       fablebook "/fablebook", VanillaWeb.Storybook, canvas_pipeline: :browser_csp
 
-      live_session :vanilla_workbench, session: {VanillaWeb.Book.JourneyPreview, :session, []} do
+      live_session :vanilla_workbench, session: {VanillaWeb.Book.Session, :session, []} do
         live "/fablebook/book", Fablebook.BookLive, :unavailable
         live "/fablebook/book/:book_id", Fablebook.BookLive, :book
         live "/fablebook/book/:book_id/journey/:story_id", Fablebook.BookLive, :journey

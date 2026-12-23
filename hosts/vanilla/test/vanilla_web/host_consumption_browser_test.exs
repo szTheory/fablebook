@@ -2,9 +2,10 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
   @moduledoc """
   ASSET-08: a fresh `hosts/vanilla` full page load consumes the shipped
   stylesheet and classic hook bundle. The proof reads the shipped stylesheet's
-  computed chrome values, confirms all three hooks are registered and actually
-  mount on elements rendered by `BookLive`, and asserts the browser reported no
-  console or page errors across the navigation path.
+  computed chrome values, confirms all three hooks are registered and that the
+  Canvas and copy hooks mount on elements rendered by `BookLive` (the Journey
+  hook's only consumer is retired), and asserts the browser reported no console
+  or page errors across the navigation path.
   """
   use PhoenixTest.Playwright.Case, async: false
 
@@ -13,7 +14,7 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
   @moduletag browser: :chromium
 
   @workbench "/dev/fablebook"
-  @journey "/dev/fablebook/book/vanilla/journey/header?scenario=title_only"
+  @journey "/dev/fablebook-long/book/long_names/journeys/long-names#journey-step-1"
 
   @css_hash Fablebook.Assets.current_hash(:css)
 
@@ -49,8 +50,7 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
     assert_copy_hook_mounts(conn)
 
     conn = conn |> visit(@journey)
-    assert_has(conn, "#journey-steps[data-selected-step='journey-step-1']")
-    assert_journey_hook_mounts(conn)
+    assert_step_fragment_focus(conn)
 
     assert js(conn, "() => true")
     assert Agent.get(VanillaWeb.E2e.Errors, & &1) == []
@@ -182,13 +182,18 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
     )
   end
 
-  defp assert_journey_hook_mounts(conn) do
+  defp assert_step_fragment_focus(conn) do
     wait_for_function(
       conn,
       """
-      () => document.activeElement === document.querySelector("#journey-step-1 h3")
+      () => {
+        const step = document.querySelector("h3#journey-step-1")
+        return !!step &&
+          document.activeElement === step &&
+          step.getAttribute("tabindex") === "-1"
+      }
       """,
-      "the selected Step heading never received focus"
+      "the Journey step heading never received fragment focus"
     )
   end
 
