@@ -1587,7 +1587,7 @@ a.component-name {
 .canvas-document {
   min-height: 100vh;
   padding: 16px;
-  background: #fff;
+  background: #f6f4ef;
 }
 
 @media (max-width: 767px) {
