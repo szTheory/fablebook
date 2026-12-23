@@ -342,6 +342,7 @@ a.component-name {
 .journey-link[aria-current="page"],
 .scenario-link[aria-current="page"],
 .book-view-link[aria-current="page"],
+.catalog-collection-heading a[aria-current="page"],
 .component-entry > a.component-name[aria-current="page"] {
   position: relative;
   border-color: #17181c;
@@ -353,6 +354,7 @@ a.component-name {
 .journey-link[aria-current="page"]::before,
 .scenario-link[aria-current="page"]::before,
 .book-view-link[aria-current="page"]::before,
+.catalog-collection-heading a[aria-current="page"]::before,
 .component-entry > a.component-name[aria-current="page"]::before {
   position: absolute;
   top: 8px;
@@ -575,10 +577,19 @@ a.component-name {
   list-style: none;
 }
 
+.journey-step-index,
+.journey-step-list {
+  list-style: none;
+  padding-left: 0;
+}
+
 .journey-step-list > li {
   min-width: 0;
   padding-top: 16px;
   border-top: 1px solid #d9d6ce;
+}
+
+.journey-step-list h3 {
   scroll-margin-top: 16px;
 }
 
@@ -1567,6 +1578,7 @@ a.component-name {
 @media (max-width: 767px) {
   .ui-catalog {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 
   .catalog-sidebar {

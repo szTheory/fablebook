@@ -571,7 +571,7 @@ defmodule Fablebook.BookLive do
             :if={@catalog}
             catalog={@catalog}
             previews={@component_previews}
-            current_component={@selected_screen && @selected_screen.id}
+            current_component={(@selected_screen && @selected_screen.id) || (@selected_story && @selected_story.id)}
             component_path={fn component -> component_path(@book_info, component) end}
           />
         </nav>
