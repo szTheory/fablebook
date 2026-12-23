@@ -68,7 +68,7 @@ defmodule Fablebook.CatalogTest do
       |> IO.iodata_to_binary()
 
     assert journey_html =~
-             "href=\"/admin/dev/fablebook/book/catalog_fixture/journey/journeys%2Ffirst\""
+             "href=\"/admin/dev/fablebook/book/catalog_fixture/journey/journeys%2Ffirst?scenario=default\""
 
     canvas_uri =
       "http://localhost/admin/dev/fablebook/canvas/catalog_fixture/journeys%2Ffirst/default"

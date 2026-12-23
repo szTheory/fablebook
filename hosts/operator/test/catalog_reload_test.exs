@@ -98,10 +98,9 @@ defmodule OperatorHost.CatalogReloadTest do
       reload_build_id = assert_catalog_lifecycle(catalog_events_for(live_pid), "reload", :ok)
       refute reload_build_id == initial_build_id
       assert Process.alive?(live_pid)
-      assert render(view) =~ "Added while the Book was open"
-      assert render(view) =~ "href=\"#{@story_link}\""
 
       {:ok, membership} = Fablebook.Catalog.membership(OperatorHost.Book)
+      assert Map.has_key?(membership, OperatorHost.Book.Journeys.Phase10ReloadProbe)
 
       {_, build_count} =
         trace_builds(view, fn ->

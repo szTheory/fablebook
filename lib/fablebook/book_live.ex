@@ -541,47 +541,30 @@ defmodule Fablebook.BookLive do
               </.link>
             </li>
           </ul>
-          <section class="journey-navigation" aria-labelledby="journeys-heading">
+          <section
+            :if={@journeys != []}
+            class="journey-navigation"
+            aria-labelledby="journeys-heading"
+          >
             <h2 id="journeys-heading" class="catalog-collection-heading">
-              <.link patch={journeys_path(@book_info)} aria-current={if @book_view == "journeys", do: "page"}>
+              <.link
+                patch={journeys_path(@book_info)}
+                aria-current={if @book_view == "journeys", do: "page"}
+              >
                 Journeys
               </.link>
             </h2>
             <ul class="journey-list">
-              <li :for={story <- @stories}>
+              <li :for={journey <- @journeys}>
                 <.link
-                  patch={journey_path(@book_info, story)}
+                  patch={journey_detail_path(@book_info, journey)}
                   class="journey-link"
                   aria-current={
-                    if @journey_overview && @selected_story && @selected_story.id === story.id,
-                      do: "page"
+                    if @selected_journey && @selected_journey.id === journey.id, do: "page"
                   }
                 >
-                  {story.title}
+                  {journey.title}
                 </.link>
-                <ul
-                  :if={!@journey_previews[story.id] && story.scenario_groups != []}
-                  class="scenario-groups"
-                >
-                  <li :for={{group, entries} <- story.scenario_groups}>
-                    <h3 :if={group} class="scenario-group-heading">{group}</h3>
-                    <ul class="scenario-list">
-                      <li :for={entry <- entries}>
-                        <.link
-                          patch={book_path(@book_info, entry)}
-                          class="scenario-link"
-                          aria-current={
-                            if !@selected_screen && @selected_entry && @selected_entry.story_id === story.id &&
-                                 @selected_entry.id === entry.id,
-                              do: "page"
-                          }
-                        >
-                          {entry.title}
-                        </.link>
-                      </li>
-                    </ul>
-                  </li>
-                </ul>
               </li>
             </ul>
           </section>
@@ -622,39 +605,80 @@ defmodule Fablebook.BookLive do
             <h1 :if={@book_view == "overview"}>{@book_info.title}</h1>
             <h1 :if={@book_view == "foundations"}>Foundations</h1>
             <p :if={@book_view == "overview"} class="book-description">{@book_info.description}</p>
+            <p :if={@book_view == "journeys"} class="book-description">
+              A job shown end to end as an ordered set of Scenarios.
+            </p>
             <p :if={@book_view == "foundations"} class="book-description">
               The canon this Book renders with: its tokens, terms, personas and jobs.
             </p>
+            <p
+              :if={
+                @book_view == "journeys" && @journeys != [] &&
+                  Enum.any?(@journeys, &(&1.status != "confirmed"))
+              }
+              class="journey-proposal-note"
+            >
+              Entries marked proposal or assumed await a person's confirmation.
+            </p>
           </header>
 
-          <div :if={@book_view in ["overview", "journeys"]} class="book-overview-collections">
-            <section class="book-overview-collection" aria-labelledby="book-overview-journeys-heading">
-              <h2 :if={@book_view == "overview"} id="book-overview-journeys-heading">Journeys</h2>
-              <p :if={@stories == []} class="book-overview-empty">No Journeys are listed for this Book.</p>
-              <ul :if={@stories != []} class="book-overview-journeys">
-                <li :for={story <- @stories}>
-                  <.link class="book-overview-journey" patch={journey_path(@book_info, story)}>
-                    {story.title}
-                  </.link>
-                  <span :if={@book_view == "overview" && !@journey_previews[story.id] && story.scenario_groups != []} class="book-overview-child-label">
-                    Scenarios
-                  </span>
-                  <ul :if={@book_view == "overview" && !@journey_previews[story.id] && story.scenario_groups != []} class="book-overview-scenarios">
-                    <li :for={{group, entries} <- story.scenario_groups}>
-                      <h3 :if={group} class="book-overview-scenario-group">{group}</h3>
-                      <ul>
-                        <li :for={entry <- entries}>
-                          <.link patch={book_path(@book_info, entry)}>{entry.title}</.link>
-                        </li>
-                      </ul>
-                    </li>
-                  </ul>
+          <p :if={@book_view == "journeys" && @journeys == []} class="book-overview-empty">
+            No Journeys are listed for this Book.
+          </p>
+
+          <ul :if={@book_view == "journeys" && @journeys != []} class="journey-entry-list">
+            <li :for={journey <- sorted_journeys(@journeys)}>
+              <article class="journey-entry-card">
+                <header class="journey-entry-header">
+                  <h2 class="journey-entry-title">
+                    <.link patch={journey_detail_path(@book_info, journey)}>{journey.title}</.link>
+                  </h2>
+                  <span class="journey-status" data-status={journey.status}>{journey.status}</span>
+                </header>
+                <p class="journey-entry-meta">
+                  Job: {journey_job_title(@catalog, journey)} · {step_count(journey)}
+                </p>
+                <p class="journey-entry-description">{journey.body}</p>
+              </article>
+            </li>
+          </ul>
+
+          <div :if={@book_view == "overview"} class="book-overview-collections">
+            <section
+              class="book-overview-collection"
+              aria-labelledby="book-overview-journeys-heading"
+            >
+              <h2 id="book-overview-journeys-heading">Journeys</h2>
+              <p :if={@journeys == []} class="book-overview-empty">
+                No Journeys are listed for this Book.
+              </p>
+              <ul :if={@journeys != []} class="book-overview-journeys">
+                <li :for={journey <- sorted_journeys(@journeys)}>
+                  <article class="journey-entry-card">
+                    <header class="journey-entry-header">
+                      <h3 class="journey-entry-title">
+                        <.link
+                          class="book-overview-journey"
+                          patch={journey_detail_path(@book_info, journey)}
+                        >
+                          {journey.title}
+                        </.link>
+                      </h3>
+                      <span class="journey-status" data-status={journey.status}>
+                        {journey.status}
+                      </span>
+                    </header>
+                    <p class="journey-entry-meta">
+                      Job: {journey_job_title(@catalog, journey)} · {step_count(journey)}
+                    </p>
+                    <p class="journey-entry-description">{journey.body}</p>
+                  </article>
                 </li>
               </ul>
             </section>
 
             <CatalogComponents.overview
-              :if={@book_view == "overview" && @catalog}
+              :if={@catalog}
               catalog={@catalog}
               component_path={fn component -> component_path(@book_info, component) end}
             />
@@ -1657,6 +1681,13 @@ defmodule Fablebook.BookLive do
 
   defp journey_detail_path(info, journey) do
     "#{book_path(info)}/journeys/#{URI.encode_www_form(journey.id)}"
+  end
+
+  defp sorted_journeys(journeys), do: Enum.sort_by(journeys, &{&1.title || "", &1.id})
+
+  defp step_count(%{steps: steps}) do
+    count = length(steps)
+    "#{count} step" <> if(count == 1, do: "", else: "s")
   end
 
   defp journey_job_title(%{canon: %{entries: entries}}, journey) do

@@ -94,4 +94,61 @@ defmodule OperatorHost.JourneyCatalogTest do
       assert Enum.any?(frame_srcs, &String.contains?(&1, scenario_id))
     end
   end
+
+  test "the Journeys listing renders a canon card linking to the detail" do
+    body = get(build_conn(), "#{@book_path}?view=journeys") |> html_response(200)
+
+    assert body =~ ~s(<h1 id="book-overview-journeys-heading">Journeys</h1>)
+    assert body =~ "A job shown end to end as an ordered set of Scenarios."
+    assert body =~ "Entries marked proposal or assumed await a person's confirmation."
+
+    doc = LazyHTML.from_fragment(body)
+
+    assert Enum.count(LazyHTML.query(doc, ".journey-entry-list .journey-entry-card")) == 1
+
+    assert LazyHTML.attribute(LazyHTML.query(doc, ".journey-entry-title a"), "href") ==
+             ["#{@book_path}/journeys/dispatcher-recovery"]
+
+    assert LazyHTML.query(doc, ".journey-entry-meta") |> LazyHTML.text() =~
+             "Job: Run the dispatch day · 5 steps"
+
+    assert LazyHTML.query(doc, ".journey-status") |> LazyHTML.text() |> String.trim() ==
+             "proposal"
+
+    assert LazyHTML.query(doc, ".journey-entry-description") |> LazyHTML.text() =~
+             "A driver reports a failed stop"
+  end
+
+  test "the sidebar renders a childless canon Journeys group above Screens" do
+    body = get(build_conn(), @root) |> html_response(200)
+
+    assert index(body, ~s(id="journeys-heading")) < index(body, ">Screens</h2>")
+
+    doc = LazyHTML.from_fragment(body)
+
+    assert LazyHTML.attribute(LazyHTML.query(doc, ".journey-list .journey-link"), "href") ==
+             ["#{@book_path}/journeys/dispatcher-recovery"]
+
+    assert Enum.count(LazyHTML.query(doc, ".journey-list .scenario-groups")) == 0
+    assert Enum.count(LazyHTML.query(doc, ".journey-list .scenario-link")) == 0
+  end
+
+  test "the canon detail marks the open journey as current in the sidebar" do
+    body = get(build_conn(), "#{@book_path}/journeys/dispatcher-recovery") |> html_response(200)
+
+    doc = LazyHTML.from_fragment(body)
+    current = LazyHTML.query(doc, ~s(.journey-link[aria-current="page"]))
+
+    assert Enum.count(current) == 1
+
+    assert LazyHTML.attribute(current, "href") ==
+             ["#{@book_path}/journeys/dispatcher-recovery"]
+  end
+
+  defp index(html, marker) do
+    case :binary.match(html, marker) do
+      {position, _length} -> position
+      :nomatch -> flunk("expected #{inspect(marker)} in the rendered page")
+    end
+  end
 end

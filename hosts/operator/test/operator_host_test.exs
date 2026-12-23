@@ -136,7 +136,7 @@ defmodule OperatorHost.OperatorBookTest do
     refute body =~ ">Areas</h2>"
     refute body =~ ">Patterns</h2>"
     refute body =~ ">Primitives</h2>"
-    assert body =~ "href=\"#{@book_path}/journey/dispatcher_recovery\""
+    assert body =~ "href=\"#{@book_path}/journeys/dispatcher-recovery\""
     refute body =~ "data-canvas-frame"
   end
 
@@ -167,10 +167,11 @@ defmodule OperatorHost.OperatorBookTest do
     assert body =~ "Fablebook — Logistify operator console — Journeys"
 
     [collection] =
-      Regex.run(~r{<ul class="book-overview-journeys">(.*?)</ul>}s, body, capture: :all_but_first)
+      Regex.run(~r{<ul class="journey-entry-list">(.*?)</ul>}s, body, capture: :all_but_first)
 
-    assert collection =~ ~s(href="#{@book_path}/journey/dispatcher_recovery")
+    assert collection =~ ~s(href="#{@book_path}/journeys/dispatcher-recovery")
     assert collection =~ "Dispatcher recovery"
+    assert collection =~ "Job: Run the dispatch day"
     refute collection =~ "A failed shipment"
     refute body =~ ~s(class="book-component-overview")
     refute body =~ "data-canvas-frame"
@@ -732,26 +733,6 @@ defmodule OperatorHost.OperatorBookTest do
 
     assert selected_socket.assigns.selected_story.id == "second_journey"
     assert selected_socket.assigns.selected_entry.story_id == "second_journey"
-
-    html =
-      selected_socket.assigns
-      |> Fablebook.BookLive.render()
-      |> Phoenix.HTML.Safe.to_iodata()
-      |> IO.iodata_to_binary()
-
-    first_path =
-      "#{@root}/book/multi_journey_fixture/journey/first_journey?scenario=default"
-
-    second_path =
-      "#{@root}/book/multi_journey_fixture/journey/second_journey?scenario=default"
-
-    assert html =~ "href=\"#{first_path}\""
-    assert html =~ "href=\"#{second_path}\""
-
-    scenario_links = Regex.scan(~r/<a\b[^>]*class=\"scenario-link\"[^>]*>/, html)
-    assert length(scenario_links) == 2
-    assert Enum.count(scenario_links, &String.contains?(hd(&1), "aria-current=\"page\"")) == 1
-    assert Enum.any?(scenario_links, &String.contains?(hd(&1), second_path))
 
     ambiguous_socket = Phoenix.Component.assign(socket, :live_action, :book)
 

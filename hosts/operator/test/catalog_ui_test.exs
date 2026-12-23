@@ -389,7 +389,7 @@ defmodule OperatorHost.CatalogUITest do
     refute overview_content =~ ">Areas</h2>"
     refute overview_content =~ ">Patterns</h2>"
     refute overview_content =~ ">Primitives</h2>"
-    assert overview =~ "href=\"#{@book_path}/journey/dispatcher_recovery\""
+    assert overview =~ "href=\"#{@book_path}/journeys/dispatcher-recovery\""
     assert overview =~ "href=\"#{@book_path}/screen/dispatcher_screen\""
 
     refute overview =~ "data-canvas-frame"
@@ -433,7 +433,6 @@ defmodule OperatorHost.CatalogUITest do
 
     assert journey =~ "No Scenarios are declared for this Journey."
     assert journey =~ "Add a Scenario function to the compiled Story to list it here."
-    assert journey =~ "Other workflow"
     refute journey =~ "data-canvas-frame"
   end
 
