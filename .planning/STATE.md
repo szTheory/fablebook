@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: executing
-stopped_at: Completed 31-03-PLAN.md
-last_updated: "2026-12-23T00:38:40.923Z"
+stopped_at: Completed 31-04-PLAN.md
+last_updated: "2026-12-23T00:59:09.353Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 31 execution started
-state_head: e9a669e79831ba7ef785aafdb6cdbbbd96c16870
+state_head: 7728fd27084e611cf9f8c72d02ce2fab58b8c95d
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 22
-  completed_plans: 20
+  completed_plans: 21
   percent: 80
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 31 (Recovery Journey and evidence) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-12-22 — Phase 31 execution started
 
@@ -69,6 +69,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 31 P01 | 26min | 3 tasks | 12 files |
 | Phase 31 P02 | 28 | 4 tasks | 16 files |
 | Phase 31 P03 | 4min | 2 tasks | 9 files |
+| Phase 31 P04 | 17min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -126,6 +127,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 31]: Copy the operator scheme and token file into the fixture so every declared role and all eight contrast pairs resolve without inventing new values.
 - [Phase 31]: Write each step's scenario reference from the compiled __fablebook_story__/0 id, not a name-derived guess.
 - [Phase 31]: Mirror the main router's Book routes in a test-only live_session that carries no preview data.
+- [Phase 31]: Delete journey_steps/1 with the preview map and keep the shipped FablebookJourneySteps hook asset and its content contract.
+- [Phase 31]: Rename the host session providers to OperatorHost.Book.Session and VanillaWeb.Book.Session, carrying only the Book, asset base and nonce keys.
+- [Phase 31]: Prove long-title wrapping and native fragment focus on the long-names canon Journey detail, and the independent sidebar scroll on the long-name catalog.
 
 ### Pending Todos
 
@@ -152,8 +156,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-23T00:38:35.376Z
-Stopped at: Completed 31-03-PLAN.md
+Last session: 2026-12-23T00:59:09.030Z
+Stopped at: Completed 31-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
