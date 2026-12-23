@@ -170,3 +170,9 @@ Resume file: None
 ### Blockers
 
 - Hosted phase-30 receipt blocked by external advisory EEF-CVE-2026-155471 (plug < 1.21.0); bumping plug changes a pinned exact-source (builder.ex) requiring an immutable-archive/source-normalization decision. Phase code is locally green; see 30-03-SUMMARY.md Hosted Receipt Blocker.
+
+## Deferred Verification
+
+| Phase | State | Resume |
+|-------|-------|--------|
+| 31 | verification_deferred_human | /gsd-verify-work 31 |
