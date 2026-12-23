@@ -383,7 +383,7 @@ defmodule OperatorHost.CatalogUITest do
     overview_content =
       String.split(overview, ~s(<section class="book-view">), parts: 2) |> List.last()
 
-    assert overview =~ ~s(<h1>Logistify operator console</h1>)
+    assert overview =~ ~s(<h1>Logistify</h1>)
     assert overview =~ ~s(aria-current="page")
     assert index(overview_content, ">Journeys</h2>") < index(overview_content, ">Screens</h2>")
     refute overview_content =~ ">Areas</h2>"
@@ -674,7 +674,7 @@ defmodule OperatorHost.CatalogUITest do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
       assert html =~ ~s(<h1>Foundations</h1>)
-      assert html =~ "Logistify operator console — Foundations"
+      assert html =~ "Logistify — Foundations"
       assert html =~ "The canon this Book renders with: its tokens, terms, personas and jobs."
 
       for label <- ["Light", "Dark", "Secondary", "Signal", "Status"] do

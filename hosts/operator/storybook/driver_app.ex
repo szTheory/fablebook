@@ -37,8 +37,8 @@ defmodule OperatorHost.Book.DriverApp do
       never used for text, because Secondary falls below the source's floor on both grounds.
   14. The source's every-state page illustrates fragments, not full screens; the stop screen's
       shell is reused across states and cited by the next-stop Scenario.
-  15. The Book title stays `Logistify operator console` while the Book now contains a Driver app
-      Section; renaming it would ripple through the sidebar, Foundations copy and pinned tests.
+  15. The Book is titled `Logistify` and holds both the Operator console and Driver app Sections;
+      the sidebar, Foundations copy and pinned tests state that title.
   16. The driver column carries no illustrative-notice footer; that footer is required only for
       the two `dispatcher_recovery` canvases.
   17. The contract's Id role (16 px Red Hat Mono, never wrapped) is declared for ids, but no

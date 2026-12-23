@@ -82,7 +82,7 @@ defmodule OperatorHost.CatalogReloadTest do
     live_pid = view.pid
 
     assert is_pid(live_pid)
-    assert html =~ "Logistify operator console"
+    assert html =~ "Logistify"
     initial_build_id = assert_catalog_lifecycle(catalog_events_for(live_pid), "compile", :ok)
 
     File.write!(@fixture, story_source("Added while the Book was open", "Initial reload probe."))
@@ -241,7 +241,7 @@ defmodule OperatorHost.CatalogReloadTest do
       removed = render(view)
       assert removed =~ @unavailable
       assert removed =~ "Dispatcher recovery"
-      assert removed =~ "Logistify operator console"
+      assert removed =~ "Logistify"
       refute_patched(view)
       refute_redirected(view)
 
@@ -369,7 +369,7 @@ defmodule OperatorHost.CatalogReloadTest do
       assert {:error, diagnostics} = result
       assert build_count == 0
       assert Process.alive?(live_pid)
-      assert render(view) =~ "Logistify operator console"
+      assert render(view) =~ "Logistify"
       refute render(view) =~ "Duplicate ownership"
 
       owner_diagnostics =
@@ -407,7 +407,7 @@ defmodule OperatorHost.CatalogReloadTest do
                  }
                ]
 
-      assert initial_html =~ "Logistify operator console"
+      assert initial_html =~ "Logistify"
     after
       File.rm(@fixture)
       compile_host!()

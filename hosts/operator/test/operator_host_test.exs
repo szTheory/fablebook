@@ -95,7 +95,7 @@ defmodule OperatorHost.OperatorBookTest do
     conn = get(build_conn(), @root)
     body = html_response(conn, 200)
 
-    assert body =~ ~r{<a[^>]*id="catalog-book-title"[^>]*>\s*Logistify operator console\s*</a>}
+    assert body =~ ~r{<a[^>]*id="catalog-book-title"[^>]*>\s*Logistify\s*</a>}
     refute body =~ ">Books</h2>"
     refute body =~ ~s(class="catalog-brand")
     assert body =~ "Dispatch board"
@@ -126,11 +126,11 @@ defmodule OperatorHost.OperatorBookTest do
     assert body =~ ~s(data-prefix="Fablebook — ")
 
     assert Regex.match?(
-             ~r{<title[^>]*>\s*Fablebook — Logistify operator console\s*</title>},
+             ~r{<title[^>]*>\s*Fablebook — Logistify\s*</title>},
              body
            )
 
-    assert body =~ "<h1>Logistify operator console</h1>"
+    assert body =~ "<h1>Logistify</h1>"
     assert body =~ "Journeys"
     assert body =~ ">Screens</h2>"
     refute body =~ ">Areas</h2>"
@@ -164,7 +164,7 @@ defmodule OperatorHost.OperatorBookTest do
     body = get(build_conn(), "#{@book_path}?view=journeys") |> html_response(200)
 
     assert body =~ ~s(<h1 id="book-overview-journeys-heading">Journeys</h1>)
-    assert body =~ "Fablebook — Logistify operator console — Journeys"
+    assert body =~ "Fablebook — Logistify — Journeys"
 
     [collection] =
       Regex.run(~r{<ul class="journey-entry-list">(.*?)</ul>}s, body, capture: :all_but_first)
@@ -199,7 +199,7 @@ defmodule OperatorHost.OperatorBookTest do
     assert get_resp_header(conn, "content-security-policy") != []
 
     assert Regex.match?(
-             ~r{<title[^>]*>\s*Fablebook — Logistify operator console — A failed shipment\s*</title>},
+             ~r{<title[^>]*>\s*Fablebook — Logistify — A failed shipment\s*</title>},
              body
            )
 
@@ -530,7 +530,7 @@ defmodule OperatorHost.OperatorBookTest do
       )
 
     assert Regex.match?(
-             ~r{<a[^>]*href="#{Regex.escape(@book_path)}\?view=overview"[^>]*>\s*Logistify operator console\s*</a>},
+             ~r{<a[^>]*href="#{Regex.escape(@book_path)}\?view=overview"[^>]*>\s*Logistify\s*</a>},
              breadcrumbs
            )
 

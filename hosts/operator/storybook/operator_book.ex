@@ -4,7 +4,7 @@ defmodule OperatorHost.Book do
   def __fablebook_book__ do
     %{
       id: "operator",
-      title: "Logistify operator console",
+      title: "Logistify",
       description:
         "A short dispatcher recovery flow from a fictional demo brand. The name is not cleared for real-world use.",
       path: "/admin/dev/fablebook",
