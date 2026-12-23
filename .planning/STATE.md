@@ -4,17 +4,17 @@ milestone: v0.19
 milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
-status: executing
-stopped_at: Completed 31-04-PLAN.md
-last_updated: "2026-12-23T00:59:09.353Z"
+status: verifying
+stopped_at: Completed 31-05-PLAN.md
+last_updated: "2026-12-23T01:27:57.252Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 31 execution started
-state_head: 7728fd27084e611cf9f8c72d02ce2fab58b8c95d
+state_head: af1ce73adf34a4cd4ca77deaafbf49e5db15360a
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 22
-  completed_plans: 21
+  completed_plans: 22
   percent: 80
 ---
 
@@ -31,7 +31,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 
 Phase: 31 (Recovery Journey and evidence) — EXECUTING
 Plan: 5 of 5
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-22 — Phase 31 execution started
 
 ## Performance Metrics
@@ -70,6 +70,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 31 P02 | 28 | 4 tasks | 16 files |
 | Phase 31 P03 | 4min | 2 tasks | 9 files |
 | Phase 31 P04 | 17min | 2 tasks | 11 files |
+| Phase 31 P05 | 28min | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -130,6 +131,8 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 31]: Delete journey_steps/1 with the preview map and keep the shipped FablebookJourneySteps hook asset and its content contract.
 - [Phase 31]: Rename the host session providers to OperatorHost.Book.Session and VanillaWeb.Book.Session, carrying only the Book, asset base and nonce keys.
 - [Phase 31]: Prove long-title wrapping and native fragment focus on the long-names canon Journey detail, and the independent sidebar scroll on the long-name catalog.
+- [Phase 31]: The e2e fonts check asserts Archivo and fonts.ready in every Journey frame and Red Hat Mono only on the board frames, because the driver screens declare Archivo only.
+- [Phase 31]: The owner visual review and the nine assumed/proposal confirmations are recorded as not-run in 31-UAT.md; the record prepares the artifacts but does not perform the owner's judgment.
 
 ### Pending Todos
 
@@ -156,8 +159,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-23T00:59:09.030Z
-Stopped at: Completed 31-04-PLAN.md
+Last session: 2026-12-23T01:27:56.910Z
+Stopped at: Completed 31-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

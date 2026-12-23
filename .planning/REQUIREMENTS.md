@@ -44,7 +44,7 @@ Milestone selection: [INT-20261219-05](intent/sources/2026-12-19-05-return-to-th
 
 ### Evidence and review
 
-- [ ] **EVID-01**: The existing `e2e` lane runs an operator-host leg (host-only, test-only Playwright, reusing the vanilla assets directory) and proves the catalog, the operator board, the driver components and the Journey in a real browser: computed geometry (row height, target size, text size, widths), `document.fonts.ready`, and zero console or page errors; the receipt is a hosted exact-head CI run. (ADR 0010, ADR 0011)
+- [x] **EVID-01**: The existing `e2e` lane runs an operator-host leg (host-only, test-only Playwright, reusing the vanilla assets directory) and proves the catalog, the operator board, the driver components and the Journey in a real browser: computed geometry (row height, target size, text size, widths), `document.fonts.ready`, and zero console or page errors; the receipt is a hosted exact-head CI run. (ADR 0010, ADR 0011)
 - [ ] **EVID-02**: The owner reviews the showcase at the exact head through named routes and viewports with screenshots as review artifacts, after the pre-presentation adversarial pass; the review records a "canon caught issues" report and confirms the `assumed`/`proposal` canon entries; no visual baseline is auto-accepted and anything unrun is `not-run`. (ADR 0010, ADR 0011, INT-20261219-05)
 
 ## v2 Requirements
@@ -112,7 +112,7 @@ Deferred to a later milestone. Tracked but not in the current roadmap.
 | RECOVERY-01 | Phase 31 | Complete |
 | RECOVERY-02 | Phase 31 | Complete |
 | RECOVERY-03 | Phase 31 | Complete |
-| EVID-01 | Phase 31 | Pending |
+| EVID-01 | Phase 31 | Complete |
 | EVID-02 | Phase 31 | Pending |
 
 **Coverage:**
