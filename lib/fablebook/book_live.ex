@@ -854,20 +854,105 @@ defmodule Fablebook.BookLive do
               </ol>
             </nav>
 
-            <h1>{if @selected_screen, do: CatalogComponents.component_label(@selected_screen), else: @selected_entry.title}</h1>
-            <p :if={!@selected_screen} class="screen-description">{@selected_entry.description}</p>
+            <div class="screen-toolbar">
+              <div class="screen-toolbar-heading">
+                <h1>{if @selected_screen,
+                  do: CatalogComponents.component_label(@selected_screen),
+                  else: @selected_entry.title}</h1>
+                <p :if={!@selected_screen} class="screen-description">
+                  {@selected_entry.description}
+                </p>
+              </div>
+
+              <div class="screen-toolbar-controls">
+                <div class="view-controls" role="group" aria-label="Viewport">
+                  <.link
+                    :for={{label, width} <- [{"Phone", "390"}, {"Tablet", "834"}, {"Laptop", "1280"}, {"Fill", "fill"}]}
+                    patch={
+                      view_path(
+                        @current_uri,
+                        @scenario_view_state,
+                        @scenario_overrides,
+                        @scenario_controls,
+                        %{"vw" => width}
+                      )
+                    }
+                    class="view-control"
+                    aria-current={if viewport_current?(@scenario_view_state, width), do: "true"}
+                  >
+                    {label}
+                  </.link>
+                </div>
+
+                <div class="view-stepping" role="group" aria-label="Step through scenarios">
+                  <.link
+                    :if={previous_scenario(@selected_story, @selected_entry)}
+                    patch={
+                      entry_path(
+                        @book_info,
+                        @selected_screen,
+                        previous_scenario(@selected_story, @selected_entry),
+                        @scenario_view_state,
+                        @scenario_overrides,
+                        @scenario_controls
+                      )
+                    }
+                    class="view-step"
+                    aria-label={"Previous scenario: #{previous_scenario(@selected_story, @selected_entry).title}"}
+                  >
+                    ←
+                  </.link>
+                  <.link
+                    :if={next_scenario(@selected_story, @selected_entry)}
+                    patch={
+                      entry_path(
+                        @book_info,
+                        @selected_screen,
+                        next_scenario(@selected_story, @selected_entry),
+                        @scenario_view_state,
+                        @scenario_overrides,
+                        @scenario_controls
+                      )
+                    }
+                    class="view-step"
+                    aria-label={"Next scenario: #{next_scenario(@selected_story, @selected_entry).title}"}
+                  >
+                    →
+                  </.link>
+                </div>
+
+                <button
+                  id="scenario-attrs-toggle"
+                  class="scenario-attrs-toggle"
+                  type="button"
+                  aria-controls="scenario-inspector"
+                  aria-expanded="false"
+                >
+                  Controls
+                </button>
+              </div>
+            </div>
 
             <nav :if={@selected_screen} class="screen-states" aria-labelledby="screen-states-heading">
               <h2 id="screen-states-heading">Screen states</h2>
               <ul>
                 <li :for={entry <- @selected_story.scenarios}>
                   <.link
-                    patch={scenario_path(@book_info, @selected_screen, entry)}
+                    patch={
+                      entry_path(
+                        @book_info,
+                        @selected_screen,
+                        entry,
+                        @scenario_view_state,
+                        @scenario_overrides,
+                        @scenario_controls
+                      )
+                    }
                     class="screen-state-option"
                     aria-current={if entry.id === @selected_entry.id, do: "page"}
                   >
                     <span class="screen-state-title">{entry.title}</span>
-                    <span>{entry.description}</span>
+                    <span class="visually-hidden">{entry.description}</span>
                   </.link>
                 </li>
               </ul>
@@ -912,6 +997,7 @@ defmodule Fablebook.BookLive do
               id="book-canvas"
               data-canvas-frame
               data-screen={@selected_entry.id}
+              data-viewport={viewport_value(@scenario_view_state)}
               title={"#{@book_info.title} — #{@selected_entry.title}"}
               src={
                 canvas_src(
@@ -937,16 +1023,6 @@ defmodule Fablebook.BookLive do
             </ol>
           </section>
 
-          <button
-            id="scenario-attrs-toggle"
-            class="scenario-attrs-toggle"
-            type="button"
-            aria-controls="scenario-inspector"
-            aria-expanded="false"
-            hidden
-          >
-            Attrs
-          </button>
           <section
             id="scenario-inspector"
             class="scenario-inspector"
@@ -1658,6 +1734,52 @@ defmodule Fablebook.BookLive do
       {:ok, uri} -> uri
       {:error, _error} -> path
     end
+  end
+
+  defp view_path(nil, _view, _overrides, _controls, _changes), do: "#"
+
+  defp view_path(uri, view, overrides, controls, changes) do
+    case URLState.patch_state(uri, Map.merge(view, changes), overrides, controls) do
+      {:ok, path} -> path
+      {:error, _error} -> uri
+    end
+  end
+
+  defp entry_path(info, screen, entry, view, overrides, controls) do
+    base = if screen, do: scenario_path(info, screen, entry), else: book_path(info, entry)
+
+    case URLState.patch_state(base, view, overrides, controls) do
+      {:ok, path} -> path
+      {:error, _error} -> base
+    end
+  end
+
+  defp viewport_current?(view, width), do: Map.get(view, "vw", "fill") == width
+
+  defp viewport_value(view) do
+    case Map.get(view, "vw", "fill") do
+      "390" -> "phone"
+      "834" -> "tablet"
+      "1280" -> "laptop"
+      _ -> "fill"
+    end
+  end
+
+  defp previous_scenario(story, entry) do
+    {previous, _next} = scenario_neighbors(story, entry)
+    previous
+  end
+
+  defp next_scenario(story, entry) do
+    {_previous, next} = scenario_neighbors(story, entry)
+    next
+  end
+
+  defp scenario_neighbors(story, entry) do
+    scenarios = story.scenarios
+    index = Enum.find_index(scenarios, &(&1.id == entry.id)) || 0
+    previous = if index > 0, do: Enum.at(scenarios, index - 1)
+    {previous, Enum.at(scenarios, index + 1)}
   end
 
   defp canonical_book_uri?(uri, info, entry, scenario_query?) do

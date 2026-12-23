@@ -153,21 +153,10 @@
   const scenarioInspector = document.getElementById("scenario-inspector");
 
   if (attrsToggle && scenarioInspector) {
-    const mobileViewport = window.matchMedia("(max-width: 767px)");
     const closeAttrs = (restoreFocus) => {
       scenarioInspector.classList.remove("is-open");
       attrsToggle.setAttribute("aria-expanded", "false");
       if (restoreFocus) attrsToggle.focus({ preventScroll: true });
-    };
-    const syncAttrsViewport = () => {
-      if (mobileViewport.matches) {
-        attrsToggle.hidden = false;
-        closeAttrs(false);
-      } else {
-        attrsToggle.hidden = true;
-        scenarioInspector.classList.remove("is-open");
-        attrsToggle.setAttribute("aria-expanded", "false");
-      }
     };
 
     attrsToggle.addEventListener("click", () => {
@@ -177,14 +166,11 @@
     });
 
     scenarioInspector.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && mobileViewport.matches && scenarioInspector.classList.contains("is-open")) {
+      if (event.key === "Escape" && scenarioInspector.classList.contains("is-open")) {
         event.preventDefault();
         closeAttrs(true);
       }
     });
-
-    mobileViewport.addEventListener("change", syncAttrsViewport);
-    syncAttrsViewport();
   }
 
   const hooks = {...window.FablebookHooks};

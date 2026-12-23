@@ -73,7 +73,7 @@ defmodule OperatorHost.Components.DispatchBoard do
 
             <div :if={@message} class="lx-row lx-message-row" role="row">
               <span role="gridcell" aria-colspan="7">
-                <div class="lx-state" role={@message[:role]}>
+                <div class="lx-state" data-tone={if @state == :error, do: "error"} role={@message[:role]}>
                   <p class="lx-state-title">{@message.title}</p>
                   <p class="lx-state-body">{@message.body}</p>
                   <button type="button" class="lx-state-action" tabindex="-1" aria-disabled="true">

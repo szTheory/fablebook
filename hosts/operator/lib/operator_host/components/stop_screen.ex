@@ -43,7 +43,12 @@ defmodule OperatorHost.Components.StopScreen do
           <p class="lx-driver-label">{@label}</p>
         </div>
 
-        <div class="lx-driver-map" aria-hidden="true"></div>
+        <div
+          :if={@state not in [:empty, :completed, :loading, :error, :offline]}
+          class="lx-driver-map"
+          aria-hidden="true"
+        >
+        </div>
 
         <div class="lx-driver-body">
           <div :if={@message} class="lx-driver-message" role={@message[:role]}>

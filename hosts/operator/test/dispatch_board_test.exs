@@ -333,10 +333,10 @@ defmodule OperatorHost.DispatchBoardTest do
     refute css =~ "@media"
 
     assert css =~
-             ~r/\.lx-route,\s*\.lx-driver,\s*\.lx-window\s*\{[^}]*position:\s*absolute[^}]*clip-path:\s*inset\(50%\)/s
+             ~r/\.lx-route,\s*\.lx-window,\s*\.lx-weight\s*\{[^}]*position:\s*absolute[^}]*clip-path:\s*inset\(50%\)/s
 
     refute css =~
-             ~r/\.lx-route,\s*\.lx-driver,\s*\.lx-window[^{]*\{[^}]*display:\s*none/s
+             ~r/\.lx-route,\s*\.lx-window,\s*\.lx-weight[^{]*\{[^}]*display:\s*none/s
 
     assert css_declaration(css, ".lx-search", "display") == "none"
     assert css_declaration(css, ".lx-user", "display") == "none"
@@ -664,8 +664,8 @@ defmodule OperatorHost.DispatchBoardTest do
 
     assert state_declaration(css, ".lx-state", "padding") == "var(--lx-space-4)"
     assert state_declaration(css, ".lx-state", "gap") == "var(--lx-space-2)"
-    assert state_declaration(css, ".lx-state-title", "font-size") == "28px"
-    assert state_declaration(css, ".lx-state-title", "line-height") == "34px"
+    assert state_declaration(css, ".lx-state-title", "font-size") == "16px"
+    assert state_declaration(css, ".lx-state-title", "line-height") == "20px"
     assert state_declaration(css, ".lx-state-title", "font-weight") == "600"
     assert state_declaration(css, ".lx-state-body", "font-size") == "13px"
     assert state_declaration(css, ".lx-state-body", "line-height") == "18px"
@@ -684,7 +684,7 @@ defmodule OperatorHost.DispatchBoardTest do
     assert state_declaration(css, ".lx-state-action", "color") == "var(--lx-ink)"
 
     assert state_declaration(css, ".lx-state-action[aria-disabled=\"true\"]", "border") ==
-             "1px dashed var(--lx-control-edge)"
+             "1px solid var(--lx-control-edge)"
 
     assert state_declaration(css, ".lx-state-action[aria-disabled=\"true\"]", "color") ==
              "var(--lx-secondary)"
