@@ -379,6 +379,14 @@ defmodule Fablebook.BookLive do
     end
   end
 
+  def handle_event("toggle_controls", _params, socket) do
+    {:noreply, assign(socket, :controls_open, not socket.assigns.controls_open)}
+  end
+
+  def handle_event("close_controls", _params, socket) do
+    {:noreply, assign(socket, :controls_open, false)}
+  end
+
   def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   defp accept_control_value(socket, control, control_name, name, value) do
@@ -825,7 +833,12 @@ defmodule Fablebook.BookLive do
           <p>Explore this Book’s navigation, or add a Scenario to a Story.</p>
         </section>
 
-        <section :if={!@journey_overview && @selected_entry && @selected_story} class="screen-view">
+        <section
+          :if={!@journey_overview && @selected_entry && @selected_story}
+          class="screen-view"
+          phx-window-keydown="close_controls"
+          phx-key="Escape"
+        >
           <header class="screen-heading">
             <nav class="breadcrumbs" aria-label="Breadcrumb">
               <ol>
@@ -898,6 +911,7 @@ defmodule Fablebook.BookLive do
                       )
                     }
                     class="view-step"
+                    data-scenario-step="previous"
                     aria-label={"Previous scenario: #{previous_scenario(@selected_story, @selected_entry).title}"}
                   >
                     ←
@@ -915,6 +929,7 @@ defmodule Fablebook.BookLive do
                       )
                     }
                     class="view-step"
+                    data-scenario-step="next"
                     aria-label={"Next scenario: #{next_scenario(@selected_story, @selected_entry).title}"}
                   >
                     →
@@ -926,7 +941,8 @@ defmodule Fablebook.BookLive do
                   class="scenario-attrs-toggle"
                   type="button"
                   aria-controls="scenario-inspector"
-                  aria-expanded="false"
+                  aria-expanded={to_string(@controls_open)}
+                  phx-click="toggle_controls"
                 >
                   Controls
                 </button>
@@ -1025,7 +1041,7 @@ defmodule Fablebook.BookLive do
 
           <section
             id="scenario-inspector"
-            class="scenario-inspector"
+            class={"scenario-inspector" <> if(@controls_open, do: " is-open", else: "")}
             aria-labelledby="scenario-attrs-heading"
             data-scenario-inspector
           >
@@ -1264,6 +1280,7 @@ defmodule Fablebook.BookLive do
       scenario_controls: [],
       scenario_render_controls: [],
       scenario_view_state: %{},
+      controls_open: false,
       scenario_overrides: %{},
       scenario_drafts: %{},
       scenario_errors: %{},
@@ -1836,6 +1853,7 @@ defmodule Fablebook.BookLive do
       scenario_controls: [],
       scenario_render_controls: [],
       scenario_view_state: %{},
+      controls_open: false,
       scenario_overrides: %{},
       scenario_drafts: %{},
       scenario_errors: %{},

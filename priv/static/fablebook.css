@@ -48,18 +48,18 @@
   align-self: start;
   height: 100vh;
   min-width: 0;
-  padding: 24px 16px;
+  padding: 16px 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   border-right: 1px solid #d9d6ce;
-  background: #fff;
+  background: #f6f4ef;
 }
 
 .catalog-brand {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  margin: 0 0 32px;
+  margin: 0 0 16px;
   text-decoration: none;
 }
 
@@ -96,11 +96,11 @@
 .book-view-link,
 .component-entry > a.component-name {
   display: flex;
-  min-height: 44px;
+  min-height: 32px;
   align-items: center;
-  padding: 8px;
+  padding: 4px 8px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: 6px;
   text-decoration: none;
   overflow-wrap: anywhere;
   transition: background-color 120ms ease-out;
@@ -326,7 +326,7 @@ a.component-name {
 .scenario-link:hover,
 .book-view-link:hover,
 .component-entry > a.component-name:hover {
-  background: #f6f4ef;
+  background: #fff;
 }
 
 .journey-list {
@@ -346,7 +346,7 @@ a.component-name {
 .component-entry > a.component-name[aria-current="page"] {
   position: relative;
   border-color: #17181c;
-  background: #f6f4ef;
+  background: #fff;
   font-weight: 600;
 }
 
@@ -357,8 +357,8 @@ a.component-name {
 .catalog-collection-heading a[aria-current="page"]::before,
 .component-entry > a.component-name[aria-current="page"]::before {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
+  top: 4px;
+  bottom: 4px;
   left: -8px;
   width: 4px;
   background: #17181c;
@@ -786,11 +786,11 @@ a.component-name {
 }
 
 .screen-heading {
-  margin-bottom: 24px;
+  margin-bottom: 0;
 }
 
 .breadcrumbs {
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .breadcrumbs ol,
@@ -895,7 +895,7 @@ a.component-name {
 .screen-toolbar-heading h1 {
   margin: 0;
   font-size: 20px;
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 .screen-toolbar-controls {
@@ -952,33 +952,38 @@ a.component-name {
 
 .screen-states h2 {
   margin: 0 0 4px;
-  color: #5b5f66;
+  color: #17181c;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .screen-states ul {
   display: flex;
   flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
   gap: 4px;
   margin: 0;
-  padding: 0;
+  padding: 4px;
+  border: 1px solid #d9d6ce;
+  border-radius: 8px;
+  background: #fff;
   list-style: none;
 }
 
 .screen-state-option {
   display: inline-flex;
+  flex: none;
   min-height: 28px;
   align-items: center;
-  padding: 4px 8px;
-  border: 1px solid transparent;
-  border-radius: 3px;
+  padding: 4px 12px;
+  border-radius: 6px;
   color: #17181c;
   font-size: 13px;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   transition: background-color 120ms ease-out;
 }
 
@@ -987,13 +992,13 @@ a.component-name {
 }
 
 .screen-state-option[aria-current="page"] {
-  border-color: #17181c;
+  background: #17181c;
+  color: #fff;
   font-weight: 600;
 }
 
 .screen-state-title {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+  text-decoration: none;
 }
 
 .empty-state,
@@ -1426,7 +1431,7 @@ a.component-name {
 .screen-view {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: 16px;
 }
 
 .screen-heading {
@@ -1639,7 +1644,7 @@ a.component-name {
 
 .canvas-shell {
   min-width: 0;
-  padding: 24px;
+  padding: 16px;
   border: 1px solid #d9d6ce;
   background: #fff;
 }
@@ -1766,6 +1771,14 @@ a.component-name {
 
   .scenario-option {
     padding: 4px;
+  }
+
+  .book-link,
+  .journey-link,
+  .scenario-link,
+  .book-view-link,
+  .component-entry > a.component-name {
+    min-height: 44px;
   }
 
   .screen-heading {

@@ -149,29 +149,30 @@
     navigationToggle.hidden = false;
   }
 
-  const attrsToggle = document.getElementById("scenario-attrs-toggle");
-  const scenarioInspector = document.getElementById("scenario-inspector");
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
+      return;
+    }
 
-  if (attrsToggle && scenarioInspector) {
-    const closeAttrs = (restoreFocus) => {
-      scenarioInspector.classList.remove("is-open");
-      attrsToggle.setAttribute("aria-expanded", "false");
-      if (restoreFocus) attrsToggle.focus({ preventScroll: true });
-    };
+    const target = event.target;
+    const tag = target?.tagName;
 
-    attrsToggle.addEventListener("click", () => {
-      const open = attrsToggle.getAttribute("aria-expanded") !== "true";
-      scenarioInspector.classList.toggle("is-open", open);
-      attrsToggle.setAttribute("aria-expanded", String(open));
-    });
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || target?.isContentEditable) {
+      return;
+    }
 
-    scenarioInspector.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && scenarioInspector.classList.contains("is-open")) {
-        event.preventDefault();
-        closeAttrs(true);
-      }
-    });
-  }
+    const direction =
+      event.key === "ArrowLeft" ? "previous" : event.key === "ArrowRight" ? "next" : null;
+
+    if (!direction) return;
+
+    const link = document.querySelector(`[data-scenario-step="${direction}"]`);
+
+    if (link) {
+      event.preventDefault();
+      link.click();
+    }
+  });
 
   const hooks = {...window.FablebookHooks};
 
