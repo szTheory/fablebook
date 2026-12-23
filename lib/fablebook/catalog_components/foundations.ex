@@ -75,7 +75,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
       <section class="foundations-section" aria-labelledby="foundations-tokens">
         <h2 id="foundations-tokens">Tokens</h2>
 
-        <h3 class="foundations-subheading">Color</h3>
+        <h3 id="foundations-color" class="foundations-subheading">Color</h3>
         <p :if={@color_groups == []} class="foundations-empty">
           No color tokens are declared in this canon.
         </p>
@@ -83,15 +83,8 @@ defmodule Fablebook.CatalogComponents.Foundations do
           <p class="foundations-group-label">{label}</p>
           <ul class="foundations-swatch-grid">
             <li :for={token <- tokens} class="foundations-swatch">
-              <svg width="48" height="48" aria-hidden="true">
-                <rect
-                  width="48"
-                  height="48"
-                  rx="4"
-                  fill={color_hex(token)}
-                  stroke="#D9D6CE"
-                  stroke-width="1"
-                />
+              <svg class="foundations-swatch-color" aria-hidden="true">
+                <rect width="100%" height="100%" rx="8" fill={color_hex(token)} />
               </svg>
               <code class="foundations-token-path">{relative_path(token.path, prefix)}</code>
               <code class="foundations-token-value">{color_hex(token)}</code>
@@ -100,7 +93,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
           <p :if={label == "Signal"} class="foundations-note">Orange is artwork, never a status.</p>
         </div>
 
-        <h3 class="foundations-subheading">Type</h3>
+        <h3 id="foundations-type" class="foundations-subheading">Type</h3>
         <p :if={@specimens == []} class="foundations-empty">
           No type tokens are declared in this canon.
         </p>
@@ -130,31 +123,15 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :if={@role_rows == []} class="foundations-empty">
           No spacing, radius or motion roles are declared in this canon.
         </p>
-        <div
-          :if={@role_rows != []}
-          class="foundations-table-scroll"
-          role="region"
-          aria-label="Role values"
-          tabindex="0"
-        >
-          <table class="foundations-table foundations-table-roles">
-            <caption class="visually-hidden">Role values</caption>
-            <thead>
-              <tr>
-                <th scope="col">Role</th>
-                <th scope="col">Token</th>
-                <th scope="col">Value</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr :for={row <- @role_rows} class="foundations-role-row">
-                <td>{row.role}</td>
-                <td><code class="foundations-token-path">{row.path}</code></td>
-                <td>{row.value}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <dl :if={@role_rows != []} class="foundations-role-list">
+          <div :for={row <- @role_rows} class="foundations-role-row">
+            <dt>{row.role}</dt>
+            <dd>
+              <code class="foundations-token-path">{row.path}</code>
+              <span>{row.value}</span>
+            </dd>
+          </div>
+        </dl>
         <p :if={@role_rows != []} class="foundations-note">
           The same values apply in both schemes.
         </p>
@@ -165,37 +142,20 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :if={@glossary == []} class="foundations-empty">
           No terms are declared in this canon.
         </p>
-        <div
-          :if={@glossary != []}
-          class="foundations-table-scroll"
-          role="region"
-          aria-label="Glossary terms"
-          tabindex="0"
-        >
-          <table class="foundations-table foundations-table-glossary">
-            <caption class="visually-hidden">Glossary terms</caption>
-            <thead>
-              <tr>
-                <th scope="col">Term</th>
-                <th scope="col">Definition</th>
-                <th scope="col">Avoid</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr :for={row <- @glossary} class="foundations-glossary-row">
-                <td>{row.term}</td>
-                <td>
-                  <p :for={paragraph <- row.paragraphs} class="foundations-cell-paragraph">
-                    {paragraph}
-                  </p>
-                </td>
-                <td>{row.avoid}</td>
-                <td><.status_badge status={row.status} /></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <dl :if={@glossary != []} class="foundations-glossary-list">
+          <div :for={row <- @glossary} class="foundations-glossary-row">
+            <dt>{row.term}</dt>
+            <dd>
+              <p :for={paragraph <- row.paragraphs} class="foundations-cell-paragraph">
+                {paragraph}
+              </p>
+              <p class="foundations-glossary-meta">
+                <span>Avoid: {row.avoid}</span>
+                <.status_badge status={row.status} />
+              </p>
+            </dd>
+          </div>
+        </dl>
       </section>
 
       <section class="foundations-section" aria-labelledby="foundations-personas">
@@ -270,64 +230,24 @@ defmodule Fablebook.CatalogComponents.Foundations do
           <p class="foundations-intro">
             Declared pairs, with the ratio stated in the canon. The build fails if a pair falls below its minimum.
           </p>
-          <div
-            class="foundations-table-scroll"
-            role="region"
-            aria-label="Contrast pairs"
-            tabindex="0"
-          >
-            <table class="foundations-table foundations-table-contrast">
-              <caption class="visually-hidden">Contrast pairs</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Pair</th>
-                  <th scope="col">Light</th>
-                  <th scope="col">Dark</th>
-                  <th scope="col">Minimum</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr :for={row <- @contrast_rows} class="foundations-contrast-row">
-                  <td class="foundations-contrast-pair">{row.pair}</td>
-                  <td>
-                    <svg class="foundations-contrast-sample" width="96" height="32" aria-hidden="true">
-                      <rect
-                        width="96"
-                        height="32"
-                        rx="4"
-                        fill={row.light.ground}
-                        stroke="#D9D6CE"
-                        stroke-width="1"
-                      />
-                      <text x="8" y="22" font-size="16" fill={row.light.text}>Aa</text>
-                    </svg>
-                    <span class="foundations-contrast-values">
-                      <code>{row.light.text}</code> on <code>{row.light.ground}</code>
-                      <span> · {row.light.stated}</span>
-                    </span>
-                  </td>
-                  <td>
-                    <svg class="foundations-contrast-sample" width="96" height="32" aria-hidden="true">
-                      <rect
-                        width="96"
-                        height="32"
-                        rx="4"
-                        fill={row.dark.ground}
-                        stroke="#D9D6CE"
-                        stroke-width="1"
-                      />
-                      <text x="8" y="22" font-size="16" fill={row.dark.text}>Aa</text>
-                    </svg>
-                    <span class="foundations-contrast-values">
-                      <code>{row.dark.text}</code> on <code>{row.dark.ground}</code>
-                      <span> · {row.dark.stated}</span>
-                    </span>
-                  </td>
-                  <td>{row.minimum}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ul class="foundations-contrast-list">
+            <li :for={row <- @contrast_rows} class="foundations-contrast-row">
+              <h3 class="foundations-contrast-pair">{row.pair}</h3>
+              <div :for={{scheme, sample} <- [{"Light", row.light}, {"Dark", row.dark}]} class="foundations-contrast-sample-row">
+                <svg class="foundations-contrast-sample" aria-hidden="true">
+                  <rect width="100%" height="100%" rx="6" fill={sample.ground} />
+                  <text x="16" y="28" font-size="20" fill={sample.text}>Aa</text>
+                </svg>
+                <p class="foundations-contrast-values">
+                  <span class="foundations-contrast-scheme">{scheme}</span>
+                  <code>{sample.text}</code> on <code>{sample.ground}</code>
+                  <span>{sample.stated}</span>
+                </p>
+                <.status_badge status={sample.status} />
+              </div>
+              <p class="foundations-contrast-minimum">Minimum {row.minimum}</p>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -358,32 +278,25 @@ defmodule Fablebook.CatalogComponents.Foundations do
         </p>
         <div :if={@difference_rule} class="foundations-differences">
           <p class="foundations-intro">{@difference_rule.body}</p>
-          <div
-            class="foundations-table-scroll"
-            role="region"
-            aria-label="Known source differences"
-            tabindex="0"
-          >
-            <table class="foundations-table foundations-table-differences">
-              <caption class="visually-hidden">Known source differences</caption>
-              <thead>
-                <tr>
-                  <th scope="col">#</th>
-                  <th scope="col">Source</th>
-                  <th scope="col">Contract</th>
-                  <th scope="col">Why</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr :for={row <- @difference_rows} class="foundations-difference-row">
-                  <td class="foundations-difference-number">{row["number"]}</td>
-                  <td>{row["source"]}</td>
-                  <td>{row["contract"]}</td>
-                  <td>{row["why"]}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ol class="foundations-difference-list">
+            <li :for={row <- @difference_rows} class="foundations-difference-row">
+              <h3 class="foundations-difference-number">Difference {row["number"]}</h3>
+              <dl class="foundations-difference-facts">
+                <div>
+                  <dt>Source</dt>
+                  <dd>{row["source"]}</dd>
+                </div>
+                <div>
+                  <dt>Contract</dt>
+                  <dd>{row["contract"]}</dd>
+                </div>
+                <div>
+                  <dt>Why</dt>
+                  <dd>{row["why"]}</dd>
+                </div>
+              </dl>
+            </li>
+          </ol>
         </div>
       </section>
     </div>
@@ -650,24 +563,37 @@ defmodule Fablebook.CatalogComponents.Foundations do
       Enum.map(@contrast_order, fn pair ->
         light = get_in(canon.contrast, [pair, "light"]) || %{}
         dark = get_in(canon.contrast, [pair, "dark"]) || %{}
+        minimum = Map.get(light, :minimum)
 
         %{
           pair: pair,
-          minimum: minimum_label(Map.get(light, :minimum)),
-          light: contrast_sample(canon.tokens, pair, "light", light),
-          dark: contrast_sample(canon.tokens, pair, "dark", dark)
+          minimum: minimum_label(minimum),
+          light: contrast_sample(canon.tokens, pair, "light", light, minimum),
+          dark: contrast_sample(canon.tokens, pair, "dark", dark, minimum)
         }
       end)
     end
   end
 
-  defp contrast_sample(tokens, pair, scheme, entry) do
+  defp contrast_sample(tokens, pair, scheme, entry, minimum) do
+    stated = Map.get(entry, :stated)
+
     %{
       text: color_hex_at(tokens, "color.contrast-pairs.#{pair}.#{scheme}.text"),
       ground: color_hex_at(tokens, "color.contrast-pairs.#{pair}.#{scheme}.ground"),
-      stated: stated_label(Map.get(entry, :stated))
+      stated: stated_label(stated),
+      status: contrast_status(stated, minimum)
     }
   end
+
+  defp contrast_status(stated, minimum)
+       when is_number(stated) and is_number(minimum) and stated >= minimum,
+       do: "pass"
+
+  defp contrast_status(stated, minimum) when is_number(stated) and is_number(minimum),
+    do: "below minimum"
+
+  defp contrast_status(_stated, _minimum), do: "not stated"
 
   defp stated_label(value) when is_float(value),
     do: :erlang.float_to_binary(value, decimals: 2) <> ":1"

@@ -297,10 +297,10 @@ defmodule OperatorHost.CatalogUITest do
              ~r{<a[^>]*href="#{@book_path}/screen/dispatcher_screen"[^>]*>\s*Dispatcher\s*</a>}
   end
 
-  test "the board and recovery components group under the Operator console Section" do
+  test "every screen is a flat leaf under the Screens group" do
     body = get(build_conn(), @root) |> html_response(200)
 
-    assert body =~ "<h3>Operator console</h3>"
+    refute body =~ "<h3>Operator console</h3>"
     refute body =~ "<h3>Board</h3>"
     refute body =~ "<h3>Dispatcher</h3>"
 
@@ -312,8 +312,9 @@ defmodule OperatorHost.CatalogUITest do
         "http://localhost#{@book_path}?view=overview"
       )
 
-    assert overview =~ "<h3>Operator console</h3>"
-    refute overview =~ "<h3>Dispatcher</h3>"
+    [navigation] = Regex.run(~r{<nav id="catalog-navigation".*?</nav>}s, overview)
+    refute navigation =~ "<h3>Operator console</h3>"
+    refute navigation =~ "<h3>Dispatcher</h3>"
   end
 
   test "the catalog presents plural tiers high-to-low and declared Unstoried candidates" do
@@ -689,7 +690,7 @@ defmodule OperatorHost.CatalogUITest do
       assert html =~ "The same values apply in both schemes."
 
       for role <- ["space-1", "space-2", "space-3", "space-4", "console", "press", "enter"] do
-        assert html =~ "<td>#{role}</td>"
+        assert html =~ "<dt>#{role}</dt>"
       end
 
       refute html =~ "book-overview-collections"
@@ -999,7 +1000,7 @@ defmodule OperatorHost.CatalogUITest do
   defp without_kind(entries, kind), do: Enum.reject(entries, &(&1.kind == kind))
 
   defp glossary_terms(html) do
-    ~r/<tr class="foundations-glossary-row">\s*<td>([^<]+)<\/td>/
+    ~r/<div class="foundations-glossary-row">\s*<dt>([^<]+)<\/dt>/
     |> Regex.scan(html, capture: :all_but_first)
     |> List.flatten()
   end
@@ -1017,13 +1018,13 @@ defmodule OperatorHost.CatalogUITest do
   end
 
   defp contrast_pairs(html) do
-    ~r/<td class="foundations-contrast-pair">([^<]+)<\/td>/
+    ~r/<h3 class="foundations-contrast-pair">([^<]+)<\/h3>/
     |> Regex.scan(html, capture: :all_but_first)
     |> List.flatten()
   end
 
   defp difference_numbers(html) do
-    ~r/<td class="foundations-difference-number">(\d+)<\/td>/
+    ~r/<h3 class="foundations-difference-number">Difference (\d+)<\/h3>/
     |> Regex.scan(html, capture: :all_but_first)
     |> List.flatten()
     |> Enum.map(&String.to_integer/1)

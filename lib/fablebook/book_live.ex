@@ -538,7 +538,7 @@ defmodule Fablebook.BookLive do
           aria-labelledby="catalog-book-title"
         >
           <ul :if={@catalog && @catalog.canon} class="book-view-list">
-            <li>
+            <li class="foundation-group">
               <.link
                 patch={foundations_path(@book_info)}
                 class="book-view-link"
@@ -546,45 +546,64 @@ defmodule Fablebook.BookLive do
               >
                 Foundations
               </.link>
-            </li>
-          </ul>
-          <section
-            :if={@journeys != []}
-            class="journey-navigation"
-            aria-labelledby="journeys-heading"
-          >
-            <h2 id="journeys-heading" class="catalog-collection-heading">
-              <.link
-                patch={journeys_path(@book_info)}
-                aria-current={if @book_view == "journeys", do: "page"}
+              <ul class="foundation-section-links">
+                <li>
+                  <a href={foundations_path(@book_info) <> "#foundations-color"}>Color</a>
+                </li>
+                <li>
+                  <a href={foundations_path(@book_info) <> "#foundations-type"}>Type</a>
+                </li>
+                <li>
+                  <a href={foundations_path(@book_info) <> "#foundations-contrast"}>Contrast</a>
+                </li>
+                <li>
+                  <a href={foundations_path(@book_info) <> "#foundations-glossary"}>
+                    Domain language
+                  </a>
+                </li>
+              </ul>
+              <section
+                :if={@journeys != []}
+                class="journey-navigation"
+                aria-labelledby="journeys-heading"
               >
-                Journeys
-              </.link>
-            </h2>
-            <ul class="journey-list">
-              <li :for={journey <- sorted_journeys(@journeys)}>
-                <.link
-                  patch={journey_detail_path(@book_info, journey)}
-                  class="journey-link"
-                  aria-current={
-                    if @selected_journey && @selected_journey.id === journey.id, do: "page"
-                  }
-                >
-                  {journey.title}
-                </.link>
-                <ul :if={journey.steps != []} class="journey-step-links">
-                  <li :for={step <- journey.steps}>
-                    <a
-                      class="journey-step-link"
-                      href={journey_detail_path(@book_info, journey) <> "#journey-step-#{step.number}"}
+                <h2 id="journeys-heading" class="catalog-collection-heading">
+                  <.link
+                    patch={journeys_path(@book_info)}
+                    aria-current={if @book_view == "journeys", do: "page"}
+                  >
+                    Journeys
+                  </.link>
+                </h2>
+                <ul class="journey-list">
+                  <li :for={journey <- sorted_journeys(@journeys)}>
+                    <.link
+                      patch={journey_detail_path(@book_info, journey)}
+                      class="journey-link"
+                      aria-current={
+                        if @selected_journey && @selected_journey.id === journey.id, do: "page"
+                      }
                     >
-                      {step.title}
-                    </a>
+                      {journey.title}
+                    </.link>
+                    <ul :if={journey.steps != []} class="journey-step-links">
+                      <li :for={step <- journey.steps}>
+                        <a
+                          class="journey-step-link"
+                          href={
+                            journey_detail_path(@book_info, journey) <>
+                              "#journey-step-#{step.number}"
+                          }
+                        >
+                          {step.title}
+                        </a>
+                      </li>
+                    </ul>
                   </li>
                 </ul>
-              </li>
-            </ul>
-          </section>
+              </section>
+            </li>
+          </ul>
           <CatalogComponents.components
             :if={@catalog}
             catalog={@catalog}

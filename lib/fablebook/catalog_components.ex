@@ -27,7 +27,7 @@ defmodule Fablebook.CatalogComponents do
       <div :for={{tier, label, sections} <- @tier_groups} class="component-tier" data-tier={tier}>
         <h2>{label}</h2>
         <section :for={{section, entries} <- sections} class="component-section">
-          <h3 :if={component_section_heading?(section, entries)}>{section}</h3>
+          <h3 :if={tier != :screen && component_section_heading?(section, entries)}>{section}</h3>
           <ul>
             <li :for={component <- entries} class="component-entry" data-component={component.id}>
               <.component_name component={component} path={@component_path.(component)} current={component.id === @current_component} />
