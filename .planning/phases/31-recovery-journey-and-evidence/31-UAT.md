@@ -1,0 +1,164 @@
+---
+phase: 31-recovery-journey-and-evidence
+plan: 05
+requirement: [EVID-01, EVID-02]
+status: pending-owner-review
+created: "2026-12-22"
+exact_head: fcb2d9f59d4a0bf39f2bf353b437027a15f409b9
+hosted_e2e: pass
+owner_review: not-run
+visual_baseline: none
+---
+
+# Phase 31 — Owner review and evidence record
+
+**Status:** EVID-01 (the hosted exact-head `e2e` receipt) is green. EVID-02 (the owner's
+visual review and the `assumed`/`proposal` confirmation) is **pending** and recorded as
+`not-run`, never as `pass`. This file prepares every artifact the owner needs; it cannot
+perform the owner's judgment.
+
+## Hosted exact-head receipt (EVID-01)
+
+| Field | Value |
+|-------|-------|
+| Branch | `gsd/phase-31-recovery-journey-and-evidence` |
+| PR | https://github.com/szTheory/fablebook/pull/194 |
+| Exact head SHA | `fcb2d9f59d4a0bf39f2bf353b437027a15f409b9` |
+| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51216671282 |
+| `ci` conclusion | `success` |
+| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51216671282/job/158196247838 |
+| `e2e` duration | 165 s (2m45s; started 2026-12-23T01:16:18Z, completed 2026-12-23T01:19:03Z) |
+| `ci-gate` | `success` at the same head |
+
+The operator `e2e` leg now runs 13 browser tests (it was 7 before this plan) and the vanilla
+leg runs 11; both are green in the hosted job.
+
+### Duration comparison
+
+| Run | Head | `e2e` | Note |
+|-----|------|-------|------|
+| This PR | `fcb2d9f` | 165 s | 13 operator tests, 11 vanilla tests |
+| Prior main `ci` (warm) | `b6c935d` | 154 s | 7 operator tests |
+| Prior main `ci` (cold/contended) | `467d9f5` | 783 s | same workflow, cold container cache |
+
+The added proofs cost a measured **+11 s** over the warm baseline (+7%), against a
+618 s spread between the two prior runs. The spread is runner/container-cache driven, not
+code driven. No safe reduction is identified: the container image is digest-pinned, the
+dependency and asset steps are cached, and the only growth is the intended coverage. No
+`ci.yml` line, job or workflow changed (240 lines, exactly three workflows).
+
+## Automated evidence (local, this plan)
+
+| Check | Result |
+|-------|--------|
+| `bin/pre_push` | pass (68 tests; format, warnings-as-errors compile, Credo strict, xref, canon 19/19) |
+| `mix ci` | pass (1500 tests, 34 properties, 10 excluded) |
+| `bin/verify_operator_host` | pass (136 tests; production and boundary checks) |
+| `bin/verify_vanilla_host` | pass (55 tests, 11 excluded) |
+| `bin/verify_e2e` | pass (vanilla 11, operator 13) |
+| `! git grep -n -e 'Process\.sleep' -e 'setTimeout' -e 'async: true' -e 'bypass_csp' -- hosts/operator/test/operator_browser_test.exs` | no match |
+
+No visual baseline was recorded, staged or accepted. No screenshot is committed.
+
+## Owner review routes and viewports (EVID-02)
+
+Review the exact-head checkout at these named routes and viewports. Screenshots were
+captured locally from the exact-head checkout into a temp directory outside git
+(`/tmp/fb-31-review/` on the review machine); they are review artifacts, not a baseline.
+
+| Surface | Route | Viewports |
+|---------|-------|-----------|
+| Book overview | `/admin/dev/fablebook/book/operator?view=overview` | 1280×720, 768×1024, 390×844 |
+| Journeys listing | `/admin/dev/fablebook/book/operator?view=journeys` | 1280×720, 768×1024, 390×844 |
+| Journey detail | `/admin/dev/fablebook/book/operator/journeys/dispatcher-recovery` | 1280×720, 768×1024, 390×844, 320×800 |
+| Foundations | `/admin/dev/fablebook/book/operator?view=foundations` | 1280×720 |
+| Operator board (happy) | `/admin/dev/fablebook/book/operator/journey/dispatch_board?scenario=dispatch_board` | 1280×720 |
+| Operator board (failed shipment) | `/admin/dev/fablebook/book/operator/journey/dispatch_board?scenario=board_failed_shipment` | 1280×720 |
+| Driver next stop | `/admin/dev/fablebook/book/operator/journey/driver_app?scenario=driver_next_stop` | 390×844 |
+| Driver failed reason | `/admin/dev/fablebook/book/operator/journey/driver_app?scenario=driver_failed_stop` | 390×844 |
+
+## Adversarial pre-presentation pass
+
+Applied to the eight routes above against the local screenshot set.
+
+1. **Can a new user tell what Fablebook is, what the current Book is, what is selected, and
+   where the actual UI renders?** The Book is named `Logistify` in the sidebar and the
+   overview `h1`; the selected sidebar item carries the ink bookmark and `aria-current`; each
+   Journey step labels its Scenario and embeds it in a bordered Canvas frame. Observation:
+   the visible chrome does not print the word "Fablebook" (it is the sidebar's `aria-label`
+   and the page title), so "what Fablebook is" relies on the surrounding page; this is the
+   existing catalog chrome, unchanged by this phase.
+2. **Does the first viewport show useful content without an unnecessary catalog detour?**
+   Yes. The overview opens on the Book with its Journeys and Screens collections; the
+   Journeys listing shows the card immediately; the detail opens with the five-step index and
+   the first Scenario frame, with no one-card Book index in the way.
+3. **Do navigation and copy follow the glossary hierarchy (Book → Journey → Scenario), is the
+   active item obvious, and does the breadcrumb link correctly?** The detail breadcrumb is
+   `Logistify / Journeys / Dispatcher recovery` with `Logistify` and `Journeys` as links and
+   the current Journey as plain text. The Story-route workbench breadcrumb is
+   `Logistify / Journeys / Driver app / The next stop`. Copy uses Journey, Step, Scenario and
+   canon as `GLOSSARY.md` defines them; the sidebar separates Journeys from Screens.
+4. **Does the neutral catalog chrome stay out of the way of the application Canvas?** Yes.
+   White chrome, hairline borders and ink text; the dark Logistify board and driver screens
+   read as content inside a bordered Canvas frame. The chrome carries no Signal color.
+5. **Do keyboard order, focus, responsive layout, long labels, empty/error states and
+   citations remain clear?** Links are the only interactive elements; each step heading is a
+   fragment focus target (`tabindex="-1"`); the focus ring is a 2px ink outline. At 320 and
+   390 the page has no horizontal scroll and the sidebar collapses to Browse. Long step and
+   Scenario names wrap (the vanilla long-names canon fixture is the regression). The empty
+   Journeys listing and the defensive empty Journey copy exist; a missing Scenario fails the
+   build. Foundations provenance and the board citation footers remain.
+
+## Canon caught issues
+
+Actual findings only. Empty rows are not invented.
+
+| Issue | Caught by | Disposition |
+|-------|-----------|-------------|
+| The shipped journey entry had five titles but only two Scenario references and no `provenance` | The fail-closed journey resolver (31-01) | Entry completed with five story-qualified steps and `provenance: ["persona-driver"]` |
+| The source flow's step 3 prose "chooses Reassign" is not an accessible name | The action-to-screen check (`journey_action_test.exs`) | Action label normalized to the board's exact `Reassign`; recorded in Known Source Differences #6 |
+| The shared `test/fixtures/canon` journey resolved only for one Book | `mix ci` `:broken_citation` after 31-01 | Journey moved to a per-Book tmp canon root in `CanonFixtures.Book` |
+| The driver frames declare Archivo only; they do not load Red Hat Mono | This plan's `e2e` fonts check | Mono is asserted on the board frames that declare it; Archivo and `fonts.ready` on every frame |
+
+## `assumed` / `proposal` confirmation prompt
+
+Nine canon entries are `proposal` and await the owner's confirmation or a decision to leave
+them. Confirmation is recorded in the canon entry status or an intent source; it is never
+invented in the UI.
+
+| Entry | Current status |
+|-------|----------------|
+| `product/sections/operator-console.md` | proposal |
+| `product/sections/driver-app.md` | proposal |
+| `product/personas/persona-dispatcher.md` | proposal |
+| `product/personas/persona-driver.md` | proposal |
+| `product/jobs/job-dispatcher.md` | proposal |
+| `product/jobs/job-driver.md` | proposal |
+| `product/journeys/dispatcher-recovery.md` | proposal |
+| `product/rules/orange-not-status.md` | proposal |
+| `product/rules/known-source-differences.md` | proposal |
+
+**Owner action:** confirm or leave each entry. On the Journeys listing and detail, the
+`proposal` badge and the proposal note reflect this status; confirming an entry changes the
+badge on the next catalog build.
+
+## Not-run ledger
+
+| Check | Status | Reason | Follow-up owner |
+|-------|--------|--------|-----------------|
+| Owner visual review of the eight routes and viewports | not-run | Irreducible judgment; the automated structural and browser checks already pass | Owner |
+| Owner confirmation of the nine `assumed`/`proposal` canon entries | not-run | Owner authority (ADR 0012 keeps agent-written entries proposal until a person confirms) | Owner |
+| Visual baseline acceptance | not-run | Phase 31 records no baseline and auto-accepts nothing | Not applicable in this phase |
+
+## `.scenario-link` disposition (from 31-02)
+
+The childless sidebar emits no Scenario link. The `.scenario-link[aria-current=page]`
+assertions were retired and the selection cue is asserted instead on the canon detail's
+`.journey-link[aria-current="page"]`. The `.scenario-link` stylesheet rules stay untouched
+(unused by markup), and the `scenario_controls` / `scenario_empty_controls` Scenarios remain
+reachable by URL.
+
+## Visual baseline
+
+No visual baseline was recorded or accepted in this phase. The screenshots above are local
+review artifacts outside git and are never auto-accepted.
