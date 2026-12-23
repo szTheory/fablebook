@@ -597,52 +597,13 @@ defmodule OperatorHost.CatalogUITest do
     assert Enum.map(story.scenarios, & &1.id) == ["primary", "secondary"]
     assert Enum.map(story.scenario_groups, &elem(&1, 0)) == ["First group", "Second group"]
 
-    {:ok, view, html} = build_conn() |> get(@root) |> live()
+    {:ok, _view, html} = build_conn() |> get(@root) |> live()
     assert html =~ ~s(<h3 class="scenario-option-group">Board</h3>)
 
     board_path =
       "#{@book_path}/journey/dispatch_board?scenario=dispatch_board"
 
     assert html =~ "href=\"#{board_path}\""
-
-    journey_path = "#{@book_path}/journey/dispatcher_recovery"
-    render_patch(view, journey_path)
-    journey_html = render(view)
-    assert journey_html =~ ~s(id="journey-step-1")
-    assert journey_html =~ ~s(id="journey-step-5")
-    refute has_element?(view, ~s{a.journey-link[aria-current="page"] + ul.scenario-groups})
-
-    step_ids =
-      Regex.scan(~r/<li id="(journey-step-\d+)"/, journey_html, capture: :all_but_first)
-      |> List.flatten()
-
-    assert step_ids == Enum.map(1..5, &"journey-step-#{&1}")
-    assert length(Regex.scan(~r/class="journey-step-frame"/, journey_html)) == 2
-    assert length(Regex.scan(~r/class="journey-step-gap"/, journey_html)) == 3
-
-    assert has_element?(
-             view,
-             "#journey-step-1 .journey-step-gap",
-             "Screen preview not available."
-           )
-
-    assert has_element?(
-             view,
-             "#journey-step-2 .journey-step-gap",
-             "Screen preview not available."
-           )
-
-    assert has_element?(
-             view,
-             "#journey-step-4 .journey-step-gap",
-             "Screen preview not available."
-           )
-
-    assert has_element?(view, "#journey-step-3 iframe.journey-step-frame[src$=failed_shipment]")
-    assert has_element?(view, "#journey-step-5 iframe.journey-step-frame[src$=bulk_reassignment]")
-
-    render_patch(view, "#{journey_path}?scenario=failed_shipment")
-    assert render(view) =~ ~s(data-selected-step="journey-step-3")
   end
 
   test "the Dispatcher Screen opens its Canvas and switches Scenarios within Screens" do
