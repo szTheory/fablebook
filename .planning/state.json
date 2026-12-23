@@ -26,13 +26,13 @@
     {
       "number": "31",
       "name": "Recovery Journey and evidence",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan phase 31)",
-    "reason": "Phase 5 of 5 — needs a plan"
+    "label": "Advance to the next step",
+    "reason": "Phase 5 of 5 · 80% · executing"
   },
-  "updated_at": "2026-12-22T20:11:13.144Z"
+  "updated_at": "2026-12-23T00:00:05.051Z"
 }

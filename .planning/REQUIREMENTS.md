@@ -38,7 +38,7 @@ Milestone selection: [INT-20261219-05](intent/sources/2026-12-19-05-return-to-th
 
 ### Recovery Journey
 
-- [ ] **RECOVERY-01**: The recovery Journey is a canon `journey` entry linked to `job-dispatcher`, records its initiating driver persona as provenance, and resolves five story-qualified steps: driver next stop → failed stop → operator failed shipment → operator bulk selected → operator bulk reassigned; the catalog build fails when a referenced Scenario is missing. (JOURNEY-01, ADR 0012, INT-20261202-04)
+- [x] **RECOVERY-01**: The recovery Journey is a canon `journey` entry linked to `job-dispatcher`, records its initiating driver persona as provenance, and resolves five story-qualified steps: driver next stop → failed stop → operator failed shipment → operator bulk selected → operator bulk reassigned; the catalog build fails when a referenced Scenario is missing. (JOURNEY-01, ADR 0012, INT-20261202-04)
 - [ ] **RECOVERY-02**: The Journey renders all five steps with real Scenarios, zero gaps, and each step with a declared action has an interactive element with that accessible name; the terminal read step has no action and is honestly terminal. (JOURNEY-01, JOURNEY-02 partial, ADR 0024)
 - [ ] **RECOVERY-03**: The UI catalog shows the Journey as a first-class entry with its own id and route, each step linked to its Scenario; the sidebar separates Screens from Journeys; the host-session `journey_previews` map is removed; a contract-test rename lands in its own PR under ADR 0021. (JOURNEY-01, ADR 0013, ADR 0021)
 
@@ -109,7 +109,7 @@ Deferred to a later milestone. Tracked but not in the current roadmap.
 | SHOWCASE-04 | Phase 30 | Complete |
 | SHOWCASE-05 | Phase 30 | Complete |
 | SHOWCASE-06 | Phase 30 | Complete |
-| RECOVERY-01 | Phase 31 | Pending |
+| RECOVERY-01 | Phase 31 | Complete |
 | RECOVERY-02 | Phase 31 | Pending |
 | RECOVERY-03 | Phase 31 | Pending |
 | EVID-01 | Phase 31 | Pending |

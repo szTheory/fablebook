@@ -5,17 +5,17 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: executing
-stopped_at: Phase 30 complete, ready to plan Phase 31
-last_updated: "2026-12-22T23:31:15.575Z"
+stopped_at: Completed 31-01-PLAN.md
+last_updated: "2026-12-23T00:00:12.566Z"
 last_activity: 2026-12-22
-last_activity_desc: Phase 30 complete, transitioned to Phase 31
-state_head: 7af75fbc1cdcde3f7c382e64fd1f47422d012ec5
+last_activity_desc: Phase 31 execution started
+state_head: fdd2df2dd3b4c1a9253ccdd271a14111372b67ac
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 22
-  completed_plans: 17
-  percent: 77
+  completed_plans: 18
+  percent: 80
 ---
 
 # Project State
@@ -25,14 +25,14 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 30 — Driver app screens
+**Current focus:** Phase 31 — Recovery Journey and evidence
 
 ## Current Position
 
-Phase: 31 (Recovery Journey and evidence) — READY TO EXECUTE
-Plan: Not started
+Phase: 31 (Recovery Journey and evidence) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-12-22 — Phase 30 complete, transitioned to Phase 31
+Last activity: 2026-12-22 — Phase 31 execution started
 
 ## Performance Metrics
 
@@ -66,6 +66,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 30 P01 | 4min | 3 tasks | 7 files |
 | Phase 30 P02 | 5min | 3 tasks | 6 files |
 | Phase 30 P03 | 12min | 3 tasks | 8 files |
+| Phase 31 P01 | 26min | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -112,6 +113,10 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 30]: Assert the declared_component_input finding directly instead of the whole verdict, because the driver persona/job citations report :gap without authoritative records.
 - [Phase 30]: Regenerate recorded outputs (manifest, bundle golden) from their producers and pin the tools' own reported values; never hand-edit.
 - [Phase 30]: Keep the Foundations change narrow: the two driver cards cite ten Scenarios each (forty-four links total) with every pinned count unchanged.
+- [Phase 31]: Resolve journeys in Catalog.build_raw/2 beside build_coverage/2, reusing :canon_invalid and :broken_citation.
+- [Phase 31]: Carry key_lines on Canon.Entry so journey errors cite a real line instead of line 1.
+- [Phase 31]: Move the fixture journey to a tmp canon root owned by CanonFixtures.Book so the shared canon stays valid for every consumer.
+- [Phase 31]: Match step actions by exact accessible name after whitespace collapse, with a negative control.
 
 ### Pending Todos
 
@@ -138,8 +143,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-22T15:49:19.747Z
-Stopped at: Phase 30 complete, ready to plan Phase 31
+Last session: 2026-12-23T00:00:12.376Z
+Stopped at: Completed 31-01-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
