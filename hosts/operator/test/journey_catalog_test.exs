@@ -18,7 +18,8 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert journey_html =~ ~s(<h2 id="journey-scenarios-heading">Available states</h2>)
     refute journey_html =~ ~s(id="journey-step-)
     refute journey_html =~ "Screen preview not available."
-    refute has_element?(view, ~s{a.journey-link[aria-current="page"] + ul.scenario-groups})
+    assert Enum.count(LazyHTML.query(LazyHTML.from_document(render(view)), ".journey-navigation .journey-step-links li")) == 5
+    assert has_element?(view, ~s{.journey-navigation a.journey-step-link[href$="#journey-step-1"]})
 
     for scenario_id <- ["failed_shipment", "bulk_reassignment"] do
       assert journey_html =~

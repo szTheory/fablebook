@@ -564,6 +564,16 @@ defmodule Fablebook.BookLive do
                 >
                   {journey.title}
                 </.link>
+                <ul :if={journey.steps != []} class="journey-step-links">
+                  <li :for={step <- journey.steps}>
+                    <a
+                      class="journey-step-link"
+                      href={journey_detail_path(@book_info, journey) <> "#journey-step-#{step.number}"}
+                    >
+                      {step.title}
+                    </a>
+                  </li>
+                </ul>
               </li>
             </ul>
           </section>
@@ -724,15 +734,15 @@ defmodule Fablebook.BookLive do
 
           <section class="journey-steps" aria-labelledby="journey-steps-heading">
             <h2 id="journey-steps-heading">Steps</h2>
-            <ol class="journey-step-index">
+            <ul class="journey-step-index">
               <li :for={step <- @selected_journey.steps}>
-                <a href={"#journey-step-#{step.number}"}>{step.number}. {step.title}</a>
+                <a href={"#journey-step-#{step.number}"}>{step.title}</a>
               </li>
-            </ol>
-            <ol class="journey-step-list">
+            </ul>
+            <ul class="journey-step-list">
               <li :for={step <- @selected_journey.steps} class="journey-step">
                 <h3 id={"journey-step-#{step.number}"} tabindex="-1">
-                  {step.number}. {step.title}
+                  {step.title}
                 </h3>
                 <p :if={step.description} class="journey-step-description">{step.description}</p>
                 <p class="journey-step-scenario">
@@ -766,7 +776,7 @@ defmodule Fablebook.BookLive do
                   <span :if={!step.action} class="journey-step-terminal">End of journey.</span>
                 </p>
               </li>
-            </ol>
+            </ul>
           </section>
         </section>
 
