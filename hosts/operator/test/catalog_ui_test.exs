@@ -280,9 +280,15 @@ defmodule OperatorHost.CatalogUITest do
     assert index(body, ~s(id="journeys-heading")) < index(body, ">Screens</h2>")
 
     assert index(body, "<h1") <
-             index(body, ~s(<h2 id="scenario-navigation-heading" class="scenario-navigation-label visually-hidden">))
+             index(
+               body,
+               ~s(<h2 id="scenario-navigation-heading" class="scenario-navigation-label visually-hidden">)
+             )
 
-    assert index(body, ~s(<h2 id="scenario-navigation-heading" class="scenario-navigation-label visually-hidden">)) <
+    assert index(
+             body,
+             ~s(<h2 id="scenario-navigation-heading" class="scenario-navigation-label visually-hidden">)
+           ) <
              index(body, ~s(class="scenario-option-group visually-hidden">Board</h3>))
 
     refute body =~ ~s(<h3 class="scenario-group-heading">Exceptions</h3>)
@@ -295,6 +301,28 @@ defmodule OperatorHost.CatalogUITest do
 
     assert body =~
              ~r{<a[^>]*href="#{@book_path}/screen/dispatcher_screen"[^>]*>\s*Dispatcher\s*</a>}
+  end
+
+  test "the sidebar carries the appearance picker for system, light and dark" do
+    body = get(build_conn(), @root) |> html_response(200)
+
+    assert body =~ ~s(id="catalog-appearance")
+    assert body =~ ~s(phx-hook="FablebookTheme")
+    assert body =~ ~s(aria-labelledby="catalog-appearance-label")
+    assert body =~ ">Appearance</p>"
+
+    for value <- ["system", "light", "dark"] do
+      assert body =~ ~s(data-theme-value="#{value}")
+    end
+
+    assert length(Regex.scan(~r/data-theme-value="/, body)) == 3
+  end
+
+  test "the Book's own views carry no breadcrumb" do
+    for view <- ["overview", "journeys", "foundations"] do
+      body = get(build_conn(), "#{@book_path}?view=#{view}") |> html_response(200)
+      refute body =~ ~s(aria-label="Breadcrumb"), "#{view} still renders a breadcrumb"
+    end
   end
 
   test "every screen is a flat leaf under the Screens group" do
@@ -754,7 +782,7 @@ defmodule OperatorHost.CatalogUITest do
       assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
 
       assert html =~ "order, package"
-      assert html =~ "Citing Scenarios"
+      assert html =~ "Appears in 10 Scenarios"
 
       assert html =~
                "Declared pairs, with the ratio stated in the canon. The build fails if a pair falls below its minimum."
@@ -764,10 +792,24 @@ defmodule OperatorHost.CatalogUITest do
       assert html =~ "3:1"
       assert html =~ "6189eb2f013496644ece948f287d69a6695c1156"
       assert html =~ "Logistify is a fictional brand. The name is not cleared for real-world use."
-      assert html =~ "Entries marked proposal or assumed await a person's confirmation."
+
+      assert html =~
+               "Entries without a status are proposals or assumptions awaiting a person's confirmation."
 
       assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
       assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
+    end
+
+    test "uniform provenance statuses are stated once, not on every entry" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      html = render_foundations(catalog)
+
+      [_, after_glossary] = String.split(html, ~s(id="foundations-glossary"), parts: 2)
+      [glossary, _] = String.split(after_glossary, ~s(id="foundations-personas"), parts: 2)
+
+      refute glossary =~ "foundations-status"
+      refute card_slice(html, "canon-persona-dispatcher") =~ "foundations-status"
+      refute card_slice(html, "canon-job-driver") =~ "foundations-status"
     end
 
     test "the driver persona and job cards cite the ten driver Scenarios without moving the pinned counts" do
@@ -784,8 +826,8 @@ defmodule OperatorHost.CatalogUITest do
         assert slice =~ "/scenario/driver_next_stop"
         assert slice =~ "/scenario/driver_long"
         assert slice =~ "/scenario/driver_failed_stop"
-        refute slice =~ "No Scenario cites this persona yet."
-        refute slice =~ "No Scenario cites this job yet."
+        refute slice =~ "No Scenario uses this persona yet."
+        refute slice =~ "No Scenario uses this job yet."
       end
 
       assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 12
@@ -844,7 +886,9 @@ defmodule OperatorHost.CatalogUITest do
       }
 
       html = render_foundations(catalog, confirmed)
-      refute html =~ "Entries marked proposal or assumed await a person's confirmation."
+
+      refute html =~
+               "Entries without a status are proposals or assumptions awaiting a person's confirmation."
     end
 
     test "each section renders its documented empty sentence when its kind is absent" do
@@ -1000,7 +1044,7 @@ defmodule OperatorHost.CatalogUITest do
   defp without_kind(entries, kind), do: Enum.reject(entries, &(&1.kind == kind))
 
   defp glossary_terms(html) do
-    ~r/<div class="foundations-glossary-row">\s*<dt>([^<]+)<\/dt>/
+    ~r/<span class="foundations-glossary-word">([^<]+)<\/span>/
     |> Regex.scan(html, capture: :all_but_first)
     |> List.flatten()
   end

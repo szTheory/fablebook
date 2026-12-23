@@ -25,10 +25,10 @@ defmodule Fablebook.CatalogComponents do
         <p>Add components to the Book's components list to browse them here.</p>
       </div>
       <div :for={{tier, label, sections} <- @tier_groups} class="component-tier" data-tier={tier}>
-        <h2>{label}</h2>
+        <h2 class="group-label">{label}</h2>
         <section :for={{section, entries} <- sections} class="component-section">
           <h3 :if={tier != :screen && component_section_heading?(section, entries)}>{section}</h3>
-          <ul>
+          <ul class="nav-group-items">
             <li :for={component <- entries} class="component-entry" data-component={component.id}>
               <.component_name component={component} path={@component_path.(component)} current={component.id === @current_component} />
               <div
@@ -120,7 +120,7 @@ defmodule Fablebook.CatalogComponents do
         data-tier={tier}
         aria-labelledby={"book-overview-tier-#{tier}"}
       >
-        <h2 id={"book-overview-tier-#{tier}"}>{label}</h2>
+        <h2 id={"book-overview-tier-#{tier}"} class="group-label">{label}</h2>
         <section :for={{section, entries} <- sections} class="book-overview-section">
           <h3 :if={component_section_heading?(section, entries)}>{section}</h3>
           <ul>

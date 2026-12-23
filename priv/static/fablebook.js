@@ -149,6 +149,65 @@
     }
   };
 
+  const themeKey = "fablebook:theme";
+  const themeValues = ["system", "light", "dark"];
+
+  const storedTheme = () => {
+    try {
+      const value = window.localStorage.getItem(themeKey);
+      return themeValues.includes(value) ? value : "system";
+    } catch (_error) {
+      return "system";
+    }
+  };
+
+  const systemPrefersDark = () =>
+    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+  const applyTheme = (value) => {
+    const resolved = value === "system" ? (systemPrefersDark() ? "dark" : "light") : value;
+    document.documentElement.dataset.fablebookTheme = resolved;
+  };
+
+  const FablebookTheme = {
+    mounted() {
+      this.media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+      this.onSystemChange = () => {
+        if (storedTheme() === "system") applyTheme("system");
+      };
+
+      this.onSelect = (event) => {
+        const option = event.target.closest("[data-theme-value]");
+        if (!option) return;
+
+        try {
+          window.localStorage.setItem(themeKey, option.dataset.themeValue);
+        } catch (_error) {
+          // A browser without storage keeps the choice for this page only.
+        }
+
+        applyTheme(option.dataset.themeValue);
+        this.sync();
+      };
+
+      this.media?.addEventListener("change", this.onSystemChange);
+      this.el.addEventListener("click", this.onSelect);
+      applyTheme(storedTheme());
+      this.sync();
+    },
+    sync() {
+      const value = storedTheme();
+      this.el.querySelectorAll("[data-theme-value]").forEach((option) => {
+        option.setAttribute("aria-pressed", String(option.dataset.themeValue === value));
+      });
+    },
+    destroyed() {
+      this.media?.removeEventListener("change", this.onSystemChange);
+      this.el.removeEventListener("click", this.onSelect);
+    }
+  };
+
   const stepScenarios = (event) => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
       return;
@@ -196,12 +255,40 @@
     }
   };
 
+  const toggleControls = (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key !== "?") return;
+
+    const target = event.target;
+    const tag = target?.tagName;
+
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || target?.isContentEditable) return;
+
+    const toggle = document.getElementById("scenario-attrs-toggle");
+    if (!toggle) return;
+
+    event.preventDefault();
+    toggle.click();
+  };
+
   document.addEventListener("keydown", stepScenarios);
+  document.addEventListener("keydown", toggleControls);
+
+  const applyStoredTheme = () => applyTheme(storedTheme());
+
+  window.addEventListener("phx:page-loading-stop", applyStoredTheme);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyStoredTheme, { once: true });
+  } else {
+    applyStoredTheme();
+  }
 
   window.FablebookHooks = {
     FablebookCanvas,
     FablebookCopyScenario,
     FablebookJourneySteps,
-    FablebookStates
+    FablebookStates,
+    FablebookTheme
   };
 })();

@@ -538,15 +538,16 @@ defmodule Fablebook.BookLive do
           aria-labelledby="catalog-book-title"
         >
           <ul :if={@catalog && @catalog.canon} class="book-view-list">
-            <li class="foundation-group">
-              <.link
-                patch={foundations_path(@book_info)}
-                class="book-view-link"
-                aria-current={if @book_view == "foundations", do: "page"}
-              >
-                Foundations
-              </.link>
-              <ul class="foundation-section-links">
+            <li class="nav-group">
+              <h2 class="group-label">
+                <.link
+                  patch={foundations_path(@book_info)}
+                  aria-current={if @book_view == "foundations", do: "page"}
+                >
+                  Foundations
+                </.link>
+              </h2>
+              <ul class="nav-group-items">
                 <li>
                   <a href={foundations_path(@book_info) <> "#foundations-color"}>Color</a>
                 </li>
@@ -562,46 +563,42 @@ defmodule Fablebook.BookLive do
                   </a>
                 </li>
               </ul>
-              <section
-                :if={@journeys != []}
-                class="journey-navigation"
-                aria-labelledby="journeys-heading"
-              >
-                <h2 id="journeys-heading" class="catalog-collection-heading">
+            </li>
+            <li :if={@journeys != []} class="nav-group journey-navigation">
+              <h2 id="journeys-heading" class="group-label">
+                <.link
+                  patch={journeys_path(@book_info)}
+                  aria-current={if @book_view == "journeys", do: "page"}
+                >
+                  Journeys
+                </.link>
+              </h2>
+              <ul class="nav-group-items journey-list">
+                <li :for={journey <- sorted_journeys(@journeys)}>
                   <.link
-                    patch={journeys_path(@book_info)}
-                    aria-current={if @book_view == "journeys", do: "page"}
+                    patch={journey_detail_path(@book_info, journey)}
+                    class="journey-link"
+                    aria-current={
+                      if @selected_journey && @selected_journey.id === journey.id, do: "page"
+                    }
                   >
-                    Journeys
+                    {journey.title}
                   </.link>
-                </h2>
-                <ul class="journey-list">
-                  <li :for={journey <- sorted_journeys(@journeys)}>
-                    <.link
-                      patch={journey_detail_path(@book_info, journey)}
-                      class="journey-link"
-                      aria-current={
-                        if @selected_journey && @selected_journey.id === journey.id, do: "page"
-                      }
-                    >
-                      {journey.title}
-                    </.link>
-                    <ul :if={journey.steps != []} class="journey-step-links">
-                      <li :for={step <- journey.steps}>
-                        <a
-                          class="journey-step-link"
-                          href={
-                            journey_detail_path(@book_info, journey) <>
-                              "#journey-step-#{step.number}"
-                          }
-                        >
-                          {step.title}
-                        </a>
-                      </li>
-                    </ul>
-                  </li>
-                </ul>
-              </section>
+                  <ul :if={journey.steps != []} class="journey-step-links">
+                    <li :for={step <- journey.steps}>
+                      <a
+                        class="journey-step-link"
+                        href={
+                          journey_detail_path(@book_info, journey) <>
+                            "#journey-step-#{step.number}"
+                        }
+                      >
+                        {step.title}
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
             </li>
           </ul>
           <CatalogComponents.components
@@ -611,6 +608,44 @@ defmodule Fablebook.BookLive do
             current_component={(@selected_screen && @selected_screen.id) || (@selected_story && @selected_story.id)}
             component_path={fn component -> component_path(@book_info, component) end}
           />
+          <div
+            id="catalog-appearance"
+            class="catalog-appearance"
+            phx-update="ignore"
+            phx-hook="FablebookTheme"
+          >
+            <p id="catalog-appearance-label" class="group-label">Appearance</p>
+            <div
+              class="appearance-options"
+              role="group"
+              aria-labelledby="catalog-appearance-label"
+            >
+              <button
+                type="button"
+                class="appearance-option"
+                data-theme-value="system"
+                aria-pressed="true"
+              >
+                System
+              </button>
+              <button
+                type="button"
+                class="appearance-option"
+                data-theme-value="light"
+                aria-pressed="false"
+              >
+                Light
+              </button>
+              <button
+                type="button"
+                class="appearance-option"
+                data-theme-value="dark"
+                aria-pressed="false"
+              >
+                Dark
+              </button>
+            </div>
+          </div>
         </nav>
       </aside>
 
@@ -619,24 +654,6 @@ defmodule Fablebook.BookLive do
 
         <section :if={@book_view} class="book-view">
           <header class="screen-heading">
-            <nav :if={@book_view == "journeys"} class="breadcrumbs" aria-label="Breadcrumb">
-              <ol>
-                <li>
-                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li><span aria-current="page">Journeys</span></li>
-              </ol>
-            </nav>
-            <nav :if={@book_view == "foundations"} class="breadcrumbs" aria-label="Breadcrumb">
-              <ol>
-                <li>
-                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li><span aria-current="page">Foundations</span></li>
-              </ol>
-            </nav>
             <h1 :if={@book_view == "journeys"} id="book-overview-journeys-heading">Journeys</h1>
             <h1 :if={@book_view == "overview"}>{@book_info.title}</h1>
             <h1 :if={@book_view == "foundations"}>Foundations</h1>
@@ -665,14 +682,12 @@ defmodule Fablebook.BookLive do
           <ul :if={@book_view == "journeys" && @journeys != []} class="journey-entry-list">
             <li :for={journey <- sorted_journeys(@journeys)}>
               <article class="journey-entry-card">
-                <header class="journey-entry-header">
-                  <h2 class="journey-entry-title">
-                    <.link patch={journey_detail_path(@book_info, journey)}>{journey.title}</.link>
-                  </h2>
-                  <span class="journey-status" data-status={journey.status}>{journey.status}</span>
-                </header>
+                <h2 class="journey-entry-title">
+                  <.link patch={journey_detail_path(@book_info, journey)}>{journey.title}</.link>
+                </h2>
                 <p class="journey-entry-meta">
-                  Job: {journey_job_title(@catalog, journey)} · {step_count(journey)}
+                  <span>Job: {journey_job_title(@catalog, journey)} · {step_count(journey)}</span>
+                  <span class="journey-status" data-status={journey.status}>{journey.status}</span>
                 </p>
                 <p class="journey-entry-description">{journey.body}</p>
               </article>
@@ -684,28 +699,28 @@ defmodule Fablebook.BookLive do
               class="book-overview-collection"
               aria-labelledby="book-overview-journeys-heading"
             >
-              <h2 id="book-overview-journeys-heading">Journeys</h2>
+              <h2 id="book-overview-journeys-heading" class="group-label">Journeys</h2>
               <p :if={@journeys == []} class="book-overview-empty">
                 No Journeys are listed for this Book.
               </p>
               <ul :if={@journeys != []} class="book-overview-journeys">
                 <li :for={journey <- sorted_journeys(@journeys)}>
                   <article class="journey-entry-card">
-                    <header class="journey-entry-header">
-                      <h3 class="journey-entry-title">
-                        <.link
-                          class="book-overview-journey"
-                          patch={journey_detail_path(@book_info, journey)}
-                        >
-                          {journey.title}
-                        </.link>
-                      </h3>
+                    <h3 class="journey-entry-title">
+                      <.link
+                        class="book-overview-journey"
+                        patch={journey_detail_path(@book_info, journey)}
+                      >
+                        {journey.title}
+                      </.link>
+                    </h3>
+                    <p class="journey-entry-meta">
+                      <span>
+                        Job: {journey_job_title(@catalog, journey)} · {step_count(journey)}
+                      </span>
                       <span class="journey-status" data-status={journey.status}>
                         {journey.status}
                       </span>
-                    </header>
-                    <p class="journey-entry-meta">
-                      Job: {journey_job_title(@catalog, journey)} · {step_count(journey)}
                     </p>
                     <p class="journey-entry-description">{journey.body}</p>
                   </article>
@@ -746,14 +761,16 @@ defmodule Fablebook.BookLive do
             <h1>{@selected_journey.title}</h1>
             <p class="screen-description">{@selected_journey.body}</p>
             <p class="journey-meta">
-              Job: {journey_job_title(@catalog, @selected_journey)} · Started by: {journey_persona_who(
-                @catalog,
-                @selected_journey
-              )}
+              <span>
+                Job: {journey_job_title(@catalog, @selected_journey)} · Started by: {journey_persona_who(
+                  @catalog,
+                  @selected_journey
+                )}
+              </span>
+              <span class="journey-status" data-status={@selected_journey.status}>
+                {@selected_journey.status}
+              </span>
             </p>
-            <span class="journey-status" data-status={@selected_journey.status}>
-              {@selected_journey.status}
-            </span>
             <p :if={@selected_journey.status != "confirmed"} class="journey-proposal-note">
               Entries marked proposal or assumed await a person's confirmation.
             </p>
@@ -763,7 +780,10 @@ defmodule Fablebook.BookLive do
             <h2 id="journey-steps-heading">Steps</h2>
             <ul class="journey-step-index">
               <li :for={step <- @selected_journey.steps}>
-                <a href={"#journey-step-#{step.number}"}>{step.title}</a>
+                <a href={"#journey-step-#{step.number}"}>
+                  <span class="journey-step-index-number">{step.number}</span>
+                  <span>{step.title}</span>
+                </a>
               </li>
             </ul>
             <ul class="journey-step-list">
@@ -1179,6 +1199,10 @@ defmodule Fablebook.BookLive do
               <section class="scenario-shortcuts" aria-labelledby="scenario-shortcuts-heading">
                 <h3 id="scenario-shortcuts-heading">Keyboard</h3>
                 <dl>
+                  <div>
+                    <dt><kbd>?</kbd></dt>
+                    <dd>Open or close Controls</dd>
+                  </div>
                   <div>
                     <dt><kbd>←</kbd><kbd>→</kbd></dt>
                     <dd>Previous or next state</dd>

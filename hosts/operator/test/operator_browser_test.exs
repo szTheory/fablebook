@@ -88,7 +88,7 @@ defmodule OperatorHost.OperatorBrowserTest do
           return badge ? badge.getAttribute("data-status") : null
         }
         const shipmentRow = Array.from(document.querySelectorAll(".foundations-glossary-row"))
-          .find((row) => text(row.querySelector("td")) === "Shipment")
+          .find((row) => text(row.querySelector(".foundations-glossary-word")) === "Shipment")
         return {
           headings: headings,
           swatches: document.querySelectorAll(".foundations-swatch").length,
@@ -102,7 +102,9 @@ defmodule OperatorHost.OperatorBrowserTest do
           proposalNote: !!document.querySelector(".foundations-proposal-note"),
           personaStatus: status("canon-persona-dispatcher"),
           jobStatus: status("canon-job-dispatcher"),
-          shipmentAvoid: shipmentRow ? text(shipmentRow.querySelectorAll("td")[2]) : null,
+          shipmentAvoid: shipmentRow
+            ? text(shipmentRow.querySelector(".foundations-glossary-avoid span:last-child"))
+            : null,
           provenance: text(document.querySelector(".foundations-provenance"))
         }
       }

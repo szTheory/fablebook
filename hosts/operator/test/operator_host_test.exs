@@ -222,24 +222,34 @@ defmodule OperatorHost.OperatorBookTest do
     declared_colors = ["#f6f4ef", "#ffffff", "#17181c", "#d9d6ce", "#b42318"]
 
     contrast_boundaries = [
-      {".book-link[aria-current=\"page\"]", "border-color", ".book-link[aria-current=\"page\"]",
-       "background"},
-      {".journey-link[aria-current=\"page\"]", "border-color",
-       ".journey-link[aria-current=\"page\"]", "background"},
-      {".scenario-link[aria-current=\"page\"]", "border-color",
-       ".scenario-link[aria-current=\"page\"]", "background"},
       {".component-fallback select", "border", ".component-fallback select", "background"}
     ]
 
     for {selector, border_property, background_selector, background_property} <-
           contrast_boundaries do
-      border_color = css_declaration(css, selector, border_property) |> css_hex_color()
+      border_color = css_declaration(css, selector, border_property) |> css_hex_color(css)
 
       background_color =
-        css_declaration(css, background_selector, background_property) |> css_hex_color()
+        css_declaration(css, background_selector, background_property) |> css_hex_color(css)
 
       assert border_color in declared_colors
       assert contrast_ratio(border_color, background_color) >= 3
+    end
+
+    active_markers = [
+      ".journey-link[aria-current=\"page\"]::before",
+      ".scenario-link[aria-current=\"page\"]::before",
+      ".component-entry > a.component-name[aria-current=\"page\"]::before"
+    ]
+
+    sidebar_background =
+      css_declaration(css, ".catalog-sidebar", "background") |> css_hex_color(css)
+
+    for selector <- active_markers do
+      marker_color = css_declaration(css, selector, "background") |> css_hex_color(css)
+
+      assert marker_color in declared_colors
+      assert contrast_ratio(marker_color, sidebar_background) >= 3
     end
 
     quiet_boundaries = [
@@ -253,18 +263,20 @@ defmodule OperatorHost.OperatorBookTest do
     ]
 
     for {selector, border_property} <- quiet_boundaries do
-      border_color = css_declaration(css, selector, border_property) |> css_hex_color()
+      border_color = css_declaration(css, selector, border_property) |> css_hex_color(css)
 
       assert border_color == "#d9d6ce"
     end
 
-    focus_color = css_declaration(host_css, "a:focus-visible", "outline") |> css_hex_color()
+    focus_color =
+      css_declaration(host_css, "a:focus-visible", "outline") |> css_hex_color(host_css)
+
     focus_backgrounds = [".catalog-sidebar", ".catalog-main"]
 
     assert css_declaration(host_css, "a:focus-visible", "outline-offset") == "4px"
 
     for selector <- focus_backgrounds do
-      background_color = css_declaration(css, selector, "background") |> css_hex_color()
+      background_color = css_declaration(css, selector, "background") |> css_hex_color(css)
       assert contrast_ratio(focus_color, background_color) >= 3
     end
 
@@ -273,10 +285,9 @@ defmodule OperatorHost.OperatorBookTest do
     assert css_declaration(css, ".catalog-navigation-toggle", "display") == "none"
     assert css_declaration(css, ".scenario-option", "min-height") == "28px"
     assert css_declaration(css, ".journey-scenario-title", "text-decoration") == "underline"
-    assert css_declaration(css, ".catalog-collection-heading", "font-size") == "14px"
-    assert css_declaration(css, ".catalog-collection-heading", "line-height") == "1.4"
-    assert css_declaration(css, ".component-tier h2", "font-size") == "14px"
-    assert css_declaration(css, ".component-tier h2", "line-height") == "1.4"
+    assert css_declaration(css, ".group-label", "font-size") == "13px"
+    assert css_declaration(css, ".group-label", "line-height") == "1.4"
+    assert css_declaration(css, ".component-tier + .component-tier", "margin-top") == "24px"
 
     catalog_css =
       css
@@ -303,7 +314,7 @@ defmodule OperatorHost.OperatorBookTest do
           ".journey-scenario-description",
           "#canvas-status"
         ] do
-      muted_color = css_declaration(css, selector, "color") |> css_hex_color()
+      muted_color = css_declaration(css, selector, "color") |> css_hex_color(css)
       assert muted_color in declared_colors
     end
 
@@ -495,16 +506,50 @@ defmodule OperatorHost.OperatorBookTest do
     refute body =~ ~s(class="screen-states")
   end
 
+  test "the chrome ships a dark theme that keeps ink legible on its surface" do
+    css = File.read!(@shipped_css)
+
+    [_, dark] =
+      Regex.run(~r/html\[data-fablebook-theme="dark"\] \.ui-catalog \{(.*?)\n\}/s, css)
+
+    assert css =~ ~r/@media \(prefers-color-scheme: dark\)/
+    assert dark =~ "color-scheme: dark;"
+
+    ink = Regex.run(~r/--fb-ink:\s*(#[0-9a-f]{6});/, dark) |> List.last()
+    surface = Regex.run(~r/--fb-surface:\s*(#[0-9a-f]{6});/, dark) |> List.last()
+    line = Regex.run(~r/--fb-line:\s*(#[0-9a-f]{6});/, dark) |> List.last()
+
+    assert contrast_ratio(ink, surface) >= 4.5
+    assert contrast_ratio(line, surface) >= 1.5
+  end
+
+  test "the chrome keyboard opens Controls and the theme picker persists" do
+    js = File.read!(Path.expand("../../../priv/static/fablebook.js", __DIR__))
+
+    assert js =~ "FablebookTheme"
+    assert js =~ ~s|document.getElementById("scenario-attrs-toggle")|
+    assert js =~ ~s(document.documentElement.dataset.fablebookTheme)
+    assert js =~ "localStorage.setItem(themeKey"
+  end
+
   test "the canvas shows the app surface edge to edge inside a hairline frame" do
     css = File.read!(@shipped_css)
 
-    assert css =~ ~r/\.catalog-main\s*\{[^}]*background:\s*#fff;/s
+    assert css =~ ~r/\.catalog-main\s*\{[^}]*background:\s*var\(--fb-surface\);/s
     assert css =~ ~r/\.canvas-document\s*\{[^}]*background:\s*#fff;/s
     assert css =~ ~r/\.canvas-shell\s*\{[^}]*padding:\s*0;/s
     assert css =~ ~r/\.canvas-shell\s*\{[^}]*overflow:\s*hidden;/s
     assert css =~ ~r{\.journey-link\[aria-current="page"\]::before}
     assert css =~ ~r{\.scenario-link\[aria-current="page"\]::before}
-    assert css =~ ~r{clip-path:\s*polygon\(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%\)}
+
+    [_, marker] =
+      Regex.run(
+        ~r/\.journey-link\[aria-current="page"\]::before,[^{]*\{([^}]*)\}/s,
+        css
+      )
+
+    assert marker =~ "width: 2px;"
+    assert marker =~ "background: var(--fb-ink);"
   end
 
   test "a Story-route Scenario keeps the parent breadcrumbs and opens its Canvas" do
@@ -890,8 +935,11 @@ defmodule OperatorHost.OperatorBookTest do
     css_declarations(css, selector, property) |> List.first()
   end
 
-  defp css_hex_color(value) do
-    [color] = Regex.run(~r/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/i, value)
+  defp css_hex_color(value, css) do
+    [color] =
+      value
+      |> resolve_css_variable(css)
+      |> then(&Regex.run(~r/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/i, &1))
 
     case String.downcase(color) do
       <<"#", red::binary-size(1), green::binary-size(1), blue::binary-size(1)>> ->
@@ -899,6 +947,19 @@ defmodule OperatorHost.OperatorBookTest do
 
       full_color ->
         full_color
+    end
+  end
+
+  defp resolve_css_variable(value, css) do
+    case Regex.run(~r/var\(\s*(--[a-z-]+)\s*\)/, value) do
+      [_, name] ->
+        [_, definition] =
+          Regex.run(~r/#{Regex.escape(name)}\s*:\s*([^;]+);/, css)
+
+        definition
+
+      nil ->
+        value
     end
   end
 

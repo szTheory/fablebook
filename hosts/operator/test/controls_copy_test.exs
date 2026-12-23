@@ -202,8 +202,11 @@ defmodule OperatorHost.ControlsCopyTest do
     assert css =~
              ~r/\.scenario-copy-hint,\s*\.scenario-copy-failure p\s*\{[^}]*font-size: 13px;[^}]*font-weight: 400;[^}]*line-height: 1\.4;/s
 
-    assert css =~ ".scenario-copy-action:disabled {\n  background: #f6f4ef;\n  color: #17181c;"
-    assert css =~ ".scenario-attrs-empty p:last-child {\n  margin-bottom: 0;\n  color: #17181c;"
+    assert css =~
+             ".scenario-copy-action:disabled {\n  background: var(--fb-bg);\n  color: var(--fb-ink);"
+
+    assert css =~
+             ".scenario-attrs-empty p:last-child {\n  margin-bottom: 0;\n  color: var(--fb-ink);"
 
     [_, inspector_and_controls_css] = String.split(css, ".scenario-inspector {", parts: 2)
     [inspector_css, _] = String.split(inspector_and_controls_css, ".canvas-shell {", parts: 2)

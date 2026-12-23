@@ -69,7 +69,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
     ~H"""
     <div class="foundations">
       <p :if={@proposal_note?} class="foundations-proposal-note">
-        Entries marked proposal or assumed await a person's confirmation.
+        Entries without a status are proposals or assumptions awaiting a person's confirmation.
       </p>
 
       <section class="foundations-section" aria-labelledby="foundations-tokens">
@@ -142,20 +142,31 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :if={@glossary == []} class="foundations-empty">
           No terms are declared in this canon.
         </p>
-        <dl :if={@glossary != []} class="foundations-glossary-list">
-          <div :for={row <- @glossary} class="foundations-glossary-row">
-            <dt>{row.term}</dt>
-            <dd>
-              <p :for={paragraph <- row.paragraphs} class="foundations-cell-paragraph">
-                {paragraph}
-              </p>
-              <p class="foundations-glossary-meta">
-                <span>Avoid: {row.avoid}</span>
-                <.status_badge status={row.status} />
-              </p>
-            </dd>
-          </div>
-        </dl>
+        <div :if={@glossary != []}>
+          <p class="foundations-intro">
+            The words this product uses, and the words it avoids.
+          </p>
+          <dl class="foundations-glossary-list">
+            <div :for={row <- @glossary} class="foundations-glossary-row">
+              <dt class="foundations-glossary-term">
+                <span class="foundations-glossary-word">{row.term}</span>
+                <.status_badge :if={row.status != "assumed"} status={row.status} />
+              </dt>
+              <dd class="foundations-glossary-body">
+                <p
+                  :for={paragraph <- row.paragraphs}
+                  class="foundations-glossary-definition"
+                >
+                  {paragraph}
+                </p>
+                <p :if={row.avoid} class="foundations-glossary-avoid">
+                  <span class="foundations-glossary-avoid-label">Avoid</span>
+                  <span>{row.avoid}</span>
+                </p>
+              </dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       <section class="foundations-section" aria-labelledby="foundations-personas">
@@ -173,7 +184,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
             >
               <div class="foundations-card-header">
                 <h3 class="foundations-card-title">{card.title}</h3>
-                <.status_badge status={card.entry.status} />
+                <.status_badge :if={card.entry.status != "proposal"} status={card.entry.status} />
               </div>
               <p class="foundations-card-meta">
                 <code>{card.entry.id}</code><span :if={card.section}> · {card.section}</span>
@@ -207,7 +218,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
             >
               <div class="foundations-card-header">
                 <h3 class="foundations-card-title">{card.title}</h3>
-                <.status_badge status={card.entry.status} />
+                <.status_badge :if={card.entry.status != "proposal"} status={card.entry.status} />
               </div>
               <p class="foundations-card-meta">
                 <code>{card.entry.id}</code><span :if={card.section}> · {card.section}</span>
@@ -243,7 +254,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
                   <code>{sample.text}</code> on <code>{sample.ground}</code>
                   <span>{sample.stated}</span>
                 </p>
-                <.status_badge status={sample.status} />
+                <.status_badge :if={sample.status != "pass"} status={sample.status} />
               </div>
               <p class="foundations-contrast-minimum">Minimum {row.minimum}</p>
             </li>
@@ -316,10 +327,16 @@ defmodule Fablebook.CatalogComponents.Foundations do
   attr :scenario_path, :any, required: true
 
   defp citations(assigns) do
-    assigns = assign(assigns, :empty_label, citations_empty(assigns.kind))
+    assigns =
+      assigns
+      |> assign(:empty_label, citations_empty(assigns.kind))
+      |> assign(
+        :heading,
+        "Appears in #{length(assigns.citing)} #{scenario_count_label(assigns.citing)}"
+      )
 
     ~H"""
-    <h4 :if={@citing != []} class="foundations-citations-heading">Citing Scenarios</h4>
+    <h4 :if={@citing != []} class="foundations-citations-heading">{@heading}</h4>
     <ul :if={@citing != []} class="foundations-citations">
       <li :for={scenario <- @citing}>
         <.link patch={@scenario_path.(scenario)} class="foundations-citation-link">
@@ -331,8 +348,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
     """
   end
 
-  defp citations_empty("persona"), do: "No Scenario cites this persona yet."
-  defp citations_empty("job"), do: "No Scenario cites this job yet."
+  defp scenario_count_label([_single]), do: "Scenario"
+  defp scenario_count_label(_many), do: "Scenarios"
+
+  defp citations_empty("persona"), do: "No Scenario uses this persona yet."
+  defp citations_empty("job"), do: "No Scenario uses this job yet."
 
   defp entries(canon, kind) do
     canon.entries
@@ -467,10 +487,14 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   defp avoid_label(list, exceptions) when is_list(list) and list != [] do
     excluded = List.wrap(exceptions)
-    list |> Enum.reject(&(&1 in excluded)) |> Enum.join(", ")
+
+    case list |> Enum.reject(&(&1 in excluded)) |> Enum.join(", ") do
+      "" -> nil
+      words -> words
+    end
   end
 
-  defp avoid_label(_list, _exceptions), do: "—"
+  defp avoid_label(_list, _exceptions), do: nil
 
   defp paragraphs(body) do
     body
