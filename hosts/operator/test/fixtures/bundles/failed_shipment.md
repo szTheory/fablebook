@@ -31,10 +31,7 @@ Declared slots: none.
           Illustrative: Reassign
         </span><span class="illustrative-action">
           Illustrative: Try again
-        </span></section></article></main><footer class="illustrative-notice" role="contentinfo">
-    The Logistify name is a fictional demo name and is not cleared for real-world use.
-    Records and actions are illustrative; no live dispatch or external changes.
-  </footer></div>
+        </span></section></article></main></div>
 ```
 
 ## Source evidence

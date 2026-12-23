@@ -835,6 +835,8 @@ defmodule Fablebook.BookLive do
 
         <section
           :if={!@journey_overview && @selected_entry && @selected_story}
+          id="screen-view"
+          phx-hook="FablebookStates"
           class="screen-view"
           phx-window-keydown="close_controls"
           phx-key="Escape"
@@ -946,15 +948,9 @@ defmodule Fablebook.BookLive do
               {@selected_entry.description}
             </p>
 
-            <nav
-              :if={@selected_screen}
-              id="screen-states"
-              phx-hook="FablebookStates"
-              class="screen-states"
-              aria-labelledby="screen-states-heading"
-            >
+            <nav :if={@selected_screen} class="screen-states" aria-labelledby="screen-states-heading">
               <h2 id="screen-states-heading" class="visually-hidden">Screen states</h2>
-              <ul>
+              <ul data-scroll-strip>
                 <li :for={entry <- @selected_story.scenarios}>
                   <.link
                     patch={
@@ -979,13 +975,16 @@ defmodule Fablebook.BookLive do
 
             <nav
               :if={!@selected_screen}
+              id="scenario-navigation"
               class="scenario-navigation"
-              aria-label={"Scenarios in #{@selected_story.title}"}
+              aria-labelledby="scenario-navigation-heading"
             >
-              <h2 class="scenario-navigation-label">Scenarios</h2>
-              <ul>
-                <li :for={{group, entries} <- @selected_story.scenario_groups}>
-                  <h3 :if={group} class="scenario-option-group">{group}</h3>
+              <h2 id="scenario-navigation-heading" class="scenario-navigation-label visually-hidden">
+                Scenarios
+              </h2>
+              <ul data-scroll-strip>
+                <li :for={{group, entries} <- @selected_story.scenario_groups} class="scenario-group">
+                  <h3 :if={group} class="scenario-option-group visually-hidden">{group}</h3>
                   <ul>
                     <li :for={entry <- entries}>
                       <.link

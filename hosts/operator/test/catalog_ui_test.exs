@@ -280,13 +280,13 @@ defmodule OperatorHost.CatalogUITest do
     assert index(body, ~s(id="journeys-heading")) < index(body, ">Screens</h2>")
 
     assert index(body, "<h1") <
-             index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>))
+             index(body, ~s(<h2 id="scenario-navigation-heading" class="scenario-navigation-label visually-hidden">))
 
-    assert index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>)) <
-             index(body, ~s(<h3 class="scenario-option-group">Board</h3>))
+    assert index(body, ~s(<h2 id="scenario-navigation-heading" class="scenario-navigation-label visually-hidden">)) <
+             index(body, ~s(class="scenario-option-group visually-hidden">Board</h3>))
 
     refute body =~ ~s(<h3 class="scenario-group-heading">Exceptions</h3>)
-    assert body =~ ~s(<h3 class="scenario-option-group">Board</h3>)
+    assert body =~ ~s(class="scenario-option-group visually-hidden">Board</h3>)
     assert body =~ "href=\"#{@book_path}?view=overview\""
     assert body =~ "href=\"#{@book_path}/journey/dispatch_board?scenario=dispatch_board\""
     assert body =~ "src=\"#{@root}/canvas/operator/dispatch_board/dispatch_board\""
@@ -597,7 +597,7 @@ defmodule OperatorHost.CatalogUITest do
     assert Enum.map(story.scenario_groups, &elem(&1, 0)) == ["First group", "Second group"]
 
     {:ok, _view, html} = build_conn() |> get(@root) |> live()
-    assert html =~ ~s(<h3 class="scenario-option-group">Board</h3>)
+    assert html =~ ~s(class="scenario-option-group visually-hidden">Board</h3>)
 
     board_path =
       "#{@book_path}/journey/dispatch_board?scenario=dispatch_board"

@@ -376,6 +376,8 @@ a.component-name {
 }
 
 .catalog-main {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: 32px 32px 48px;
   background: #fff;
@@ -805,8 +807,7 @@ a.component-name {
   margin: 0;
 }
 
-.breadcrumbs ol,
-.scenario-navigation ul {
+.breadcrumbs ol {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -849,35 +850,62 @@ a.component-name {
 }
 
 .scenario-navigation {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 24px;
-}
-
-.scenario-navigation-label {
+  min-width: 0;
   margin: 0;
-  color: #17181c;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
 }
 
-.scenario-navigation ul {
+.scenario-navigation > ul {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid #d9d6ce;
+  border-radius: 8px;
+  background: #fff;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+}
+
+.scenario-group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
   gap: 4px;
 }
 
-.scenario-option {
-  display: flex;
-  min-height: 44px;
+.scenario-group + .scenario-group {
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid #d9d6ce;
+}
+
+.scenario-group > ul {
+  display: inline-flex;
   align-items: center;
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  border-radius: 4px;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenario-option {
+  display: inline-flex;
+  flex: none;
+  min-height: 28px;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 6px;
   color: #17181c;
+  font-size: 13px;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  scroll-snap-align: start;
   transition: background-color 120ms ease-out;
 }
 
@@ -886,13 +914,13 @@ a.component-name {
 }
 
 .scenario-option[aria-current="page"] {
-  border-color: #17181c;
-  background: #f6f4ef;
+  background: #17181c;
+  color: #fff;
   font-weight: 600;
 }
 
 .screen-description {
-  max-width: 65ch;
+  max-width: 90ch;
   margin-bottom: 0;
   color: #5b5f66;
   font-size: 13px;
@@ -968,15 +996,18 @@ a.component-name {
   scrollbar-width: thin;
 }
 
-.screen-states ul[data-fade-start="true"][data-fade-end="true"] {
+.screen-states ul[data-fade-start="true"][data-fade-end="true"],
+.scenario-navigation > ul[data-fade-start="true"][data-fade-end="true"] {
   mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent);
 }
 
-.screen-states ul[data-fade-start="true"][data-fade-end="false"] {
+.screen-states ul[data-fade-start="true"][data-fade-end="false"],
+.scenario-navigation > ul[data-fade-start="true"][data-fade-end="false"] {
   mask-image: linear-gradient(to right, transparent 0, #000 24px);
 }
 
-.screen-states ul[data-fade-start="false"][data-fade-end="true"] {
+.screen-states ul[data-fade-start="false"][data-fade-end="true"],
+.scenario-navigation > ul[data-fade-start="false"][data-fade-end="true"] {
   mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
 }
 
@@ -1437,9 +1468,11 @@ a.component-name {
 }
 
 .screen-view {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 16px;
+  min-height: 0;
 }
 
 .screen-heading {
@@ -1742,7 +1775,10 @@ a.component-name {
 }
 
 .canvas-shell {
+  display: flex;
+  flex: 1;
   min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 1px solid #d9d6ce;
   border-radius: 8px;
@@ -1778,9 +1814,10 @@ a.component-name {
 
 #book-canvas {
   display: block;
+  flex: 1;
   width: 100%;
   max-width: 100%;
-  min-height: 680px;
+  min-height: 0;
   margin-inline: auto;
   border: 0;
   background: #fff;
@@ -1799,8 +1836,10 @@ a.component-name {
 }
 
 .canvas-document {
-  min-height: 100vh;
+  position: fixed;
+  inset: 0;
   padding: 0;
+  overflow-y: auto;
   background: #fff;
 }
 
@@ -1873,12 +1912,11 @@ a.component-name {
   }
 
   .scenario-navigation {
-    gap: 4px;
-    margin-bottom: 4px;
+    margin: 0;
   }
 
   .scenario-option {
-    padding: 4px;
+    padding: 4px 12px;
   }
 
   .book-link,
@@ -1906,7 +1944,10 @@ a.component-name {
   }
 
   .canvas-shell {
+    margin-inline: -16px;
     padding: 0;
+    border-inline: 0;
+    border-radius: 0;
   }
 
   .screen-states ul {
@@ -1940,7 +1981,7 @@ a.component-name {
   }
 
   .canvas-document {
-    padding: 8px;
+    overscroll-behavior: contain;
   }
 
   .foundations-provenance {

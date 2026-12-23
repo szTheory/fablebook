@@ -39,8 +39,8 @@ defmodule OperatorHost.Book.DriverApp do
       shell is reused across states and cited by the next-stop Scenario.
   15. The Book is titled `Logistify` and holds both the Operator console and Driver app Sections;
       the sidebar, Foundations copy and pinned tests state that title.
-  16. The driver column carries no illustrative-notice footer; that footer is required only for
-      the two `dispatcher_recovery` canvases.
+  16. No screen carries an illustrative-notice footer; the owner removed the demo-name notice
+      from the rendered UI, and the provenance record keeps it.
   17. The contract's Id role (16 px Red Hat Mono, never wrapped) is declared for ids, but no
       pinned driver case renders one, so no Scenario exercises it and the driver screens show no
       id; the face stays available for ids when a case declares one.

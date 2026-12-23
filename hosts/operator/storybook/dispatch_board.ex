@@ -183,11 +183,6 @@ defmodule OperatorHost.Components.DispatchBoard do
           </div>
         </main>
       </div>
-
-      <footer class="illustrative-notice" role="contentinfo">
-        The Logistify name is a fictional demo name and is not cleared for real-world use.
-        Records and actions are illustrative; no live dispatch or external changes.
-      </footer>
     </div>
     """
   end

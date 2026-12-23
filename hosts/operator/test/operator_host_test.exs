@@ -105,7 +105,7 @@ defmodule OperatorHost.OperatorBookTest do
     assert body =~ ~s(<nav id="catalog-navigation")
     assert body =~ "aria-current=\"page\""
     assert body =~ "aria-label=\"Breadcrumb\""
-    assert body =~ "aria-label=\"Scenarios in Dispatch board\""
+    assert body =~ ~s(aria-labelledby="scenario-navigation-heading")
     assert body =~ "Journeys"
     refute body =~ ">Story</span>"
     assert length(Regex.scan(~r/href="#{Regex.escape(@book_path)}\?view=overview"/, body)) == 2
@@ -186,11 +186,7 @@ defmodule OperatorHost.OperatorBookTest do
     assert body =~ "LGX-0417-DE"
     assert body =~ "Hamburg to Lyon"
     assert body =~ "Nobody was at the dock."
-
-    assert body =~
-             "The Logistify name is a fictional demo name and is not cleared for real-world use."
-
-    assert body =~ "Records and actions are illustrative; no live dispatch or external changes."
+    refute body =~ "fictional demo name"
     refute body =~ "records/logistify/logistify-records.json"
     refute body =~ "JSON Pointer"
     refute body =~ "https://github.com/szTheory/logistify-brand/blob/#{@commit}/"
@@ -206,7 +202,7 @@ defmodule OperatorHost.OperatorBookTest do
     refute Regex.match?(~r{<title[^>]*>\s*[^<]*— Fablebook\s*</title>}, body)
   end
 
-  test "both fixed Scenarios put the exact illustrative notice in a footer landmark" do
+  test "both fixed Scenarios render without the demo-name notice footer" do
     for scenario_id <- ["failed_shipment", "bulk_reassignment"] do
       body =
         get(
@@ -215,7 +211,8 @@ defmodule OperatorHost.OperatorBookTest do
         )
         |> html_response(200)
 
-      assert_canvas_notice_footer(body)
+      refute body =~ "fictional demo name"
+      refute body =~ ~s(class="illustrative-notice")
     end
   end
 
@@ -231,8 +228,6 @@ defmodule OperatorHost.OperatorBookTest do
        ".journey-link[aria-current=\"page\"]", "background"},
       {".scenario-link[aria-current=\"page\"]", "border-color",
        ".scenario-link[aria-current=\"page\"]", "background"},
-      {".scenario-option[aria-current=\"page\"]", "border-color",
-       ".scenario-option[aria-current=\"page\"]", "background"},
       {".component-fallback select", "border", ".component-fallback select", "background"}
     ]
 
@@ -276,14 +271,12 @@ defmodule OperatorHost.OperatorBookTest do
     assert css_declaration(css, ".catalog-brand", "min-height") == "44px"
     assert css_declaration(css, ".catalog-navigation-toggle", "min-height") == "44px"
     assert css_declaration(css, ".catalog-navigation-toggle", "display") == "none"
-    assert css_declaration(css, ".scenario-option", "min-height") == "44px"
+    assert css_declaration(css, ".scenario-option", "min-height") == "28px"
     assert css_declaration(css, ".journey-scenario-title", "text-decoration") == "underline"
     assert css_declaration(css, ".catalog-collection-heading", "font-size") == "14px"
     assert css_declaration(css, ".catalog-collection-heading", "line-height") == "1.4"
     assert css_declaration(css, ".component-tier h2", "font-size") == "14px"
     assert css_declaration(css, ".component-tier h2", "line-height") == "1.4"
-    assert css_declaration(css, ".scenario-navigation-label", "font-size") == "16px"
-    assert css_declaration(css, ".scenario-navigation-label", "line-height") == "1.4"
 
     catalog_css =
       css
@@ -308,7 +301,6 @@ defmodule OperatorHost.OperatorBookTest do
     for selector <- [
           ".scenario-group-heading",
           ".journey-scenario-description",
-          ".scenario-navigation-label",
           "#canvas-status"
         ] do
       muted_color = css_declaration(css, selector, "color") |> css_hex_color()
@@ -344,8 +336,8 @@ defmodule OperatorHost.OperatorBookTest do
 
     assert "minmax(0, 1fr)" in css_declarations(css, ".ui-catalog", "grid-template-columns")
     assert "wrap" in css_declarations(css, ".breadcrumbs ol", "flex-wrap")
-    assert "wrap" in css_declarations(css, ".scenario-navigation ul", "flex-wrap")
-    assert "anywhere" in css_declarations(css, ".scenario-option", "overflow-wrap")
+    assert "nowrap" in css_declarations(css, ".scenario-navigation > ul", "flex-wrap")
+    assert "nowrap" in css_declarations(css, ".scenario-option", "white-space")
 
     for selector <- [".catalog-sidebar", ".catalog-main", ".canvas-shell"] do
       assert "0" in css_declarations(css, selector, "min-width")
@@ -353,7 +345,7 @@ defmodule OperatorHost.OperatorBookTest do
 
     assert "8px 16px 16px" in css_declarations(css, ".catalog-main", "padding")
     assert "0" in css_declarations(css, ".canvas-shell", "padding")
-    assert "4px" in css_declarations(css, ".scenario-option", "padding")
+    assert "4px 12px" in css_declarations(css, ".scenario-option", "padding")
   end
 
   test "the Canvas status stays accessible without a visible label or loading line" do
@@ -878,29 +870,6 @@ defmodule OperatorHost.OperatorBookTest do
       [_, date, time, offset] -> "#{date} #{time} #{offset}"
       _ -> nil
     end
-  end
-
-  defp assert_canvas_notice_footer(body) do
-    footer_pattern =
-      ~r/<footer\b(?=[^>]*\brole="contentinfo")(?=[^>]*\bclass="illustrative-notice")[^>]*>(.*?)<\/footer>/s
-
-    assert length(Regex.scan(footer_pattern, body)) == 1
-    assert [_, footer_content] = Regex.run(footer_pattern, body)
-
-    footer_text =
-      footer_content
-      |> String.replace(~r/<[^>]+>/, "")
-      |> String.replace(~r/\s+/, " ")
-      |> String.trim()
-
-    assert footer_text ==
-             "The Logistify name is a fictional demo name and is not cleared for real-world use. " <>
-               "Records and actions are illustrative; no live dispatch or external changes."
-
-    {main_end, _} = :binary.match(body, "</main>")
-    {footer_start, _} = :binary.match(body, "<footer")
-    assert footer_start > main_end
-    assert body =~ "data-canvas-document"
   end
 
   defp css_declarations(css, selector, property) do

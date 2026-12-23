@@ -172,11 +172,8 @@
     }
   };
 
-  const revealCurrentState = () => {
-    const list = document.querySelector("#screen-states ul");
-    if (!list) return;
-
-    const option = list.querySelector('.screen-state-option[aria-current="page"]');
+  const syncStrip = (list) => {
+    const option = list.querySelector('[aria-current="page"]');
     if (option) option.scrollIntoView({ block: "nearest", inline: "nearest" });
 
     const overflow = list.scrollWidth > list.clientWidth + 1;
@@ -187,20 +184,19 @@
 
   const FablebookStates = {
     mounted() {
-      this.list = this.el.querySelector("ul");
-      revealCurrentState();
-      this.list?.addEventListener("scroll", revealCurrentState, { passive: true });
+      this.strips = [...this.el.querySelectorAll("[data-scroll-strip]")];
+      this.sync = () => this.strips.forEach(syncStrip);
+      this.strips.forEach((list) =>
+        list.addEventListener("scroll", () => syncStrip(list), { passive: true })
+      );
+      this.sync();
     },
     updated() {
-      revealCurrentState();
-    },
-    destroyed() {
-      this.list?.removeEventListener("scroll", revealCurrentState);
+      this.sync();
     }
   };
 
   document.addEventListener("keydown", stepScenarios);
-  revealCurrentState();
 
   window.FablebookHooks = {
     FablebookCanvas,

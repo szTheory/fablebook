@@ -238,13 +238,6 @@ h2 {
   font-size: 13px;
 }
 
-.illustrative-notice {
-  padding: 12px;
-  border-radius: 4px;
-  background: var(--preview-panel);
-  font-weight: 600;
-}
-
 @media (max-width: 767px) {
   .operator-preview {
     min-height: calc(100vh - 16px);
@@ -1050,18 +1043,6 @@ h2 {
 .lx-pager-button-disabled {
   border: 1px solid var(--lx-control-edge);
   color: var(--lx-secondary);
-}
-
-.lx-board .illustrative-notice {
-  width: 100%;
-  padding: var(--lx-space-2) var(--lx-space-3);
-  border-top: 1px solid var(--lx-hairline);
-  border-radius: 0;
-  background: var(--lx-panel);
-  color: var(--lx-secondary);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 18px;
 }
 
 @container lx-board (width < 900px) {
