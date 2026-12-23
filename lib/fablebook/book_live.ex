@@ -15,7 +15,6 @@ defmodule Fablebook.BookLive do
     socket =
       socket
       |> assign_defaults(book)
-      |> assign(:journey_previews, Map.get(session, "journey_previews", %{}))
       |> assign(:asset_base, asset_base)
       |> assign(:catalog_path, catalog_path(asset_base))
       |> assign(:csp_nonce_assign_key, nonce_key)
@@ -790,27 +789,9 @@ defmodule Fablebook.BookLive do
               </ol>
             </nav>
             <h1>{@selected_story.title}</h1>
-            <p class="screen-description">
-              {if preview = @journey_previews[@selected_story.id],
-                do: preview.description,
-                else: "An ordered walkthrough is not available yet."}
-            </p>
           </header>
 
-          <.journey_steps
-            :if={@journey_previews[@selected_story.id]}
-            preview={@journey_previews[@selected_story.id]}
-            story={@selected_story}
-            selected={@selected_entry}
-            book={@book_info}
-            signer={Map.get(assigns, :canvas_signer)}
-          />
-
-          <section
-            :if={!@journey_previews[@selected_story.id]}
-            class="journey-scenarios"
-            aria-labelledby="journey-scenarios-heading"
-          >
+          <section class="journey-scenarios" aria-labelledby="journey-scenarios-heading">
             <h2 id="journey-scenarios-heading">Available states</h2>
             <div :if={@selected_story.scenarios == []} class="empty-journey">
               <h3>No Scenarios are declared for this Journey.</h3>
@@ -1172,62 +1153,6 @@ defmodule Fablebook.BookLive do
     """
   end
 
-  attr :preview, :map, required: true
-  attr :story, :map, required: true
-  attr :selected, :map, default: nil
-  attr :book, :map, required: true
-  attr :signer, :map, default: nil
-
-  defp journey_steps(assigns) do
-    entries = Map.new(assigns.story.scenarios, &{&1.id, &1})
-
-    steps =
-      assigns.preview.steps
-      |> Enum.with_index(1)
-      |> Enum.map(fn {step, number} ->
-        {"journey-step-#{number}", step, entries[Map.get(step, :scenario_id)]}
-      end)
-
-    selected_step =
-      Enum.find_value(steps, fn {id, _step, entry} ->
-        if entry && assigns.selected && entry.id === assigns.selected.id, do: id
-      end)
-
-    assigns = assign(assigns, steps: steps, selected_step: selected_step)
-
-    ~H"""
-    <section
-      id="journey-steps"
-      class="journey-steps"
-      aria-labelledby="journey-steps-heading"
-      data-selected-step={@selected_step}
-      phx-hook="FablebookJourneySteps"
-    >
-      <h2 id="journey-steps-heading">Steps</h2>
-      <ol class="journey-step-index">
-        <li :for={{id, step, _entry} <- @steps}>
-          <a href={"##{id}"}>{step.title}</a>
-        </li>
-      </ol>
-
-      <ol class="journey-step-list">
-        <li :for={{{id, step, entry}, number} <- Enum.with_index(@steps, 1)} id={id}>
-          <h3 tabindex="-1">{number}. {step.title}</h3>
-          <p>{step.description}</p>
-          <iframe
-            :if={entry}
-            class="journey-step-frame"
-            loading="lazy"
-            title={entry.title}
-            src={canvas_src(@signer, canvas_path(@book, entry))}
-          />
-          <p :if={!entry} class="journey-step-gap">Screen preview not available.</p>
-        </li>
-      </ol>
-    </section>
-    """
-  end
-
   defp assign_defaults(socket, book_module) do
     socket
     |> assign(
@@ -1238,7 +1163,6 @@ defmodule Fablebook.BookLive do
       stories: [],
       journeys: [],
       scenarios: [],
-      journey_previews: %{},
       selected_entry: nil,
       selected_story: nil,
       selected_journey: nil,
@@ -1466,17 +1390,7 @@ defmodule Fablebook.BookLive do
   defp assign_journey_selection(socket, catalog, info, story, scenario_id) do
     case select_entry(story.scenarios, scenario_id) do
       nil -> unavailable_socket(socket)
-      entry -> assign_journey_entry(socket, catalog, info, story, entry)
-    end
-  end
-
-  defp assign_journey_entry(socket, catalog, info, story, entry) do
-    if Map.has_key?(socket.assigns.journey_previews, story.id) do
-      socket
-      |> assign_journey_overview(catalog, info, story)
-      |> assign(:selected_entry, entry)
-    else
-      assign_workbench(socket, catalog, info, entry)
+      entry -> assign_workbench(socket, catalog, info, entry)
     end
   end
 

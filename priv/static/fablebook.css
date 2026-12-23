@@ -601,11 +601,6 @@ a.component-name {
   overflow-wrap: anywhere;
 }
 
-.journey-step-list .journey-step-gap {
-  margin: 0;
-  color: #37393f;
-}
-
 .journey-step-frame {
   display: block;
   width: 100%;

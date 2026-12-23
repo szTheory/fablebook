@@ -486,23 +486,20 @@ defmodule OperatorHost.OperatorBookTest do
     assert css =~ ~r/\.record-facts dd\s*\{[^}]*overflow-wrap:\s*anywhere/s
   end
 
-  test "the Journey shows ordered steps and only embeds its authored Screen states" do
+  test "the Story-route Journey lists its authored Screen states and renders no steps" do
     route = "#{@book_path}/journey/dispatcher_recovery"
     body = get(build_conn(), route) |> html_response(200)
 
     assert body =~ ~s(class="journey-view")
     assert body =~ "<h1>Dispatcher recovery</h1>"
-    assert body =~ ~s(<h2 id="journey-steps-heading">Steps</h2>)
-    assert length(Regex.scan(~r{id="journey-step-[1-5]"}, body)) == 5
-    assert length(Regex.scan(~r{class="journey-step-frame"}, body)) == 2
-    assert length(Regex.scan(~r{Screen preview not available\.}, body)) == 3
+    assert body =~ ~s(<h2 id="journey-scenarios-heading">Available states</h2>)
+    assert length(Regex.scan(~r{class="journey-scenario-card"}, body)) == 2
 
-    assert body =~
-             ~r{Report a problem at the stop.*Tell dispatch the stop failed.*Find the failed shipment.*Reassign the selected shipments.*Check the reassignment result}s
-
-    assert body =~ ~s(src="#{@root}/canvas/operator/dispatcher_recovery/failed_shipment")
-    assert body =~ ~s(src="#{@root}/canvas/operator/dispatcher_recovery/bulk_reassignment")
-    assert body =~ ~s(href="#journey-step-3")
+    assert body =~ ~s(href="#{@book_path}/journey/dispatcher_recovery?scenario=failed_shipment")
+    assert body =~ ~s(href="#{@book_path}/journey/dispatcher_recovery?scenario=bulk_reassignment")
+    refute body =~ ~r{id="journey-step-}
+    refute body =~ ~r{class="journey-step-frame"}
+    refute body =~ "Screen preview not available."
     refute body =~ ~s(class="screen-states")
   end
 
@@ -516,7 +513,7 @@ defmodule OperatorHost.OperatorBookTest do
     assert css =~ ~r{clip-path:\s*polygon\(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%\)}
   end
 
-  test "a linked Journey step keeps the full walkthrough and its parent breadcrumbs" do
+  test "a Story-route Scenario keeps the parent breadcrumbs and opens its Canvas" do
     body =
       get(
         build_conn(),
@@ -537,14 +534,9 @@ defmodule OperatorHost.OperatorBookTest do
     assert breadcrumbs =~
              ~r{<a[^>]*href="#{Regex.escape(@book_path)}\?view=journeys"[^>]*>Journeys</a>}
 
-    assert breadcrumbs =~ "aria-current=\"page\">Dispatcher recovery</span>"
-    assert body =~ ~s(data-selected-step="journey-step-5")
-    assert body =~ ~s(id="journey-step-1")
-    assert body =~ ~s(id="journey-step-5")
-
-    assert body =~ ~s(src="#{@root}/canvas/operator/dispatcher_recovery/failed_shipment")
+    assert breadcrumbs =~ "aria-current=\"page\">Twelve shipments reassigned</span>"
+    assert body =~ "<h1>Twelve shipments reassigned</h1>"
     assert body =~ ~s(src="#{@root}/canvas/operator/dispatcher_recovery/bulk_reassignment")
-
     refute body =~ ">Story</span>"
 
     book_body =
@@ -632,7 +624,7 @@ defmodule OperatorHost.OperatorBookTest do
       assert body =~ expected.summary
       refute body =~ "records/logistify/logistify-records.json"
       refute body =~ "JSON Pointer"
-      assert book_body =~ ~s(title="#{expected.title}")
+      assert book_body =~ ~s(title="Logistify — #{expected.title}")
       assert book_body =~ ~s(src="#{scenario_path(scenario_id)}")
 
       actual_pointers =

@@ -7,47 +7,26 @@ defmodule OperatorHost.JourneyCatalogTest do
   @root "/admin/dev/fablebook"
   @book_path "/admin/dev/fablebook/book/operator"
 
-  test "the Story-route Journey preview keeps five steps and two frames" do
+  test "the Story route renders its Available states and no steps" do
     {:ok, view, _html} = build_conn() |> get(@root) |> live()
 
     journey_path = "#{@book_path}/journey/dispatcher_recovery"
     render_patch(view, journey_path)
     journey_html = render(view)
-    assert journey_html =~ ~s(id="journey-step-1")
-    assert journey_html =~ ~s(id="journey-step-5")
+
+    assert journey_html =~ "<h1>Dispatcher recovery</h1>"
+    assert journey_html =~ ~s(<h2 id="journey-scenarios-heading">Available states</h2>)
+    refute journey_html =~ ~s(id="journey-step-)
+    refute journey_html =~ "Screen preview not available."
     refute has_element?(view, ~s{a.journey-link[aria-current="page"] + ul.scenario-groups})
 
-    step_ids =
-      Regex.scan(~r/<li id="(journey-step-\d+)"/, journey_html, capture: :all_but_first)
-      |> List.flatten()
+    for scenario_id <- ["failed_shipment", "bulk_reassignment"] do
+      assert journey_html =~
+               ~s(href="#{@book_path}/journey/dispatcher_recovery?scenario=#{scenario_id}")
+    end
 
-    assert step_ids == Enum.map(1..5, &"journey-step-#{&1}")
-    assert length(Regex.scan(~r/class="journey-step-frame"/, journey_html)) == 2
-    assert length(Regex.scan(~r/class="journey-step-gap"/, journey_html)) == 3
-
-    assert has_element?(
-             view,
-             "#journey-step-1 .journey-step-gap",
-             "Screen preview not available."
-           )
-
-    assert has_element?(
-             view,
-             "#journey-step-2 .journey-step-gap",
-             "Screen preview not available."
-           )
-
-    assert has_element?(
-             view,
-             "#journey-step-4 .journey-step-gap",
-             "Screen preview not available."
-           )
-
-    assert has_element?(view, "#journey-step-3 iframe.journey-step-frame[src$=failed_shipment]")
-    assert has_element?(view, "#journey-step-5 iframe.journey-step-frame[src$=bulk_reassignment]")
-
-    render_patch(view, "#{journey_path}?scenario=failed_shipment")
-    assert render(view) =~ ~s(data-selected-step="journey-step-3")
+    assert journey_html =~ "A failed shipment"
+    assert journey_html =~ "Twelve shipments reassigned"
   end
 
   test "the canon Journey detail renders five real steps from canon data" do

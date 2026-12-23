@@ -116,44 +116,13 @@ defmodule OperatorHost.Book.DispatcherRecovery do
   end
 end
 
-defmodule OperatorHost.Book.JourneyPreview do
+defmodule OperatorHost.Book.Session do
   @moduledoc false
 
   @doc false
   def session(conn) do
-    # Order follows /flows/1/steps in the pinned Logistify excerpt.
     %{
       "book" => OperatorHost.Book,
-      "journey_previews" => %{
-        "dispatcher_recovery" => %{
-          description:
-            "A driver reports a failed stop so the dispatcher can reassign the shipment.",
-          steps: [
-            %{
-              title: "Report a problem at the stop",
-              description: "The driver opens the problem report from their next stop."
-            },
-            %{
-              title: "Tell dispatch the stop failed",
-              description: "The driver selects Nobody was there. The shipment becomes Failed."
-            },
-            %{
-              title: "Find the failed shipment",
-              description: "The dispatcher sees the failed shipment and chooses Reassign.",
-              scenario_id: "failed_shipment"
-            },
-            %{
-              title: "Reassign the selected shipments",
-              description: "The bulk action shows 12 selected shipments before reassignment."
-            },
-            %{
-              title: "Check the reassignment result",
-              description: "The dispatcher sees that 12 shipments were reassigned.",
-              scenario_id: "bulk_reassignment"
-            }
-          ]
-        }
-      },
       "asset_base" => "/admin/dev/fablebook/assets",
       "csp_nonce_assign_key" => :csp_nonce,
       "csp_nonce" => conn.assigns[:csp_nonce]
