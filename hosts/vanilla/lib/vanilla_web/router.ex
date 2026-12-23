@@ -20,6 +20,19 @@ if Mix.env() == :test do
       pipe_through :browser
 
       fablebook "/fablebook-long", VanillaWeb.LongNamesBook
+
+      live_session :long_names_book, session: {VanillaWeb.Book.LongNamesSession, :session, []} do
+        live "/fablebook-long/book", Fablebook.BookLive, :unavailable
+        live "/fablebook-long/book/:book_id", Fablebook.BookLive, :book
+        live "/fablebook-long/book/:book_id/journey/:story_id", Fablebook.BookLive, :journey
+
+        live "/fablebook-long/book/:book_id/journeys/:journey_id",
+             Fablebook.BookLive,
+             :journey_detail
+
+        live "/fablebook-long/book/:book_id/screen/:component_id", Fablebook.BookLive, :screen
+        live "/fablebook-long/book/*rest", Fablebook.BookLive, :unavailable
+      end
     end
   end
 end
@@ -75,6 +88,11 @@ defmodule VanillaWeb.Router do
         live "/fablebook/book", Fablebook.BookLive, :unavailable
         live "/fablebook/book/:book_id", Fablebook.BookLive, :book
         live "/fablebook/book/:book_id/journey/:story_id", Fablebook.BookLive, :journey
+
+        live "/fablebook/book/:book_id/journeys/:journey_id",
+             Fablebook.BookLive,
+             :journey_detail
+
         live "/fablebook/book/:book_id/screen/:component_id", Fablebook.BookLive, :screen
         live "/fablebook/book/*rest", Fablebook.BookLive, :unavailable
       end

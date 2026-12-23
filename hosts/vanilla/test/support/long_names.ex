@@ -69,3 +69,17 @@ defmodule VanillaWeb.LongNamesBook.AJourneyWithAnExtraordinarilyLongNameThatMust
             job: "job-driver"
   def with_subtitle, do: %{attrs: %{label: "Long component"}}
 end
+
+defmodule VanillaWeb.Book.LongNamesSession do
+  @moduledoc false
+
+  @doc false
+  def session(conn) do
+    %{
+      "book" => VanillaWeb.LongNamesBook,
+      "asset_base" => "/dev/fablebook-long/assets",
+      "csp_nonce_assign_key" => :csp_nonce,
+      "csp_nonce" => conn.assigns[:csp_nonce]
+    }
+  end
+end

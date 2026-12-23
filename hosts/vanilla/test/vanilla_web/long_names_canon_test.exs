@@ -4,6 +4,7 @@ defmodule VanillaWeb.LongNamesCanonTest do
   alias Fablebook.Catalog
 
   @long_story VanillaWeb.LongNamesBook.AJourneyWithAnExtraordinarilyLongNameThatMustWrap
+  @detail_path_suffix "/book/:book_id/journeys/:journey_id"
 
   @long_titles [
     "Start with a title that is deliberately long enough to wrap across the Journey step heading",
@@ -58,5 +59,43 @@ defmodule VanillaWeb.LongNamesCanonTest do
       assert MapSet.member?(kinds, :persona), "#{scenario.id} does not cite a persona"
       assert MapSet.member?(kinds, :job), "#{scenario.id} does not cite a job"
     end
+  end
+
+  test "both routers declare the Journey detail route before the book catch-all" do
+    assert detail_route?(VanillaWeb.LongNamesRouter, "/dev/fablebook-long")
+    assert detail_route?(VanillaWeb.Router, "/dev/fablebook")
+
+    assert before_catch_all?(VanillaWeb.LongNamesRouter, "/dev/fablebook-long")
+    assert before_catch_all?(VanillaWeb.Router, "/dev/fablebook")
+  end
+
+  test "the LongNames session supplies only the four documented keys" do
+    session =
+      VanillaWeb.Book.LongNamesSession.session(%Plug.Conn{assigns: %{csp_nonce: "nonce"}})
+
+    assert session |> Map.keys() |> Enum.sort() ==
+             ["asset_base", "book", "csp_nonce", "csp_nonce_assign_key"]
+
+    assert session["book"] == VanillaWeb.LongNamesBook
+    assert session["asset_base"] == "/dev/fablebook-long/assets"
+    assert session["csp_nonce_assign_key"] == :csp_nonce
+    assert session["csp_nonce"] == "nonce"
+  end
+
+  defp detail_route?(router, base) do
+    path = base <> @detail_path_suffix
+
+    Enum.any?(router.__routes__(), fn route ->
+      route.path == path and route.plug_opts == :journey_detail and
+        match?({Fablebook.BookLive, :journey_detail, _, _}, route.metadata[:phoenix_live_view])
+    end)
+  end
+
+  defp before_catch_all?(router, base) do
+    paths = Enum.map(router.__routes__(), & &1.path)
+    detail = Enum.find_index(paths, &(&1 == base <> @detail_path_suffix))
+    catch_all = Enum.find_index(paths, &(&1 == base <> "/book/*rest"))
+
+    is_integer(detail) and is_integer(catch_all) and detail < catch_all
   end
 end
