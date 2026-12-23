@@ -1233,8 +1233,28 @@ defmodule Fablebook.Catalog do
       end
     end)
     |> case do
-      {:ok, resolved, _seen} -> {:ok, Enum.reverse(resolved)}
-      error -> error
+      {:ok, resolved, _seen} ->
+        steps = Enum.reverse(resolved)
+
+        case List.last(steps) do
+          %{action: action} = last when is_binary(action) ->
+            {:error,
+             step_error(
+               :canon_invalid,
+               entry,
+               last.number,
+               last.title,
+               "action",
+               action,
+               "The final step is terminal; remove its action."
+             )}
+
+          _ ->
+            {:ok, steps}
+        end
+
+      error ->
+        error
     end
   end
 
@@ -1242,6 +1262,8 @@ defmodule Fablebook.Catalog do
     title = Map.get(step, "title")
 
     with {:ok, title} <- step_title(entry, number, title),
+         {:ok, description} <- step_optional_string(entry, step, number, title, "description"),
+         {:ok, action} <- step_optional_string(entry, step, number, title, "action"),
          {:ok, reference} <- step_reference(entry, step, number, title),
          {:ok, scenario} <- step_scenario(entry, reference, number, title, scenarios) do
       key = {scenario.story_id, scenario.id}
@@ -1258,7 +1280,7 @@ defmodule Fablebook.Catalog do
            "Each step must reference a different Scenario."
          )}
       else
-        {:ok, step_map(number, title, step, scenario), key}
+        {:ok, step_map(number, title, description, action, scenario), key}
       end
     end
   end
@@ -1329,14 +1351,36 @@ defmodule Fablebook.Catalog do
     end
   end
 
-  defp step_map(number, title, step, scenario) do
+  defp step_map(number, title, description, action, scenario) do
     %{
       number: number,
       title: title,
-      description: Map.get(step, "description"),
-      action: Map.get(step, "action"),
+      description: description,
+      action: action,
       scenario: scenario
     }
+  end
+
+  defp step_optional_string(entry, step, number, title, key) do
+    case Map.get(step, key) do
+      nil ->
+        {:ok, nil}
+
+      value when is_binary(value) and value != "" ->
+        {:ok, value}
+
+      value ->
+        {:error,
+         step_error(
+           :canon_invalid,
+           entry,
+           number,
+           title,
+           key,
+           value,
+           "Use a non-empty string or omit the key."
+         )}
+    end
   end
 
   defp split_reference(reference) when is_binary(reference) do

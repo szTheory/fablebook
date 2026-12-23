@@ -53,13 +53,14 @@ defmodule VanillaWeb.UIContractBackstopsBrowserTest do
     assert data["sidebarScrollHeight"] > data["sidebarClientHeight"]
     assert data["documentScrollWidth"] <= data["innerWidth"]
 
-    scroll = js(conn, """
-    () => {
-      const sidebar = document.querySelector(".catalog-sidebar")
-      sidebar.scrollTop = 100
-      return {sidebarScrollTop: sidebar.scrollTop, windowScrollY: window.scrollY}
-    }
-    """)
+    scroll =
+      js(conn, """
+      () => {
+        const sidebar = document.querySelector(".catalog-sidebar")
+        sidebar.scrollTop = 100
+        return {sidebarScrollTop: sidebar.scrollTop, windowScrollY: window.scrollY}
+      }
+      """)
 
     assert scroll["sidebarScrollTop"] > 0
     assert scroll["windowScrollY"] == 0
@@ -69,38 +70,44 @@ defmodule VanillaWeb.UIContractBackstopsBrowserTest do
   test "long Book, Journey, Scenario and component names wrap without truncation", %{conn: conn} do
     conn = conn |> visit(@long_book) |> assert_has(".catalog-sidebar")
 
-    data = js(conn, """
-    () => {
-      const read = (selector) => {
-        const el = document.querySelector(selector)
-        if (!el) return null
-        const style = getComputedStyle(el)
+    data =
+      js(conn, """
+      () => {
+        const read = (selector) => {
+          const el = document.querySelector(selector)
+          if (!el) return null
+          const style = getComputedStyle(el)
+          return {
+            text: el.textContent.trim(),
+            scrollWidth: el.scrollWidth,
+            clientWidth: el.clientWidth,
+            whiteSpace: style.whiteSpace,
+            textOverflow: style.textOverflow
+          }
+        }
         return {
-          text: el.textContent.trim(),
-          scrollWidth: el.scrollWidth,
-          clientWidth: el.clientWidth,
-          whiteSpace: style.whiteSpace,
-          textOverflow: style.textOverflow
+          book: read(".book-link"),
+          journey: read(".journey-link"),
+          component: read(".component-entry .component-name"),
+          innerWidth: window.innerWidth,
+          documentScrollWidth: document.documentElement.scrollWidth
         }
       }
-      return {
-        book: read(".book-link"),
-        journey: read(".journey-link"),
-        component: read(".component-entry .component-name"),
-        innerWidth: window.innerWidth,
-        documentScrollWidth: document.documentElement.scrollWidth
-      }
-    }
-    """)
+      """)
 
     for key <- ["book", "journey", "component"] do
       entry = data[key]
 
       assert entry, "the long-name catalog has no #{key} element"
       assert String.length(entry["text"]) > 40, "#{key} name is too short to prove wrapping"
-      assert entry["scrollWidth"] <= entry["clientWidth"] + 1, "#{key} truncates: #{inspect(entry)}"
+
+      assert entry["scrollWidth"] <= entry["clientWidth"] + 1,
+             "#{key} truncates: #{inspect(entry)}"
+
       assert entry["whiteSpace"] != "nowrap", "#{key} forbids wrapping: #{inspect(entry)}"
-      assert entry["textOverflow"] != "ellipsis", "#{key} truncates with an ellipsis: #{inspect(entry)}"
+
+      assert entry["textOverflow"] != "ellipsis",
+             "#{key} truncates with an ellipsis: #{inspect(entry)}"
     end
 
     assert data["documentScrollWidth"] <= data["innerWidth"],
@@ -108,38 +115,44 @@ defmodule VanillaWeb.UIContractBackstopsBrowserTest do
 
     conn = conn |> visit(@journey) |> assert_has("h3#journey-step-1")
 
-    detail = js(conn, """
-    () => {
-      const read = (selector) => {
-        const el = document.querySelector(selector)
-        if (!el) return null
-        const style = getComputedStyle(el)
+    detail =
+      js(conn, """
+      () => {
+        const read = (selector) => {
+          const el = document.querySelector(selector)
+          if (!el) return null
+          const style = getComputedStyle(el)
+          return {
+            text: el.textContent.trim(),
+            scrollWidth: el.scrollWidth,
+            clientWidth: el.clientWidth,
+            whiteSpace: style.whiteSpace,
+            textOverflow: style.textOverflow,
+            tabindex: el.getAttribute("tabindex")
+          }
+        }
         return {
-          text: el.textContent.trim(),
-          scrollWidth: el.scrollWidth,
-          clientWidth: el.clientWidth,
-          whiteSpace: style.whiteSpace,
-          textOverflow: style.textOverflow,
-          tabindex: el.getAttribute("tabindex")
+          scenario: read(".journey-step-scenario-link"),
+          step: read("h3#journey-step-1"),
+          innerWidth: window.innerWidth,
+          documentScrollWidth: document.documentElement.scrollWidth
         }
       }
-      return {
-        scenario: read(".journey-step-scenario-link"),
-        step: read("h3#journey-step-1"),
-        innerWidth: window.innerWidth,
-        documentScrollWidth: document.documentElement.scrollWidth
-      }
-    }
-    """)
+      """)
 
     for key <- ["scenario", "step"] do
       entry = detail[key]
 
       assert entry, "the long-name Journey detail has no #{key} element"
       assert String.length(entry["text"]) > 40, "#{key} name is too short to prove wrapping"
-      assert entry["scrollWidth"] <= entry["clientWidth"] + 1, "#{key} truncates: #{inspect(entry)}"
+
+      assert entry["scrollWidth"] <= entry["clientWidth"] + 1,
+             "#{key} truncates: #{inspect(entry)}"
+
       assert entry["whiteSpace"] != "nowrap", "#{key} forbids wrapping: #{inspect(entry)}"
-      assert entry["textOverflow"] != "ellipsis", "#{key} truncates with an ellipsis: #{inspect(entry)}"
+
+      assert entry["textOverflow"] != "ellipsis",
+             "#{key} truncates with an ellipsis: #{inspect(entry)}"
     end
 
     assert detail["step"]["text"] =~ "deliberately long enough to wrap"
