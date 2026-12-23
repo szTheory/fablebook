@@ -5,16 +5,16 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: executing
-stopped_at: Completed 31-01-PLAN.md
-last_updated: "2026-12-23T00:00:12.566Z"
+stopped_at: Completed 31-02-PLAN.md
+last_updated: "2026-12-23T00:32:43.990Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 31 execution started
-state_head: fdd2df2dd3b4c1a9253ccdd271a14111372b67ac
+state_head: 95a1119694ad8422b8050e368c90f558f82d872a
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 22
-  completed_plans: 18
+  completed_plans: 19
   percent: 80
 ---
 
@@ -30,7 +30,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 31 (Recovery Journey and evidence) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
 Last activity: 2026-12-22 — Phase 31 execution started
 
@@ -67,6 +67,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 30 P02 | 5min | 3 tasks | 6 files |
 | Phase 30 P03 | 12min | 3 tasks | 8 files |
 | Phase 31 P01 | 26min | 3 tasks | 12 files |
+| Phase 31 P02 | 28 | 4 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -117,6 +118,10 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 31]: Carry key_lines on Canon.Entry so journey errors cite a real line instead of line 1.
 - [Phase 31]: Move the fixture journey to a tmp canon root owned by CanonFixtures.Book so the shared canon stays valid for every consumer.
 - [Phase 31]: Match step actions by exact accessible name after whitespace collapse, with a negative control.
+- [Phase 31]: Move the Story-route Journey assertions into their own host test file as a behavior-neutral first commit before any implementation edit.
+- [Phase 31]: Render the canon Journey detail, listing and overview from catalog.journeys and catalog.canon.entries only, with raw-id fallbacks for a missing job or persona title.
+- [Phase 31]: Make the sidebar Journeys group childless and canon-driven, hiding it when catalog.journeys is empty, and keep the .journey-link aria-current cue.
+- [Phase 31]: Rename the Book to Logistify on its existing line and regenerate the manifest under one Recorded-Output-Change trailer.
 
 ### Pending Todos
 
@@ -143,8 +148,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-23T00:00:12.376Z
-Stopped at: Completed 31-01-PLAN.md
+Last session: 2026-12-23T00:32:43.787Z
+Stopped at: Completed 31-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
