@@ -352,7 +352,7 @@ defmodule OperatorHost.OperatorBookTest do
     end
 
     assert "8px 16px 16px" in css_declarations(css, ".catalog-main", "padding")
-    assert "4px" in css_declarations(css, ".canvas-shell", "padding")
+    assert "0" in css_declarations(css, ".canvas-shell", "padding")
     assert "4px" in css_declarations(css, ".scenario-option", "padding")
   end
 
@@ -503,11 +503,13 @@ defmodule OperatorHost.OperatorBookTest do
     refute body =~ ~s(class="screen-states")
   end
 
-  test "the main surface stays white and the canvas sits on the chrome paper" do
+  test "the canvas shows the app surface edge to edge inside a hairline frame" do
     css = File.read!(@shipped_css)
 
     assert css =~ ~r/\.catalog-main\s*\{[^}]*background:\s*#fff;/s
-    assert css =~ ~r/\.canvas-document\s*\{[^}]*background:\s*#f6f4ef;/s
+    assert css =~ ~r/\.canvas-document\s*\{[^}]*background:\s*#fff;/s
+    assert css =~ ~r/\.canvas-shell\s*\{[^}]*padding:\s*0;/s
+    assert css =~ ~r/\.canvas-shell\s*\{[^}]*overflow:\s*hidden;/s
     assert css =~ ~r{\.journey-link\[aria-current="page"\]::before}
     assert css =~ ~r{\.scenario-link\[aria-current="page"\]::before}
     assert css =~ ~r{clip-path:\s*polygon\(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%\)}
@@ -534,8 +536,8 @@ defmodule OperatorHost.OperatorBookTest do
     assert breadcrumbs =~
              ~r{<a[^>]*href="#{Regex.escape(@book_path)}\?view=journeys"[^>]*>Journeys</a>}
 
-    assert breadcrumbs =~ "aria-current=\"page\">Twelve shipments reassigned</span>"
-    assert body =~ "<h1>Twelve shipments reassigned</h1>"
+    assert breadcrumbs =~ "aria-current=\"page\">Twelve shipments reassigned</h1>"
+    assert body =~ ">Twelve shipments reassigned</h1>"
     assert body =~ ~s(src="#{@root}/canvas/operator/dispatcher_recovery/bulk_reassignment")
     refute body =~ ">Story</span>"
 

@@ -80,7 +80,22 @@
       this.el.addEventListener("submit", intercept, true);
       window.addEventListener("message", statusRequest);
 
+      this.paintGround();
       announceCanvasState("ready", this.el.dataset.screen);
+    },
+    updated() {
+      this.paintGround();
+    },
+    paintGround() {
+      const ground = this.el.parentElement;
+      const root = this.el.firstElementChild;
+      if (!ground || !root) return;
+
+      const background = getComputedStyle(root).backgroundColor;
+      const opaque = !["rgba(0, 0, 0, 0)", "transparent", ""].includes(background);
+      const fullBleed = root.getBoundingClientRect().width >= ground.clientWidth * 0.9;
+
+      ground.style.background = fullBleed && opaque ? background : "#fff";
     },
     destroyed() {
       this.el.removeEventListener("click", this.intercept, true);
@@ -134,9 +149,63 @@
     }
   };
 
+  const stepScenarios = (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
+      return;
+    }
+
+    const target = event.target;
+    const tag = target?.tagName;
+
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || target?.isContentEditable) return;
+
+    const direction =
+      event.key === "ArrowLeft" ? "previous" : event.key === "ArrowRight" ? "next" : null;
+
+    if (!direction) return;
+
+    const link = document.querySelector(`[data-scenario-step="${direction}"]`);
+
+    if (link) {
+      event.preventDefault();
+      link.click();
+    }
+  };
+
+  const revealCurrentState = () => {
+    const list = document.querySelector("#screen-states ul");
+    if (!list) return;
+
+    const option = list.querySelector('.screen-state-option[aria-current="page"]');
+    if (option) option.scrollIntoView({ block: "nearest", inline: "nearest" });
+
+    const overflow = list.scrollWidth > list.clientWidth + 1;
+    list.dataset.fadeStart = overflow && list.scrollLeft > 1 ? "true" : "false";
+    list.dataset.fadeEnd =
+      overflow && list.scrollLeft + list.clientWidth < list.scrollWidth - 1 ? "true" : "false";
+  };
+
+  const FablebookStates = {
+    mounted() {
+      this.list = this.el.querySelector("ul");
+      revealCurrentState();
+      this.list?.addEventListener("scroll", revealCurrentState, { passive: true });
+    },
+    updated() {
+      revealCurrentState();
+    },
+    destroyed() {
+      this.list?.removeEventListener("scroll", revealCurrentState);
+    }
+  };
+
+  document.addEventListener("keydown", stepScenarios);
+  revealCurrentState();
+
   window.FablebookHooks = {
     FablebookCanvas,
     FablebookCopyScenario,
-    FablebookJourneySteps
+    FablebookJourneySteps,
+    FablebookStates
   };
 })();

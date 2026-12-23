@@ -786,11 +786,23 @@ a.component-name {
 }
 
 .screen-heading {
+  position: relative;
+  display: grid;
+  gap: 8px;
   margin-bottom: 0;
 }
 
+.screen-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
 .breadcrumbs {
-  margin-bottom: 8px;
+  min-width: 0;
+  margin: 0;
 }
 
 .breadcrumbs ol,
@@ -814,18 +826,25 @@ a.component-name {
 
 .breadcrumbs a {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 24px;
   max-width: 100%;
   align-items: center;
   color: #17181c;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+  font-weight: 400;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.breadcrumbs [aria-current="page"] {
+.breadcrumbs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.breadcrumbs h1 {
+  margin: 0;
+  font-size: 16px;
   font-weight: 600;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
@@ -879,25 +898,6 @@ a.component-name {
   font-size: 13px;
 }
 
-.screen-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.screen-toolbar-heading {
-  min-width: 0;
-}
-
-.screen-toolbar-heading h1 {
-  margin: 0;
-  font-size: 20px;
-  line-height: 1.2;
-}
-
 .screen-toolbar-controls {
   display: flex;
   flex-wrap: wrap;
@@ -947,23 +947,13 @@ a.component-name {
 }
 
 .screen-states {
-  margin-top: 0;
-}
-
-.screen-states h2 {
-  margin: 0 0 4px;
-  color: #17181c;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  min-width: 0;
+  margin: 0;
 }
 
 .screen-states ul {
   display: flex;
-  flex-wrap: wrap;
-  width: 100%;
-  max-width: 100%;
+  flex-wrap: nowrap;
   gap: 4px;
   margin: 0;
   padding: 4px;
@@ -971,6 +961,23 @@ a.component-name {
   border-radius: 8px;
   background: #fff;
   list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+}
+
+.screen-states ul[data-fade-start="true"][data-fade-end="true"] {
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+.screen-states ul[data-fade-start="true"][data-fade-end="false"] {
+  mask-image: linear-gradient(to right, transparent 0, #000 24px);
+}
+
+.screen-states ul[data-fade-start="false"][data-fade-end="true"] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
 }
 
 .screen-state-option {
@@ -984,6 +991,7 @@ a.component-name {
   font-size: 13px;
   text-decoration: none;
   white-space: nowrap;
+  scroll-snap-align: start;
   transition: background-color 120ms ease-out;
 }
 
@@ -1453,6 +1461,12 @@ a.component-name {
   cursor: pointer;
 }
 
+.scenario-attrs-toggle[aria-expanded="true"] {
+  border-color: #17181c;
+  background: #17181c;
+  color: #fff;
+}
+
 .scenario-inspector {
   display: none;
   min-width: 0;
@@ -1463,8 +1477,17 @@ a.component-name {
 }
 
 .scenario-inspector.is-open {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  right: 0;
   display: block;
-  margin-top: 12px;
+  width: min(360px, 100%);
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(23 24 28 / 12%);
 }
 
 .scenario-inspector-header {
@@ -1478,6 +1501,27 @@ a.component-name {
 
 .scenario-inspector-header h2 {
   margin: 0 auto 0 0;
+}
+
+.scenario-inspector-close {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  background: #fff;
+  color: #17181c;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.scenario-inspector-close:hover {
+  background: #f6f4ef;
 }
 
 .scenario-edited {
@@ -1642,11 +1686,74 @@ a.component-name {
   color: #17181c;
 }
 
+.scenario-shortcuts {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #d9d6ce;
+}
+
+.scenario-shortcuts h3 {
+  margin: 0 0 8px;
+  color: #17181c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.scenario-shortcuts dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.scenario-shortcuts dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.scenario-shortcuts dt {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.scenario-shortcuts dd {
+  margin: 0;
+  color: #17181c;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.scenario-shortcuts kbd {
+  display: inline-flex;
+  min-width: 24px;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  background: #f6f4ef;
+  color: #17181c;
+  font: inherit;
+  font-size: 13px;
+}
+
 .canvas-shell {
   min-width: 0;
-  padding: 16px;
+  padding: 0;
   border: 1px solid #d9d6ce;
+  border-radius: 8px;
   background: #fff;
+  overflow: hidden;
+}
+
+.canvas-shell[data-viewport="phone"],
+.canvas-shell[data-viewport="tablet"],
+.canvas-shell[data-viewport="laptop"] {
+  background: #f6f4ef;
 }
 
 .visually-hidden {
@@ -1664,7 +1771,8 @@ a.component-name {
 
 #canvas-status {
   min-height: 22px;
-  margin: 0 0 8px;
+  margin: 0;
+  padding: 8px 16px;
   color: #17181c;
 }
 
@@ -1692,8 +1800,8 @@ a.component-name {
 
 .canvas-document {
   min-height: 100vh;
-  padding: 16px;
-  background: #f6f4ef;
+  padding: 0;
+  background: #fff;
 }
 
 @media (max-width: 767px) {
@@ -1761,7 +1869,7 @@ a.component-name {
   }
 
   .breadcrumbs {
-    margin-bottom: 4px;
+    margin: 0;
   }
 
   .scenario-navigation {
@@ -1782,7 +1890,7 @@ a.component-name {
   }
 
   .screen-heading {
-    margin-bottom: 4px;
+    margin-bottom: 0;
   }
 
   .screen-view {
@@ -1798,13 +1906,11 @@ a.component-name {
   }
 
   .canvas-shell {
-    padding: 4px;
+    padding: 0;
   }
 
   .screen-states ul {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
+    padding: 4px;
   }
 
   .screen-state-option {
@@ -1818,6 +1924,7 @@ a.component-name {
   .scenario-inspector.is-open {
     position: fixed;
     z-index: 20;
+    top: auto;
     right: 0;
     bottom: 0;
     left: 0;

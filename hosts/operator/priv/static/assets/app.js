@@ -149,31 +149,6 @@
     navigationToggle.hidden = false;
   }
 
-  document.addEventListener("keydown", (event) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
-      return;
-    }
-
-    const target = event.target;
-    const tag = target?.tagName;
-
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || target?.isContentEditable) {
-      return;
-    }
-
-    const direction =
-      event.key === "ArrowLeft" ? "previous" : event.key === "ArrowRight" ? "next" : null;
-
-    if (!direction) return;
-
-    const link = document.querySelector(`[data-scenario-step="${direction}"]`);
-
-    if (link) {
-      event.preventDefault();
-      link.click();
-    }
-  });
-
   const hooks = {...window.FablebookHooks};
 
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;

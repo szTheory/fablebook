@@ -840,42 +840,35 @@ defmodule Fablebook.BookLive do
           phx-key="Escape"
         >
           <header class="screen-heading">
-            <nav class="breadcrumbs" aria-label="Breadcrumb">
-              <ol>
-                <li>
-                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li :if={@selected_screen}>
-                  <.link patch={book_overview_path(@book_info) <> "#book-overview-tier-screen"}>Screens</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li :if={@selected_screen}>
-                  <span aria-current="page">{CatalogComponents.component_label(@selected_screen)}</span>
-                </li>
-                <li :if={!@selected_screen}>
-                  <.link patch={journeys_path(@book_info)}>Journeys</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li :if={!@selected_screen}>
-                  <.link patch={journey_path(@book_info, @selected_story)}>
-                    {@selected_story.title}
-                  </.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li :if={!@selected_screen}><span aria-current="page">{@selected_entry.title}</span></li>
-              </ol>
-            </nav>
-
-            <div class="screen-toolbar">
-              <div class="screen-toolbar-heading">
-                <h1>{if @selected_screen,
-                  do: CatalogComponents.component_label(@selected_screen),
-                  else: @selected_entry.title}</h1>
-                <p :if={!@selected_screen} class="screen-description">
-                  {@selected_entry.description}
-                </p>
-              </div>
+            <div class="screen-heading-row">
+              <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <ol>
+                  <li>
+                    <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
+                    <span aria-hidden="true">/</span>
+                  </li>
+                  <li :if={@selected_screen}>
+                    <.link patch={book_overview_path(@book_info) <> "#book-overview-tier-screen"}>Screens</.link>
+                    <span aria-hidden="true">/</span>
+                  </li>
+                  <li :if={@selected_screen}>
+                    <h1 aria-current="page">{CatalogComponents.component_label(@selected_screen)}</h1>
+                  </li>
+                  <li :if={!@selected_screen}>
+                    <.link patch={journeys_path(@book_info)}>Journeys</.link>
+                    <span aria-hidden="true">/</span>
+                  </li>
+                  <li :if={!@selected_screen}>
+                    <.link patch={journey_path(@book_info, @selected_story)}>
+                      {@selected_story.title}
+                    </.link>
+                    <span aria-hidden="true">/</span>
+                  </li>
+                  <li :if={!@selected_screen}>
+                    <h1 aria-current="page">{@selected_entry.title}</h1>
+                  </li>
+                </ol>
+              </nav>
 
               <div class="screen-toolbar-controls">
                 <div class="view-controls" role="group" aria-label="Viewport">
@@ -949,8 +942,18 @@ defmodule Fablebook.BookLive do
               </div>
             </div>
 
-            <nav :if={@selected_screen} class="screen-states" aria-labelledby="screen-states-heading">
-              <h2 id="screen-states-heading">Screen states</h2>
+            <p :if={!@selected_screen} class="screen-description">
+              {@selected_entry.description}
+            </p>
+
+            <nav
+              :if={@selected_screen}
+              id="screen-states"
+              phx-hook="FablebookStates"
+              class="screen-states"
+              aria-labelledby="screen-states-heading"
+            >
+              <h2 id="screen-states-heading" class="visually-hidden">Screen states</h2>
               <ul>
                 <li :for={entry <- @selected_story.scenarios}>
                   <.link
@@ -997,9 +1000,186 @@ defmodule Fablebook.BookLive do
                 </li>
               </ul>
             </nav>
+            <section
+              id="scenario-inspector"
+              class={"scenario-inspector" <> if(@controls_open, do: " is-open", else: "")}
+              aria-labelledby="scenario-attrs-heading"
+              data-scenario-inspector
+            >
+              <header class="scenario-inspector-header">
+                <h2 id="scenario-attrs-heading">Controls</h2>
+                <span :if={map_size(@scenario_overrides) > 0} class="scenario-edited">Edited</span>
+                <button
+                  :if={map_size(@scenario_overrides) > 0 || @scenario_state_error}
+                  class="scenario-restore"
+                  type="button"
+                  phx-click="restore_scenario"
+                >
+                  Restore scenario
+                </button>
+                <button
+                  class="scenario-inspector-close"
+                  type="button"
+                  phx-click="close_controls"
+                  aria-label="Close Controls"
+                >
+                  ×
+                </button>
+              </header>
+              <p :if={@scenario_state_error} class="scenario-state-error" role="alert">
+                {@scenario_state_error.message}
+              </p>
+              <div :if={@scenario_render_controls == []} class="scenario-attrs-empty">
+                <p class="scenario-attrs-empty-heading">This Scenario has no editable attrs.</p>
+                <p>Select a Scenario with declared attrs to edit them here.</p>
+              </div>
+              <form
+                :for={control <- @scenario_render_controls}
+                id={"scenario-control-#{control.name_string}"}
+                class="scenario-control-form"
+                phx-change="scenario_control"
+              >
+                <label for={"scenario-control-input-#{control.name_string}"}>{control.label}</label>
+                <input type="hidden" name="name" value={control.name_string} />
+                <input
+                  :if={control.type == :boolean}
+                  type="hidden"
+                  name="value"
+                  value="false"
+                />
+                <input
+                  :if={control.type == :boolean}
+                  id={"scenario-control-input-#{control.name_string}"}
+                  class="scenario-boolean-input"
+                  name="value"
+                  type="checkbox"
+                  value="true"
+                  checked={control.input_value == "true"}
+                  aria-invalid={if @scenario_errors[control.name_string], do: "true"}
+                  aria-describedby={
+                    if @scenario_errors[control.name_string],
+                      do: "scenario-control-error-#{control.name_string}"
+                  }
+                />
+                <select
+                  :if={control.type in [:select, :preset]}
+                  id={"scenario-control-input-#{control.name_string}"}
+                  name="value"
+                  value={control.input_value}
+                  aria-invalid={if @scenario_errors[control.name_string], do: "true"}
+                  aria-describedby={
+                    if @scenario_errors[control.name_string],
+                      do: "scenario-control-error-#{control.name_string}"
+                  }
+                >
+                  <option
+                    :if={@scenario_errors[control.name_string]}
+                    value={control.input_value}
+                    selected
+                  >
+                    Invalid value: {Map.get(@scenario_drafts, control.name_string, "")}
+                  </option>
+                  <option
+                    :for={option <- control.options}
+                    value={option.key}
+                    selected={option.key == control.input_value}
+                  >
+                    {option.label}
+                  </option>
+                </select>
+                <input
+                  :if={control.type in [:string, :integer, :float]}
+                  id={"scenario-control-input-#{control.name_string}"}
+                  name="value"
+                  type="text"
+                  inputmode={input_mode(control.type)}
+                  value={control.input_value}
+                  phx-debounce="120"
+                  phx-blur="scenario_control_blur"
+                  aria-invalid={if @scenario_errors[control.name_string], do: "true"}
+                  aria-describedby={
+                    if @scenario_errors[control.name_string],
+                      do: "scenario-control-error-#{control.name_string}"
+                  }
+                />
+                <p
+                  id={"scenario-control-error-#{control.name_string}"}
+                  class="scenario-control-error"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  {if error = @scenario_errors[control.name_string], do: error.message}
+                </p>
+              </form>
+              <section class="scenario-copy-panel" aria-label="Draft Scenario copy">
+                <button
+                  id="scenario-copy-action"
+                  class="scenario-copy-action"
+                  type="button"
+                  phx-click="copy_scenario"
+                  phx-hook="FablebookCopyScenario"
+                  data-copy-source={@scenario_copy_source}
+                  disabled={
+                    !is_binary(@scenario_copy_source) || map_size(@scenario_errors) > 0 ||
+                      !is_nil(@scenario_copy_pending)
+                  }
+                  aria-busy={if(is_nil(@scenario_copy_pending), do: "false", else: "true")}
+                  aria-describedby={
+                    if map_size(@scenario_errors) > 0, do: "scenario-copy-hint"
+                  }
+                >
+                  Copy as scenario
+                </button>
+                <p
+                  :if={map_size(@scenario_errors) > 0}
+                  id="scenario-copy-hint"
+                  class="scenario-copy-hint"
+                >
+                  Correct the invalid attr before copying the Scenario.
+                </p>
+                <p :if={@scenario_copy_status == :copied} class="scenario-copy-success" role="status">
+                  Copied
+                </p>
+                <div
+                  :if={@scenario_copy_status == :failed}
+                  class="scenario-copy-failure"
+                  aria-labelledby="scenario-copy-source-heading"
+                >
+                  <p role="alert">
+                    Could not copy the Scenario text. Select and copy it from the displayed code.
+                  </p>
+                  <h3 id="scenario-copy-source-heading">Scenario source</h3>
+                  <pre
+                    class="scenario-copy-source"
+                    role="region"
+                    aria-labelledby="scenario-copy-source-heading"
+                    tabindex="0"
+                  ><code>{@scenario_copy_failure_source}</code></pre>
+                </div>
+              </section>
+
+              <section class="scenario-shortcuts" aria-labelledby="scenario-shortcuts-heading">
+                <h3 id="scenario-shortcuts-heading">Keyboard</h3>
+                <dl>
+                  <div>
+                    <dt><kbd>←</kbd><kbd>→</kbd></dt>
+                    <dd>Previous or next state</dd>
+                  </div>
+                  <div>
+                    <dt><kbd>Esc</kbd></dt>
+                    <dd>Close Controls</dd>
+                  </div>
+                </dl>
+              </section>
+            </section>
+
           </header>
 
-          <section class="canvas-shell" aria-label={"Preview: #{@selected_entry.title}"}>
+          <section
+            class="canvas-shell"
+            data-viewport={viewport_value(@scenario_view_state)}
+            aria-label={"Preview: #{@selected_entry.title}"}
+          >
             <p
               id="canvas-status"
               class="visually-hidden"
@@ -1039,156 +1219,6 @@ defmodule Fablebook.BookLive do
             </ol>
           </section>
 
-          <section
-            id="scenario-inspector"
-            class={"scenario-inspector" <> if(@controls_open, do: " is-open", else: "")}
-            aria-labelledby="scenario-attrs-heading"
-            data-scenario-inspector
-          >
-            <header class="scenario-inspector-header">
-              <h2 id="scenario-attrs-heading">Attrs</h2>
-              <span :if={map_size(@scenario_overrides) > 0} class="scenario-edited">Edited</span>
-              <button
-                :if={map_size(@scenario_overrides) > 0 || @scenario_state_error}
-                class="scenario-restore"
-                type="button"
-                phx-click="restore_scenario"
-              >
-                Restore scenario
-              </button>
-            </header>
-            <p :if={@scenario_state_error} class="scenario-state-error" role="alert">
-              {@scenario_state_error.message}
-            </p>
-            <div :if={@scenario_render_controls == []} class="scenario-attrs-empty">
-              <p class="scenario-attrs-empty-heading">This Scenario has no editable attrs.</p>
-              <p>Select a Scenario with declared attrs to edit them here.</p>
-            </div>
-            <form
-              :for={control <- @scenario_render_controls}
-              id={"scenario-control-#{control.name_string}"}
-              class="scenario-control-form"
-              phx-change="scenario_control"
-            >
-              <label for={"scenario-control-input-#{control.name_string}"}>{control.label}</label>
-              <input type="hidden" name="name" value={control.name_string} />
-              <input
-                :if={control.type == :boolean}
-                type="hidden"
-                name="value"
-                value="false"
-              />
-              <input
-                :if={control.type == :boolean}
-                id={"scenario-control-input-#{control.name_string}"}
-                class="scenario-boolean-input"
-                name="value"
-                type="checkbox"
-                value="true"
-                checked={control.input_value == "true"}
-                aria-invalid={if @scenario_errors[control.name_string], do: "true"}
-                aria-describedby={
-                  if @scenario_errors[control.name_string],
-                    do: "scenario-control-error-#{control.name_string}"
-                }
-              />
-              <select
-                :if={control.type in [:select, :preset]}
-                id={"scenario-control-input-#{control.name_string}"}
-                name="value"
-                value={control.input_value}
-                aria-invalid={if @scenario_errors[control.name_string], do: "true"}
-                aria-describedby={
-                  if @scenario_errors[control.name_string],
-                    do: "scenario-control-error-#{control.name_string}"
-                }
-              >
-                <option
-                  :if={@scenario_errors[control.name_string]}
-                  value={control.input_value}
-                  selected
-                >
-                  Invalid value: {Map.get(@scenario_drafts, control.name_string, "")}
-                </option>
-                <option
-                  :for={option <- control.options}
-                  value={option.key}
-                  selected={option.key == control.input_value}
-                >
-                  {option.label}
-                </option>
-              </select>
-              <input
-                :if={control.type in [:string, :integer, :float]}
-                id={"scenario-control-input-#{control.name_string}"}
-                name="value"
-                type="text"
-                inputmode={input_mode(control.type)}
-                value={control.input_value}
-                phx-debounce="120"
-                phx-blur="scenario_control_blur"
-                aria-invalid={if @scenario_errors[control.name_string], do: "true"}
-                aria-describedby={
-                  if @scenario_errors[control.name_string],
-                    do: "scenario-control-error-#{control.name_string}"
-                }
-              />
-              <p
-                id={"scenario-control-error-#{control.name_string}"}
-                class="scenario-control-error"
-                aria-live="polite"
-                aria-atomic="true"
-              >
-                {if error = @scenario_errors[control.name_string], do: error.message}
-              </p>
-            </form>
-            <section class="scenario-copy-panel" aria-label="Draft Scenario copy">
-              <button
-                id="scenario-copy-action"
-                class="scenario-copy-action"
-                type="button"
-                phx-click="copy_scenario"
-                phx-hook="FablebookCopyScenario"
-                data-copy-source={@scenario_copy_source}
-                disabled={
-                  !is_binary(@scenario_copy_source) || map_size(@scenario_errors) > 0 ||
-                    !is_nil(@scenario_copy_pending)
-                }
-                aria-busy={if(is_nil(@scenario_copy_pending), do: "false", else: "true")}
-                aria-describedby={
-                  if map_size(@scenario_errors) > 0, do: "scenario-copy-hint"
-                }
-              >
-                Copy as scenario
-              </button>
-              <p
-                :if={map_size(@scenario_errors) > 0}
-                id="scenario-copy-hint"
-                class="scenario-copy-hint"
-              >
-                Correct the invalid attr before copying the Scenario.
-              </p>
-              <p :if={@scenario_copy_status == :copied} class="scenario-copy-success" role="status">
-                Copied
-              </p>
-              <div
-                :if={@scenario_copy_status == :failed}
-                class="scenario-copy-failure"
-                aria-labelledby="scenario-copy-source-heading"
-              >
-                <p role="alert">
-                  Could not copy the Scenario text. Select and copy it from the displayed code.
-                </p>
-                <h3 id="scenario-copy-source-heading">Scenario source</h3>
-                <pre
-                  class="scenario-copy-source"
-                  role="region"
-                  aria-labelledby="scenario-copy-source-heading"
-                  tabindex="0"
-                ><code>{@scenario_copy_failure_source}</code></pre>
-              </div>
-            </section>
-          </section>
         </section>
 
         <section :if={is_nil(@book_info) && !@unavailable} class="empty-state">
