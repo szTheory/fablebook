@@ -4,7 +4,7 @@ plan: 05
 requirement: [EVID-01, EVID-02]
 status: pending-owner-review
 created: "2026-12-22"
-exact_head: fcb2d9f59d4a0bf39f2bf353b437027a15f409b9
+exact_head: cb745d5ef7110d8dc114ca203c7c5b37b0230503
 hosted_e2e: pass
 owner_review: not-run
 visual_baseline: none
@@ -23,10 +23,10 @@ perform the owner's judgment.
 |-------|-------|
 | Branch | `gsd/phase-31-recovery-journey-and-evidence` |
 | PR | https://github.com/szTheory/fablebook/pull/194 |
-| Exact head SHA | `fcb2d9f59d4a0bf39f2bf353b437027a15f409b9` |
-| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51216671282 |
+| Exact head SHA | `cb745d5ef7110d8dc114ca203c7c5b37b0230503` (review fixes: UI `e23e8ac`, code review `cb745d5`) |
+| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51223694271 |
 | `ci` conclusion | `success` |
-| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51216671282/job/158196247838 |
+| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51223694271/job/158219712700 |
 | `e2e` duration | 165 s (2m45s; started 2026-12-23T01:16:18Z, completed 2026-12-23T01:19:03Z) |
 | `ci-gate` | `success` at the same head |
 
@@ -37,7 +37,7 @@ leg runs 11; both are green in the hosted job.
 
 | Run | Head | `e2e` | Note |
 |-----|------|-------|------|
-| This PR | `fcb2d9f` | 165 s | 13 operator tests, 11 vanilla tests |
+| This PR (final reviewed head) | `cb745d5` | 136 s | 13 operator tests, 11 vanilla tests |
 | Prior main `ci` (warm) | `b6c935d` | 154 s | 7 operator tests |
 | Prior main `ci` (cold/contended) | `467d9f5` | 783 s | same workflow, cold container cache |
 
