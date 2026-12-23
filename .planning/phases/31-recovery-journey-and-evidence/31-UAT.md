@@ -72,10 +72,10 @@ captured locally from the exact-head checkout into a temp directory outside git
 | Journeys listing | `/admin/dev/fablebook/book/operator?view=journeys` | 1280×720, 768×1024, 390×844 |
 | Journey detail | `/admin/dev/fablebook/book/operator/journeys/dispatcher-recovery` | 1280×720, 768×1024, 390×844, 320×800 |
 | Foundations | `/admin/dev/fablebook/book/operator?view=foundations` | 1280×720 |
-| Operator board (happy) | `/admin/dev/fablebook/book/operator/journey/dispatch_board?scenario=dispatch_board` | 1280×720 |
-| Operator board (failed shipment) | `/admin/dev/fablebook/book/operator/journey/dispatch_board?scenario=board_failed_shipment` | 1280×720 |
-| Driver next stop | `/admin/dev/fablebook/book/operator/journey/driver_app?scenario=driver_next_stop` | 390×844 |
-| Driver failed reason | `/admin/dev/fablebook/book/operator/journey/driver_app?scenario=driver_failed_stop` | 390×844 |
+| Operator board (happy) | `/admin/dev/fablebook/book/operator/book/operator/screen/dispatch_board?scenario=dispatch_board` | 1280×720 |
+| Operator board (failed shipment) | `/admin/dev/fablebook/book/operator/book/operator/screen/dispatch_board?scenario=board_failed_shipment` | 1280×720 |
+| Driver next stop | `/admin/dev/fablebook/book/operator/book/operator/screen/driver_app?scenario=driver_next_stop` | 390×844 |
+| Driver failed reason | `/admin/dev/fablebook/book/operator/book/operator/screen/driver_app?scenario=driver_failed_stop` | 390×844 |
 
 ## Adversarial pre-presentation pass
 
