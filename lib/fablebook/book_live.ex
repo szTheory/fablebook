@@ -199,6 +199,7 @@ defmodule Fablebook.BookLive do
               catalog_membership: membership,
               book_info: catalog.book,
               stories: catalog.stories,
+              journeys: catalog.journeys,
               scenarios: scenario_entries(catalog),
               component_previews: %{}
             )
@@ -487,7 +488,7 @@ defmodule Fablebook.BookLive do
     ></script>
 
     <main
-      :if={@live_action in [:catalog, :book, :journey, :screen]}
+      :if={@live_action in [:catalog, :book, :journey, :journey_detail, :screen]}
       class="ui-catalog"
       data-fablebook-root
       data-book={@book_info && @book_info.id}
@@ -665,6 +666,88 @@ defmodule Fablebook.BookLive do
             canon={@catalog.canon}
             scenario_path={fn entry -> book_path(@book_info, entry) end}
           />
+        </section>
+
+        <section :if={@selected_journey} class="journey-view">
+          <header class="screen-heading">
+            <nav class="breadcrumbs" aria-label="Breadcrumb">
+              <ol>
+                <li>
+                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
+                  <span aria-hidden="true">/</span>
+                </li>
+                <li>
+                  <.link patch={journeys_path(@book_info)}>Journeys</.link>
+                  <span aria-hidden="true">/</span>
+                </li>
+                <li><span aria-current="page">{@selected_journey.title}</span></li>
+              </ol>
+            </nav>
+            <h1>{@selected_journey.title}</h1>
+            <p class="screen-description">{@selected_journey.body}</p>
+            <p class="journey-meta">
+              Job: {journey_job_title(@catalog, @selected_journey)} · Started by: {journey_persona_who(
+                @catalog,
+                @selected_journey
+              )}
+            </p>
+            <span class="journey-status" data-status={@selected_journey.status}>
+              {@selected_journey.status}
+            </span>
+            <p :if={@selected_journey.status != "confirmed"} class="journey-proposal-note">
+              Entries marked proposal or assumed await a person's confirmation.
+            </p>
+          </header>
+
+          <section class="journey-steps" aria-labelledby="journey-steps-heading">
+            <h2 id="journey-steps-heading">Steps</h2>
+            <p :if={@selected_journey.steps == []} class="journey-empty">
+              This Journey declares no steps.
+            </p>
+            <ol :if={@selected_journey.steps != []} class="journey-step-index">
+              <li :for={step <- @selected_journey.steps}>
+                <a href={"#journey-step-#{step.number}"}>{step.number}. {step.title}</a>
+              </li>
+            </ol>
+            <ol :if={@selected_journey.steps != []} class="journey-step-list">
+              <li :for={step <- @selected_journey.steps} class="journey-step">
+                <h3 id={"journey-step-#{step.number}"} tabindex="-1">
+                  {step.number}. {step.title}
+                </h3>
+                <p :if={step.description} class="journey-step-description">{step.description}</p>
+                <p class="journey-step-scenario">
+                  Scenario:
+                  <.link
+                    class="journey-step-scenario-link"
+                    patch={book_path(@book_info, step.scenario)}
+                  >
+                    {step.scenario.title}
+                  </.link>
+                </p>
+                <iframe
+                  class="journey-step-frame"
+                  loading="lazy"
+                  title={step.scenario.title}
+                  src={
+                    canvas_src(
+                      Map.get(assigns, :canvas_signer),
+                      canvas_path(@book_info, step.scenario)
+                    )
+                  }
+                />
+                <p class="journey-step-action-row">
+                  <.link
+                    :if={step.action}
+                    class="journey-step-action"
+                    href={"#journey-step-#{step.number + 1}"}
+                  >
+                    {step.action}
+                  </.link>
+                  <span :if={!step.action} class="journey-step-terminal">End of journey.</span>
+                </p>
+              </li>
+            </ol>
+          </section>
         </section>
 
         <section :if={@journey_overview && @selected_story} class="journey-view">
@@ -1129,10 +1212,12 @@ defmodule Fablebook.BookLive do
       catalog: nil,
       catalog_membership: nil,
       stories: [],
+      journeys: [],
       scenarios: [],
       journey_previews: %{},
       selected_entry: nil,
       selected_story: nil,
+      selected_journey: nil,
       selected_screen: nil,
       book_view: nil,
       book_view_pending_patch: nil,
@@ -1180,6 +1265,7 @@ defmodule Fablebook.BookLive do
         catalog_membership: membership,
         book_info: catalog.book,
         stories: catalog.stories,
+        journeys: catalog.journeys,
         scenarios: scenario_entries(catalog)
       )
     else
@@ -1195,13 +1281,14 @@ defmodule Fablebook.BookLive do
   end
 
   defp assign_current_route(socket, params, uri) do
-    socket = assign(socket, :selected_screen, nil)
+    socket = socket |> assign(:selected_screen, nil) |> assign(:selected_journey, nil)
 
     case socket.assigns.live_action do
       :screen -> assign_screen(params, uri, socket)
       :catalog -> assign_catalog(params, uri, socket)
       :book -> assign_book(params, uri, socket)
       :journey -> assign_journey(params, uri, socket)
+      :journey_detail -> assign_journey_detail(params, uri, socket)
       :canvas -> assign_canvas(params, uri, socket)
       _ -> unavailable_socket(socket)
     end
@@ -1321,6 +1408,33 @@ defmodule Fablebook.BookLive do
   end
 
   defp assign_journey(_params, _uri, socket), do: unavailable_socket(socket)
+
+  defp assign_journey_detail(%{"book_id" => book_id, "journey_id" => journey_id}, uri, socket) do
+    with %{book: _book} = catalog when not is_nil(catalog) <- socket.assigns.catalog,
+         {:ok, info} <- Fablebook.Catalog.resolve_book(catalog, book_id),
+         journey when not is_nil(journey) <- Enum.find(catalog.journeys, &(&1.id === journey_id)),
+         true <- canonical_journey_detail_uri?(uri, info, journey) do
+      assign(socket,
+        catalog: catalog,
+        book_info: info,
+        stories: catalog.stories,
+        journeys: catalog.journeys,
+        scenarios: scenario_entries(catalog),
+        selected_entry: nil,
+        selected_story: nil,
+        selected_journey: journey,
+        book_view: nil,
+        journey_overview: false,
+        unavailable: false,
+        empty_book: false,
+        page_title: "#{info.title} — #{journey.title}"
+      )
+    else
+      _ -> unavailable_socket(socket)
+    end
+  end
+
+  defp assign_journey_detail(_params, _uri, socket), do: unavailable_socket(socket)
 
   defp assign_journey_selection(socket, catalog, info, story, nil),
     do: assign_journey_overview(socket, catalog, info, story)
@@ -1541,6 +1655,27 @@ defmodule Fablebook.BookLive do
     "#{book_path(info)}/journey/#{URI.encode_www_form(story.id)}"
   end
 
+  defp journey_detail_path(info, journey) do
+    "#{book_path(info)}/journeys/#{URI.encode_www_form(journey.id)}"
+  end
+
+  defp journey_job_title(%{canon: %{entries: entries}}, journey) do
+    case Enum.find(entries, &(&1.kind == "job" and &1.id == journey.job_id)) do
+      %{data: %{"title" => title}} when is_binary(title) -> title
+      _ -> journey.job_id
+    end
+  end
+
+  defp journey_persona_who(%{canon: %{entries: entries}}, journey) do
+    who =
+      for id <- journey.provenance_ids,
+          %{kind: "persona", id: ^id, data: %{"who" => who}} <- entries,
+          is_binary(who),
+          do: who
+
+    List.first(who) || List.first(journey.provenance_ids)
+  end
+
   defp component_path(info, %{tier: :screen, story: %{scenarios: [_ | _]}} = screen),
     do: screen_path(info, screen)
 
@@ -1599,6 +1734,11 @@ defmodule Fablebook.BookLive do
       if is_binary(scenario_id), do: "scenario=#{URI.encode_www_form(scenario_id)}", else: nil
 
     parsed.path === journey_path(info, story) and canonical_query?(parsed.query, expected_query)
+  end
+
+  defp canonical_journey_detail_uri?(uri, info, journey) do
+    parsed = URI.parse(uri)
+    parsed.path === journey_detail_path(info, journey) and canonical_query?(parsed.query, nil)
   end
 
   defp canonical_canvas_uri?(uri, info, entry) do

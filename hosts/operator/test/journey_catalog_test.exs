@@ -49,4 +49,49 @@ defmodule OperatorHost.JourneyCatalogTest do
     render_patch(view, "#{journey_path}?scenario=failed_shipment")
     assert render(view) =~ ~s(data-selected-step="journey-step-3")
   end
+
+  test "the canon Journey detail renders five real steps from canon data" do
+    body = get(build_conn(), "#{@book_path}/journeys/dispatcher-recovery") |> html_response(200)
+
+    assert body =~ "<h1>Dispatcher recovery</h1>"
+    assert body =~ "Job: Run the dispatch day · Started by: Drivers"
+    assert body =~ "A driver reports a failed stop so the dispatcher can reassign the shipment."
+    assert body =~ ~s(data-status="proposal")
+    assert body =~ "Entries marked proposal or assumed await a person's confirmation."
+
+    doc = LazyHTML.from_fragment(body)
+
+    headings = LazyHTML.query(doc, "h3[id^=journey-step]")
+
+    assert LazyHTML.attribute(headings, "id") ==
+             Enum.map(1..5, &"journey-step-#{&1}")
+
+    assert LazyHTML.attribute(headings, "tabindex") == List.duplicate("-1", 5)
+    assert Enum.count(LazyHTML.query(doc, ".journey-step")) == 5
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-index a")) == 5
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-gap")) == 0
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-scenario-link")) == 5
+
+    for {href, label} <- [
+          {"#journey-step-2", "Report a problem"},
+          {"#journey-step-3", "Nobody was there"},
+          {"#journey-step-4", "Reassign"},
+          {"#journey-step-5", "Reassign"}
+        ] do
+      link = LazyHTML.query(doc, ~s(.journey-step-action[href="#{href}"]))
+      assert link |> LazyHTML.text() |> String.trim() == label
+    end
+
+    terminal = LazyHTML.query(doc, ".journey-step-terminal")
+    assert terminal |> LazyHTML.text() |> String.trim() == "End of journey."
+    assert Enum.count(terminal) == 1
+
+    frame_srcs = doc |> LazyHTML.query(".journey-step-frame") |> LazyHTML.attribute("src")
+    assert length(frame_srcs) == 5
+
+    for scenario_id <- ~w(driver_next_stop driver_failed_stop board_failed_shipment
+                          board_bulk_selected board_bulk_done) do
+      assert Enum.any?(frame_srcs, &String.contains?(&1, scenario_id))
+    end
+  end
 end

@@ -592,6 +592,7 @@ a.component-name {
   margin: 0 0 4px;
   font-size: 16px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .journey-step-list p {
@@ -611,6 +612,156 @@ a.component-name {
   min-height: 680px;
   border: 1px solid #d9d6ce;
   background: #fff;
+}
+
+.journey-meta {
+  margin: 8px 0 0;
+  color: #37393f;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.journey-proposal-note {
+  margin: 8px 0 0;
+  color: #37393f;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.journey-empty {
+  margin: 0;
+  color: #37393f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.journey-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  color: #37393f;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.journey-status[data-status="confirmed"] {
+  border-color: #17181c;
+  color: #17181c;
+}
+
+.journey-status[data-status="proposal"] {
+  border-style: dashed;
+}
+
+.journey-entry-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  align-items: start;
+  max-width: 960px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-entry-card {
+  padding: 16px;
+  border: 1px solid #d9d6ce;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.journey-entry-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.journey-entry-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.journey-entry-title a {
+  color: #17181c;
+}
+
+.journey-entry-meta {
+  margin: 8px 0 0;
+  color: #37393f;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.journey-entry-description {
+  max-width: 65ch;
+  margin: 8px 0 0;
+  color: #17181c;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.journey-step-scenario {
+  margin: 0 0 8px;
+  color: #37393f;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.journey-step-scenario-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #17181c;
+  font-size: 14px;
+}
+
+.journey-step-description {
+  max-width: 65ch;
+  margin: 0 0 8px;
+  color: #17181c;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.journey-step-list .journey-step-action-row {
+  margin: 16px 0 0;
+}
+
+.journey-step-action {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 16px;
+  border: 1px solid #17181c;
+  border-radius: 4px;
+  color: #17181c;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.journey-step-action:hover {
+  background: #f6f4ef;
+}
+
+.journey-step-terminal {
+  color: #37393f;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .screen-heading {

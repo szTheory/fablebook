@@ -149,6 +149,7 @@ defmodule OperatorHost.Router do
         live("/fablebook/book", Fablebook.BookLive, :unavailable)
         live("/fablebook/book/:book_id", Fablebook.BookLive, :book)
         live("/fablebook/book/:book_id/journey/:story_id", Fablebook.BookLive, :journey)
+        live("/fablebook/book/:book_id/journeys/:journey_id", Fablebook.BookLive, :journey_detail)
         live("/fablebook/book/:book_id/screen/:component_id", Fablebook.BookLive, :screen)
         live("/fablebook/book/*rest", Fablebook.BookLive, :unavailable)
         live("/fablebook/canvas", Fablebook.BookLive, :unavailable)
