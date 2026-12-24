@@ -692,15 +692,6 @@ defmodule Fablebook.BookLive do
             <p :if={@book_view == "journeys"} class="book-description">
               A job shown end to end as an ordered set of Scenarios.
             </p>
-            <p
-              :if={
-                @book_view == "journeys" && @journeys != [] &&
-                  Enum.any?(@journeys, &(&1.status != "confirmed"))
-              }
-              class="journey-proposal-note"
-            >
-              Entries marked proposal or assumed await a person's confirmation.
-            </p>
           </header>
 
           <p :if={@book_view == "journeys" && @journeys == []} class="book-overview-empty">
@@ -713,10 +704,7 @@ defmodule Fablebook.BookLive do
                 <h2 class="journey-entry-title">
                   <.link patch={journey_detail_path(@book_info, journey)}>{journey.title}</.link>
                 </h2>
-                <p class="journey-entry-meta">
-                  <span>Job: {journey_job_title(@catalog, journey)} · {step_count(journey)}</span>
-                  <span class="journey-status" data-status={journey.status}>{journey.status}</span>
-                </p>
+                <p class="journey-entry-meta">{step_count(journey)}</p>
                 <p class="journey-entry-description">{journey.body}</p>
                 <.journey_people catalog={@catalog} info={@book_info} journey={journey} />
               </article>
@@ -743,14 +731,7 @@ defmodule Fablebook.BookLive do
                         {journey.title}
                       </.link>
                     </h3>
-                    <p class="journey-entry-meta">
-                      <span>
-                        Job: {journey_job_title(@catalog, journey)} · {step_count(journey)}
-                      </span>
-                      <span class="journey-status" data-status={journey.status}>
-                        {journey.status}
-                      </span>
-                    </p>
+                    <p class="journey-entry-meta">{step_count(journey)}</p>
                     <p class="journey-entry-description">{journey.body}</p>
                   </article>
                 </li>
@@ -780,10 +761,6 @@ defmodule Fablebook.BookLive do
             <nav class="breadcrumbs" aria-label="Breadcrumb">
               <ol>
                 <li>
-                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li>
                   <.link patch={journeys_path(@book_info)}>Journeys</.link>
                   <span aria-hidden="true">/</span>
                 </li>
@@ -793,15 +770,6 @@ defmodule Fablebook.BookLive do
             <h1>{@selected_journey.title}</h1>
             <p class="screen-description">{@selected_journey.body}</p>
             <.journey_people catalog={@catalog} info={@book_info} journey={@selected_journey} />
-            <p class="journey-meta">
-              <span>Job: {journey_job_title(@catalog, @selected_journey)}</span>
-              <span class="journey-status" data-status={@selected_journey.status}>
-                {@selected_journey.status}
-              </span>
-            </p>
-            <p :if={@selected_journey.status != "confirmed"} class="journey-proposal-note">
-              Entries marked proposal or assumed await a person's confirmation.
-            </p>
           </header>
 
           <section class="journey-steps" aria-labelledby="journey-steps-heading">
@@ -868,10 +836,6 @@ defmodule Fablebook.BookLive do
             <nav class="breadcrumbs" aria-label="Breadcrumb">
               <ol>
                 <li>
-                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li>
                   <.link patch={journeys_path(@book_info)}>Journeys</.link>
                   <span aria-hidden="true">/</span>
                 </li>
@@ -920,10 +884,6 @@ defmodule Fablebook.BookLive do
             <div class="screen-heading-row">
               <nav class="breadcrumbs" aria-label="Breadcrumb">
                 <ol>
-                  <li>
-                    <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
-                    <span aria-hidden="true">/</span>
-                  </li>
                   <li :if={@selected_screen}>
                     <.link patch={book_overview_path(@book_info) <> "#book-overview-tier-screen"}>Screens</.link>
                     <span aria-hidden="true">/</span>
@@ -1825,13 +1785,6 @@ defmodule Fablebook.BookLive do
   defp step_count(%{steps: steps}) do
     count = length(steps)
     "#{count} step" <> if(count == 1, do: "", else: "s")
-  end
-
-  defp journey_job_title(%{canon: %{entries: entries}}, journey) do
-    case Enum.find(entries, &(&1.kind == "job" and &1.id == journey.job_id)) do
-      %{data: %{"title" => title}} when is_binary(title) -> title
-      _ -> journey.job_id
-    end
   end
 
   defp persona_path(info, id) do

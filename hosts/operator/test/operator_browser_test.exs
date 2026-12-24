@@ -297,7 +297,7 @@ defmodule OperatorHost.OperatorBrowserTest do
 
     assert data["count"] == 1
     assert data["title"] == "Dispatcher recovery"
-    assert data["meta"] == "Job: Run the dispatch day · 5 steps proposal"
+    assert data["meta"] == "5 steps"
     assert data["href"] == @journey_detail
 
     assert_no_errors()
@@ -365,26 +365,26 @@ defmodule OperatorHost.OperatorBrowserTest do
     )
 
     assert_has(conn, current <> ~s([href$="#journey-step-2"]))
-    assert_has(conn, ".journey-step:not([hidden]) #journey-step-2")
+    assert_step_in_view(conn, 2)
 
     assert js(conn, "() => document.querySelectorAll('.journey-step-link[aria-current]').length") ==
              1
 
     js(conn, "() => history.back()")
     assert_has(conn, current <> ~s([href$="#journey-step-1"]))
-    assert_has(conn, ".journey-step:not([hidden]) #journey-step-1")
+    assert_step_in_view(conn, 1)
     assert_no_errors()
   end
 
-  test "each Journey step shows only its own Canvas", %{conn: conn} do
+  test "all five Journey screens appear in order and load as you scroll", %{conn: conn} do
     conn = visit(conn, @journey_detail)
 
     for index <- 1..5 do
-      select_journey_step(conn, index)
+      wait_for_journey_step(conn, index)
       expected_border = if index <= 2, do: "0px", else: "1px"
 
       assert js(conn, """
-             () => getComputedStyle(document.querySelector(".journey-step:not([hidden]) iframe")).borderWidth
+             () => getComputedStyle(document.querySelector(".journey-step:nth-child(#{index}) iframe")).borderWidth
              """) == expected_border
     end
 
@@ -506,12 +506,12 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert parent == %{"status" => "loaded", "archivo" => true}
 
     for index <- 1..5 do
-      select_journey_step(conn, index)
+      wait_for_journey_step(conn, index)
 
       fonts =
         js(conn, """
         () => {
-          const doc = document.querySelector(".journey-step:not([hidden]) iframe").contentDocument
+          const doc = document.querySelector(".journey-step:nth-child(#{index}) iframe").contentDocument
           return doc.fonts.ready.then(() => ({
             status: doc.fonts.status,
             archivo: doc.fonts.check('13px Archivo'),
@@ -572,18 +572,24 @@ defmodule OperatorHost.OperatorBrowserTest do
 
   defp wait_for_canvas(conn, selector), do: wait_for_frame(conn, "iframe#book-canvas", selector)
 
-  defp select_journey_step(conn, index) do
-    if index > 1 do
-      js(
-        conn,
-        ~s|() => document.querySelector('.journey-step-index a[href="#journey-step-#{index}"]').click()|
-      )
-    end
+  defp assert_step_in_view(conn, index) do
+    wait_for_function(
+      conn,
+      """
+      () => {
+        const heading = document.getElementById("journey-step-#{index}")
+        const top = heading.getBoundingClientRect().top
+        return top >= 0 && top < 80
+      }
+      """,
+      "step #{index} did not scroll into view"
+    )
+  end
 
-    assert_has(conn, ".journey-step:not([hidden]) #journey-step-#{index}")
-    assert js(conn, "() => document.querySelectorAll('.journey-step:not([hidden])').length") == 1
+  defp wait_for_journey_step(conn, index) do
+    assert_has(conn, ".journey-step:nth-child(#{index}) #journey-step-#{index}")
     selector = if index <= 2, do: ".lx-driver-screen", else: ".lx-board"
-    wait_for_frame(conn, ".journey-step:not([hidden]) iframe", selector)
+    wait_for_frame(conn, ".journey-step:nth-child(#{index}) iframe", selector)
   end
 
   defp wait_for_frame(conn, frame_selector, selector) do

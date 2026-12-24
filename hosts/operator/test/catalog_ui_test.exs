@@ -702,6 +702,7 @@ defmodule OperatorHost.CatalogUITest do
     assert_patch(view, screen_path, @patch_guard_ms)
     assert has_element?(view, "h1", "Dispatcher")
     assert has_element?(view, ".breadcrumbs [aria-current=page]", "Dispatcher")
+    refute has_element?(view, ".breadcrumbs", "Logistify")
     assert has_element?(view, ".component-entry [aria-current=page]", "Dispatcher")
     refute has_element?(view, ".journey-list [aria-current=page]")
     refute has_element?(view, ".screen-heading > .screen-description")

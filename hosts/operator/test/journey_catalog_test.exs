@@ -35,12 +35,14 @@ defmodule OperatorHost.JourneyCatalogTest do
 
     assert body =~ "<h1>Dispatcher recovery</h1>"
     refute body =~ "platform-marker"
-    assert body =~ "Job: Run the dispatch day"
+    refute body =~ "Job: Run the dispatch day"
     assert body =~ "A driver reports a failed stop so the dispatcher can reassign the shipment."
-    assert body =~ ~s(data-status="proposal")
-    assert body =~ "Entries marked proposal or assumed await a person's confirmation."
+    refute body =~ "proposal"
+    refute body =~ "assumed"
 
     doc = LazyHTML.from_fragment(body)
+
+    assert LazyHTML.query(doc, ".breadcrumbs a") |> LazyHTML.text() |> String.trim() == "Journeys"
 
     people = LazyHTML.query(doc, ".journey-people .journey-persona")
     assert Enum.map(people, &String.trim(LazyHTML.text(&1))) == ["Drivers", "Dispatchers"]
@@ -110,7 +112,8 @@ defmodule OperatorHost.JourneyCatalogTest do
 
     assert body =~ ~s(<h1 id="book-overview-journeys-heading">Journeys</h1>)
     assert body =~ "A job shown end to end as an ordered set of Scenarios."
-    assert body =~ "Entries marked proposal or assumed await a person's confirmation."
+    refute body =~ "proposal"
+    refute body =~ "assumed"
 
     doc = LazyHTML.from_fragment(body)
 
@@ -120,10 +123,7 @@ defmodule OperatorHost.JourneyCatalogTest do
              ["#{@book_path}/journeys/dispatcher-recovery"]
 
     assert LazyHTML.query(doc, ".journey-entry-meta") |> LazyHTML.text() =~
-             "Job: Run the dispatch day · 5 steps"
-
-    assert LazyHTML.query(doc, ".journey-status") |> LazyHTML.text() |> String.trim() ==
-             "proposal"
+             "5 steps"
 
     assert LazyHTML.query(doc, ".journey-entry-description") |> LazyHTML.text() =~
              "A driver reports a failed stop"
