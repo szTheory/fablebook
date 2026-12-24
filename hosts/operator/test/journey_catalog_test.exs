@@ -48,6 +48,23 @@ defmodule OperatorHost.JourneyCatalogTest do
              Enum.map(1..5, &"journey-step-#{&1}")
 
     assert LazyHTML.attribute(headings, "tabindex") == List.duplicate("-1", 5)
+    sidebar = LazyHTML.query(doc, ".journey-step-link") |> Enum.map(&String.trim(LazyHTML.text(&1)))
+    assert sidebar == Enum.map(headings, &String.trim(LazyHTML.text(&1)))
+
+    personas = get(build_conn(), "#{@book_path}?view=personas") |> html_response(200)
+    tasks = LazyHTML.from_document(personas) |> LazyHTML.query(".persona-tasks a")
+
+    labels =
+      Map.new(tasks, fn task ->
+        [href] = LazyHTML.attribute(task, "href")
+        {URI.decode_query(URI.parse(href).query)["scenario"], String.trim(LazyHTML.text(task))}
+      end)
+
+    assert Enum.take(sidebar, 4) ==
+             Enum.map(~w(driver_next_stop driver_failed_stop board_failed_shipment board_bulk_selected),
+               &Map.fetch!(labels, &1)
+             )
+
     assert Enum.count(LazyHTML.query(doc, ".journey-step")) == 5
     assert Enum.count(LazyHTML.query(doc, ".journey-step-index a")) == 5
     assert Enum.count(LazyHTML.query(doc, ".journey-step-gap")) == 0
