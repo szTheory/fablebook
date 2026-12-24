@@ -562,20 +562,16 @@ defmodule Fablebook.BookLive do
                     Design system
                   </.link>
                 </li>
-                <li>
+                <li :for={{view, title} <- [
+                  {"personas", "Personas"},
+                  {"language", "Domain language"},
+                  {"jobs", "Jobs to be done"}
+                ]}>
                   <.link
-                    patch={language_path(@book_info)}
-                    aria-current={if @book_view == "language", do: "page"}
+                    patch={book_path(@book_info) <> "?view=" <> view}
+                    aria-current={if @book_view == view, do: "page"}
                   >
-                    Domain language
-                  </.link>
-                </li>
-                <li>
-                  <.link
-                    patch={people_path(@book_info)}
-                    aria-current={if @book_view == "people", do: "page"}
-                  >
-                    Personas & jobs
+                    {title}
                   </.link>
                 </li>
               </ul>
@@ -690,16 +686,11 @@ defmodule Fablebook.BookLive do
             <h1 :if={@book_view == "overview"}>{@book_info.title}</h1>
             <h1 :if={@book_view == "foundations"}>Design system</h1>
             <h1 :if={@book_view == "language"}>Domain language</h1>
-            <h1 :if={@book_view == "people"}>Personas & jobs</h1>
+            <h1 :if={@book_view == "personas"}>Personas</h1>
+            <h1 :if={@book_view == "jobs"}>Jobs to be done</h1>
             <p :if={@book_view == "overview"} class="book-description">{@book_info.description}</p>
             <p :if={@book_view == "journeys"} class="book-description">
               A job shown end to end as an ordered set of Scenarios.
-            </p>
-            <p :if={@book_view == "foundations"} class="book-description">
-              The tokens and contrast pairs this Book renders with.
-            </p>
-            <p :if={@book_view == "people"} class="book-description">
-              The people this product serves and the job each of them brings.
             </p>
             <p
               :if={
@@ -773,7 +764,7 @@ defmodule Fablebook.BookLive do
           </div>
 
           <CatalogComponents.Foundations.foundations
-            :if={@book_view in ["foundations", "language", "people"] && @catalog && @catalog.canon}
+            :if={@book_view in ["foundations", "personas", "language", "jobs"] && @catalog && @catalog.canon}
             catalog={@catalog}
             canon={@catalog.canon}
             sections={foundation_sections(@book_view)}
@@ -1503,10 +1494,13 @@ defmodule Fablebook.BookLive do
   end
 
   defp assign_book_selection(%{"view" => view}, uri, socket, catalog, info)
-       when view in ["overview", "journeys", "language", "people"] do
-    if canonical_book_view_uri?(uri, info, view),
-      do: assign_book_view(socket, catalog, info, view),
-      else: unavailable_socket(socket)
+       when view in ["overview", "journeys", "language", "people", "personas", "jobs"] do
+    if canonical_book_view_uri?(uri, info, view) do
+      view = if view == "people", do: "personas", else: view
+      assign_book_view(socket, catalog, info, view)
+    else
+      unavailable_socket(socket)
+    end
   end
 
   defp assign_book_selection(params, uri, socket, catalog, info) do
@@ -1550,7 +1544,9 @@ defmodule Fablebook.BookLive do
   defp book_view_title(info, "journeys"), do: "#{info.title} — Journeys"
   defp book_view_title(info, "foundations"), do: "#{info.title} — Design system"
   defp book_view_title(info, "language"), do: "#{info.title} — Domain language"
-  defp book_view_title(info, "people"), do: "#{info.title} — Personas & jobs"
+  defp book_view_title(info, "personas"), do: "#{info.title} — Personas"
+  defp book_view_title(info, "jobs"), do: "#{info.title} — Jobs to be done"
+
   defp book_view_title(info, _view), do: info.title
 
   defp assign_journey(%{"book_id" => book_id, "story_id" => story_id} = params, uri, socket) do
@@ -1794,12 +1790,11 @@ defmodule Fablebook.BookLive do
   defp journeys_path(info), do: "#{book_path(info)}?view=journeys"
 
   defp foundations_path(info), do: "#{book_path(info)}?view=foundations"
-  defp language_path(info), do: "#{book_path(info)}?view=language"
-  defp people_path(info), do: "#{book_path(info)}?view=people"
 
-  defp foundation_sections("foundations"), do: [:tokens, :contrast, :provenance, :differences]
+  defp foundation_sections("foundations"), do: [:tokens, :contrast]
   defp foundation_sections("language"), do: [:glossary]
-  defp foundation_sections("people"), do: [:personas, :jobs]
+  defp foundation_sections("personas"), do: [:personas]
+  defp foundation_sections("jobs"), do: [:jobs]
 
   defp book_path(info, entry) do
     "#{journey_path(info, %{id: entry.story_id})}?scenario=#{URI.encode_www_form(entry.id)}"

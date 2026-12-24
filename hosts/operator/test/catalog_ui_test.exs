@@ -329,7 +329,7 @@ defmodule OperatorHost.CatalogUITest do
   test "every screen is a flat leaf under the Screens group" do
     body = get(build_conn(), @root) |> html_response(200)
 
-    refute body =~ "<h3>Operator console</h3>"
+    refute body =~ "<h3>Dispatcher console</h3>"
     refute body =~ "<h3>Board</h3>"
     refute body =~ "<h3>Dispatcher</h3>"
 
@@ -342,7 +342,7 @@ defmodule OperatorHost.CatalogUITest do
       )
 
     [navigation] = Regex.run(~r{<nav id="catalog-navigation".*?</nav>}s, overview)
-    refute navigation =~ "<h3>Operator console</h3>"
+    refute navigation =~ "<h3>Dispatcher console</h3>"
     refute navigation =~ "<h3>Dispatcher</h3>"
   end
 
@@ -748,10 +748,10 @@ defmodule OperatorHost.CatalogUITest do
 
       assert html =~ ~s(<h1>Design system</h1>)
       assert html =~ "Logistify — Design system"
-      assert html =~ "The tokens and contrast pairs this Book renders with."
+      refute html =~ "The tokens and contrast pairs this Book renders with."
 
       for label <- ["Light", "Dark", "Secondary", "Signal", "Status"] do
-        assert html =~ ~s(<p class="foundations-group-label">#{label}</p>)
+        assert html =~ ~s(<h3 class="foundations-group-label">#{label}</h3>)
       end
 
       assert html =~ "Orange is artwork, never a status."
@@ -759,7 +759,7 @@ defmodule OperatorHost.CatalogUITest do
       assert length(Regex.scan(~r/class="foundations-type-specimen"/, html)) == 6
       assert html =~ "Archivo for text; Red Hat Mono for codes."
 
-      for role <- ["space-1", "space-2", "space-3", "space-4", "console", "press", "enter"] do
+      for role <- ["Space 1", "Space 2", "Space 3", "Space 4", "Console corners", "Button press", "Entrance"] do
         assert html =~ "<dt>#{role}</dt>"
       end
 
@@ -800,41 +800,35 @@ defmodule OperatorHost.CatalogUITest do
   end
 
   describe "Foundations sections" do
-    test "the design system page renders tokens, contrast, provenance and differences in order" do
+    test "the design system shows visual examples and the brand notice without source bookkeeping" do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
       order = [
         "foundations-tokens",
-        "foundations-contrast",
-        "foundations-provenance",
-        "foundations-differences"
+        "foundations-type",
+        "foundations-contrast"
       ]
 
       positions = Enum.map(order, &index(html, ~s(id="#{&1}")))
       assert positions == Enum.sort(positions)
 
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
-      assert length(Regex.scan(~r/class="foundations-difference-row"/, html)) == 24
       assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
 
-      assert html =~
-               "Declared pairs and their ratios, checked on every build."
-
-      assert html =~ "Where this Book deliberately differs from the pinned source."
+      refute html =~ "Where this Book deliberately differs from the pinned source."
       assert html =~ "4.5:1"
       assert html =~ "3:1"
-      assert html =~ "6189eb2f013496644ece948f287d69a6695c1156"
+      refute html =~ "6189eb2f013496644ece948f287d69a6695c1156"
       assert html =~ "Logistify is a fictional brand. The name is not cleared for real-world use."
 
-      assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
-      assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
 
       refute html =~ ~s(id="foundations-glossary")
+      refute html =~ "The tokens and contrast pairs this Book renders with."
       refute html =~ ~s(id="foundations-personas")
       refute html =~ ~s(id="foundations-jobs")
     end
 
-    test "domain language and people render on their own pages" do
+    test "Foundations pages show their own content and keep the sidebar order" do
       language = get(build_conn(), "#{@book_path}?view=language") |> html_response(200)
 
       assert language =~ ~s(<h1>Domain language</h1>)
@@ -843,18 +837,29 @@ defmodule OperatorHost.CatalogUITest do
       refute language =~ "The words this product uses"
       assert length(Regex.scan(~r/class="foundations-glossary-row"/, language)) == 12
       assert length(Regex.scan(~r/class="term-icon"/, language)) == 12
+      assert language =~ "Delivery outcomes"
+      assert language =~ "Its dispatchers use the Dispatcher console"
       refute language =~ ~s(id="foundations-tokens")
       refute language =~ ~s(id="foundations-personas")
 
-      people = get(build_conn(), "#{@book_path}?view=people") |> html_response(200)
+      for view <- ["people", "personas"] do
+        personas = get(build_conn(), "#{@book_path}?view=#{view}") |> html_response(200)
+        assert personas =~ "<h1>Personas</h1>"
+        assert personas =~ ~s(id="foundations-personas")
+        assert length(Regex.scan(~r/data-kind="persona"/, personas)) == 2
+        refute personas =~ ~s(id="foundations-jobs")
+        refute personas =~ "Appears in"
+      end
 
-      assert people =~ ~r/<h1>Personas (?:&amp;|&) jobs<\/h1>/
-      assert people =~ ~s(id="foundations-personas")
-      assert people =~ ~s(id="foundations-jobs")
-      assert length(Regex.scan(~r/data-kind="persona"/, people)) == 2
-      assert length(Regex.scan(~r/data-kind="job"/, people)) == 2
-      assert people =~ "Appears in 10 Scenarios"
-      refute people =~ ~s(id="foundations-glossary")
+      jobs = get(build_conn(), "#{@book_path}?view=jobs") |> html_response(200)
+      assert jobs =~ "<h1>Jobs to be done</h1>"
+      assert jobs =~ ~s(id="foundations-jobs")
+      assert length(Regex.scan(~r/data-kind="job"/, jobs)) == 2
+      assert jobs =~ "Appears in 10 Scenarios"
+      refute jobs =~ ~s(id="foundations-personas")
+
+      assert jobs =~ ~r/view=personas".*view=language".*view=jobs"/s
+      assert jobs =~ ~r/view=jobs"[^>]*aria-current="page"/
     end
 
     test "uniform provenance statuses are stated once, not on every entry" do
@@ -898,10 +903,7 @@ defmodule OperatorHost.CatalogUITest do
       assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2
       assert length(Regex.scan(~r/data-kind="job"/, html)) == 2
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
-      assert length(Regex.scan(~r/class="foundations-difference-row"/, html)) == 24
       assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
-      assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
-      assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
     end
 
     test "rows render in a deterministic order" do
@@ -910,18 +912,8 @@ defmodule OperatorHost.CatalogUITest do
       assert render_foundations(catalog) == html
 
       assert glossary_terms(html) == [
-               "Assignment",
-               "Carrier",
-               "Delivered",
-               "Delivery window",
-               "Failed",
-               "Pallet",
-               "Proof of delivery",
-               "Recipient",
-               "Route",
-               "Shipment",
-               "Shipper",
-               "Stop"
+               "Shipper", "Carrier", "Recipient", "Shipment", "Pallet", "Route",
+               "Stop", "Delivery window", "Assignment", "Delivered", "Failed", "Proof of delivery"
              ]
 
       assert article_ids(html, "persona") == ["canon-persona-dispatcher", "canon-persona-driver"]
@@ -938,7 +930,6 @@ defmodule OperatorHost.CatalogUITest do
                "Artwork"
              ]
 
-      assert difference_numbers(html) == Enum.to_list(1..24)
     end
 
     test "only a confirmed entry carries a status badge" do
@@ -977,11 +968,6 @@ defmodule OperatorHost.CatalogUITest do
 
       contrast_empty = render_foundations(catalog, %{canon | contrast: %{}})
       assert contrast_empty =~ "No contrast pairs are declared in this canon."
-
-      differences_empty =
-        render_foundations(catalog, %{canon | entries: without_kind(canon.entries, "rule")})
-
-      assert differences_empty =~ "No known source differences are declared."
 
       tokenless = %{
         canon
@@ -1129,13 +1115,6 @@ defmodule OperatorHost.CatalogUITest do
     ~r/<h3 class="foundations-contrast-pair">([^<]+)<\/h3>/
     |> Regex.scan(html, capture: :all_but_first)
     |> List.flatten()
-  end
-
-  defp difference_numbers(html) do
-    ~r/<h3 class="foundations-difference-number">Difference (\d+)<\/h3>/
-    |> Regex.scan(html, capture: :all_but_first)
-    |> List.flatten()
-    |> Enum.map(&String.to_integer/1)
   end
 
   defp render_components(catalog, previews \\ %{}) do

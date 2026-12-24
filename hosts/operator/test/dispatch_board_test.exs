@@ -709,7 +709,7 @@ defmodule OperatorHost.DispatchBoardTest do
 
     scenarios =
       for story <- catalog.stories,
-          story.section == "Operator console",
+          story.section == "Dispatcher console",
           scenario <- story.scenarios,
           do: scenario
 
@@ -741,14 +741,14 @@ defmodule OperatorHost.DispatchBoardTest do
     assert catalog.coverage.uncovered_jobs == []
 
     assert [operator] =
-             Enum.filter(catalog.coverage.sections, &(&1.section == "Operator console"))
+             Enum.filter(catalog.coverage.sections, &(&1.section == "Dispatcher console"))
 
     assert operator.gaps == []
     assert :one in operator.waived
 
     operator_scenarios =
       for story <- catalog.stories,
-          story.section == "Operator console",
+          story.section == "Dispatcher console",
           scenario <- story.scenarios,
           do: scenario
 

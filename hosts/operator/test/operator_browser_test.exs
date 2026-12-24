@@ -157,7 +157,7 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
-  test "Foundations renders every canon section with its counts and statuses", %{conn: conn} do
+  test "Design system presents color, type, spacing and contrast without source bookkeeping", %{conn: conn} do
     conn = visit(conn, @foundations)
     assert_has(conn, "h1", text: "Design system")
 
@@ -190,7 +190,7 @@ defmodule OperatorHost.OperatorBrowserTest do
       }
       """)
 
-    assert data["headings"] == ["Tokens", "Contrast pairs", "Provenance", "Known source differences"]
+    assert data["headings"] == ["Color", "Typography", "Spacing, corners and motion", "Contrast pairs"]
 
     assert data["swatches"] == 34
     assert data["specimens"] == 6
@@ -199,11 +199,11 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["personas"] == 0
     assert data["jobs"] == 0
     assert data["contrastRows"] == 8
-    assert data["differenceRows"] == 24
+    assert data["differenceRows"] == 0
     assert data["proposalNote"] == false
     assert data["personaStatus"] == nil
     assert data["jobStatus"] == nil
-    assert data["provenance"] =~ "6189eb2f013496644ece948f287d69a6695c1156"
+    assert data["provenance"] == nil
 
     assert_no_errors()
   end

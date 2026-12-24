@@ -43,7 +43,7 @@ defmodule OperatorHost.Book.DriverApp do
       never used for text, because Secondary falls below the source's floor on both grounds.
   14. The source's every-state page illustrates fragments, not full screens; the stop screen's
       shell is reused across states and cited by the next-stop Scenario.
-  15. The Book is titled `Logistify` and holds both the Operator console and Driver app Sections;
+  15. The Book is titled `Logistify` and holds both the Dispatcher console and Driver app Sections;
       the sidebar, Foundations copy and pinned tests state that title.
   16. No screen carries an illustrative-notice footer; the owner removed the demo-name notice
       from the rendered UI, and the provenance record keeps it.

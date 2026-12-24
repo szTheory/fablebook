@@ -432,8 +432,15 @@ defmodule Fablebook.Catalog do
     stylesheet = Map.get(metadata, :catalog_stylesheet)
     illustrations = Map.get(metadata, :persona_illustrations, %{})
     term_icons = Map.get(metadata, :term_icons, %{})
+    term_groups = Map.get(metadata, :term_groups, [])
 
     with true <- valid_catalog_stylesheet?(stylesheet),
+         true <- is_list(term_groups),
+         true <-
+           Enum.all?(term_groups, fn
+             {title, ids} when is_binary(title) and is_list(ids) -> Enum.all?(ids, &is_binary/1)
+             _ -> false
+           end),
          true <- is_map(term_icons),
          true <- Enum.all?(term_icons, fn {id, path} -> is_binary(id) and is_binary(path) end),
          true <- is_map(illustrations),
@@ -459,6 +466,7 @@ defmodule Fablebook.Catalog do
          catalog_stylesheet: stylesheet,
          persona_illustrations: illustrations,
          term_icons: term_icons,
+         term_groups: term_groups,
          story_modules: modules,
          discovery?: modules == :discover,
          pages: pages,

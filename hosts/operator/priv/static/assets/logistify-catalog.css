@@ -8,6 +8,7 @@
   --fb-line: #c9d1da;
   --fb-error: #a22b25;
   --catalog-accent: #f0501e;
+  --catalog-marker: #2d4f7c;
   font-family: "Archivo", system-ui, sans-serif;
 }
 
@@ -20,6 +21,7 @@ html[data-fablebook-theme="dark"] .ui-catalog[data-book="operator"] {
   --fb-line: #43505f;
   --fb-error: #ff8a80;
   --catalog-accent: #ff8054;
+  --catalog-marker: #8fb4e8;
 }
 
 .ui-catalog[data-book="operator"] .book-link {
@@ -37,7 +39,7 @@ html[data-fablebook-theme="dark"] .ui-catalog[data-book="operator"] {
 }
 
 .ui-catalog[data-book="operator"] .catalog-sidebar a[aria-current]::before {
-  background: var(--catalog-accent);
+  background: var(--catalog-marker);
 }
 
 .ui-catalog[data-book="operator"] .catalog-sidebar a[aria-current] {

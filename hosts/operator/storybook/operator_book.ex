@@ -28,31 +28,12 @@ defmodule OperatorHost.Book do
           section: "Driver app"
         }
       ],
-      catalog_stylesheet: "/assets/logistify-catalog.css",
-      term_icons: %{
-        "assignment" => "M9 5H5v17h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6",
-        "carrier" => "M2 17V5h12v12H8m6-8h5l3 4v4h-2m-4 0h-2M2 17h2M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
-        "delivered" => "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M7.5 12l3 3 6-6",
-        "delivery-window" => "M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M12 13v4h3",
-        "failed" => "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6",
-        "pallet" => "M3 5h8v10H3zm10 0h8v10h-8zM2 18h20M4 18v3m8-3v3m8-3v3M2 21h20M7 5v3m10-3v3",
-        "proof-of-delivery" => "M5 3h10l4 4v14H5zM15 3v5h4M8 11h5m-5 5 2 2 5-5",
-        "recipient" => "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
-        "route" => "M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0m14 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 6h8a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8",
-        "shipment" => "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10M7.5 5l9 4v4",
-        "shipper" => "M3 10l9-7 9 7v11H3zM8 21v-9h8v9m-8-5h8M6 8h12",
-        "stop" => "M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
-      },
-      persona_illustrations: %{
-        "persona-dispatcher" => &OperatorHost.PersonaIllustrations.dispatcher/1,
-        "persona-driver" => &OperatorHost.PersonaIllustrations.driver/1
-      },
       otp_app: :operator_host,
       namespace: OperatorHost.Book,
       story_modules: :discover,
       canon: [brand: "design/brand", product: "design/product"],
       bundle: [module: OperatorHost.Bundle]
-    }
+    } |> Map.merge(OperatorHost.CatalogArtwork.options())
   end
 end
 
@@ -71,7 +52,7 @@ defmodule OperatorHost.Book.DispatcherRecovery do
     viewports: [:tablet, :laptop, :fill],
     platform: :desktop,
     controls: %{summary: %{label: "Summary", type: :text}},
-    section: "Operator console",
+    section: "Dispatcher console",
     state_classes: [:happy, :error]
 
   @source_commit "6189eb2f013496644ece948f287d69a6695c1156"

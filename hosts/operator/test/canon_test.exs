@@ -89,8 +89,8 @@ defmodule OperatorHost.CanonTest do
     assert Enum.any?(canon.entries, &(&1.kind == "job" and &1.id == "job-dispatcher"))
   end
 
-  test "the product canon declares the Operator console and Driver app Sections", %{canon: canon} do
-    for {id, title} <- [{"operator-console", "Operator console"}, {"driver-app", "Driver app"}] do
+  test "the product canon declares the Dispatcher console and Driver app Sections", %{canon: canon} do
+    for {id, title} <- [{"operator-console", "Dispatcher console"}, {"driver-app", "Driver app"}] do
       entry = Enum.find(canon.entries, &(&1.kind == "section" and &1.id == id))
       assert entry, "missing section/#{id}"
       assert entry.data["title"] == title
