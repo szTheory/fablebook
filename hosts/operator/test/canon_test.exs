@@ -303,7 +303,7 @@ defmodule OperatorHost.CanonTest do
 
   test "every term carries an avoid list and no body Avoid line", %{canon: canon} do
     terms = Enum.filter(canon.entries, &(&1.kind == "term"))
-    assert length(terms) == 12
+    assert length(terms) == 14
 
     for term <- terms do
       avoid = term.data["avoid"]
@@ -346,10 +346,12 @@ defmodule OperatorHost.CanonTest do
     end
   end
 
-  test "provenance lists the new rule file and totals 30", %{canon: canon} do
+  test "provenance includes the product glossary and source differences", %{canon: canon} do
     entries = canon.provenance["entries"]
     assert "design/product/rules/known-source-differences.md" in entries
-    assert length(entries) == 30
+    assert "design/product/glossary/driver.md" in entries
+    assert "design/product/glossary/dispatcher.md" in entries
+    assert length(entries) == 32
   end
 
   defp entry_data(canon, kind, id) do

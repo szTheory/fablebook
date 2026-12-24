@@ -557,3 +557,5 @@ Anything unrun is `not-run`, never `pass`.
 [Foundations review](../../intent/sources/2026-12-24-05-foundations-and-dispatch-language.md) supersedes the combined People page and the earlier provenance and differences display. Design system shows swatches, typography, spacing, corners, motion and contrast, followed by the brand notice. The source records remain in canon. Personas, Domain language and Jobs to be done have separate routes. The glossary groups related terms and uses Dispatcher console for the interface used by a carrier’s dispatchers.
 
 [Persona layout](../../intent/sources/2026-12-24-06-vertical-personas.md) uses one vertical list at every width. Each portrait sits beside its description.
+
+[Persona tasks and role names](../../intent/sources/2026-12-24-07-persona-tasks-and-roles.md) adds three curated task links per persona and removes app labels. Jobs show each matching persona beside the title and disclose the full list of examples on demand. The product glossary defines Driver and Dispatcher as proposed terms.
