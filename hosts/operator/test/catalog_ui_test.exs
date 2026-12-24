@@ -313,6 +313,7 @@ defmodule OperatorHost.CatalogUITest do
 
     for value <- ["system", "light", "dark"] do
       assert body =~ ~s(data-theme-value="#{value}")
+      assert body =~ ~r/data-theme-value="#{value}"[^>]*>\s*<svg/
     end
 
     assert length(Regex.scan(~r/data-theme-value="/, body)) == 3
@@ -841,6 +842,7 @@ defmodule OperatorHost.CatalogUITest do
       refute language =~ ">Glossary</h2>"
       refute language =~ "The words this product uses"
       assert length(Regex.scan(~r/class="foundations-glossary-row"/, language)) == 12
+      assert length(Regex.scan(~r/class="term-icon"/, language)) == 12
       refute language =~ ~s(id="foundations-tokens")
       refute language =~ ~s(id="foundations-personas")
 
@@ -867,7 +869,7 @@ defmodule OperatorHost.CatalogUITest do
       refute card_slice(html, "canon-job-driver") =~ "foundations-status"
     end
 
-    test "the driver persona and job cards cite the ten driver Scenarios without moving the pinned counts" do
+    test "persona cards show illustrations and only jobs list their Scenarios" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
       html = render_foundations(catalog)
 
@@ -876,7 +878,14 @@ defmodule OperatorHost.CatalogUITest do
       persona = card_slice(html, "canon-persona-driver")
       job = card_slice(html, "canon-job-driver")
 
-      assert persona =~ "Appears in 10 Scenarios"
+      for id <- ["canon-persona-driver", "canon-persona-dispatcher"] do
+        card = card_slice(html, id)
+        assert card =~ ~s(class="persona-illustration")
+        assert card =~ ~s(viewBox="0 0 100 100")
+        refute card =~ "Appears in"
+      end
+
+      assert job =~ "Appears in 10 Scenarios"
       refute persona =~ ~s(class="foundations-citation-link")
 
       assert length(Regex.scan(~r/class="foundations-citation-link"/, job)) == 10

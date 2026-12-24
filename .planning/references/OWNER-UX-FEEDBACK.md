@@ -27,7 +27,7 @@ This is a short, reusable checklist distilled from direct owner feedback. The da
 
 ## Fablebook UI design
 
-- Apply Fablebook’s pinned brand according to its actual guidance: calm, neutral catalog chrome; use the Fablebook mark/wordmark and Schibsted Grotesk where the surface calls for them; keep application styling inside the Canvas. Gilt remains in the approved logo/ribbon use only.
+- Use neutral Fablebook chrome by default. A Book can supply its own palette and typography for the catalog. Keep the application design system inside the Canvas. Gilt remains in the approved logo/ribbon use only.
 - Familiarity and precision matter more than novelty on an operating surface. Avoid filler text, extra navigation, and styling that could belong to any generated dashboard. Journey overview Scenario cards are direct navigation for a selected Journey, not a generic Book index. Keep the active sidebar bookmark marker visible.
 - Keep source provenance reviewable in authored data and checks, but keep raw file paths and JSON Pointer dumps out of the user-facing Scenario unless they help someone inspect or act.
 - The embedded Scenario makes its Canvas context clear. Do not add a redundant visible “Canvas” heading; keep transient loading/readiness announcements available to assistive technology through a visually hidden polite live region, and show actual failure guidance.
@@ -42,7 +42,7 @@ Before showing UI work to the owner, check:
 1. Can a new user tell what Fablebook is, what the current Book is, what is selected, and where the actual UI is rendered?
 2. Does the first viewport let them inspect useful content without an unnecessary catalog-to-Book detour?
 3. Does navigation follow the product terms and hierarchy in the glossary, brand book and active scope? Is each breadcrumb either a useful link or plain text, can the Journey overview reach every Scenario, and is the active sidebar item obvious?
-4. Does the visible Fablebook identity follow the pinned neutral-catalog rules without competing with the application Canvas?
+4. Does the catalog follow the selected Book branding and preserve the Canvas design system?
 5. Do keyboard order, focus, responsive layout, long labels, empty/error states and citations remain clear?
 
 Capture the actual rendered result at representative widths. Keep a new or changed visual baseline unaccepted until the owner reviews it, and ask for that judgment only after the objective work is complete.
@@ -72,3 +72,5 @@ Owner feedback on the Logistify demo (INT-20261223-10, INT-20261223-11) keeps la
 | 2026-12-23 | [Realistic demo data](../intent/sources/2026-12-23-10-realistic-demo-data-and-status-semantics.md), [supported viewports and one theme](../intent/sources/2026-12-23-11-supported-viewports-and-one-theme.md) | Demo screens show product words and record values only; status words carry their chip; one entity keeps one truth across screens; counts match rows; controls and markers state what a screen really supports; screens fill the Canvas. | Phase 31 owner review; the operator Book's console, driver screens, toolbar, appearance picker and platform markers. |
 | 2026-12-24 | [Device icons and stepping](../intent/sources/2026-12-24-01-device-icons-and-stepping.md) | Show every supported device in the sidebar, keep breadcrumbs focused on navigation, and pair viewport labels with icons. Fill uses four outward arrows. Keep both scenario arrows visible and disable unavailable directions. | Phase 31 Logistify review and Phase 32 toolbar planning. |
 | 2026-12-24 | [Domain language](../intent/sources/2026-12-24-02-domain-language.md) | When a page contains one list, let the page title introduce it directly. | Phase 31 Domain language. |
+| 2026-12-24 | [Book artwork and navigation](../intent/sources/2026-12-24-03-book-artwork-and-navigation.md) | Pair terms with meaningful icons and reserve space for missing artwork. Use persona portraits, keep Scenario lists on jobs and reflect the current Journey step in the sidebar. Keep the appearance picker compact. | Phase 31 review. |
+| 2026-12-24 | [White-label Books](../intent/sources/2026-12-24-04-white-label-books.md) | Let a Book brand its catalog separately from the UI under test. | Logistify catalog palette and typography. |

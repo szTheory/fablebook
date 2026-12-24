@@ -249,18 +249,18 @@ html[data-fablebook-theme="dark"]
 }
 
 .appearance-options {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
   gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--fb-line);
-  border-radius: 8px;
-  background: var(--fb-surface);
 }
 
 .appearance-option {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   min-height: 28px;
-  padding: 4px 8px;
+  padding: 4px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -270,6 +270,16 @@ html[data-fablebook-theme="dark"]
   font-weight: 400;
   line-height: 1.4;
   cursor: pointer;
+}
+
+.appearance-option svg,
+.term-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .appearance-option:hover {
@@ -790,6 +800,22 @@ html[data-fablebook-theme="dark"]
 .journey-step-link:hover {
   background: var(--fb-surface);
   color: var(--fb-ink);
+}
+
+.journey-step-link[aria-current="location"] {
+  position: relative;
+  background: var(--fb-surface);
+  color: var(--fb-ink);
+  font-weight: 600;
+}
+
+.journey-step-link[aria-current="location"]::before {
+  position: absolute;
+  inset: 4px auto 4px -4px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--fb-ink);
+  content: "";
 }
 
 .journey-step-list {
@@ -1475,6 +1501,22 @@ html[data-fablebook-theme="dark"]
   padding: 16px 0;
 }
 
+.foundations-card[data-kind="persona"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.persona-illustration {
+  flex: 0 0 100px;
+}
+
+.persona-illustration svg {
+  display: block;
+  width: 100px;
+  height: 100px;
+}
+
 .foundations-card-header {
   display: flex;
   flex-wrap: wrap;
@@ -1624,6 +1666,8 @@ html[data-fablebook-theme="dark"]
 }
 
 .foundations-glossary-term {
+  position: relative;
+  padding-left: 36px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1633,8 +1677,15 @@ html[data-fablebook-theme="dark"]
   line-height: 1.4;
 }
 
+.term-icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--fb-muted);
+}
+
 .foundations-glossary-body {
-  margin: 0;
+  margin: 0 0 0 36px;
 }
 
 .foundations-glossary-definition {
@@ -1652,6 +1703,10 @@ html[data-fablebook-theme="dark"]
 
 
 @media (min-width: 768px) {
+  .foundations-glossary-body {
+    margin: 0;
+  }
+
   .foundations-glossary-row {
     grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
     gap: 24px;

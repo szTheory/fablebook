@@ -110,23 +110,23 @@
 
   const FablebookJourneySteps = {
     mounted() {
-      this.revealStep();
+      this.selectStep = () => {
+        for (const link of this.el.querySelectorAll(".journey-step-link")) {
+          const current = sameDocument(link) && link.hash === window.location.hash;
+          if (current) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+      };
+      this.selectStep();
+      window.addEventListener("hashchange", this.selectStep);
+      window.addEventListener("phx:page-loading-stop", this.selectStep);
     },
     updated() {
-      this.revealStep();
+      this.selectStep();
     },
-    revealStep() {
-      const id = this.el.dataset.selectedStep;
-      if (id === this.previousStep) return;
-      this.previousStep = id;
-      if (!id || window.location.hash) return;
-
-      requestAnimationFrame(() => {
-        const step = document.getElementById(id);
-        if (!step || !this.el.contains(step)) return;
-        step.scrollIntoView({ block: "start" });
-        step.querySelector("h3")?.focus({ preventScroll: true });
-      });
+    destroyed() {
+      window.removeEventListener("hashchange", this.selectStep);
+      window.removeEventListener("phx:page-loading-stop", this.selectStep);
     }
   };
 

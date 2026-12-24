@@ -29,3 +29,7 @@ An addon marketplace, white-labelling, an MDX format, saving playground edits to
 ## Product-language amendment (2026-11-21)
 
 [INT-20261111-06](../../.planning/intent/sources/2026-11-11-06-fablebook-brand-intake.md) settled “UI catalog” as the product and interface name and says never to call it “workbench.” [INT-20261121-02](../../.planning/intent/sources/2026-11-21-02-ui-catalog-hierarchy-and-feedback-loop.md) reaffirms that choice and clarifies that a Book is one adopter-defined catalog while “Books” labels the collection in the UI. Use those terms in user-facing copy. This amendment changes labels and hierarchy language only; the broader layout and interaction decisions above remain the long-term product direction. Phase 8 still implements only its approved minimal subset.
+
+## December 24, 2026 amendment
+
+[Owner direction](../../.planning/intent/sources/2026-12-24-04-white-label-books.md) supersedes the exclusion of white-labelling. Neutral styling remains the default. A trusted Book may declare a root-relative `catalog_stylesheet` for the catalog, with rules scoped to its Book ID. The Canvas does not load it. The Book can also map persona IDs to illustration components and term IDs to SVG paths. Logistify uses these options for its catalog palette, typography and artwork.

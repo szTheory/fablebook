@@ -549,3 +549,7 @@ Anything unrun is `not-run`, never `pass`.
 - [ ] Dimension 7 Inventory Provenance: PASS
 
 **Approval:** pending
+
+## December 24 review amendments
+
+[Book artwork and navigation](../../intent/sources/2026-12-24-03-book-artwork-and-navigation.md) and [white-label Books](../../intent/sources/2026-12-24-04-white-label-books.md) supersede the neutral-only palette and parent font requirements above. The Logistify catalog uses Archivo and its own light and dark palettes. The Canvas keeps its application styles and font checks. Persona cards show 100 px portraits and job cards own the Scenario links. Glossary terms reserve a left icon column. The theme picker is borderless and the selected Journey fragment marks the matching sidebar link.

@@ -488,6 +488,12 @@ defmodule Fablebook.BookLive do
       href={Fablebook.Assets.url(:css, @asset_base)}
       nonce={assigns[assigns.csp_nonce_assign_key]}
     />
+    <link
+      :if={@live_action != :canvas && @book_info && @book_info[:catalog_stylesheet]}
+      rel="stylesheet"
+      href={@book_info.catalog_stylesheet}
+      nonce={assigns[assigns.csp_nonce_assign_key]}
+    />
     <script
       :if={@asset_base}
       src={Fablebook.Assets.url(:js, @asset_base)}
@@ -574,7 +580,12 @@ defmodule Fablebook.BookLive do
                 </li>
               </ul>
             </li>
-            <li :if={@journeys != []} class="nav-group journey-navigation">
+            <li
+              :if={@journeys != []}
+              id="journey-navigation"
+              class="nav-group journey-navigation"
+              phx-hook="FablebookJourneySteps"
+            >
               <h2 id="journeys-heading" class="group-label">
                 <.link
                   patch={journeys_path(@book_info)}
@@ -638,6 +649,9 @@ defmodule Fablebook.BookLive do
                 data-theme-value="system"
                 aria-pressed="true"
               >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path d="M2 3h12v8H2zM8 11v2m-3 0h6" />
+                </svg>
                 System
               </button>
               <button
@@ -646,6 +660,9 @@ defmodule Fablebook.BookLive do
                 data-theme-value="light"
                 aria-pressed="false"
               >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path d="M11 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 1v1m0 12v1M1 8h1m12 0h1M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1" />
+                </svg>
                 Light
               </button>
               <button
@@ -654,6 +671,9 @@ defmodule Fablebook.BookLive do
                 data-theme-value="dark"
                 aria-pressed="false"
               >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path d="M14 10A6 6 0 0 1 6 2a6.2 6.2 0 1 0 8 8Z" />
+                </svg>
                 Dark
               </button>
             </div>
