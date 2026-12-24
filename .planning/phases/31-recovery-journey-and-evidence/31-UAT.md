@@ -4,7 +4,7 @@ plan: 05
 requirement: [EVID-01, EVID-02]
 status: pending-owner-review
 created: "2026-12-22"
-exact_head: 65dfc23921b84913cb9c1fbf4a4b98df6a698103
+exact_head: 4468f10de84c9109ab30cd1ef311139aa65c4931
 hosted_e2e: pass
 owner_review: not-run
 visual_baseline: none
@@ -23,11 +23,11 @@ perform the owner's judgment.
 |-------|-------|
 | Branch | `gsd/phase-31-recovery-journey-and-evidence` |
 | PR | https://github.com/szTheory/fablebook/pull/194 |
-| Exact head SHA | `65dfc23921b84913cb9c1fbf4a4b98df6a698103` (Journey participants and visible job flows) |
-| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51679968818 |
+| Exact head SHA | `4468f10de84c9109ab30cd1ef311139aa65c4931` (One visible Journey step and borderless phone previews) |
+| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51681880647 |
 | `ci` conclusion | `success` |
-| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51679968818/job/159752764956 |
-| `e2e` duration | 131 s (2m11s, 22:40:13 to 22:42:24 UTC on December 24) |
+| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51681880647/job/159759056315 |
+| `e2e` duration | 163 s (2m43s, 22:54:32 to 22:57:15 UTC on December 24) |
 | `ci-gate` | `success` at the same head |
 
 The operator `e2e` leg now runs 17 browser tests (it was 7 before this plan) and the vanilla
@@ -37,7 +37,8 @@ leg runs 11; both are green in the hosted job.
 
 | Run | Head | `e2e` | Note |
 |-----|------|-------|------|
-| Current PR revision | `65dfc23` | 131 s | Journey participants and job flows |
+| Current PR revision | `4468f10` | 163 s | One visible Journey step and borderless phone previews |
+| Earlier PR revision | `65dfc23` | 131 s | Journey participants and job flows |
 | Earlier PR revision | `6095e56` | 186 s | Persona label position |
 | Earlier PR revision | `d4cbd6f` | 183 s | Glossary links and shared Journey labels |
 | Earlier PR revision | `00c0e6b` | 178 s | Persona tasks, jobs and role definitions |
@@ -65,6 +66,8 @@ The role and task update queued for two seconds. Floor partition 3 took 288 seco
 The glossary-link run queued for about 20 seconds. Floor partition 3 took 337 seconds including 191 seconds of tests, compared with 288 seconds in the last completed green run. Browser checks ran for 87 seconds. The increase is concentrated in the floor partition and queue, with no repeatable improvement established from changing the workflow.
 
 The job-flow run queued for two seconds. Core partition 3 took 273 seconds, including 174 seconds of tests. The browser job ran its checks in 60 seconds, down from 86 seconds on the preceding run. The slowest partition shifted from the floor suite to core. No repeatable gain from a workflow change is established.
+
+The single-step run queued for two seconds. Floor partitions 1 and 3 both took 254 seconds, with 203 and 134 seconds of tests respectively. The prior slowest job was core partition 3 at 273 seconds. Browser checks took 69 seconds of the 163-second job. The partition timings vary across runs and show no repeatable gain from changing coverage.
 
 ## Automated evidence (local, earlier revision)
 
@@ -106,7 +109,7 @@ Applied to the earlier routes above against the local screenshot set.
 1. **Can a new user tell what Fablebook is, what the current Book is, what is selected, and
    where the actual UI renders?** The Book is named `Logistify` in the sidebar and the
    overview `h1`; the selected sidebar item carries the ink bookmark and `aria-current`; each
-   Journey step labels its Scenario and embeds it in a bordered Canvas frame. Observation:
+   Journey step labels its Scenario and shows a single Canvas. Observation:
    the visible chrome does not print the word "Fablebook" (it is the sidebar's `aria-label`
    and the page title), so "what Fablebook is" relies on the surrounding page; this is the
    existing catalog chrome, unchanged by this phase.
@@ -122,7 +125,7 @@ Applied to the earlier routes above against the local screenshot set.
    canon as `GLOSSARY.md` defines them; the sidebar separates Journeys from Screens.
 4. **Does the neutral catalog chrome stay out of the way of the application Canvas?** Yes.
    White chrome, hairline borders and ink text; the dark Logistify board and driver screens
-   read as content inside a bordered Canvas frame. The chrome carries no Signal color.
+   use a bordered board frame and a borderless phone preview. The chrome carries no Signal color.
 5. **Do keyboard order, focus, responsive layout, long labels, empty/error states and
    citations remain clear?** Links are the only interactive elements; each step heading is a
    fragment focus target (`tabindex="-1"`); the focus ring is a 2px ink outline. At 320 and
@@ -140,6 +143,8 @@ The browser found horizontal page scrolling on both board and both driver views.
 ### Final review refresh
 
 The persona list stacked vertically at 320, 390, 768, 1280 and 1440 px without horizontal page overflow. The current preview rendered eleven routes in 18 captures. The sidebar shows Design system, Personas, Domain language and Jobs to be done. Its selected page has the same marker as a selected Screen. The step marker follows the fragment on initial load, navigation and browser history. The separate catalog stylesheet applies Archivo and the Logistify palette to the Book. Browser checks verified the Canvas does not receive that stylesheet. Mobile and desktop captures show the two persona illustrations, grouped terms and aligned icons. Each persona lists three linked tasks with icons and no app label. Jobs show the associated portraits and names next to the job title. The two visible flow lists include Dispatcher recovery, its five step links, four standalone screens and three unstarted proposals. Chrome verified the six persona task links, both flow lists and the five step links at 320 and 1280 px. The Journey header shows both participants in order and each step identifies its actor using Scenario citations. The glossary labels sit beneath the role names. The grouped glossary includes Driver and Dispatcher as proposed product terms. Each portrait, name and Persona label is a single link. Keyboard activation focused the matching persona card at both 320 and 1280 px. The four recovery steps shared with the task list use the same names in the sidebar and detail. The fifth step confirms the reassignment result. The design reference presents swatches, type examples, spacing, motion and contrast, with source records retained in canon.
+
+The refreshed Journey captures show one selected step at a time. A direct link to step two, the step index and Back navigation select the matching preview. At 320 and 1280 px the title and summary have an 8 px gap, the phone preview has no outer border and the board retains its 1 px frame. The browser checks visited each of the five steps and verified its Canvas and fonts.
 
 The dispatcher and driver records use the same shipment and delivery window. The carrier entry names the Dispatcher console and the dispatcher who operates it. The German window message remains an open copy decision. The browser verified the current screenshots fit their viewports. The local review page is at `/private/tmp/fablebook-31.YJz9qM/review.html`.
 
