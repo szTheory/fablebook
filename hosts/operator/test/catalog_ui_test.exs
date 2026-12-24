@@ -886,19 +886,19 @@ defmodule OperatorHost.CatalogUITest do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
       html = render_foundations(catalog)
 
-      assert length(Regex.scan(~r/class="foundations-citation-link"/, html)) == 44
+      assert length(Regex.scan(~r/class="foundations-citation-link"/, html)) == 22
 
       persona = card_slice(html, "canon-persona-driver")
       job = card_slice(html, "canon-job-driver")
 
-      for slice <- [persona, job] do
-        assert length(Regex.scan(~r/class="foundations-citation-link"/, slice)) == 10
-        assert slice =~ "/scenario/driver_next_stop"
-        assert slice =~ "/scenario/driver_long"
-        assert slice =~ "/scenario/driver_failed_stop"
-        refute slice =~ "No Scenario uses this persona yet."
-        refute slice =~ "No Scenario uses this job yet."
-      end
+      assert persona =~ "Appears in 10 Scenarios"
+      refute persona =~ ~s(class="foundations-citation-link")
+
+      assert length(Regex.scan(~r/class="foundations-citation-link"/, job)) == 10
+      assert job =~ "/scenario/driver_next_stop"
+      assert job =~ "/scenario/driver_long"
+      assert job =~ "/scenario/driver_failed_stop"
+      refute job =~ "No Scenario uses this job yet."
 
       assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 12
       assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2

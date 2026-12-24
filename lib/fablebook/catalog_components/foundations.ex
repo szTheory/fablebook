@@ -207,7 +207,12 @@ defmodule Fablebook.CatalogComponents.Foundations do
               <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
                 {paragraph}
               </p>
-              <.citations kind="persona" citing={card.citing} scenario_path={@scenario_path} />
+              <.citations
+                kind="persona"
+                citing={card.citing}
+                scenario_path={@scenario_path}
+                list={false}
+              />
             </article>
           </li>
         </ul>
@@ -347,6 +352,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
   attr :kind, :string, required: true
   attr :citing, :list, required: true
   attr :scenario_path, :any, required: true
+  attr :list, :boolean, default: true
 
   defp citations(assigns) do
     assigns =
@@ -359,7 +365,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
     ~H"""
     <h4 :if={@citing != []} class="foundations-citations-heading">{@heading}</h4>
-    <ul :if={@citing != []} class="foundations-citations">
+    <ul :if={@citing != [] && @list} class="foundations-citations">
       <li :for={scenario <- @citing}>
         <.link patch={@scenario_path.(scenario)} class="foundations-citation-link">
           {scenario.title}
