@@ -47,6 +47,17 @@ Before showing UI work to the owner, check:
 
 Capture the actual rendered result at representative widths. Keep a new or changed visual baseline unaccepted until the owner reviews it, and ask for that judgment only after the objective work is complete.
 
+## Demo content fidelity
+
+Owner feedback on the Logistify demo (INT-20261223-10, INT-20261223-11) keeps landing in six classes. Treat each as a check, not a one-off fix:
+
+1. **Scaffolding leaks.** Internal bookkeeping printed on a screen: "Illustrative actions", "Illustrative: Reassign", "Not provided in source", "source-backed", "assumed", "proposal". A rendered screen shows product words or values from the sample records, never Fablebook's own notes about them.
+2. **Status without semantics.** A status word with no tone. The twin's `status-words` rule is the only way a status renders: Failed is a Bad chip, Delayed a Warn chip, Delivered an Ok chip, the rest neutral.
+3. **One entity, many truths.** The same shipment, driver or stop shown with different labels, time formats, weights or counts on different screens. Derive display strings from the records once and assert they match across the board, the detail and the driver app.
+4. **Fake volumes.** Two rows behind "12 selected", one row behind a page that claims 1,284. A screen's visible rows must agree with every count it prints.
+5. **Controls that overclaim.** Viewport buttons for sizes a screen does not support; a theme picker that stops at the Canvas edge; a marker that does not say whether the flow is mobile or desktop.
+6. **Layout edges that cut content.** Fixed heights and outer borders that end a screen part way down. A screen fills the Canvas; the Canvas never clips it mid-flow.
+
 ## Feedback history
 
 | Date | Source | Reusable lesson | Applied to |
@@ -58,3 +69,4 @@ Capture the actual rendered result at representative widths. Keep a new or chang
 | 2026-11-25 | [Regression-prevention direction](../intent/sources/2026-11-25-02-prevent-reviewed-ui-regressions.md) | On resumed UI work, compare active source and contracts with the latest live review; keep working behavior as regression checks and bind preview evidence to the intended checkout. | Project-level UI continuity rule and Phase 8 regression coverage. |
 | 2026-11-25 | [Canvas/status correction](../intent/sources/2026-11-25-03-quiet-canvas-status.md) | Drop the redundant visible Canvas heading; keep transient loading/readiness status for assistive technology without a competing visible line, and show actual failure guidance. | Phase 8 live Scenario review. |
 | 2026-12-02 | [INT-20261202-01](../intent/sources/2026-12-02-01-catalog-navigation-and-parent-overviews.md) | Order collection navigation from Journeys to Screens, Areas, Patterns and Primitives; use plural headings, collapse navigation on mobile, and let parent Book links open an overview that mirrors the sidebar. Keep Scenario/Journey vocabulary open. | Phase 10 catalog navigation refinement. |
+| 2026-12-23 | [Realistic demo data](../intent/sources/2026-12-23-10-realistic-demo-data-and-status-semantics.md), [supported viewports and one theme](../intent/sources/2026-12-23-11-supported-viewports-and-one-theme.md) | Demo screens show product words and record values only; status words carry their chip; one entity keeps one truth across screens; counts match rows; controls and markers state what a screen really supports; screens fill the Canvas. | Phase 31 owner review; the operator Book's console, driver screens, toolbar, appearance picker and platform markers. |
