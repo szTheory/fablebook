@@ -65,6 +65,12 @@
       "name": "Keep hidden descriptions inside the scrolling strip and cover the mobile regression",
       "status": "done",
       "commit": "7b33320"
+    },
+    {
+      "id": "foundations-review",
+      "name": "Separate Foundations pages, group related terms and use Dispatcher console consistently",
+      "status": "done",
+      "commit": "2c9be47"
     }
   ],
   "remaining_tasks": [
@@ -145,5 +151,5 @@
     "?? .impeccable/"
   ],
   "next_action": "Owner reviews the current screens and decides which of nine canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
-  "context_notes": "Phase 31 on gsd/phase-31-recovery-journey-and-evidence. PR #194 includes the horizontal overflow fix at 7b33320. Local operator browser suite passed. See 31-UAT.md for current evidence. Serialize Mix suites and restart the server after asset builds. Preserve visual baseline stop. Hosted CI passed at https://github.com/szTheory/fablebook/actions/runs/51653600068. Preview stopped after capture. Review page is at /private/tmp/fablebook-31.YJz9qM/review.html."
+  "context_notes": "Phase 31 on gsd/phase-31-recovery-journey-and-evidence. PR #194 includes the branded catalog, separate Foundations pages and grouped glossary. Preview running on port 4055. See 31-UAT.md for current evidence. Serialize Mix suites and restart the server after asset builds. Preserve visual baseline stop. Review page is at /private/tmp/fablebook-31.YJz9qM/review.html. Hosted checks passed on the current PR head at https://github.com/szTheory/fablebook/actions/runs/51670991580."
 }

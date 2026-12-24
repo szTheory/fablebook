@@ -4,7 +4,7 @@ plan: 05
 requirement: [EVID-01, EVID-02]
 status: pending-owner-review
 created: "2026-12-22"
-exact_head: 7b33320f39c5c02db34b186269e5270bf9e2621d
+exact_head: 2c9be473f4f35a0ccdf18be97a110b77a46af5ea
 hosted_e2e: pass
 owner_review: not-run
 visual_baseline: none
@@ -23,32 +23,35 @@ perform the owner's judgment.
 |-------|-------|
 | Branch | `gsd/phase-31-recovery-journey-and-evidence` |
 | PR | https://github.com/szTheory/fablebook/pull/194 |
-| Exact head SHA | `7b33320f39c5c02db34b186269e5270bf9e2621d` (screen overflow fix) |
-| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51653600068 |
+| Exact head SHA | `2c9be473f4f35a0ccdf18be97a110b77a46af5ea` (branded catalog and Foundations review) |
+| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51670991580 |
 | `ci` conclusion | `success` |
-| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51653600068/job/159665394736 |
-| `e2e` duration | 175 s (2m55s, 19:32:54 to 19:35:49 UTC on December 24) |
+| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51670991580/job/159723040400 |
+| `e2e` duration | 192 s (3m12s, 21:34:38 to 21:37:50 UTC on December 24) |
 | `ci-gate` | `success` at the same head |
 
-The operator `e2e` leg now runs 16 browser tests (it was 7 before this plan) and the vanilla
+The operator `e2e` leg now runs 17 browser tests (it was 7 before this plan) and the vanilla
 leg runs 11; both are green in the hosted job.
 
 ### Duration comparison
 
 | Run | Head | `e2e` | Note |
 |-----|------|-------|------|
-| Current PR revision | `7b33320` | 175 s | Screen overflow regression |
+| Current PR revision | `2c9be47` | 192 s | Branded Book, grouped terms and step selection |
+| Earlier PR revision | `7b33320` | 175 s | Screen overflow regression |
 | Earlier PR revision | `cb745d5` | 165 s | 13 operator tests, 11 vanilla tests |
 | Prior main `ci` (warm) | `b6c935d` | 154 s | 7 operator tests |
 | Prior main `ci` (cold/contended) | `467d9f5` | 783 s | same workflow, cold container cache |
 
-The latest browser job took 21 s longer than the warm baseline, against a
+The latest browser job took 38 s longer than the warm baseline, against a
 618 s spread between the two prior runs. The spread is runner/container-cache driven, not
 code driven. No safe reduction is identified: the container image is digest-pinned, the
 dependency and asset steps are cached, and the only growth is the intended coverage. No
 `ci.yml` line, job or workflow changed (240 lines, exactly three workflows).
 
-The current run queued for approximately two seconds. Core partition 3 took 315 seconds, including 198 seconds of tests. The preceding run was limited by a floor partition at 344 seconds. The slowest partition changed and the current browser job spent 72 seconds running tests. The remaining time included container startup and setup. These timings do not establish a repeatable improvement from changing the workflow.
+The earlier run queued for approximately two seconds. Core partition 3 took 315 seconds, including 198 seconds of tests. The preceding run was limited by a floor partition at 344 seconds. The slowest partition changed and that browser job spent 72 seconds running tests. The remaining time included container startup and setup. These timings do not establish a repeatable improvement from changing the workflow.
+
+The final run queued for two seconds. Floor partition 3 took 289 seconds, including 164 seconds of tests. The previous green run took 335 seconds on that partition. The browser checks ran for 93 seconds of the 192-second job. Setup and host verification still contribute to the slowest partition. The variation in elapsed time gives no repeatable basis for changing coverage or the workflow.
 
 ## Automated evidence (local, earlier revision)
 
@@ -75,7 +78,8 @@ captured locally from the earlier checkout into a temp directory outside git
 | Journeys listing | `/admin/dev/fablebook/book/operator?view=journeys` | 1280×720, 768×1024, 390×844 |
 | Journey detail | `/admin/dev/fablebook/book/operator/journeys/dispatcher-recovery` | 1280×720, 768×1024, 390×844, 320×800 |
 | Domain language | `/admin/dev/fablebook/book/operator?view=language` | 1280×720 |
-| Personas & jobs | `/admin/dev/fablebook/book/operator?view=people` | 1280×720 |
+| Personas | `/admin/dev/fablebook/book/operator?view=personas` | 1280×720 |
+| Jobs to be done | `/admin/dev/fablebook/book/operator?view=jobs` | 1280×720 |
 | Design system | `/admin/dev/fablebook/book/operator?view=foundations` | 1280×720 |
 | Operator board (happy) | `/admin/dev/fablebook/book/operator/screen/dispatch_board?scenario=dispatch_board` | 1280×720 |
 | Operator board (failed shipment) | `/admin/dev/fablebook/book/operator/screen/dispatch_board?scenario=board_failed_shipment` | 1280×720 |
@@ -84,7 +88,7 @@ captured locally from the earlier checkout into a temp directory outside git
 
 ## Adversarial pre-presentation pass on the earlier revision
 
-Applied to the ten routes above against the local screenshot set.
+Applied to the earlier routes above against the local screenshot set.
 
 1. **Can a new user tell what Fablebook is, what the current Book is, what is selected, and
    where the actual UI renders?** The Book is named `Logistify` in the sidebar and the
@@ -116,9 +120,15 @@ Applied to the ten routes above against the local screenshot set.
 
 ## December 24 review refresh
 
-The operator preview on port 4055 rendered all ten routes across 17 viewport captures. The current sidebar lists Design system, Domain language and Personas & jobs. The board and driver screens use the Screen routes. The board shows two selected shipments and the driver stop shows the same shipment ID, weight and delivery window as the failed board row. The current appearance picker controls chrome and Canvas.
+The earlier preview on port 4055 rendered ten routes across 17 viewport captures. The board and driver screens use the Screen routes. The board shows two selected shipments and the driver stop shows the same shipment ID, weight and delivery window as the failed board row. The current appearance picker controls chrome and Canvas.
 
 The browser found horizontal page scrolling on both board and both driver views. Hidden descriptions extended past the scrolling strip. Positioning each list item locally confined them to the strip. After rebuilding assets and restarting the preview, the document matched the viewport at 1280 and 390 px and horizontal page scrolling stayed at zero. The operator browser suite passed all 16 tests including the new driver regression. The four corrected captures supersede the earlier screen views. The German long-label copy remains a separate content decision.
+
+### Final review refresh
+
+The current preview rendered eleven routes in 18 captures. The sidebar shows Design system, Personas, Domain language and Jobs to be done. Its selected page has the same marker as a selected Screen. The step marker follows the fragment on initial load, navigation and browser history. The separate catalog stylesheet applies Archivo and the Logistify palette to the Book. Browser checks verified the Canvas does not receive that stylesheet. Mobile and desktop captures show the two persona illustrations, grouped terms and aligned icons. Jobs retain their Scenario links. The design reference presents swatches, type examples, spacing, motion and contrast, with source records retained in canon.
+
+The dispatcher and driver records use the same shipment and delivery window. The carrier entry names the Dispatcher console and the dispatcher who operates it. The German window message remains an open copy decision. The browser verified the current screenshots fit their viewports. The local review page is at `/private/tmp/fablebook-31.YJz9qM/review.html`.
 
 ## Canon caught issues
 
@@ -157,7 +167,7 @@ badge on the next catalog build.
 
 | Check | Status | Reason | Follow-up owner |
 |-------|--------|--------|-----------------|
-| Owner visual review of the ten routes and viewports | not-run | Irreducible judgment; the automated structural and browser checks already pass | Owner |
+| Owner visual review of the eleven routes and viewports | not-run | Irreducible judgment; the automated structural and browser checks already pass | Owner |
 | Owner confirmation of the nine `assumed`/`proposal` canon entries | not-run | Owner authority (ADR 0012 keeps agent-written entries proposal until a person confirms) | Owner |
 | Visual baseline acceptance | not-run | Phase 31 records no baseline and auto-accepts nothing | Not applicable in this phase |
 
