@@ -14,7 +14,7 @@ defmodule Fablebook.CatalogComponents do
   attr :previews, :map, default: %{}
   attr :current_component, :string, default: nil
   attr :component_path, :any, required: true
-  attr :show_platform, :boolean, default: false
+  attr :show_devices, :boolean, default: false
 
   def components(assigns) do
     assigns = assign(assigns, :tier_groups, tier_groups(assigns.catalog.components))
@@ -35,7 +35,7 @@ defmodule Fablebook.CatalogComponents do
                 component={component}
                 path={@component_path.(component)}
                 current={component.id === @current_component}
-                show_platform={@show_platform}
+                show_devices={@show_devices}
               />
               <div
                 :if={!component.story && component.status == :normal}
@@ -143,88 +143,71 @@ defmodule Fablebook.CatalogComponents do
   attr :component, :map, required: true
   attr :path, :string, default: nil
   attr :current, :boolean, default: false
-  attr :show_platform, :boolean, default: false
+  attr :show_devices, :boolean, default: false
 
   defp component_name(assigns) do
     ~H"""
     <.link :if={@path} class="component-name" patch={@path} aria-current={if @current, do: "page"}>
       {component_label(@component)}
-      <.platform_icon
-        :if={@show_platform && platform_icon_name(@component)}
-        platform={platform_icon_name(@component)}
-      />
+      <.device_icons :if={@show_devices && @component.story} stories={[@component.story]} />
     </.link>
     <span :if={!@path} class="component-name">
       {component_label(@component)}
-      <.platform_icon
-        :if={@show_platform && platform_icon_name(@component)}
-        platform={platform_icon_name(@component)}
-      />
+      <.device_icons :if={@show_devices && @component.story} stories={[@component.story]} />
     </span>
     """
   end
 
-  @doc false
-  def platform_icon_name(%{story: %{platform: platform}}), do: platform_icon_name(platform)
-  def platform_icon_name(platform) when platform in [:mobile, :desktop, :web], do: platform
-  def platform_icon_name(_platform), do: nil
+  @viewports [
+    {:phone, "Mobile", "390"},
+    {:tablet, "Tablet", "834"},
+    {:laptop, "Laptop", "1280"},
+    {:fill, "Fill", "fill"}
+  ]
 
-  @doc false
-  def platform_icon_for(platforms) do
-    case platforms |> Enum.reject(&is_nil/1) |> Enum.uniq() do
-      [platform] -> platform_icon_name(platform)
-      _ -> nil
-    end
+  def story_viewports(story) do
+    allowed = Map.get(story, :viewports) || Fablebook.Story.viewports()
+    Enum.filter(@viewports, fn {device, _, _} -> device in allowed end)
   end
 
-  @doc false
-  def platform_icon_label(:mobile), do: "Mobile app"
-  def platform_icon_label(:desktop), do: "Desktop app"
-  def platform_icon_label(:web), do: "Web app"
+  attr :stories, :list, required: true
 
-  attr :platform, :atom, required: true
+  def device_icons(assigns) do
+    supported = Enum.flat_map(assigns.stories, &story_viewports/1)
+    devices = Enum.filter(@viewports, &(elem(&1, 0) != :fill and &1 in supported))
+    assigns = assign(assigns, :devices, devices)
 
-  def platform_icon(assigns) do
     ~H"""
-    <span class="platform-icon" data-platform={@platform}>
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-        <%= case @platform do %>
-          <% :mobile -> %>
-            <rect x="4.5" y="1.5" width="7" height="13" rx="1.5" />
-            <path d="M7 12.5h2" />
-          <% :desktop -> %>
-            <rect x="1.5" y="3.5" width="13" height="8" rx="1" />
-            <path d="M5 13.5h6" />
-          <% :web -> %>
-            <circle cx="8" cy="8" r="6" />
-            <path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" />
-        <% end %>
-      </svg>
-      <span class="visually-hidden">{platform_icon_label(@platform)}</span>
+    <span :if={@devices != []} class="device-icons">
+      <span :for={{device, label, _} <- @devices} title={label}>
+        <.viewport_icon device={device} />
+        <span class="visually-hidden">{label}</span>
+      </span>
     </span>
     """
   end
 
-  @doc false
-  def platform_name(platform) when platform in [:mobile, :desktop, :web],
-    do: platform |> Atom.to_string() |> String.capitalize()
+  attr :device, :atom, required: true
 
-  def platform_name(_platform), do: nil
-
-  @doc false
-  def platform_names(platforms) do
-    order = Fablebook.Story.platforms()
-
-    case platforms
-         |> Enum.reject(&is_nil/1)
-         |> Enum.uniq()
-         |> Enum.sort_by(&platform_rank(&1, order)) do
-      [] -> nil
-      platforms -> platforms |> Enum.map_join(" + ", &platform_name/1)
-    end
+  def viewport_icon(assigns) do
+    ~H"""
+    <svg class="viewport-icon" data-device={@device} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+      <%= case @device do %>
+        <% :phone -> %>
+          <rect x="4.5" y="1.5" width="7" height="13" rx="1.5" />
+          <path d="M7 12.5h2" />
+        <% :tablet -> %>
+          <rect x="2.5" y="1.5" width="11" height="13" rx="1.5" />
+          <path d="M7 12.5h2" />
+        <% :laptop -> %>
+          <rect x="2.5" y="2.5" width="11" height="8.5" rx="1" />
+          <path d="M1 13.5h14" />
+        <% :fill -> %>
+          <path d="M6 6 2 2m0 3V2h3m5 4 4-4m-3 0h3v3M6 10l-4 4m0-3v3h3m5-4 4 4m-3 0h3v-3" />
+      <% end %>
+    </svg>
+    """
   end
-
-  defp platform_rank(platform, order), do: Enum.find_index(order, &(&1 == platform)) || 0
 
   defp tier_groups(components) do
     Enum.flat_map(@tiers, fn {tier, label} ->

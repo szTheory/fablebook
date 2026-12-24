@@ -34,7 +34,7 @@ defmodule OperatorHost.JourneyCatalogTest do
     body = get(build_conn(), "#{@book_path}/journeys/dispatcher-recovery") |> html_response(200)
 
     assert body =~ "<h1>Dispatcher recovery</h1>"
-    assert body =~ ~r/class="platform-marker"[^>]*>\s*Mobile \+ Desktop/s
+    refute body =~ "platform-marker"
     assert body =~ "Job: Run the dispatch day · Started by: Drivers"
     assert body =~ "A driver reports a failed stop so the dispatcher can reassign the shipment."
     assert body =~ ~s(data-status="proposal")
