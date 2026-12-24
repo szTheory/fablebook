@@ -678,9 +678,6 @@ defmodule Fablebook.BookLive do
             <p :if={@book_view == "foundations"} class="book-description">
               The tokens and contrast pairs this Book renders with.
             </p>
-            <p :if={@book_view == "language"} class="book-description">
-              The words this product uses, in the product's own language.
-            </p>
             <p :if={@book_view == "people"} class="book-description">
               The people this product serves and the job each of them brings.
             </p>

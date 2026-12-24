@@ -838,6 +838,8 @@ defmodule OperatorHost.CatalogUITest do
 
       assert language =~ ~s(<h1>Domain language</h1>)
       assert language =~ ~s(id="foundations-glossary")
+      refute language =~ ">Glossary</h2>"
+      refute language =~ "The words this product uses"
       assert length(Regex.scan(~r/class="foundations-glossary-row"/, language)) == 12
       refute language =~ ~s(id="foundations-tokens")
       refute language =~ ~s(id="foundations-personas")
