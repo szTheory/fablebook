@@ -5,17 +5,17 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: verifying
-stopped_at: Completed 31-05-PLAN.md
-last_updated: "2026-12-23T04:37:03.569Z"
+stopped_at: "Paused at 31/5: merge PR #194 when the owner confirms, then /gsd-verify-work 31"
+last_updated: "2026-12-24T15:10:58.528Z"
 last_activity: 2026-12-22
 last_activity_desc: Phase 31 execution started
-state_head: 20ac232118e90db862793d2b3ae4d4199f0e4c3d
+state_head: cefa01e63f4a2619cf4df41f0d962ba7e1ee059b
 progress:
-  total_phases: 5
+  total_phases: 8
   completed_phases: 4
   total_plans: 22
   completed_plans: 22
-  percent: 80
+  percent: 50
 ---
 
 Total Phases: 5
@@ -167,8 +167,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-23T01:27:56.910Z
-Stopped at: Completed 31-05-PLAN.md
+Last session: 2026-12-24T15:10:57.999Z
+Stopped at: Paused at 31/5: merge PR #194 when the owner confirms, then /gsd-verify-work 31
 Resume file: None
 
 ## Operator Next Steps
