@@ -1496,13 +1496,14 @@ html[data-fablebook-theme="dark"]
 }
 
 .foundations-card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 0 48px;
-  align-items: start;
+  max-width: 760px;
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--fb-line);
+}
+
+.foundations-card-grid > li + li {
   border-top: 1px solid var(--fb-line);
 }
 
@@ -1514,6 +1515,7 @@ html[data-fablebook-theme="dark"]
   display: flex;
   align-items: flex-start;
   gap: 16px;
+  padding: 24px 0;
 }
 
 .persona-illustration {
