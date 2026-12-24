@@ -4,7 +4,7 @@ plan: 05
 requirement: [EVID-01, EVID-02]
 status: pending-owner-review
 created: "2026-12-22"
-exact_head: cb745d5ef7110d8dc114ca203c7c5b37b0230503
+exact_head: 7b33320f39c5c02db34b186269e5270bf9e2621d
 hosted_e2e: pass
 owner_review: not-run
 visual_baseline: none
@@ -23,31 +23,34 @@ perform the owner's judgment.
 |-------|-------|
 | Branch | `gsd/phase-31-recovery-journey-and-evidence` |
 | PR | https://github.com/szTheory/fablebook/pull/194 |
-| Exact head SHA | `cb745d5ef7110d8dc114ca203c7c5b37b0230503` (review fixes: UI `e23e8ac`, code review `cb745d5`) |
-| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51223694271 |
+| Exact head SHA | `7b33320f39c5c02db34b186269e5270bf9e2621d` (screen overflow fix) |
+| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51653600068 |
 | `ci` conclusion | `success` |
-| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51223694271/job/158219712700 |
-| `e2e` duration | 165 s (2m45s; started 2026-12-23T01:16:18Z, completed 2026-12-23T01:19:03Z) |
+| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51653600068/job/159665394736 |
+| `e2e` duration | 175 s (2m55s, 19:32:54 to 19:35:49 UTC on December 24) |
 | `ci-gate` | `success` at the same head |
 
-The operator `e2e` leg now runs 13 browser tests (it was 7 before this plan) and the vanilla
+The operator `e2e` leg now runs 16 browser tests (it was 7 before this plan) and the vanilla
 leg runs 11; both are green in the hosted job.
 
 ### Duration comparison
 
 | Run | Head | `e2e` | Note |
 |-----|------|-------|------|
-| This PR (final reviewed head) | `cb745d5` | 136 s | 13 operator tests, 11 vanilla tests |
+| Current PR revision | `7b33320` | 175 s | Screen overflow regression |
+| Earlier PR revision | `cb745d5` | 165 s | 13 operator tests, 11 vanilla tests |
 | Prior main `ci` (warm) | `b6c935d` | 154 s | 7 operator tests |
 | Prior main `ci` (cold/contended) | `467d9f5` | 783 s | same workflow, cold container cache |
 
-The added proofs cost a measured **+11 s** over the warm baseline (+7%), against a
+The latest browser job took 21 s longer than the warm baseline, against a
 618 s spread between the two prior runs. The spread is runner/container-cache driven, not
 code driven. No safe reduction is identified: the container image is digest-pinned, the
 dependency and asset steps are cached, and the only growth is the intended coverage. No
 `ci.yml` line, job or workflow changed (240 lines, exactly three workflows).
 
-## Automated evidence (local, this plan)
+The current run queued for approximately two seconds. Core partition 3 took 315 seconds, including 198 seconds of tests. The preceding run was limited by a floor partition at 344 seconds. The slowest partition changed and the current browser job spent 72 seconds running tests. The remaining time included container startup and setup. These timings do not establish a repeatable improvement from changing the workflow.
+
+## Automated evidence (local, earlier revision)
 
 | Check | Result |
 |-------|--------|
@@ -63,7 +66,7 @@ No visual baseline was recorded, staged or accepted. No screenshot is committed.
 ## Owner review routes and viewports (EVID-02)
 
 Review the exact-head checkout at these named routes and viewports. Screenshots were
-captured locally from the exact-head checkout into a temp directory outside git
+captured locally from the earlier checkout into a temp directory outside git
 (`/tmp/fb-31-review/` on the review machine); they are review artifacts, not a baseline.
 
 | Surface | Route | Viewports |
@@ -71,15 +74,17 @@ captured locally from the exact-head checkout into a temp directory outside git
 | Book overview | `/admin/dev/fablebook/book/operator?view=overview` | 1280×720, 768×1024, 390×844 |
 | Journeys listing | `/admin/dev/fablebook/book/operator?view=journeys` | 1280×720, 768×1024, 390×844 |
 | Journey detail | `/admin/dev/fablebook/book/operator/journeys/dispatcher-recovery` | 1280×720, 768×1024, 390×844, 320×800 |
-| Foundations | `/admin/dev/fablebook/book/operator?view=foundations` | 1280×720 |
-| Operator board (happy) | `/admin/dev/fablebook/book/operator/book/operator/screen/dispatch_board?scenario=dispatch_board` | 1280×720 |
-| Operator board (failed shipment) | `/admin/dev/fablebook/book/operator/book/operator/screen/dispatch_board?scenario=board_failed_shipment` | 1280×720 |
-| Driver next stop | `/admin/dev/fablebook/book/operator/book/operator/screen/driver_app?scenario=driver_next_stop` | 390×844 |
-| Driver failed reason | `/admin/dev/fablebook/book/operator/book/operator/screen/driver_app?scenario=driver_failed_stop` | 390×844 |
+| Domain language | `/admin/dev/fablebook/book/operator?view=language` | 1280×720 |
+| Personas & jobs | `/admin/dev/fablebook/book/operator?view=people` | 1280×720 |
+| Design system | `/admin/dev/fablebook/book/operator?view=foundations` | 1280×720 |
+| Operator board (happy) | `/admin/dev/fablebook/book/operator/screen/dispatch_board?scenario=dispatch_board` | 1280×720 |
+| Operator board (failed shipment) | `/admin/dev/fablebook/book/operator/screen/dispatch_board?scenario=board_failed_shipment` | 1280×720 |
+| Driver next stop | `/admin/dev/fablebook/book/operator/screen/driver_app?scenario=driver_next_stop` | 390×844 |
+| Driver failed reason | `/admin/dev/fablebook/book/operator/screen/driver_app?scenario=driver_failed_stop` | 390×844 |
 
-## Adversarial pre-presentation pass
+## Adversarial pre-presentation pass on the earlier revision
 
-Applied to the eight routes above against the local screenshot set.
+Applied to the ten routes above against the local screenshot set.
 
 1. **Can a new user tell what Fablebook is, what the current Book is, what is selected, and
    where the actual UI renders?** The Book is named `Logistify` in the sidebar and the
@@ -108,6 +113,12 @@ Applied to the eight routes above against the local screenshot set.
    Scenario names wrap (the vanilla long-names canon fixture is the regression). The empty
    Journeys listing and the defensive empty Journey copy exist; a missing Scenario fails the
    build. Foundations provenance and the board citation footers remain.
+
+## December 24 review refresh
+
+The operator preview on port 4055 rendered all ten routes across 17 viewport captures. The current sidebar lists Design system, Domain language and Personas & jobs. The board and driver screens use the Screen routes. The board shows two selected shipments and the driver stop shows the same shipment ID, weight and delivery window as the failed board row. The current appearance picker controls chrome and Canvas.
+
+The browser found horizontal page scrolling on both board and both driver views. Hidden descriptions extended past the scrolling strip. Positioning each list item locally confined them to the strip. After rebuilding assets and restarting the preview, the document matched the viewport at 1280 and 390 px and horizontal page scrolling stayed at zero. The operator browser suite passed all 16 tests including the new driver regression. The four corrected captures supersede the earlier screen views. The German long-label copy remains a separate content decision.
 
 ## Canon caught issues
 
@@ -146,7 +157,7 @@ badge on the next catalog build.
 
 | Check | Status | Reason | Follow-up owner |
 |-------|--------|--------|-----------------|
-| Owner visual review of the eight routes and viewports | not-run | Irreducible judgment; the automated structural and browser checks already pass | Owner |
+| Owner visual review of the ten routes and viewports | not-run | Irreducible judgment; the automated structural and browser checks already pass | Owner |
 | Owner confirmation of the nine `assumed`/`proposal` canon entries | not-run | Owner authority (ADR 0012 keeps agent-written entries proposal until a person confirms) | Owner |
 | Visual baseline acceptance | not-run | Phase 31 records no baseline and auto-accepts nothing | Not applicable in this phase |
 

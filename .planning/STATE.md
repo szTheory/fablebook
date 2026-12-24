@@ -5,10 +5,10 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: verifying
-stopped_at: "Paused at 31/5: merge PR #194 when the owner confirms, then /gsd-verify-work 31"
-last_updated: "2026-12-24T15:10:58.528Z"
-last_activity: 2026-12-22
-last_activity_desc: Phase 31 execution started
+stopped_at: "Phase 31 awaiting owner visual review and canon decisions on PR #194"
+last_updated: "2026-12-24T19:33:33.707057+00:00"
+last_activity: 2026-12-24
+last_activity_desc: Phase 31 browser regression fixed and review refreshed
 state_head: cefa01e63f4a2619cf4df41f0d962ba7e1ee059b
 progress:
   total_phases: 8
@@ -31,10 +31,10 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 
 ## Current Position
 
-Phase: 31 (Recovery Journey and evidence) — EXECUTING
+Phase: 31 (Recovery Journey and evidence) — VERIFYING
 Plan: 5 of 5
-Status: Phase complete — ready for verification
-Last activity: 2026-12-22 — Phase 31 execution started
+Status: Implementation complete, owner review pending
+Last activity: 2026-12-24 — Phase 31 browser regression fixed and review refreshed
 
 ## Performance Metrics
 
@@ -167,17 +167,13 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-24T15:10:57.999Z
-Stopped at: Paused at 31/5: merge PR #194 when the owner confirms, then /gsd-verify-work 31
-Resume file: None
+Last session: 2026-12-24T19:33:33.707128+00:00
+Stopped at: Phase 31 awaiting owner visual review and canon decisions on PR #194
+Resume file: .planning/phases/31-recovery-journey-and-evidence/31-UAT.md
 
 ## Operator Next Steps
 
-- `/gsd-execute-phase 29` — execute the remaining Phase 29 plans (29-02 to 29-04)
-
-### Blockers
-
-- Hosted phase-30 receipt blocked by external advisory EEF-CVE-2026-155471 (plug < 1.21.0); bumping plug changes a pinned exact-source (builder.ex) requiring an immutable-archive/source-normalization decision. Phase code is locally green; see 30-03-SUMMARY.md Hosted Receipt Blocker.
+The primary checkout on `gsd/phase-31-recovery-journey-and-evidence` holds the local pause record. Phases 29 and 30 merged in #189 and #191. The dependency fix merged in #192. Phase 31 has five completed plans and the screen overflow fix in PR #194. The owner reviews the current screens and decides which of the nine entries to confirm or retain as proposals. Codex then checks the green PR head, merges under standing authority and runs `$gsd-verify-work 31` to record EVID-02. Preserve the visual baseline stop, serialized test suites and preview restart after asset builds. German window copy remains open.
 
 ## Deferred Verification
 

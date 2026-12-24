@@ -12,39 +12,138 @@
   "total_tasks": null,
   "status": "paused",
   "completed_tasks": [
-    {"id": "owner-review-light-mode", "name": "Explicit Light choice overrides a dark OS preference", "status": "done", "commit": "1d14dfc"},
-    {"id": "owner-review-console", "name": "Dispatcher detail renders as a real screen with status chips and real actions", "status": "done", "commit": "4e0e2c1"},
-    {"id": "owner-review-driver", "name": "Driver screens name recipient, window, load and shipment; board fills the Canvas", "status": "done", "commit": "bf4711b"},
-    {"id": "owner-review-theme-viewports", "name": "One appearance across chrome and Canvas; Story viewports; Mobile/Desktop markers", "status": "done", "commit": "a12aa93"},
-    {"id": "fidelity-checks", "name": "Platform option, library copy rule, host fidelity suite, shared record formatters", "status": "done", "commit": "4f2fa1e"},
-    {"id": "foundations-split", "name": "Sidebar alignment, platform icons, three Foundations pages, glossary Avoid removed", "status": "done", "commit": "5f49419"},
-    {"id": "people-jobs", "name": "Personas & jobs page with jobs grouped under each persona", "status": "done", "commit": "56c05ce"},
-    {"id": "persona-citations", "name": "Persona cards show the count; the job card carries the scenario links", "status": "done", "commit": "cefa01e"}
+    {
+      "id": "owner-review-light-mode",
+      "name": "Explicit Light choice overrides a dark OS preference",
+      "status": "done",
+      "commit": "1d14dfc"
+    },
+    {
+      "id": "owner-review-console",
+      "name": "Dispatcher detail renders as a real screen with status chips and real actions",
+      "status": "done",
+      "commit": "4e0e2c1"
+    },
+    {
+      "id": "owner-review-driver",
+      "name": "Driver screens name recipient, window, load and shipment; board fills the Canvas",
+      "status": "done",
+      "commit": "bf4711b"
+    },
+    {
+      "id": "owner-review-theme-viewports",
+      "name": "One appearance across chrome and Canvas; Story viewports; Mobile/Desktop markers",
+      "status": "done",
+      "commit": "a12aa93"
+    },
+    {
+      "id": "fidelity-checks",
+      "name": "Platform option, library copy rule, host fidelity suite, shared record formatters",
+      "status": "done",
+      "commit": "4f2fa1e"
+    },
+    {
+      "id": "foundations-split",
+      "name": "Sidebar alignment, platform icons, three Foundations pages, glossary Avoid removed",
+      "status": "done",
+      "commit": "5f49419"
+    },
+    {
+      "id": "people-jobs",
+      "name": "Personas & jobs page with jobs grouped under each persona",
+      "status": "done",
+      "commit": "56c05ce"
+    },
+    {
+      "id": "persona-citations",
+      "name": "Persona cards show the count; the job card carries the scenario links",
+      "status": "done",
+      "commit": "cefa01e"
+    },
+    {
+      "id": "screen-state-overflow",
+      "name": "Keep hidden descriptions inside the scrolling strip and cover the mobile regression",
+      "status": "done",
+      "commit": "7b33320"
+    }
   ],
   "remaining_tasks": [
-    {"id": "merge-pr-194", "name": "Merge PR #194 once the owner says the review is done; CI is green on cefa01e", "status": "not_started"},
-    {"id": "verify-work-31", "name": "/gsd-verify-work 31 — the checks are the re-review; record EVID-02", "status": "not_started"},
-    {"id": "german-window-copy", "name": "Owner decision: the German long-label screen says the window was exceeded at 14:20 while stop 7's window runs to 16:00; fixing it needs new copy", "status": "not_started"},
-    {"id": "deferred-content", "name": "Deferred content critiques from earlier audits (false counts, light/dark split, completed dead-end, failed screen context, one-tap failure, Report a problem coverage, address/instruction missing, German window copy, 'Rest well.', role=grid vs table)", "status": "not_started"}
+    {
+      "id": "merge-pr-194",
+      "name": "Owner reviews the current screens and decides which of nine canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
+      "status": "not_started"
+    },
+    {
+      "id": "verify-work-31",
+      "name": "/gsd-verify-work 31 — the checks are the re-review; record EVID-02",
+      "status": "not_started"
+    },
+    {
+      "id": "german-window-copy",
+      "name": "Owner decision: the German long-label screen says the window was exceeded at 14:20 while stop 7's window runs to 16:00; fixing it needs new copy",
+      "status": "not_started"
+    },
+    {
+      "id": "deferred-content",
+      "name": "Deferred content critiques from earlier audits (false counts, light/dark split, completed dead-end, failed screen context, one-tap failure, Report a problem coverage, address/instruction missing, German window copy, 'Rest well.', role=grid vs table)",
+      "status": "not_started"
+    }
   ],
   "blockers": [],
   "async_jobs": [],
   "human_actions_pending": [
-    {"action": "Owner: finish the live UI review and confirm the screens are acceptable", "context": "The phase closes only after the owner's review; every change this session came from that review.", "blocking": true},
-    {"action": "Owner: decide the German long-label copy", "context": "The pinned source picture contradicts itself; the screen cannot be made truthful without new copy.", "blocking": false}
+    {
+      "action": "Owner: review screens and decide the nine proposals in 31-UAT.md",
+      "context": "The phase closes only after the owner's review; every change this session came from that review.",
+      "blocking": true
+    },
+    {
+      "action": "Owner: decide the German long-label copy",
+      "context": "The pinned source picture contradicts itself; the screen cannot be made truthful without new copy.",
+      "blocking": false
+    }
   ],
   "decisions": [
-    {"decision": "Build the six demo-fidelity checks before sweeping the remaining screens", "rationale": "The same defect class survived from screen to screen when fixed by hand; the checks make the sweep mechanical.", "phase": "31"},
-    {"decision": "Platform is a separate Story option from viewports", "rationale": "App type (mobile/desktop/web) is not preview width; the marker reads platform, the toolbar reads viewports.", "phase": "31"},
-    {"decision": "The appearance picker always wins inside the Canvas; no per-screen override", "rationale": "Change-them-all is the intuitive behaviour; a screen-level override can be added later without changing precedence.", "phase": "31"},
-    {"decision": "Scaffolding vocabulary is a library rule; domain checks stay host tests", "rationale": "The library cannot know a Book's status words, ids or counts; the host has the pinned records as oracle.", "phase": "31"},
-    {"decision": "Known-and-accepted findings use the existing waiver mechanism", "rationale": "Keeps the finding visible instead of weakening the check.", "phase": "31"},
-    {"decision": "Foundations splits into Design system, Domain language and Personas & jobs", "rationale": "Owner direction: each concern gets its own page; the sidebar matches.", "phase": "31"},
-    {"decision": "The People page groups jobs under the persona who has them; persona cards show counts only", "rationale": "Owner direction: more jobs-to-be-done focus; the scenario list belongs to the job.", "phase": "31"}
+    {
+      "decision": "Build the six demo-fidelity checks before sweeping the remaining screens",
+      "rationale": "The same defect class survived from screen to screen when fixed by hand; the checks make the sweep mechanical.",
+      "phase": "31"
+    },
+    {
+      "decision": "Platform is a separate Story option from viewports",
+      "rationale": "App type (mobile/desktop/web) is not preview width; the marker reads platform, the toolbar reads viewports.",
+      "phase": "31"
+    },
+    {
+      "decision": "The appearance picker always wins inside the Canvas; no per-screen override",
+      "rationale": "Change-them-all is the intuitive behaviour; a screen-level override can be added later without changing precedence.",
+      "phase": "31"
+    },
+    {
+      "decision": "Scaffolding vocabulary is a library rule; domain checks stay host tests",
+      "rationale": "The library cannot know a Book's status words, ids or counts; the host has the pinned records as oracle.",
+      "phase": "31"
+    },
+    {
+      "decision": "Known-and-accepted findings use the existing waiver mechanism",
+      "rationale": "Keeps the finding visible instead of weakening the check.",
+      "phase": "31"
+    },
+    {
+      "decision": "Foundations splits into Design system, Domain language and Personas & jobs",
+      "rationale": "Owner direction: each concern gets its own page; the sidebar matches.",
+      "phase": "31"
+    },
+    {
+      "decision": "The People page groups jobs under the persona who has them; persona cards show counts only",
+      "rationale": "Owner direction: more jobs-to-be-done focus; the scenario list belongs to the job.",
+      "phase": "31"
+    }
   ],
   "uncommitted_files": [
+    " M .planning/config.json",
     "?? .impeccable/"
   ],
-  "next_action": "Merge PR #194 (CI green on cefa01e) when the owner says the review is done, then run /gsd-verify-work 31.",
-  "context_notes": "The owner reviewed the live preview all session and drove a series of UI changes, all committed on gsd/phase-31-recovery-journey-and-evidence and pushed. Hosted CI is green on cefa01e. A preview server is running from hosts/operator on port 4055 (restart it after any chrome asset rebuild: bin/build_chrome_assets, then mix phx.server). Do not run two mix suites at once — concurrent runs against one build produced false failures twice this session."
+  "next_action": "Owner reviews the current screens and decides which of nine canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
+  "context_notes": "Phase 31 on gsd/phase-31-recovery-journey-and-evidence. PR #194 includes the horizontal overflow fix at 7b33320. Local operator browser suite passed. See 31-UAT.md for current evidence. Serialize Mix suites and restart the server after asset builds. Preserve visual baseline stop. Hosted CI passed at https://github.com/szTheory/fablebook/actions/runs/51653600068. Preview stopped after capture. Review page is at /private/tmp/fablebook-31.YJz9qM/review.html."
 }
