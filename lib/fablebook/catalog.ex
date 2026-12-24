@@ -431,18 +431,21 @@ defmodule Fablebook.Catalog do
     namespace = Map.get(metadata, :namespace)
     stylesheet = Map.get(metadata, :catalog_stylesheet)
     illustrations = Map.get(metadata, :persona_illustrations, %{})
+    tasks = Map.get(metadata, :persona_tasks, %{})
     term_icons = Map.get(metadata, :term_icons, %{})
+    job_icons = Map.get(metadata, :job_icons, %{})
     term_groups = Map.get(metadata, :term_groups, [])
 
     with true <- valid_catalog_stylesheet?(stylesheet),
+         true <- valid_persona_tasks?(tasks),
          true <- is_list(term_groups),
          true <-
            Enum.all?(term_groups, fn
              {title, ids} when is_binary(title) and is_list(ids) -> Enum.all?(ids, &is_binary/1)
              _ -> false
            end),
-         true <- is_map(term_icons),
-         true <- Enum.all?(term_icons, fn {id, path} -> is_binary(id) and is_binary(path) end),
+         true <- valid_icons?(term_icons),
+         true <- valid_icons?(job_icons),
          true <- is_map(illustrations),
          true <-
            Enum.all?(illustrations, fn {id, render} ->
@@ -465,7 +468,9 @@ defmodule Fablebook.Catalog do
          namespace: namespace,
          catalog_stylesheet: stylesheet,
          persona_illustrations: illustrations,
+         persona_tasks: tasks,
          term_icons: term_icons,
+         job_icons: job_icons,
          term_groups: term_groups,
          story_modules: modules,
          discovery?: modules == :discover,
@@ -482,6 +487,28 @@ defmodule Fablebook.Catalog do
   end
 
   defp normalize_book(_metadata, _module), do: {:error, :invalid_attrs}
+
+  defp valid_icons?(icons) do
+    is_map(icons) and Enum.all?(icons, fn {id, path} -> is_binary(id) and is_binary(path) end)
+  end
+
+  defp valid_persona_tasks?(tasks) when is_map(tasks) do
+    Enum.all?(tasks, fn
+      {id, entries} when is_binary(id) and is_list(entries) ->
+        Enum.all?(entries, fn
+          {label, story, scenario, icon} when is_binary(icon) or is_nil(icon) ->
+            Enum.all?([label, story, scenario], &(is_binary(&1) and &1 != ""))
+
+          _ ->
+            false
+        end)
+
+      _ ->
+        false
+    end)
+  end
+
+  defp valid_persona_tasks?(_), do: false
 
   defp valid_catalog_stylesheet?(nil), do: true
 

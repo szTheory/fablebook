@@ -1528,6 +1528,45 @@ html[data-fablebook-theme="dark"]
   height: 100px;
 }
 
+.persona-tasks h3 {
+  margin: 0 0 4px;
+  color: var(--fb-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.persona-tasks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.persona-tasks li,
+.foundations-card[data-kind="job"] .foundations-card-title {
+  position: relative;
+  padding-left: 36px;
+}
+
+.persona-tasks .term-icon {
+  top: 4px;
+  width: 20px;
+  height: 20px;
+}
+
+.persona-tasks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration-color: var(--fb-line);
+  overflow-wrap: anywhere;
+}
+
+.persona-tasks a:hover {
+  text-decoration-color: currentColor;
+}
+
 .foundations-card-header {
   display: flex;
   flex-wrap: wrap;
@@ -1536,21 +1575,56 @@ html[data-fablebook-theme="dark"]
   margin: 0 0 8px;
 }
 
-.foundations-job-group {
-  margin-bottom: 32px;
+.foundations-card[data-kind="job"] {
+  max-width: 760px;
+  padding: 24px 0;
+  border-top: 1px solid var(--fb-line);
 }
 
-.foundations-job-group:last-child {
-  margin-bottom: 0;
+.foundations-card[data-kind="job"] .foundations-card-header {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.foundations-job-persona {
-  margin: 0 0 8px;
+.foundations-card[data-kind="job"] .foundations-card-title {
+  font-size: 20px;
+}
+
+.job-personas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job-personas li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--fb-muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+}
+
+.job-avatar svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.job-examples summary {
+  width: fit-content;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.job-examples ul {
+  margin-top: 8px;
 }
 
 .foundations-card-title {
@@ -1559,20 +1633,6 @@ html[data-fablebook-theme="dark"]
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
-}
-
-.foundations-card-meta {
-  margin: 0 0 8px;
-  color: var(--fb-muted);
-  font-size: 13px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.foundations-card-meta a {
-  color: var(--fb-ink);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
 }
 
 .foundations-card-body {
@@ -1584,14 +1644,6 @@ html[data-fablebook-theme="dark"]
 
 .foundations-card-body:last-child {
   margin-bottom: 0;
-}
-
-.foundations-citations-heading {
-  margin: 16px 0 4px;
-  color: var(--fb-muted);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
 }
 
 .foundations-citations {
@@ -1617,13 +1669,6 @@ html[data-fablebook-theme="dark"]
 
 .foundations-citation-link:hover {
   text-decoration-color: currentColor;
-}
-
-.foundations-citations-empty {
-  margin: 0;
-  color: var(--fb-muted);
-  font-size: 14px;
-  line-height: 1.5;
 }
 
 .foundations-role-list {

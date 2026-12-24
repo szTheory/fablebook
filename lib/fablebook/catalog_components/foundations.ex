@@ -66,15 +66,14 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   def foundations(assigns) do
     canon = assigns.canon
-    section_titles = section_titles(canon)
-    job_titles = job_titles(canon)
     scenarios = Enum.flat_map(assigns.catalog.stories, & &1.scenarios)
     book = Map.get(assigns.catalog, :book, %{})
-    illustrations = Map.get(book, :persona_illustrations, %{})
     term_icons = Map.get(book, :term_icons, %{})
     term_groups = Map.get(book, :term_groups, [])
-    personas = persona_cards(canon, illustrations, job_titles, section_titles)
-    jobs = job_cards(canon, citations_by(scenarios, :job), section_titles)
+    personas = persona_cards(canon, book, citations_by(scenarios, :persona))
+
+    jobs =
+      job_cards(canon, citations_by(scenarios, :job), personas, Map.get(book, :job_icons, %{}))
 
     assigns =
       assigns
@@ -85,8 +84,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
       |> assign(:glossary, glossary_groups(canon, term_icons, term_groups))
       |> assign(:persona_cards, personas)
       |> assign(:job_cards, jobs)
-      |> assign(:job_groups, job_groups(personas, jobs))
-      |> assign(:orphan_jobs, orphan_jobs(personas, jobs))
       |> assign(:contrast_rows, contrast_rows(canon))
       |> assign(:provenance, canon.provenance)
 
@@ -172,9 +169,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
           <dl class="foundations-glossary-list">
             <div :for={row <- rows} class="foundations-glossary-row">
               <dt class="foundations-glossary-term">
-                <svg :if={row.icon} class="term-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
-                  <path d={row.icon} />
-                </svg>
+                <.line_icon path={row.icon} />
                 <span class="foundations-glossary-word">{row.term}</span>
                 <.status_badge :if={row.status == "confirmed"} status={row.status} />
               </dt>
@@ -217,10 +212,18 @@ defmodule Fablebook.CatalogComponents.Foundations do
                   <h2 class="foundations-card-title">{card.title}</h2>
                   <.status_badge :if={card.entry.status == "confirmed"} status={card.entry.status} />
                 </div>
-                <p :if={card.section} class="foundations-card-meta">{card.section}</p>
                 <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
                   {paragraph}
                 </p>
+                <div :if={card.tasks != []} class="persona-tasks">
+                  <h3>Common tasks</h3>
+                  <ul>
+                    <li :for={{label, scenario, icon} <- card.tasks}>
+                      <.line_icon path={icon} />
+                      <.link patch={@scenario_path.(scenario)}>{label}</.link>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </article>
           </li>
@@ -237,14 +240,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :if={@job_cards == []} class="foundations-empty">
           No jobs are declared in this canon.
         </p>
-        <div :for={group <- @job_groups} class="foundations-job-group">
-          <h2 class="foundations-job-persona">{group.persona.title}</h2>
-          <.job_card card={group.job} scenario_path={@scenario_path} />
-        </div>
-        <div :if={@orphan_jobs != []} class="foundations-job-group">
-          <h2 class="foundations-job-persona">Not tied to a persona</h2>
-          <.job_card :for={card <- @orphan_jobs} card={card} scenario_path={@scenario_path} />
-        </div>
+        <.job_card :for={card <- @job_cards} card={card} scenario_path={@scenario_path} />
       </section>
 
       <section
@@ -289,6 +285,16 @@ defmodule Fablebook.CatalogComponents.Foundations do
     """
   end
 
+  attr :path, :string, default: nil
+
+  defp line_icon(assigns) do
+    ~H"""
+    <svg :if={@path} class="term-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+      <path d={@path} />
+    </svg>
+    """
+  end
+
   attr :status, :string, required: true
 
   defp status_badge(assigns) do
@@ -296,33 +302,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
     <span class="foundations-status" data-status={@status}>{@status}</span>
     """
   end
-
-  attr :citing, :list, required: true
-  attr :scenario_path, :any, required: true
-
-  defp citations(assigns) do
-    assigns =
-      assigns
-      |> assign(
-        :heading,
-        "Appears in #{length(assigns.citing)} #{scenario_count_label(assigns.citing)}"
-      )
-
-    ~H"""
-    <h4 :if={@citing != []} class="foundations-citations-heading">{@heading}</h4>
-    <ul :if={@citing != []} class="foundations-citations">
-      <li :for={scenario <- @citing}>
-        <.link patch={@scenario_path.(scenario)} class="foundations-citation-link">
-          {scenario.title}
-        </.link>
-      </li>
-    </ul>
-    <p :if={@citing == []} class="foundations-citations-empty">No Scenario uses this job yet.</p>
-    """
-  end
-
-  defp scenario_count_label([_single]), do: "Scenario"
-  defp scenario_count_label(_many), do: "Scenarios"
 
   defp entries(canon, kind) do
     canon.entries
@@ -507,31 +486,33 @@ defmodule Fablebook.CatalogComponents.Foundations do
       tabindex="-1"
     >
       <div class="foundations-card-header">
-        <h3 class="foundations-card-title">{@card.title}</h3>
+        <h2 class="foundations-card-title">
+          <.line_icon path={@card.icon} />
+          {@card.title}
+        </h2>
         <.status_badge :if={@card.entry.status == "confirmed"} status={@card.entry.status} />
+        <ul :if={@card.personas != []} class="job-personas">
+          <li :for={persona <- @card.personas}>
+            <span :if={persona.illustration} class="job-avatar">{persona.illustration.(%{})}</span>
+            {persona.title}
+          </li>
+        </ul>
       </div>
-      <p :if={@card.section} class="foundations-card-meta">{@card.section}</p>
       <p :for={paragraph <- @card.paragraphs} class="foundations-card-body">
         {paragraph}
       </p>
-      <.citations citing={@card.citing} scenario_path={@scenario_path} />
+      <details :if={@card.citing != []} class="job-examples">
+        <summary>See examples</summary>
+        <ul class="foundations-citations">
+          <li :for={scenario <- @card.citing}>
+            <.link patch={@scenario_path.(scenario)} class="foundations-citation-link">
+              {scenario.title}
+            </.link>
+          </li>
+        </ul>
+      </details>
     </article>
     """
-  end
-
-  defp job_groups(persona_cards, job_cards) do
-    by_id = Map.new(job_cards, &{&1.entry.id, &1})
-
-    for persona <- persona_cards,
-        job_id = persona.job && persona.job.id,
-        job = job_id && Map.get(by_id, job_id),
-        job != nil,
-        do: %{persona: persona, job: job}
-  end
-
-  defp orphan_jobs(persona_cards, job_cards) do
-    grouped = persona_cards |> job_groups(job_cards) |> MapSet.new(& &1.job.entry.id)
-    Enum.reject(job_cards, &MapSet.member?(grouped, &1.entry.id))
   end
 
   defp humanize(id), do: id |> String.replace("-", " ") |> String.capitalize()
@@ -543,54 +524,41 @@ defmodule Fablebook.CatalogComponents.Foundations do
     |> Enum.reject(&(&1 == ""))
   end
 
-  defp section_titles(canon) do
-    canon.entries
-    |> Enum.filter(&(&1.kind == "section"))
-    |> Map.new(&{&1.id, &1.data["title"] || &1.id})
-  end
+  defp persona_cards(canon, book, citations) do
+    tasks = Map.get(book, :persona_tasks, %{})
+    illustrations = Map.get(book, :persona_illustrations, %{})
 
-  defp job_titles(canon) do
-    canon.entries
-    |> Enum.filter(&(&1.kind == "job"))
-    |> Map.new(&{&1.id, &1.data["title"] || &1.id})
-  end
-
-  defp section_title(_titles, nil), do: nil
-  defp section_title(titles, id), do: Map.get(titles, id, id)
-
-  defp persona_cards(canon, illustrations, job_titles, section_titles) do
     canon
     |> entries("persona")
     |> Enum.map(fn entry ->
       %{
         entry: entry,
         title: entry.data["who"] || entry.id,
-        section: section_title(section_titles, entry.data["section"]),
+        tasks: persona_tasks(Map.get(tasks, entry.id, []), Map.get(citations, entry.id, [])),
         paragraphs: paragraphs(entry.body),
-        job: persona_job(entry.data["job"], job_titles),
+        job_id: entry.data["job"],
         illustration: Map.get(illustrations, entry.id)
       }
     end)
   end
 
-  defp persona_job(job_id, job_titles) when is_binary(job_id) do
-    %{
-      id: job_id,
-      title: Map.get(job_titles, job_id, job_id),
-      linked: Map.has_key?(job_titles, job_id)
-    }
+  defp persona_tasks(tasks, scenarios) do
+    by_id = Map.new(scenarios, &{{&1.story_id, &1.id}, &1})
+
+    for {label, story, id, icon} <- tasks,
+        scenario = by_id[{story, id}],
+        do: {label, scenario, icon}
   end
 
-  defp persona_job(_job_id, _job_titles), do: nil
-
-  defp job_cards(canon, citations, section_titles) do
+  defp job_cards(canon, citations, personas, icons) do
     canon
     |> entries("job")
     |> Enum.map(fn entry ->
       %{
         entry: entry,
         title: entry.data["title"] || entry.id,
-        section: section_title(section_titles, entry.data["section"]),
+        icon: Map.get(icons, entry.id),
+        personas: Enum.filter(personas, &(&1.job_id == entry.id)),
         paragraphs: paragraphs(entry.body),
         citing: Map.get(citations, entry.id, [])
       }

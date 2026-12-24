@@ -835,8 +835,8 @@ defmodule OperatorHost.CatalogUITest do
       assert language =~ ~s(id="foundations-glossary")
       refute language =~ ">Glossary</h2>"
       refute language =~ "The words this product uses"
-      assert length(Regex.scan(~r/class="foundations-glossary-row"/, language)) == 12
-      assert length(Regex.scan(~r/class="term-icon"/, language)) == 12
+      assert length(Regex.scan(~r/class="foundations-glossary-row"/, language)) == 14
+      assert length(Regex.scan(~r/class="term-icon"/, language)) == 14
       assert language =~ "Delivery outcomes"
       assert language =~ "Its dispatchers use the Dispatcher console"
       refute language =~ ~s(id="foundations-tokens")
@@ -855,7 +855,8 @@ defmodule OperatorHost.CatalogUITest do
       assert jobs =~ "<h1>Jobs to be done</h1>"
       assert jobs =~ ~s(id="foundations-jobs")
       assert length(Regex.scan(~r/data-kind="job"/, jobs)) == 2
-      assert jobs =~ "Appears in 10 Scenarios"
+      refute jobs =~ "Appears in"
+      assert length(Regex.scan(~r/class="job-avatar"/, jobs)) == 2
       refute jobs =~ ~s(id="foundations-personas")
 
       assert jobs =~ ~r/view=personas".*view=language".*view=jobs"/s
@@ -888,9 +889,21 @@ defmodule OperatorHost.CatalogUITest do
         assert card =~ ~s(class="persona-illustration")
         assert card =~ ~s(viewBox="0 0 100 100")
         refute card =~ "Appears in"
+        refute card =~ "foundations-card-meta"
+        assert card =~ "<h3>Common tasks</h3>"
+        assert length(Regex.scan(~r/class="term-icon"/, card)) == 3
+        assert length(Regex.scan(~r/<a [^>]*href=/, card)) == 3
       end
 
-      assert job =~ "Appears in 10 Scenarios"
+      assert persona =~ "/scenario/driver_hand_over"
+      assert persona =~ "/scenario/driver_failed_stop"
+      refute persona =~ "/scenario/board_failed_shipment"
+      assert card_slice(html, "canon-persona-dispatcher") =~ "/scenario/board_bulk_selected"
+      assert job =~ "<summary>See examples</summary>"
+      assert job =~ ~s(class="term-icon")
+      assert job =~ "Drivers"
+      refute job =~ "Dispatchers"
+      refute job =~ "Appears in"
       refute persona =~ ~s(class="foundations-citation-link")
 
       assert length(Regex.scan(~r/class="foundations-citation-link"/, job)) == 10
@@ -899,7 +912,7 @@ defmodule OperatorHost.CatalogUITest do
       assert job =~ "/scenario/driver_failed_stop"
       refute job =~ "No Scenario uses this job yet."
 
-      assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 12
+      assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 14
       assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2
       assert length(Regex.scan(~r/data-kind="job"/, html)) == 2
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
@@ -912,7 +925,7 @@ defmodule OperatorHost.CatalogUITest do
       assert render_foundations(catalog) == html
 
       assert glossary_terms(html) == [
-               "Shipper", "Carrier", "Recipient", "Shipment", "Pallet", "Route",
+               "Shipper", "Carrier", "Dispatcher", "Driver", "Recipient", "Shipment", "Pallet", "Route",
                "Stop", "Delivery window", "Assignment", "Delivered", "Failed", "Proof of delivery"
              ]
 
@@ -994,7 +1007,7 @@ defmodule OperatorHost.CatalogUITest do
 
       assert html =~ "No jobs are declared in this canon."
       refute html =~ ~s(data-kind="job")
-      refute html =~ "foundations-job-persona"
+      refute html =~ "job-personas"
     end
   end
 
