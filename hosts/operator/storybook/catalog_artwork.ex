@@ -6,7 +6,11 @@ defmodule OperatorHost.CatalogArtwork do
     route = "M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0m14 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 6h8a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"
 
     %{
-      job_icons: %{"job-dispatcher" => board, "job-driver" => route},
+      job_icons: %{
+        "job-dispatcher" => board,
+        "job-driver" => route,
+        "camera" => "M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"
+      },
       catalog_stylesheet: "/assets/logistify-catalog.css",
       persona_tasks: %{
         "persona-dispatcher" => [

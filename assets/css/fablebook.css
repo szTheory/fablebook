@@ -865,6 +865,43 @@ html[data-fablebook-theme="dark"]
   background: var(--fb-surface);
 }
 
+.journey-people,
+.journey-step-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.journey-people {
+  margin-top: 16px;
+}
+
+.journey-step-heading {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.journey-persona {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fb-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.journey-persona:hover {
+  text-decoration: underline;
+}
+
+.journey-step-heading .job-avatar svg {
+  width: 28px;
+  height: 28px;
+}
+
 .journey-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1600,31 +1637,24 @@ html[data-fablebook-theme="dark"]
   list-style: none;
 }
 
-.job-personas li {
+.job-personas a {
   display: flex;
   align-items: center;
   gap: 8px;
   color: var(--fb-muted);
   font-size: 14px;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.job-personas a:hover {
+  text-decoration: underline;
 }
 
 .job-avatar svg {
   display: block;
   width: 36px;
   height: 36px;
-}
-
-.job-examples summary {
-  width: fit-content;
-  padding: 4px 0;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.job-examples ul {
-  margin-top: 8px;
 }
 
 .foundations-card-title {
@@ -1646,29 +1676,45 @@ html[data-fablebook-theme="dark"]
   margin-bottom: 0;
 }
 
-.foundations-citations {
-  display: grid;
-  gap: 0;
+.job-flows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.foundations-citation-link {
-  display: inline-flex;
-  min-height: 24px;
+.job-flows li {
+  position: relative;
+  display: flex;
   align-items: center;
-  color: var(--fb-ink);
-  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 36px;
+  padding-left: 36px;
+  font-size: 14px;
   line-height: 1.4;
-  text-decoration: underline;
-  text-decoration-color: var(--fb-line);
-  text-underline-offset: 0.18em;
   overflow-wrap: anywhere;
 }
 
-.foundations-citation-link:hover {
+.job-flows .term-icon {
+  top: 8px;
+  width: 20px;
+  height: 20px;
+}
+
+.job-flows a {
+  text-decoration-color: var(--fb-line);
+}
+
+.job-flows a:hover {
   text-decoration-color: currentColor;
+}
+
+.job-flow-status {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--fb-bg);
+  color: var(--fb-muted);
+  font-size: 13px;
 }
 
 .foundations-role-list {

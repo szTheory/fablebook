@@ -62,6 +62,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
   attr :canon, :map, required: true
   attr :scenario_path, :any, required: true
   attr :persona_path, :any, default: nil
+  attr :journey_path, :any, default: nil
 
   attr :sections, :list, default: [:tokens, :glossary, :personas, :jobs, :contrast]
 
@@ -72,7 +73,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
     personas = persona_cards(canon, book, citations_by(scenarios, :persona))
 
     jobs =
-      job_cards(canon, citations_by(scenarios, :job), personas, Map.get(book, :job_icons, %{}))
+      job_cards(canon, citations_by(scenarios, :job), personas, assigns.catalog)
 
     assigns =
       assigns
@@ -252,7 +253,13 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :if={@job_cards == []} class="foundations-empty">
           No jobs are declared in this canon.
         </p>
-        <.job_card :for={card <- @job_cards} card={card} scenario_path={@scenario_path} />
+        <.job_card
+          :for={card <- @job_cards}
+          card={card}
+          scenario_path={@scenario_path}
+          journey_path={@journey_path}
+          persona_path={@persona_path}
+        />
       </section>
 
       <section
@@ -496,6 +503,8 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   attr :card, :map, required: true
   attr :scenario_path, :any, required: true
+  attr :journey_path, :any, required: true
+  attr :persona_path, :any, required: true
 
   defp job_card(assigns) do
     ~H"""
@@ -513,24 +522,29 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <.status_badge :if={@card.entry.status == "confirmed"} status={@card.entry.status} />
         <ul :if={@card.personas != []} class="job-personas">
           <li :for={persona <- @card.personas}>
-            <span :if={persona.illustration} class="job-avatar">{persona.illustration.(%{})}</span>
-            {persona.title}
+            <a href={@persona_path && @persona_path.(persona.entry.id)}>
+              <span :if={persona.illustration} class="job-avatar">{persona.illustration.(%{})}</span>
+              {persona.title}
+            </a>
           </li>
         </ul>
       </div>
       <p :for={paragraph <- @card.paragraphs} class="foundations-card-body">
         {paragraph}
       </p>
-      <details :if={@card.citing != []} class="job-examples">
-        <summary>See examples</summary>
-        <ul class="foundations-citations">
-          <li :for={scenario <- @card.citing}>
-            <.link patch={@scenario_path.(scenario)} class="foundations-citation-link">
-              {scenario.title}
-            </.link>
-          </li>
-        </ul>
-      </details>
+      <ul :if={@card.flows != []} class="job-flows">
+        <li :for={flow <- @card.flows}>
+          <.line_icon path={flow.icon} />
+          <a :if={flow.journey && @journey_path} href={@journey_path.(flow.journey, flow.step)}>
+            {flow.title}
+          </a>
+          <.link :if={flow.scenario && (!flow.journey || !@journey_path)} patch={@scenario_path.(flow.scenario)}>
+            {flow.title}
+          </.link>
+          <span :if={!flow.scenario && (!flow.journey || !@journey_path)}>{flow.title}</span>
+          <span :if={flow.planned} class="job-flow-status">Not started</span>
+        </li>
+      </ul>
     </article>
     """
   end
@@ -570,7 +584,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
         do: {label, scenario, icon}
   end
 
-  defp job_cards(canon, citations, personas, icons) do
+  defp job_cards(canon, citations, personas, catalog) do
+    book = Map.get(catalog, :book, %{})
+    icons = Map.merge(Map.get(book, :term_icons, %{}), Map.get(book, :job_icons, %{}))
+    journeys = Map.get(catalog, :journeys, [])
+
     canon
     |> entries("job")
     |> Enum.map(fn entry ->
@@ -580,8 +598,47 @@ defmodule Fablebook.CatalogComponents.Foundations do
         icon: Map.get(icons, entry.id),
         personas: Enum.filter(personas, &(&1.job_id == entry.id)),
         paragraphs: paragraphs(entry.body),
-        citing: Map.get(citations, entry.id, [])
+        flows: job_flows(entry, Map.get(citations, entry.id, []), personas, journeys, icons)
       }
+    end)
+  end
+
+  defp job_flows(entry, scenarios, personas, journeys, icons) do
+    tasks = for persona <- personas, persona.job_id == entry.id, task <- persona.tasks, do: task
+
+    task_icons =
+      Map.new(tasks, fn {_, scenario, icon} -> {{scenario.story_id, scenario.id}, icon} end)
+
+    by_id = Map.new(scenarios, &{"#{&1.story_id}/#{&1.id}", &1})
+
+    for %{"title" => title} = flow <- List.wrap(entry.data["flows"]) do
+      scenario = by_id[flow["scenario"]]
+      {journey, step} = flow_destination(flow, scenario, journeys)
+      icon = if scenario, do: task_icons[{scenario.story_id, scenario.id}]
+
+      %{
+        title: title,
+        icon: icon || icons[flow["icon"]],
+        scenario: scenario,
+        journey: journey,
+        step: step,
+        planned: flow["status"] == "not-started"
+      }
+    end
+  end
+
+  defp flow_destination(%{"journey" => id}, _scenario, journeys) do
+    {Enum.find(journeys, &(&1.id == id)), nil}
+  end
+
+  defp flow_destination(_flow, nil, _journeys), do: {nil, nil}
+
+  defp flow_destination(_flow, scenario, journeys) do
+    Enum.find_value(journeys, {nil, nil}, fn journey ->
+      case Enum.find(journey.steps, &(&1.scenario == scenario)) do
+        nil -> nil
+        step -> {journey, step.number}
+      end
     end)
   end
 

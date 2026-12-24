@@ -862,6 +862,15 @@ defmodule OperatorHost.CatalogUITest do
       assert jobs =~ ~s(id="foundations-jobs")
       assert length(Regex.scan(~r/data-kind="job"/, jobs)) == 2
       refute jobs =~ "Appears in"
+      refute jobs =~ "See examples"
+      assert length(Regex.scan(~r/class="job-flow-status"/, jobs)) == 3
+      assert length(Regex.scan(~r/class="term-icon"/, jobs)) == 16
+      assert jobs =~ ~s(href="#{@book_path}/journeys/dispatcher-recovery")
+      for step <- 1..5 do
+        assert jobs =~ ~s(href="#{@book_path}/journeys/dispatcher-recovery#journey-step-#{step}")
+      end
+      assert jobs =~ ~s(href="#{@book_path}/journey/driver_app?scenario=driver_hand_over")
+      assert jobs =~ ~s(href="#{@book_path}?view=personas#canon-persona-driver")
       assert length(Regex.scan(~r/class="job-avatar"/, jobs)) == 2
       refute jobs =~ ~s(id="foundations-personas")
 
@@ -881,11 +890,11 @@ defmodule OperatorHost.CatalogUITest do
       refute card_slice(html, "canon-job-driver") =~ "foundations-status"
     end
 
-    test "persona cards show illustrations and only jobs list their Scenarios" do
+    test "personas show common tasks and jobs list flows without scenario dumps" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
       html = render_foundations(catalog)
 
-      assert length(Regex.scan(~r/class="foundations-citation-link"/, html)) == 22
+      refute html =~ "See examples"
 
       persona = card_slice(html, "canon-persona-driver")
       job = card_slice(html, "canon-job-driver")
@@ -905,16 +914,17 @@ defmodule OperatorHost.CatalogUITest do
       assert persona =~ "/scenario/driver_failed_stop"
       refute persona =~ "/scenario/board_failed_shipment"
       assert card_slice(html, "canon-persona-dispatcher") =~ "/scenario/board_bulk_selected"
-      assert job =~ "<summary>See examples</summary>"
+      assert job =~ "Collect the recipient’s signature"
       assert job =~ ~s(class="term-icon")
       assert job =~ "Drivers"
       refute job =~ "Dispatchers"
       refute job =~ "Appears in"
       refute persona =~ ~s(class="foundations-citation-link")
 
-      assert length(Regex.scan(~r/class="foundations-citation-link"/, job)) == 10
+      assert job =~ "Record a delivery photo"
+      assert job =~ "Not started"
       assert job =~ "/scenario/driver_next_stop"
-      assert job =~ "/scenario/driver_long"
+      refute job =~ "/scenario/driver_long"
       assert job =~ "/scenario/driver_failed_stop"
       refute job =~ "No Scenario uses this job yet."
 

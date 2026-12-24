@@ -35,12 +35,24 @@ defmodule OperatorHost.JourneyCatalogTest do
 
     assert body =~ "<h1>Dispatcher recovery</h1>"
     refute body =~ "platform-marker"
-    assert body =~ "Job: Run the dispatch day · Started by: Drivers"
+    assert body =~ "Job: Run the dispatch day"
     assert body =~ "A driver reports a failed stop so the dispatcher can reassign the shipment."
     assert body =~ ~s(data-status="proposal")
     assert body =~ "Entries marked proposal or assumed await a person's confirmation."
 
     doc = LazyHTML.from_fragment(body)
+
+    people = LazyHTML.query(doc, ".journey-people .journey-persona")
+    assert Enum.map(people, &String.trim(LazyHTML.text(&1))) == ["Drivers", "Dispatchers"]
+    assert LazyHTML.attribute(people, "href") == [
+      "#{@book_path}?view=personas#canon-persona-driver",
+      "#{@book_path}?view=personas#canon-persona-dispatcher"
+    ]
+    assert Enum.count(LazyHTML.query(doc, ".journey-people svg")) == 2
+
+    actors = LazyHTML.query(doc, ".journey-step-heading .journey-persona")
+    assert Enum.map(actors, &String.trim(LazyHTML.text(&1))) ==
+             ["Drivers", "Drivers", "Dispatchers", "Dispatchers", "Dispatchers"]
 
     headings = LazyHTML.query(doc, "h3[id^=journey-step]")
 
