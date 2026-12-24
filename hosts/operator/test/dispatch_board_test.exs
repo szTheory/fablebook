@@ -608,7 +608,7 @@ defmodule OperatorHost.DispatchBoardTest do
     assert fragment =~ ~s(aria-label="Dispatch board, 1 shipment")
     assert fragment =~ ~s(aria-selected="false")
     assert fragment =~ ~s(<span class="lx-chip lx-chip-neutral">Assigned</span>)
-    assert fragment =~ "Not provided"
+    assert fragment =~ "R. Lindqvist"
     assert fragment =~ "12 shipments reassigned."
     assert length(Regex.scan(~r/<button /, fragment)) == 0
     refute fragment =~ ~s(role="status")

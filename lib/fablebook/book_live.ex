@@ -767,6 +767,12 @@ defmodule Fablebook.BookLive do
             <h1>{@selected_journey.title}</h1>
             <p class="screen-description">{@selected_journey.body}</p>
             <p class="journey-meta">
+              <span
+                :if={journey_platform(@selected_journey, @catalog) != nil}
+                class="platform-marker"
+              >
+                {journey_platform(@selected_journey, @catalog)}
+              </span>
               <span>
                 Job: {journey_job_title(@catalog, @selected_journey)} · Started by: {journey_persona_who(
                   @catalog,
@@ -900,6 +906,12 @@ defmodule Fablebook.BookLive do
                   </li>
                   <li :if={@selected_screen}>
                     <h1 aria-current="page">{CatalogComponents.component_label(@selected_screen)}</h1>
+                    <span
+                      :if={CatalogComponents.platform_name(@selected_story.platform) != nil}
+                      class="platform-marker"
+                    >
+                      {CatalogComponents.platform_name(@selected_story.platform)}
+                    </span>
                   </li>
                   <li :if={!@selected_screen}>
                     <.link patch={journeys_path(@book_info)}>Journeys</.link>
@@ -913,6 +925,12 @@ defmodule Fablebook.BookLive do
                   </li>
                   <li :if={!@selected_screen}>
                     <h1 aria-current="page">{@selected_entry.title}</h1>
+                    <span
+                      :if={CatalogComponents.platform_name(@selected_story.platform) != nil}
+                      class="platform-marker"
+                    >
+                      {CatalogComponents.platform_name(@selected_story.platform)}
+                    </span>
                   </li>
                 </ol>
               </nav>
@@ -1852,20 +1870,20 @@ defmodule Fablebook.BookLive do
   defp journey_platform(journey, catalog) do
     stories = Map.get(catalog || %{}, :stories, [])
 
-    viewports =
+    platforms =
       journey.steps
       |> Enum.map(& &1.scenario)
       |> Enum.reject(&is_nil/1)
       |> Enum.map(& &1.story_id)
       |> Enum.uniq()
-      |> Enum.flat_map(fn id ->
+      |> Enum.map(fn id ->
         case Enum.find(stories, &(&1.id == id)) do
-          %{viewports: viewports} when is_list(viewports) -> viewports
-          _ -> []
+          %{platform: platform} -> platform
+          _ -> nil
         end
       end)
 
-    Fablebook.CatalogComponents.platform_name(viewports)
+    Fablebook.CatalogComponents.platform_names(platforms)
   end
 
   defp story_viewports(story) do

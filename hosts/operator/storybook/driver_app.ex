@@ -1,4 +1,9 @@
 defmodule OperatorHost.Book.DriverApp do
+  alias OperatorHost.Records
+
+  @sample_now "2026-11-10T14:20:00+01:00"
+  @stop_window %{"start" => "2026-11-10T14:00:00+01:00", "end" => "2026-11-10T16:00:00+01:00"}
+
   @moduledoc """
   The driver app's three screens as one Story with ten Scenarios.
 
@@ -57,6 +62,7 @@ defmodule OperatorHost.Book.DriverApp do
     tier: :screen,
     section: "Driver app",
     viewports: [:phone],
+    platform: :mobile,
     state_classes: [
       :happy,
       :one,
@@ -98,10 +104,10 @@ defmodule OperatorHost.Book.DriverApp do
         label: "Next stop 7 of 12",
         address: "Rue de la Gare 4, Lyon",
         recipient: "M. Dupont",
-        window: "Today, 14:00 to 16:00 CET",
+        window: Records.display_window(@stop_window, @sample_now),
         instruction: [%{text: "Hand over 3 pallets.", lang: nil}],
         load: "3 of 6 pallets",
-        weight: "412 kg",
+        weight: Records.display_weight(412),
         shipment: "LGX-0417-DE",
         lane: [:next, :upcoming, :upcoming, :upcoming, :upcoming],
         primary: %{label: "Complete stop"},

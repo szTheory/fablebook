@@ -33,7 +33,7 @@ defmodule OperatorHost.JourneyCatalogTest do
   test "the canon Journey detail renders five real steps from canon data" do
     body = get(build_conn(), "#{@book_path}/journeys/dispatcher-recovery") |> html_response(200)
 
-    assert body =~ "<h1>Dispatcher recovery</h1>"
+    assert body =~ ~r/<h1>\s*Dispatcher recovery\s*<span/s
     assert body =~ "Job: Run the dispatch day · Started by: Drivers"
     assert body =~ "A driver reports a failed stop so the dispatcher can reassign the shipment."
     assert body =~ ~s(data-status="proposal")

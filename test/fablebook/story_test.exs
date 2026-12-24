@@ -552,7 +552,8 @@ defmodule Fablebook.StoryTest do
        "duplicate"},
       {"unknown_viewport", "viewports: [:phone, :watch]", ":watch", "viewports"},
       {"empty_viewports", "viewports: []", "[]", "viewports"},
-      {"duplicate_viewport", "viewports: [:phone, :phone]", "[:phone, :phone]", "duplicate"}
+      {"duplicate_viewport", "viewports: [:phone, :phone]", "[:phone, :phone]", "duplicate"},
+      {"unknown_platform", "platform: :watch", ":watch", "platform"}
     ]
 
     Enum.each(cases, fn {name, options, invalid_value, correction} ->

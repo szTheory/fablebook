@@ -156,23 +156,29 @@ defmodule Fablebook.CatalogComponents do
   end
 
   @doc false
-  def platform_label(%{story: %{viewports: viewports}}) when is_list(viewports),
-    do: platform_name(viewports)
-
+  def platform_label(%{story: %{platform: platform}}), do: platform_name(platform)
   def platform_label(_component), do: nil
 
   @doc false
-  def platform_name(viewports) do
-    phone? = :phone in viewports
-    other? = Enum.any?(viewports, &(&1 != :phone))
+  def platform_name(platform) when platform in [:mobile, :desktop, :web],
+    do: platform |> Atom.to_string() |> String.capitalize()
 
-    cond do
-      phone? and not other? -> "Mobile"
-      not phone? and other? -> "Desktop"
-      phone? and other? -> "Mobile + Desktop"
-      true -> nil
+  def platform_name(_platform), do: nil
+
+  @doc false
+  def platform_names(platforms) do
+    order = Fablebook.Story.platforms()
+
+    case platforms
+         |> Enum.reject(&is_nil/1)
+         |> Enum.uniq()
+         |> Enum.sort_by(&platform_rank(&1, order)) do
+      [] -> nil
+      platforms -> platforms |> Enum.map_join(" + ", &platform_name/1)
     end
   end
+
+  defp platform_rank(platform, order), do: Enum.find_index(order, &(&1 == platform)) || 0
 
   defp tier_groups(components) do
     Enum.flat_map(@tiers, fn {tier, label} ->

@@ -12,7 +12,16 @@ defmodule Fablebook.Story do
 
   @tiers [:primitive, :pattern, :area, :screen]
 
-  @story_option_keys [:subject, :tier, :controls, :waiver, :section, :state_classes, :viewports]
+  @story_option_keys [
+    :subject,
+    :tier,
+    :controls,
+    :waiver,
+    :section,
+    :state_classes,
+    :viewports,
+    :platform
+  ]
 
   @scenario_option_keys [
     :title,
@@ -27,6 +36,7 @@ defmodule Fablebook.Story do
   ]
 
   @viewports [:phone, :tablet, :laptop, :fill]
+  @platforms [:mobile, :desktop, :web]
 
   @state_classes [
     :happy,
@@ -51,6 +61,9 @@ defmodule Fablebook.Story do
 
   @doc "Returns the closed viewport set in canonical order."
   def viewports, do: @viewports
+
+  @doc "Returns the closed platform set in canonical order."
+  def platforms, do: @platforms
 
   defmacro __using__(options) do
     metadata = validate_story_options!(options, __CALLER__)
@@ -124,6 +137,17 @@ defmodule Fablebook.Story do
     end
   end
 
+  defp validate_platform!(nil, _env), do: :ok
+  defp validate_platform!(platform, _env) when platform in @platforms, do: :ok
+
+  defp validate_platform!(platform, env) do
+    compile_error!(
+      env,
+      platform,
+      "platform must be one of #{inspect(@platforms)}"
+    )
+  end
+
   defp validate_viewports!(nil, _env), do: :ok
 
   defp validate_viewports!(viewports, env) when is_list(viewports) and viewports != [] do
@@ -191,12 +215,14 @@ defmodule Fablebook.Story do
     section = option_literal!(options, :section, env)
     state_classes = option_literal!(options, :state_classes, env)
     viewports = option_literal!(options, :viewports, env)
+    platform = option_literal!(options, :platform, env)
 
     validate_controls!(controls, env)
     validate_waiver!(waiver, env)
     validate_section!(section, env)
     validate_state_classes!(state_classes, env)
     validate_viewports!(viewports, env)
+    validate_platform!(platform, env)
 
     %{
       subject: subject,
@@ -206,6 +232,7 @@ defmodule Fablebook.Story do
       section: section,
       state_classes: state_classes,
       viewports: viewports,
+      platform: platform,
       source_line: env.line
     }
   end

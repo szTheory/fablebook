@@ -672,6 +672,20 @@ defmodule OperatorHost.CatalogUITest do
 
     assert body =~
              ~r/Dispatcher recovery\s*<\/a>\s*<p[^>]*class="platform-marker"[^>]*>\s*Mobile \+ Desktop/s
+
+    driver =
+      get(build_conn(), "#{@book_path}/screen/driver_app?scenario=driver_next_stop")
+      |> html_response(200)
+
+    assert driver =~
+             ~r/<h1[^>]*>\s*Driver app\s*<\/h1>\s*<span[^>]*class="platform-marker"[^>]*>\s*Mobile/s
+
+    console =
+      get(build_conn(), "#{@book_path}/screen/dispatcher_screen")
+      |> html_response(200)
+
+    assert console =~
+             ~r/<h1[^>]*>\s*Dispatcher\s*<\/h1>\s*<span[^>]*class="platform-marker"[^>]*>\s*Desktop/s
   end
 
   test "the Dispatcher Screen opens its Canvas and switches Scenarios within Screens" do

@@ -38,10 +38,19 @@ defmodule OperatorHost.Book do
 end
 
 defmodule OperatorHost.Book.DispatcherRecovery do
+  alias OperatorHost.Records
+
+  @sample_now "2026-11-10T14:20:00+01:00"
+  @shipment_window %{
+    "start" => "2026-11-10T14:00:00+01:00",
+    "end" => "2026-11-10T16:00:00+01:00"
+  }
+
   use Fablebook.Story,
     subject: &Fablebook.Render.operator_content/1,
     tier: :screen,
     viewports: [:tablet, :laptop, :fill],
+    platform: :desktop,
     controls: %{summary: %{label: "Summary", type: :text}},
     section: "Operator console",
     state_classes: [:happy, :error]
@@ -66,9 +75,9 @@ defmodule OperatorHost.Book.DispatcherRecovery do
         %{label: "Shipment", value: "LGX-0417-DE"},
         %{label: "Route", value: "Hamburg to Lyon"},
         %{label: "Driver", value: "M. Keller"},
-        %{label: "Window", value: "Today, 14:00 to 16:00 CET"},
-        %{label: "Weight", value: "412 kg"},
-        %{label: "Status since", value: "Today, 14:20 CET"}
+        %{label: "Window", value: Records.display_window(@shipment_window, @sample_now)},
+        %{label: "Weight", value: Records.display_weight(412)},
+        %{label: "Status since", value: Records.display_instant(@sample_now, @sample_now)}
       ],
       action: ["Reassign", "Try again"],
       citations: [

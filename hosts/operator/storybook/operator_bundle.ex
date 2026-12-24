@@ -4,6 +4,7 @@ defmodule OperatorHost.Bundle do
 
   alias Fablebook.{Error, Render}
   alias Fablebook.Bundle.{Builder, Markup, Redact}
+  alias OperatorHost.Records
 
   @ids %{
     "book" => "operator",
@@ -344,9 +345,9 @@ defmodule OperatorHost.Bundle do
       facts["Shipment"] == shipment["id"],
       facts["Route"] == shipment["routeText"],
       facts["Driver"] == driver["name"],
-      facts["Window"] == display_window(shipment["window"], event["at"]),
-      facts["Weight"] == display_weight(shipment["weightKg"]),
-      facts["Status since"] == display_instant(shipment["statusSince"], event["at"]),
+      facts["Window"] == Records.display_window(shipment["window"], event["at"]),
+      facts["Weight"] == Records.display_weight(shipment["weightKg"]),
+      facts["Status since"] == Records.display_instant(shipment["statusSince"], event["at"]),
       scenario.summary == values["/copy/console-failed-note"]["text"],
       scenario.action == expected_actions,
       Enum.map(Map.get(scenario, :facts, []), &Map.get(&1, :label)) ==
@@ -367,54 +368,6 @@ defmodule OperatorHost.Bundle do
   end
 
   defp facts_by_label(_facts), do: %{}
-
-  defp display_window(%{"start" => start, "end" => finish}, reference) do
-    with {:ok, start} <- parse_instant(start),
-         {:ok, finish} <- parse_instant(finish),
-         {:ok, reference} <- parse_instant(reference),
-         day when is_binary(day) <- day_label(start.date, reference.date) do
-      "#{day}, #{start.time} to #{finish.time} CET"
-    else
-      _ -> nil
-    end
-  end
-
-  defp display_window(_window, _reference), do: nil
-
-  defp display_instant(instant, reference) do
-    with {:ok, instant} <- parse_instant(instant),
-         {:ok, reference} <- parse_instant(reference),
-         day when is_binary(day) <- day_label(instant.date, reference.date) do
-      "#{day}, #{instant.time} CET"
-    else
-      _ -> nil
-    end
-  end
-
-  defp display_weight(kilograms) when is_integer(kilograms) and kilograms >= 0 do
-    thousands =
-      kilograms
-      |> Integer.to_string()
-      |> String.reverse()
-      |> String.replace(~r/(\d{3})(?=\d)/, "\\1,")
-      |> String.reverse()
-
-    "#{thousands} kg"
-  end
-
-  defp display_weight(_kilograms), do: nil
-
-  defp day_label(date, date), do: "Today"
-  defp day_label(_date, _reference), do: nil
-
-  defp parse_instant(instant) when is_binary(instant) do
-    case Regex.run(~r/\A(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}\+01:00\z/, instant) do
-      [_, date, time] -> {:ok, %{date: date, time: time}}
-      _ -> :error
-    end
-  end
-
-  defp parse_instant(_instant), do: :error
 
   defp validate_public_content(scenario, entry, citations, source) do
     texts =

@@ -74,6 +74,35 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
+  test "the board fills the Canvas with no clipped screen and no outer frame", %{conn: conn} do
+    conn = visit(conn, @board)
+    conn = wait_for_canvas(conn, ".lx-board")
+
+    data =
+      js(conn, """
+      () => {
+        const frame = document.querySelector("iframe#book-canvas")
+        const doc = frame.contentDocument
+        const board = doc.querySelector(".lx-board")
+        const style = doc.defaultView.getComputedStyle(board)
+        return {
+          boardHeight: board.getBoundingClientRect().height,
+          frameHeight: frame.getBoundingClientRect().height,
+          overflow: doc.documentElement.scrollHeight - doc.documentElement.clientHeight,
+          borderWidth: style.borderTopWidth,
+          radius: style.borderTopLeftRadius
+        }
+      }
+      """)
+
+    assert data["boardHeight"] >= data["frameHeight"] - 1
+    assert data["overflow"] <= 0
+    assert data["borderWidth"] == "0px"
+    assert data["radius"] == "0px"
+
+    assert_no_errors()
+  end
+
   test "the appearance picker repaints the demo app inside the Canvas", %{conn: conn} do
     conn = visit(conn, @board)
     conn = wait_for_canvas(conn, ".lx-board")
