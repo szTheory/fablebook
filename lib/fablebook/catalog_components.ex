@@ -14,6 +14,7 @@ defmodule Fablebook.CatalogComponents do
   attr :previews, :map, default: %{}
   attr :current_component, :string, default: nil
   attr :component_path, :any, required: true
+  attr :show_platform, :boolean, default: false
 
   def components(assigns) do
     assigns = assign(assigns, :tier_groups, tier_groups(assigns.catalog.components))
@@ -30,7 +31,12 @@ defmodule Fablebook.CatalogComponents do
           <h3 :if={tier != :screen && component_section_heading?(section, entries)}>{section}</h3>
           <ul class="nav-group-items">
             <li :for={component <- entries} class="component-entry" data-component={component.id}>
-              <.component_name component={component} path={@component_path.(component)} current={component.id === @current_component} />
+              <.component_name
+                component={component}
+                path={@component_path.(component)}
+                current={component.id === @current_component}
+                show_platform={@show_platform}
+              />
               <div
                 :if={!component.story && component.status == :normal}
                 class="component-declarations"
@@ -137,16 +143,23 @@ defmodule Fablebook.CatalogComponents do
   attr :component, :map, required: true
   attr :path, :string, default: nil
   attr :current, :boolean, default: false
+  attr :show_platform, :boolean, default: false
 
   defp component_name(assigns) do
     ~H"""
     <.link :if={@path} class="component-name" patch={@path} aria-current={if @current, do: "page"}>
       {component_label(@component)}
-      <.platform_icon :if={platform_icon_name(@component)} platform={platform_icon_name(@component)} />
+      <.platform_icon
+        :if={@show_platform && platform_icon_name(@component)}
+        platform={platform_icon_name(@component)}
+      />
     </.link>
     <span :if={!@path} class="component-name">
       {component_label(@component)}
-      <.platform_icon :if={platform_icon_name(@component)} platform={platform_icon_name(@component)} />
+      <.platform_icon
+        :if={@show_platform && platform_icon_name(@component)}
+        platform={platform_icon_name(@component)}
+      />
     </span>
     """
   end

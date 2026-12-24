@@ -674,6 +674,11 @@ defmodule OperatorHost.CatalogUITest do
 
     refute body =~ ~r/Dispatcher recovery\s*<span[^>]*class="platform-icon"/s
 
+    overview = get(build_conn(), "#{@book_path}?view=overview") |> html_response(200)
+    [_, overview_screens] = String.split(overview, ~s(id="book-overview-tier-screen"), parts: 2)
+    [screens_card, _] = String.split(overview_screens, "</section>", parts: 2)
+    refute screens_card =~ "platform-icon"
+
     driver =
       get(build_conn(), "#{@book_path}/screen/driver_app?scenario=driver_next_stop")
       |> html_response(200)
@@ -856,7 +861,7 @@ defmodule OperatorHost.CatalogUITest do
 
       people = get(build_conn(), "#{@book_path}?view=people") |> html_response(200)
 
-      assert people =~ ~s(<h1>People</h1>)
+      assert people =~ ~r/<h1>Personas (?:&amp;|&) jobs<\/h1>/
       assert people =~ ~s(id="foundations-personas")
       assert people =~ ~s(id="foundations-jobs")
       assert length(Regex.scan(~r/data-kind="persona"/, people)) == 2
@@ -1001,14 +1006,15 @@ defmodule OperatorHost.CatalogUITest do
       assert tokens_empty =~ "No spacing, radius or motion roles are declared in this canon."
     end
 
-    test "a persona whose job entry is missing shows the job id as text" do
+    test "a persona whose job entry is missing renders no job group for it" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
       canon = %{catalog.canon | entries: without_kind(catalog.canon.entries, "job")}
 
       html = render_foundations(catalog, canon)
 
-      assert html =~ "<code>job-dispatcher</code>"
-      refute html =~ ~s(href="#canon-job-dispatcher")
+      assert html =~ "No jobs are declared in this canon."
+      refute html =~ ~s(data-kind="job")
+      refute html =~ "foundations-job-persona"
     end
   end
 

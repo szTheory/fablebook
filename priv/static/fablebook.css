@@ -1475,6 +1475,23 @@ html[data-fablebook-theme="dark"]
   margin: 0 0 8px;
 }
 
+.foundations-job-group {
+  margin-bottom: 32px;
+}
+
+.foundations-job-group:last-child {
+  margin-bottom: 0;
+}
+
+.foundations-job-persona {
+  margin: 0 0 8px;
+  color: var(--fb-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .foundations-card-title {
   margin: 0;
   font-size: 16px;

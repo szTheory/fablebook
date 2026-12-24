@@ -63,6 +63,20 @@ defmodule Fablebook.CatalogComponents.Foundations do
       |> assign(:glossary, glossary_rows(canon))
       |> assign(:persona_cards, persona_cards(canon, citations, job_titles, section_titles))
       |> assign(:job_cards, job_cards(canon, citations, section_titles))
+      |> assign(
+        :job_groups,
+        job_groups(
+          persona_cards(canon, citations, job_titles, section_titles),
+          job_cards(canon, citations, section_titles)
+        )
+      )
+      |> assign(
+        :orphan_jobs,
+        orphan_jobs(
+          persona_cards(canon, citations, job_titles, section_titles),
+          job_cards(canon, citations, section_titles)
+        )
+      )
       |> assign(:contrast_rows, contrast_rows(canon))
       |> assign(:provenance, canon.provenance)
       |> assign(:difference_rule, difference_rule(canon))
@@ -193,11 +207,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
               <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
                 {paragraph}
               </p>
-              <p :if={card.job} class="foundations-card-meta">
-                Job:
-                <a :if={card.job.linked} href={"#canon-#{card.job.id}"}>{card.job.title}</a>
-                <code :if={!card.job.linked}>{card.job.id}</code>
-              </p>
               <.citations kind="persona" citing={card.citing} scenario_path={@scenario_path} />
             </article>
           </li>
@@ -209,30 +218,18 @@ defmodule Fablebook.CatalogComponents.Foundations do
         class="foundations-section"
         aria-labelledby="foundations-jobs"
       >
-        <h2 id="foundations-jobs">Jobs</h2>
+        <h2 id="foundations-jobs">Jobs to be done</h2>
         <p :if={@job_cards == []} class="foundations-empty">
           No jobs are declared in this canon.
         </p>
-        <ul :if={@job_cards != []} class="foundations-card-grid">
-          <li :for={card <- @job_cards}>
-            <article
-              class="foundations-card"
-              data-kind="job"
-              id={"canon-#{card.entry.id}"}
-              tabindex="-1"
-            >
-              <div class="foundations-card-header">
-                <h3 class="foundations-card-title">{card.title}</h3>
-                <.status_badge :if={card.entry.status == "confirmed"} status={card.entry.status} />
-              </div>
-              <p :if={card.section} class="foundations-card-meta">{card.section}</p>
-              <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
-                {paragraph}
-              </p>
-              <.citations kind="job" citing={card.citing} scenario_path={@scenario_path} />
-            </article>
-          </li>
-        </ul>
+        <div :for={group <- @job_groups} class="foundations-job-group">
+          <h3 class="foundations-job-persona">{group.persona.title}</h3>
+          <.job_card card={group.job} scenario_path={@scenario_path} />
+        </div>
+        <div :if={@orphan_jobs != []} class="foundations-job-group">
+          <h3 class="foundations-job-persona">Not tied to a persona</h3>
+          <.job_card :for={card <- @orphan_jobs} card={card} scenario_path={@scenario_path} />
+        </div>
       </section>
 
       <section
@@ -511,6 +508,45 @@ defmodule Fablebook.CatalogComponents.Foundations do
         status: entry.status
       }
     end)
+  end
+
+  attr :card, :map, required: true
+  attr :scenario_path, :any, required: true
+
+  defp job_card(assigns) do
+    ~H"""
+    <article
+      class="foundations-card"
+      data-kind="job"
+      id={"canon-#{@card.entry.id}"}
+      tabindex="-1"
+    >
+      <div class="foundations-card-header">
+        <h4 class="foundations-card-title">{@card.title}</h4>
+        <.status_badge :if={@card.entry.status == "confirmed"} status={@card.entry.status} />
+      </div>
+      <p :if={@card.section} class="foundations-card-meta">{@card.section}</p>
+      <p :for={paragraph <- @card.paragraphs} class="foundations-card-body">
+        {paragraph}
+      </p>
+      <.citations kind="job" citing={@card.citing} scenario_path={@scenario_path} />
+    </article>
+    """
+  end
+
+  defp job_groups(persona_cards, job_cards) do
+    by_id = Map.new(job_cards, &{&1.entry.id, &1})
+
+    for persona <- persona_cards,
+        job_id = persona.job && persona.job.id,
+        job = job_id && Map.get(by_id, job_id),
+        job != nil,
+        do: %{persona: persona, job: job}
+  end
+
+  defp orphan_jobs(persona_cards, job_cards) do
+    grouped = persona_cards |> job_groups(job_cards) |> MapSet.new(& &1.job.entry.id)
+    Enum.reject(job_cards, &MapSet.member?(grouped, &1.entry.id))
   end
 
   defp humanize(id), do: id |> String.replace("-", " ") |> String.capitalize()

@@ -569,7 +569,7 @@ defmodule Fablebook.BookLive do
                     patch={people_path(@book_info)}
                     aria-current={if @book_view == "people", do: "page"}
                   >
-                    People
+                    Personas & jobs
                   </.link>
                 </li>
               </ul>
@@ -618,6 +618,7 @@ defmodule Fablebook.BookLive do
           <CatalogComponents.components
             :if={@catalog}
             catalog={@catalog}
+            show_platform={true}
             previews={@component_previews}
             current_component={(@selected_screen && @selected_screen.id) || (@selected_story && @selected_story.id)}
             component_path={fn component -> component_path(@book_info, component) end}
@@ -672,7 +673,7 @@ defmodule Fablebook.BookLive do
             <h1 :if={@book_view == "overview"}>{@book_info.title}</h1>
             <h1 :if={@book_view == "foundations"}>Design system</h1>
             <h1 :if={@book_view == "language"}>Domain language</h1>
-            <h1 :if={@book_view == "people"}>People</h1>
+            <h1 :if={@book_view == "people"}>Personas & jobs</h1>
             <p :if={@book_view == "overview"} class="book-description">{@book_info.description}</p>
             <p :if={@book_view == "journeys"} class="book-description">
               A job shown end to end as an ordered set of Scenarios.
@@ -684,7 +685,7 @@ defmodule Fablebook.BookLive do
               The words this product uses, in the product's own language.
             </p>
             <p :if={@book_view == "people"} class="book-description">
-              The people this product serves and the jobs they bring.
+              The people this product serves and the job each of them brings.
             </p>
             <p
               :if={
@@ -1555,7 +1556,7 @@ defmodule Fablebook.BookLive do
   defp book_view_title(info, "journeys"), do: "#{info.title} — Journeys"
   defp book_view_title(info, "foundations"), do: "#{info.title} — Design system"
   defp book_view_title(info, "language"), do: "#{info.title} — Domain language"
-  defp book_view_title(info, "people"), do: "#{info.title} — People"
+  defp book_view_title(info, "people"), do: "#{info.title} — Personas & jobs"
   defp book_view_title(info, _view), do: info.title
 
   defp assign_journey(%{"book_id" => book_id, "story_id" => story_id} = params, uri, socket) do
