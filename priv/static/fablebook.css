@@ -1743,9 +1743,9 @@ html[data-fablebook-theme="dark"]
 
 .glossary-persona {
   display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   text-decoration: none;
 }
 
