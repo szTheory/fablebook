@@ -120,7 +120,7 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
     assert data["catalog"]["gridTemplateColumns"] |> String.split(" ") |> hd() == "256px"
 
     assert data["sidebar"]["position"] == "sticky"
-    assert data["sidebar"]["backgroundColor"] == "rgb(255, 255, 255)"
+    assert data["sidebar"]["backgroundColor"] == "rgb(246, 244, 239)"
     assert data["sidebar"]["borderRightWidth"] == "1px"
     assert data["sidebar"]["borderRightColor"] == "rgb(217, 214, 206)"
 
@@ -128,10 +128,10 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
     assert data["main"]["paddingLeft"] == "32px"
     assert data["main"]["backgroundColor"] == "rgb(255, 255, 255)"
 
-    assert data["shell"]["padding"] == "24px"
+    assert data["shell"]["padding"] == "0px"
     assert data["shell"]["borderTopWidth"] == "1px"
 
-    assert data["canvas"]["minHeight"] == "680px"
+    assert data["canvas"]["minHeight"] == "0px"
 
     assert Enum.any?(data["sheets"], fn sheet ->
              String.ends_with?(sheet["href"] || "", "/dev/fablebook/assets/css-#{@css_hash}") and
@@ -142,7 +142,13 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
   defp assert_hook_registration(conn) do
     keys = js(conn, "() => Object.keys(window.FablebookHooks || {}).sort()")
 
-    assert keys == ["FablebookCanvas", "FablebookCopyScenario", "FablebookJourneySteps"]
+    assert keys == [
+             "FablebookCanvas",
+             "FablebookCopyScenario",
+             "FablebookJourneySteps",
+             "FablebookStates",
+             "FablebookTheme"
+           ]
   end
 
   defp assert_canvas_mounts(conn) do
@@ -171,6 +177,7 @@ defmodule VanillaWeb.HostConsumptionBrowserTest do
   end
 
   defp assert_copy_hook_mounts(conn) do
+    conn = click(conn, "#scenario-attrs-toggle")
     conn = click(conn, "#scenario-copy-action", "Copy as scenario")
 
     wait_for_function(

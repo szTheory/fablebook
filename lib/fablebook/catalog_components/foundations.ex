@@ -64,14 +64,9 @@ defmodule Fablebook.CatalogComponents.Foundations do
       |> assign(:provenance, canon.provenance)
       |> assign(:difference_rule, difference_rule(canon))
       |> assign(:difference_rows, difference_rows(canon))
-      |> assign(:proposal_note?, proposal_note?(canon))
 
     ~H"""
     <div class="foundations">
-      <p :if={@proposal_note?} class="foundations-proposal-note">
-        Entries without a status are proposals or assumptions awaiting a person's confirmation.
-      </p>
-
       <section class="foundations-section" aria-labelledby="foundations-tokens">
         <h2 id="foundations-tokens">Tokens</h2>
 
@@ -100,10 +95,14 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :if={@specimens != []} class="foundations-font-line">{@font_line}</p>
         <ul :if={@specimens != []} class="foundations-type-list">
           <li :for={specimen <- @specimens} class="foundations-type-row">
+            <p class="foundations-type-meta">
+              <code class="foundations-token-path">{specimen.key}</code>
+              <span class="foundations-type-values">{specimen.values}</span>
+            </p>
             <svg class="foundations-type-specimen" aria-hidden="true">
               <text
                 x="0"
-                y="60"
+                y="48"
                 font-family={specimen.family}
                 font-size={specimen.size}
                 font-weight={specimen.weight}
@@ -112,10 +111,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
                 {specimen.sample}
               </text>
             </svg>
-            <p class="foundations-type-values">
-              <code class="foundations-token-path">{specimen.path}</code>
-              <span>{specimen.values}</span>
-            </p>
           </li>
         </ul>
 
@@ -132,9 +127,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
             </dd>
           </div>
         </dl>
-        <p :if={@role_rows != []} class="foundations-note">
-          The same values apply in both schemes.
-        </p>
       </section>
 
       <section class="foundations-section" aria-labelledby="foundations-glossary">
@@ -150,7 +142,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
             <div :for={row <- @glossary} class="foundations-glossary-row">
               <dt class="foundations-glossary-term">
                 <span class="foundations-glossary-word">{row.term}</span>
-                <.status_badge :if={row.status != "assumed"} status={row.status} />
+                <.status_badge :if={row.status == "confirmed"} status={row.status} />
               </dt>
               <dd class="foundations-glossary-body">
                 <p
@@ -184,11 +176,9 @@ defmodule Fablebook.CatalogComponents.Foundations do
             >
               <div class="foundations-card-header">
                 <h3 class="foundations-card-title">{card.title}</h3>
-                <.status_badge :if={card.entry.status != "proposal"} status={card.entry.status} />
+                <.status_badge :if={card.entry.status == "confirmed"} status={card.entry.status} />
               </div>
-              <p class="foundations-card-meta">
-                <code>{card.entry.id}</code><span :if={card.section}> · {card.section}</span>
-              </p>
+              <p :if={card.section} class="foundations-card-meta">{card.section}</p>
               <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
                 {paragraph}
               </p>
@@ -218,11 +208,9 @@ defmodule Fablebook.CatalogComponents.Foundations do
             >
               <div class="foundations-card-header">
                 <h3 class="foundations-card-title">{card.title}</h3>
-                <.status_badge :if={card.entry.status != "proposal"} status={card.entry.status} />
+                <.status_badge :if={card.entry.status == "confirmed"} status={card.entry.status} />
               </div>
-              <p class="foundations-card-meta">
-                <code>{card.entry.id}</code><span :if={card.section}> · {card.section}</span>
-              </p>
+              <p :if={card.section} class="foundations-card-meta">{card.section}</p>
               <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
                 {paragraph}
               </p>
@@ -239,24 +227,31 @@ defmodule Fablebook.CatalogComponents.Foundations do
         </p>
         <div :if={@contrast_rows != []}>
           <p class="foundations-intro">
-            Declared pairs, with the ratio stated in the canon. The build fails if a pair falls below its minimum.
+            Declared pairs and their ratios, checked on every build.
           </p>
           <ul class="foundations-contrast-list">
             <li :for={row <- @contrast_rows} class="foundations-contrast-row">
-              <h3 class="foundations-contrast-pair">{row.pair}</h3>
-              <div :for={{scheme, sample} <- [{"Light", row.light}, {"Dark", row.dark}]} class="foundations-contrast-sample-row">
-                <svg class="foundations-contrast-sample" aria-hidden="true">
-                  <rect width="100%" height="100%" rx="6" fill={sample.ground} />
-                  <text x="16" y="28" font-size="20" fill={sample.text}>Aa</text>
-                </svg>
-                <p class="foundations-contrast-values">
-                  <span class="foundations-contrast-scheme">{scheme}</span>
-                  <code>{sample.text}</code> on <code>{sample.ground}</code>
-                  <span>{sample.stated}</span>
-                </p>
-                <.status_badge :if={sample.status != "pass"} status={sample.status} />
+              <div class="foundations-contrast-header">
+                <h3 class="foundations-contrast-pair">{humanize(row.pair)}</h3>
+                <p class="foundations-contrast-minimum">Minimum {row.minimum}</p>
               </div>
-              <p class="foundations-contrast-minimum">Minimum {row.minimum}</p>
+              <div class="foundations-contrast-samples">
+                <div
+                  :for={{scheme, sample} <- [{"Light", row.light}, {"Dark", row.dark}]}
+                  class="foundations-contrast-sample-row"
+                >
+                  <svg class="foundations-contrast-sample" aria-hidden="true">
+                    <rect width="100%" height="100%" rx="8" fill={sample.ground} />
+                    <text x="16" y="38" font-size="20" fill={sample.text}>Aa</text>
+                  </svg>
+                  <p class="foundations-contrast-values">
+                    <span class="foundations-contrast-scheme">{scheme}</span>
+                    <code>{sample.text}</code> on <code>{sample.ground}</code>
+                    <span>{sample.stated}</span>
+                  </p>
+                  <.status_badge :if={sample.status != "pass"} status={sample.status} />
+                </div>
+              </div>
             </li>
           </ul>
         </div>
@@ -282,7 +277,10 @@ defmodule Fablebook.CatalogComponents.Foundations do
       <section class="foundations-section" aria-labelledby="foundations-differences">
         <div class="foundations-heading-row">
           <h2 id="foundations-differences">Known source differences</h2>
-          <.status_badge :if={@difference_rule} status={@difference_rule.status} />
+          <.status_badge
+            :if={@difference_rule && @difference_rule.status == "confirmed"}
+            status={@difference_rule.status}
+          />
         </div>
         <p :if={@difference_rule == nil} class="foundations-empty">
           No known source differences are declared.
@@ -408,12 +406,13 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
     %{
       path: token.path,
+      key: token.path |> Path.basename(),
       family: family,
       size: size,
       weight: weight,
       tracking: tracking,
       sample: Map.get(@specimen_samples, token.path, token.path),
-      values: Enum.join([family, size, weight, line_height, tracking], " · ")
+      values: Enum.join([size, weight, line_height, tracking], " · ")
     }
   end
 
@@ -440,12 +439,17 @@ defmodule Fablebook.CatalogComponents.Foundations do
   defp format_number(value), do: to_string(value)
 
   defp font_line(tokens) do
-    "Sans: #{font_family(tokens, "font.sans")} / Mono: #{font_family(tokens, "font.mono")}"
+    case {font_family(tokens, "font.sans"), font_family(tokens, "font.mono")} do
+      {"", ""} -> ""
+      {sans, ""} -> "#{sans} for text."
+      {"", mono} -> "#{mono} for codes."
+      {sans, mono} -> "#{sans} for text; #{mono} for codes."
+    end
   end
 
   defp font_family(tokens, path) do
     case Map.fetch(tokens, path) do
-      {:ok, token} -> family_string(token.value)
+      {:ok, token} -> token.value |> family_string() |> String.split(",") |> hd() |> String.trim()
       :error -> ""
     end
   end
@@ -639,13 +643,5 @@ defmodule Fablebook.CatalogComponents.Foundations do
       nil -> []
       rule -> rule.data["differences"] |> List.wrap() |> Enum.sort_by(& &1["number"])
     end
-  end
-
-  defp proposal_note?(canon) do
-    rendered =
-      Enum.filter(canon.entries, &(&1.kind in ["term", "persona", "job"])) ++
-        Enum.filter(canon.entries, &(&1.kind == "rule" and &1.id == "known-source-differences"))
-
-    Enum.any?(rendered, &(&1.status in ["proposal", "assumed"]))
   end
 end

@@ -57,7 +57,7 @@ defmodule OperatorHost.OperatorBrowserTest do
       """)
 
     assert data["sidebar"]["position"] == "sticky"
-    assert data["sidebar"]["backgroundColor"] == "rgb(255, 255, 255)"
+    assert data["sidebar"]["backgroundColor"] == "rgb(246, 244, 239)"
     assert data["sidebar"]["borderRightWidth"] == "1px"
     assert data["sidebar"]["borderRightColor"] == "rgb(217, 214, 206)"
 
@@ -128,9 +128,9 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["jobs"] == 2
     assert data["contrastRows"] == 8
     assert data["differenceRows"] == 24
-    assert data["proposalNote"] == true
-    assert data["personaStatus"] == "proposal"
-    assert data["jobStatus"] == "proposal"
+    assert data["proposalNote"] == false
+    assert data["personaStatus"] == nil
+    assert data["jobStatus"] == nil
     assert data["shipmentAvoid"] == "order, package"
     assert data["provenance"] =~ "6189eb2f013496644ece948f287d69a6695c1156"
 
@@ -210,7 +210,7 @@ defmodule OperatorHost.OperatorBrowserTest do
 
     assert data["count"] == 1
     assert data["title"] == "Dispatcher recovery"
-    assert data["meta"] == "Job: Run the dispatch day · 5 steps"
+    assert data["meta"] == "Job: Run the dispatch day · 5 steps proposal"
     assert data["href"] == @journey_detail
 
     assert_no_errors()

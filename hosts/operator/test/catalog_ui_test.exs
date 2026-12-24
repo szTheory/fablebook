@@ -713,9 +713,7 @@ defmodule OperatorHost.CatalogUITest do
       assert html =~ "Orange is artwork, never a status."
       assert length(Regex.scan(~r/class="foundations-swatch"/, html)) == 34
       assert length(Regex.scan(~r/class="foundations-type-specimen"/, html)) == 6
-      assert html =~ "Sans: Archivo"
-      assert html =~ "Mono: Red Hat Mono"
-      assert html =~ "The same values apply in both schemes."
+      assert html =~ "Archivo for text; Red Hat Mono for codes."
 
       for role <- ["space-1", "space-2", "space-3", "space-4", "console", "press", "enter"] do
         assert html =~ "<dt>#{role}</dt>"
@@ -785,16 +783,13 @@ defmodule OperatorHost.CatalogUITest do
       assert html =~ "Appears in 10 Scenarios"
 
       assert html =~
-               "Declared pairs, with the ratio stated in the canon. The build fails if a pair falls below its minimum."
+               "Declared pairs and their ratios, checked on every build."
 
       assert html =~ "Where this Book deliberately differs from the pinned source."
       assert html =~ "4.5:1"
       assert html =~ "3:1"
       assert html =~ "6189eb2f013496644ece948f287d69a6695c1156"
       assert html =~ "Logistify is a fictional brand. The name is not cleared for real-world use."
-
-      assert html =~
-               "Entries without a status are proposals or assumptions awaiting a person's confirmation."
 
       assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
       assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
@@ -864,31 +859,30 @@ defmodule OperatorHost.CatalogUITest do
       assert article_ids(html, "job") == ["canon-job-dispatcher", "canon-job-driver"]
 
       assert contrast_pairs(html) == [
-               "body",
-               "descriptor",
-               "caption",
-               "application-copy",
-               "hero",
-               "link",
-               "focus",
-               "artwork"
+               "Body",
+               "Descriptor",
+               "Caption",
+               "Application copy",
+               "Hero",
+               "Link",
+               "Focus",
+               "Artwork"
              ]
 
       assert difference_numbers(html) == Enum.to_list(1..24)
     end
 
-    test "the proposal note is absent when every rendered entry is confirmed" do
+    test "only a confirmed entry carries a status badge" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      refute render_foundations(catalog) =~ "foundations-status"
 
       confirmed = %{
         catalog.canon
         | entries: Enum.map(catalog.canon.entries, &%{&1 | status: "confirmed"})
       }
 
-      html = render_foundations(catalog, confirmed)
-
-      refute html =~
-               "Entries without a status are proposals or assumptions awaiting a person's confirmation."
+      assert render_foundations(catalog, confirmed) =~ ~s(data-status="confirmed")
     end
 
     test "each section renders its documented empty sentence when its kind is absent" do

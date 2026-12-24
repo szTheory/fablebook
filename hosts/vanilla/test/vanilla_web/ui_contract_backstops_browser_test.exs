@@ -30,6 +30,18 @@ defmodule VanillaWeb.UIContractBackstopsBrowserTest do
       assert data["sidebarScrollHeight"] <= data["sidebarClientHeight"] + 1,
              "#{path} clips sidebar content: #{inspect(data)}"
 
+      canvas =
+        js(conn, """
+        () => {
+          const canvas = document.querySelector("#book-canvas")
+          if (!canvas) return null
+          const rect = canvas.getBoundingClientRect()
+          return { top: rect.top, bottom: rect.bottom, height: rect.height, innerHeight: window.innerHeight }
+        }
+        """)
+
+      assert canvas["height"] > 0, "#{path} renders no canvas: #{inspect(canvas)}"
+
       scroll_y =
         js(conn, """
         () => {
@@ -38,7 +50,8 @@ defmodule VanillaWeb.UIContractBackstopsBrowserTest do
         }
         """)
 
-      assert scroll_y > 0, "#{path} does not scroll its page: #{inspect(scroll_y)}"
+      assert canvas["bottom"] <= canvas["innerHeight"] + 1 or scroll_y > 0,
+             "#{path} neither fits its canvas nor scrolls to it: #{inspect(canvas)}"
     end
   end
 
