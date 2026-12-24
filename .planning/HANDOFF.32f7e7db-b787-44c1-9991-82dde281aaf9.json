@@ -71,12 +71,18 @@
       "name": "Separate Foundations pages, group related terms and use Dispatcher console consistently",
       "status": "done",
       "commit": "2c9be47"
+    },
+    {
+      "id": "persona-tasks",
+      "name": "Show common tasks and job examples, and define Driver and Dispatcher",
+      "status": "done",
+      "commit": "00c0e6b"
     }
   ],
   "remaining_tasks": [
     {
       "id": "merge-pr-194",
-      "name": "Owner reviews the current screens and decides which of nine canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
+      "name": "Owner reviews the current screens and decides which of eleven canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
       "status": "not_started"
     },
     {
@@ -99,7 +105,7 @@
   "async_jobs": [],
   "human_actions_pending": [
     {
-      "action": "Owner: review screens and decide the nine proposals in 31-UAT.md",
+      "action": "Owner: review screens and decide the eleven proposals in 31-UAT.md",
       "context": "The phase closes only after the owner's review; every change this session came from that review.",
       "blocking": true
     },
@@ -150,6 +156,6 @@
     " M .planning/config.json",
     "?? .impeccable/"
   ],
-  "next_action": "Owner reviews the current screens and decides which of nine canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
-  "context_notes": "Phase 31 on gsd/phase-31-recovery-journey-and-evidence. PR #194 includes the vertical persona list, branded catalog, separate Foundations pages and grouped glossary. Preview running on port 4055. See 31-UAT.md for current evidence. Serialize Mix suites and restart the server after asset builds. Preserve visual baseline stop. Review page is at /private/tmp/fablebook-31.YJz9qM/review.html. Hosted checks passed on the current PR head at https://github.com/szTheory/fablebook/actions/runs/51671993247."
+  "next_action": "Owner reviews the current screens and decides which of eleven canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
+  "context_notes": "Phase 31 on gsd/phase-31-recovery-journey-and-evidence. PR #194 includes the vertical persona list, branded catalog, separate Foundations pages and grouped glossary. Preview running on port 4055. See 31-UAT.md for current evidence. Serialize Mix suites and restart the server after asset builds. Preserve visual baseline stop. Review page is at /private/tmp/fablebook-31.YJz9qM/review.html. Current review includes task links, job icons, expandable examples and two proposed role terms. Hosted CI passed at https://github.com/szTheory/fablebook/actions/runs/51674692400."
 }

@@ -4,7 +4,7 @@ plan: 05
 requirement: [EVID-01, EVID-02]
 status: pending-owner-review
 created: "2026-12-22"
-exact_head: cdea13ac89d4c17cfd14b7aed6b747e078e8bd3e
+exact_head: 00c0e6b7ffc475e9728b39718a74a46f5170b551
 hosted_e2e: pass
 owner_review: not-run
 visual_baseline: none
@@ -23,11 +23,11 @@ perform the owner's judgment.
 |-------|-------|
 | Branch | `gsd/phase-31-recovery-journey-and-evidence` |
 | PR | https://github.com/szTheory/fablebook/pull/194 |
-| Exact head SHA | `cdea13ac89d4c17cfd14b7aed6b747e078e8bd3e` (vertical persona list) |
-| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51671993247 |
+| Exact head SHA | `00c0e6b7ffc475e9728b39718a74a46f5170b551` (persona tasks and role definitions) |
+| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51674692400 |
 | `ci` conclusion | `success` |
-| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51671993247/job/159726377546 |
-| `e2e` duration | 176 s (2m56s, 21:41:53 to 21:44:49 UTC on December 24) |
+| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51674692400/job/159735281504 |
+| `e2e` duration | 178 s (2m58s, 22:01:38 to 22:04:36 UTC on December 24) |
 | `ci-gate` | `success` at the same head |
 
 The operator `e2e` leg now runs 17 browser tests (it was 7 before this plan) and the vanilla
@@ -37,7 +37,8 @@ leg runs 11; both are green in the hosted job.
 
 | Run | Head | `e2e` | Note |
 |-----|------|-------|------|
-| Current PR revision | `cdea13a` | 176 s | Vertical persona list |
+| Current PR revision | `00c0e6b` | 178 s | Persona tasks, jobs and role definitions |
+| Earlier PR revision | `cdea13a` | 176 s | Vertical persona list |
 | Earlier PR revision | `2c9be47` | 192 s | Branded Book, grouped terms and step selection |
 | Earlier PR revision | `7b33320` | 175 s | Screen overflow regression |
 | Earlier PR revision | `cb745d5` | 165 s | 13 operator tests, 11 vanilla tests |
@@ -55,6 +56,8 @@ The earlier run queued for approximately two seconds. Core partition 3 took 315 
 The previous run queued for two seconds. Floor partition 3 took 289 seconds, including 164 seconds of tests. The previous green run took 335 seconds on that partition. The browser checks ran for 93 seconds of the 192-second job. Setup and host verification still contribute to the slowest partition. The variation in elapsed time gives no repeatable basis for changing coverage or the workflow.
 
 The vertical-list run queued for three seconds. Core partition 3 took 311 seconds including 191 seconds of tests, compared with the prior bottleneck of 289 seconds in a floor partition. The browser job ran its checks for 85 seconds. There is no repeatable improvement established by changing the workflow.
+
+The role and task update queued for two seconds. Floor partition 3 took 288 seconds, including 153 seconds of tests. The previous critical path was core partition 3 at 311 seconds. Both browser jobs ran their checks for 85 seconds. The measurements do not establish a repeatable improvement from changing the workflow.
 
 ## Automated evidence (local, earlier revision)
 
@@ -129,7 +132,7 @@ The browser found horizontal page scrolling on both board and both driver views.
 
 ### Final review refresh
 
-The persona list stacked vertically at 320, 390, 768, 1280 and 1440 px without horizontal page overflow. The current preview rendered eleven routes in 18 captures. The sidebar shows Design system, Personas, Domain language and Jobs to be done. Its selected page has the same marker as a selected Screen. The step marker follows the fragment on initial load, navigation and browser history. The separate catalog stylesheet applies Archivo and the Logistify palette to the Book. Browser checks verified the Canvas does not receive that stylesheet. Mobile and desktop captures show the two persona illustrations, grouped terms and aligned icons. Jobs retain their Scenario links. The design reference presents swatches, type examples, spacing, motion and contrast, with source records retained in canon.
+The persona list stacked vertically at 320, 390, 768, 1280 and 1440 px without horizontal page overflow. The current preview rendered eleven routes in 18 captures. The sidebar shows Design system, Personas, Domain language and Jobs to be done. Its selected page has the same marker as a selected Screen. The step marker follows the fragment on initial load, navigation and browser history. The separate catalog stylesheet applies Archivo and the Logistify palette to the Book. Browser checks verified the Canvas does not receive that stylesheet. Mobile and desktop captures show the two persona illustrations, grouped terms and aligned icons. Each persona lists three linked tasks with icons and no app label. Jobs show the associated portraits and names next to the job title. See examples reveals the linked Scenarios. Chrome verified all six task links and both disclosures at 320 and 1280 px. The grouped glossary includes Driver and Dispatcher as proposed product terms. The design reference presents swatches, type examples, spacing, motion and contrast, with source records retained in canon.
 
 The dispatcher and driver records use the same shipment and delivery window. The carrier entry names the Dispatcher console and the dispatcher who operates it. The German window message remains an open copy decision. The browser verified the current screenshots fit their viewports. The local review page is at `/private/tmp/fablebook-31.YJz9qM/review.html`.
 
@@ -146,12 +149,14 @@ Actual findings only. Empty rows are not invented.
 
 ## `assumed` / `proposal` confirmation prompt
 
-Nine canon entries are `proposal` and await the owner's confirmation or a decision to leave
+Eleven canon entries are `proposal` and await the owner's confirmation or a decision to leave
 them. Confirmation is recorded in the canon entry status or an intent source; it is never
 invented in the UI.
 
 | Entry | Current status |
 |-------|----------------|
+| `product/glossary/dispatcher.md` | proposal |
+| `product/glossary/driver.md` | proposal |
 | `product/sections/operator-console.md` | proposal |
 | `product/sections/driver-app.md` | proposal |
 | `product/personas/persona-dispatcher.md` | proposal |
@@ -171,7 +176,7 @@ badge on the next catalog build.
 | Check | Status | Reason | Follow-up owner |
 |-------|--------|--------|-----------------|
 | Owner visual review of the eleven routes and viewports | not-run | Irreducible judgment; the automated structural and browser checks already pass | Owner |
-| Owner confirmation of the nine `assumed`/`proposal` canon entries | not-run | Owner authority (ADR 0012 keeps agent-written entries proposal until a person confirms) | Owner |
+| Owner confirmation of the eleven `assumed`/`proposal` canon entries | not-run | Owner authority (ADR 0012 keeps agent-written entries proposal until a person confirms) | Owner |
 | Visual baseline acceptance | not-run | Phase 31 records no baseline and auto-accepts nothing | Not applicable in this phase |
 
 ## `.scenario-link` disposition (from 31-02)

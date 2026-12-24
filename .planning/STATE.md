@@ -140,7 +140,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 31]: Rename the host session providers to OperatorHost.Book.Session and VanillaWeb.Book.Session, carrying only the Book, asset base and nonce keys.
 - [Phase 31]: Prove long-title wrapping and native fragment focus on the long-names canon Journey detail, and the independent sidebar scroll on the long-name catalog.
 - [Phase 31]: The e2e fonts check asserts Archivo and fonts.ready in every Journey frame and Red Hat Mono only on the board frames, because the driver screens declare Archivo only.
-- [Phase 31]: The owner visual review and the nine assumed/proposal confirmations are recorded as not-run in 31-UAT.md; the record prepares the artifacts but does not perform the owner's judgment.
+- [Phase 31]: The owner visual review and the eleven assumed/proposal confirmations are recorded as not-run in 31-UAT.md; the record prepares the artifacts but does not perform the owner's judgment.
 
 ### Pending Todos
 
@@ -173,7 +173,7 @@ Resume file: .planning/phases/31-recovery-journey-and-evidence/31-UAT.md
 
 ## Operator Next Steps
 
-The primary checkout on `gsd/phase-31-recovery-journey-and-evidence` holds the local pause record. Phases 29 and 30 merged in #189 and #191. The dependency fix merged in #192. Phase 31 has five completed plans and the branded catalog, grouped language and separate Foundations pages in PR #194. The owner reviews the current screens and decides which of the nine entries to confirm or retain as proposals. Codex then checks the green PR head, merges under standing authority and runs `$gsd-verify-work 31` to record EVID-02. Preserve the visual baseline stop, serialized test suites and preview restart after asset builds. German window copy remains open.
+The primary checkout on `gsd/phase-31-recovery-journey-and-evidence` holds the local pause record. Phases 29 and 30 merged in #189 and #191. The dependency fix merged in #192. Phase 31 has five completed plans and the branded catalog, grouped language and separate Foundations pages in PR #194. The owner reviews the current screens and decides which of the eleven entries to confirm or retain as proposals. Codex then checks the green PR head, merges under standing authority and runs `$gsd-verify-work 31` to record EVID-02. Preserve the visual baseline stop, serialized test suites and preview restart after asset builds. German window copy remains open.
 
 ## Deferred Verification
 
