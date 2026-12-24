@@ -8,7 +8,7 @@ status: verifying
 stopped_at: "Phase 31 awaiting owner visual review and canon decisions on PR #194"
 last_updated: "2026-12-24T19:33:33.707057+00:00"
 last_activity: 2026-12-24
-last_activity_desc: Phase 31 branded catalog and Foundations review refreshed
+last_activity_desc: Phase 31 Journey participants and job flows ready for owner review
 state_head: cefa01e63f4a2619cf4df41f0d962ba7e1ee059b
 progress:
   total_phases: 8
@@ -34,7 +34,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 Phase: 31 (Recovery Journey and evidence) — VERIFYING
 Plan: 5 of 5
 Status: Implementation complete, owner review pending
-Last activity: 2026-12-24 — Phase 31 branded catalog and Foundations review refreshed
+Last activity: 2026-12-24 — Phase 31 Journey participants and job flows ready for owner review
 
 ## Performance Metrics
 
@@ -173,7 +173,7 @@ Resume file: .planning/phases/31-recovery-journey-and-evidence/31-UAT.md
 
 ## Operator Next Steps
 
-The primary checkout on `gsd/phase-31-recovery-journey-and-evidence` holds the local pause record. Phases 29 and 30 merged in #189 and #191. The dependency fix merged in #192. Phase 31 has five completed plans and the branded catalog, grouped language and separate Foundations pages in PR #194. The owner reviews the current screens and decides which of the eleven entries to confirm or retain as proposals. Codex then checks the green PR head, merges under standing authority and runs `$gsd-verify-work 31` to record EVID-02. Preserve the visual baseline stop, serialized test suites and preview restart after asset builds. German window copy remains open.
+The primary checkout on `gsd/phase-31-recovery-journey-and-evidence` holds the local pause record. Phases 29 and 30 merged in #189 and #191. The dependency fix merged in #192. Phase 31 has five completed plans and the branded catalog, linked Journey participants and visible job flows in PR #194. The owner reviews the current screens and decides which of the eleven entries to confirm or retain as proposals. Codex then checks the green PR head, merges under standing authority and runs `$gsd-verify-work 31` to record EVID-02. Preserve the visual baseline stop, serialized test suites and preview restart after asset builds. German window copy remains open.
 
 ## Deferred Verification
 

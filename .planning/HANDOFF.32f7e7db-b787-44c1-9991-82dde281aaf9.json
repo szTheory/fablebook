@@ -83,6 +83,12 @@
       "name": "Link role portraits to their persona cards and align the recovery steps with common tasks",
       "status": "done",
       "commit": "d4cbd6f"
+    },
+    {
+      "id": "job-flows",
+      "name": "Show Journey participants and link job flows to steps and standalone screens",
+      "status": "done",
+      "commit": "65dfc23"
     }
   ],
   "remaining_tasks": [
@@ -163,5 +169,5 @@
     "?? .impeccable/"
   ],
   "next_action": "Owner reviews the current screens and decides which of eleven canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
-  "context_notes": "Phase 31 on gsd/phase-31-recovery-journey-and-evidence. PR #194 includes the vertical persona list, branded catalog, separate Foundations pages and grouped glossary. Preview running on port 4055. See 31-UAT.md for current evidence. Serialize Mix suites and restart the server after asset builds. Preserve visual baseline stop. Review page is at /private/tmp/fablebook-31.YJz9qM/review.html. Current review includes task links, job icons, expandable examples and two proposed role terms. The current review also includes aligned Journey wording and glossary links to persona cards. Hosted CI passed at https://github.com/szTheory/fablebook/actions/runs/51676977179."
+  "context_notes": "Phase 31 on gsd/phase-31-recovery-journey-and-evidence. PR #194 includes the vertical persona list, branded catalog, separate Foundations pages and grouped glossary. Preview running on port 4055. See 31-UAT.md for current evidence. Serialize Mix suites and restart the server after asset builds. Preserve visual baseline stop. Review page is at /private/tmp/fablebook-31.YJz9qM/review.html. Current review includes task links, job icons, expandable examples and two proposed role terms. The current review also includes aligned Journey wording and glossary links to persona cards. The latest review shows linked Journey participants and visible job flows with three Not started entries. Hosted CI passed at https://github.com/szTheory/fablebook/actions/runs/51679968818."
 }
