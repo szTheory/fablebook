@@ -153,33 +153,28 @@ defmodule Fablebook.CatalogComponents.Foundations do
       <section
         :if={:glossary in @sections}
         class="foundations-section"
-        aria-labelledby="foundations-glossary"
+        id="foundations-glossary"
+        aria-label="Domain language"
       >
-        <h2 id="foundations-glossary">Glossary</h2>
         <p :if={@glossary == []} class="foundations-empty">
           No terms are declared in this canon.
         </p>
-        <div :if={@glossary != []}>
-          <p class="foundations-intro">
-            The words this product uses, in the product's own language.
-          </p>
-          <dl class="foundations-glossary-list">
-            <div :for={row <- @glossary} class="foundations-glossary-row">
-              <dt class="foundations-glossary-term">
-                <span class="foundations-glossary-word">{row.term}</span>
-                <.status_badge :if={row.status == "confirmed"} status={row.status} />
-              </dt>
-              <dd class="foundations-glossary-body">
-                <p
-                  :for={paragraph <- row.paragraphs}
-                  class="foundations-glossary-definition"
-                >
-                  {paragraph}
-                </p>
-              </dd>
-            </div>
-          </dl>
-        </div>
+        <dl :if={@glossary != []} class="foundations-glossary-list">
+          <div :for={row <- @glossary} class="foundations-glossary-row">
+            <dt class="foundations-glossary-term">
+              <span class="foundations-glossary-word">{row.term}</span>
+              <.status_badge :if={row.status == "confirmed"} status={row.status} />
+            </dt>
+            <dd class="foundations-glossary-body">
+              <p
+                :for={paragraph <- row.paragraphs}
+                class="foundations-glossary-definition"
+              >
+                {paragraph}
+              </p>
+            </dd>
+          </div>
+        </dl>
       </section>
 
       <section
