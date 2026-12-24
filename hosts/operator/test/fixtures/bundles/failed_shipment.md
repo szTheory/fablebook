@@ -27,11 +27,13 @@ Declared slots: none.
 ## Rendered markup
 
 ```html
-<div class="operator-preview" data-screen="failed_shipment"><main><article class="operator-content"><header class="preview-header"><p class="preview-brand">Logistify — dispatcher console</p><h1>A failed shipment</h1><p class="status-word">Failed</p></header><p class="preview-summary">Nobody was at the dock.</p><dl class="record-facts"><div><dt>Shipment</dt><dd>LGX-0417-DE</dd></div><div><dt>Route</dt><dd>Hamburg to Lyon</dd></div><div><dt>Driver before reassignment</dt><dd>M. Keller</dd></div><div><dt>Failure reported</dt><dd>2026-11-10 14:20 +01:00</dd></div></dl><section class="illustrative-actions" aria-label="Illustrative actions"><h2>Illustrative actions</h2><span class="illustrative-action">
-          Illustrative: Reassign
-        </span><span class="illustrative-action">
-          Illustrative: Try again
-        </span></section></article></main></div>
+<div class="operator-preview" data-screen="failed_shipment"><main><article class="operator-content"><header class="preview-header"><p class="preview-brand">Logistify — dispatcher console</p><h1>A failed shipment</h1><p class="status-word" data-tone="failed">
+          Failed
+        </p></header><p class="preview-summary">Nobody was at the dock.</p><dl class="record-facts"><div><dt>Shipment</dt><dd>LGX-0417-DE</dd></div><div><dt>Route</dt><dd>Hamburg to Lyon</dd></div><div><dt>Driver</dt><dd>M. Keller</dd></div><div><dt>Window</dt><dd>Today, 14:00 to 16:00 CET</dd></div><div><dt>Weight</dt><dd>412 kg</dd></div><div><dt>Status since</dt><dd>Today, 14:20 CET</dd></div></dl><div class="scenario-actions"><button type="button" class="scenario-action" aria-disabled="true">
+          Reassign
+        </button><button type="button" class="scenario-action" aria-disabled="true">
+          Try again
+        </button></div></article></main></div>
 ```
 
 ## Source evidence

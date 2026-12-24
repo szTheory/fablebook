@@ -30,8 +30,10 @@ defmodule OperatorHost.OperatorBookTest do
       facts: [
         {"Shipment", "LGX-0417-DE"},
         {"Route", "Hamburg to Lyon"},
-        {"Driver before reassignment", "M. Keller"},
-        {"Failure reported", "2026-11-10 14:20 +01:00"}
+        {"Driver", "M. Keller"},
+        {"Window", "Today, 14:00 to 16:00 CET"},
+        {"Weight", "412 kg"},
+        {"Status since", "Today, 14:20 CET"}
       ],
       actions: ["Reassign", "Try again"],
       pointers: [
@@ -51,24 +53,24 @@ defmodule OperatorHost.OperatorBookTest do
         {"LGX-0417-DE", "/shipments/0"},
         {"Hamburg to Lyon", "/shipments/0"},
         {"M. Keller", "/drivers/0"},
-        {"2026-11-10 14:20 +01:00", "/events/2"},
+        {"Today, 14:00 to 16:00 CET", "/shipments/0"},
+        {"412 kg", "/shipments/0"},
+        {"Today, 14:20 CET", "/events/2"},
         {"Reassign", "/copy/console-failed-reassign"},
         {"Try again", "/copy/console-failed-retry"}
       ]
     },
     "bulk_reassignment" => %{
       title: "Twelve shipments reassigned",
-      description: "The dispatcher sees the bulk reassignment result and the source gaps.",
-      status: "Illustrative result",
-      summary: "The source flow reports 12 shipments reassigned after the bulk Reassign action.",
+      description: "The dispatcher sees the bulk reassignment result.",
+      status: "Assigned",
+      summary: "12 shipments reassigned.",
       facts: [
-        {"Bulk count", "12 selected"},
-        {"Result", "12 shipments reassigned"},
-        {"Shipment IDs listed in the bulk case", "LGX-0417-DE, LGX-0398-FR"},
-        {"Other shipment identifiers", "Not provided in source"},
-        {"Replacement driver", "Not provided in source"}
+        {"Action", "Reassign"},
+        {"Selected", "12 selected"},
+        {"Shipments", "LGX-0417-DE, LGX-0398-FR"}
       ],
-      actions: ["Reassign"],
+      actions: [],
       pointers: [
         "/flows/1",
         "/cases/7",
@@ -78,15 +80,12 @@ defmodule OperatorHost.OperatorBookTest do
       ],
       text: [
         {"Twelve shipments reassigned", "/cases/8"},
-        {"The source flow reports 12 shipments reassigned after the bulk Reassign action.",
-         "/flows/1"},
+        {"12 shipments reassigned.", "/cases/8"},
+        {"Assigned", "/flows/1"},
+        {"Reassign", "/copy/console-bulk-reassign"},
         {"12 selected", "/copy/console-bulk-count"},
-        {"12 shipments reassigned", "/cases/8"},
         {"LGX-0417-DE", "/cases/7"},
-        {"LGX-0398-FR", "/cases/7"},
-        {"Not provided in source", "/cases/7"},
-        {"Not provided in source", "/cases/8"},
-        {"Reassign", "/copy/console-bulk-reassign"}
+        {"LGX-0398-FR", "/cases/7"}
       ]
     }
   }
@@ -401,7 +400,7 @@ defmodule OperatorHost.OperatorBookTest do
     scenario = %{
       id: "empty_source",
       title: "No source rows",
-      status: "Illustrative",
+      status: "Pending",
       summary: nil,
       facts: [],
       action: [],
@@ -425,13 +424,13 @@ defmodule OperatorHost.OperatorBookTest do
       |> Phoenix.HTML.Safe.to_iodata()
       |> IO.iodata_to_binary()
 
-    assert html =~ "No source-backed details are available for this screen."
+    assert html =~ "No details to show yet."
     refute html =~ "records/logistify/logistify-records.json"
     refute html =~ "JSON Pointer"
     assert [citation] = scenario.citations
     assert citation.path == "records/logistify/logistify-records.json"
     assert citation.section == "Empty source fixture"
-    refute html =~ "aria-label=\"Illustrative actions\""
+    refute html =~ "Illustrative"
   end
 
   test "scenario fact collections preserve zero, one, and many long rows" do
@@ -456,7 +455,7 @@ defmodule OperatorHost.OperatorBookTest do
             scenario_result: %{
               id: "row-counts",
               title: "A source-grounded screen",
-              status: "Illustrative",
+              status: "Pending",
               summary: nil,
               facts: facts,
               action: []
@@ -467,14 +466,15 @@ defmodule OperatorHost.OperatorBookTest do
           |> Phoenix.HTML.Safe.to_iodata()
           |> IO.iodata_to_binary()
 
-        assert html =~ "<dl class=\"record-facts\">"
         assert length(Regex.scan(~r/<dt>/, html)) == length(facts)
         assert length(Regex.scan(~r/<dd>/, html)) == length(facts)
 
         if facts == [] do
-          assert html =~ "No source-backed details are available for this screen."
+          refute html =~ "<dl class=\"record-facts\">"
+          assert html =~ "No details to show yet."
         else
-          refute html =~ "No source-backed details are available for this screen."
+          assert html =~ "<dl class=\"record-facts\">"
+          refute html =~ "No details to show yet."
         end
 
         html
@@ -633,16 +633,16 @@ defmodule OperatorHost.OperatorBookTest do
     end
   end
 
-  test "the bulk Scenario shows only sourced IDs and labels the source gaps" do
+  test "the bulk Scenario shows the reassignment result without source-gap rows" do
     path = "/admin/dev/fablebook/canvas/operator/dispatcher_recovery/bulk_reassignment"
     body = get(build_conn(), path) |> html_response(200)
 
     assert body =~ "12 selected"
-    assert body =~ "12 shipments reassigned"
+    assert body =~ "12 shipments reassigned."
     assert body =~ "LGX-0417-DE, LGX-0398-FR"
-    assert body =~ "Other shipment identifiers"
-    assert body =~ "Replacement driver"
-    assert body =~ "Not provided in source"
+    assert body =~ ~s(data-tone="neutral")
+    refute body =~ "Not provided in source"
+    refute body =~ "Illustrative"
   end
 
   test "displayed Scenario facts stay pinned without exposing raw source pointers" do
@@ -858,7 +858,22 @@ defmodule OperatorHost.OperatorBookTest do
   end
 
   defp source_value_matches_display?(text, "/events/2", %{"at" => timestamp}, _records) do
-    display_timestamp(timestamp) == text
+    display_instant(timestamp, timestamp) == text
+  end
+
+  defp source_value_matches_display?(
+         "Today, 14:00 to 16:00 CET",
+         "/shipments/0",
+         shipment,
+         records
+       ) do
+    event = resolve_pointer(records, "/events/2")
+
+    display_window(shipment["window"], event["at"]) == "Today, 14:00 to 16:00 CET"
+  end
+
+  defp source_value_matches_display?("412 kg", "/shipments/0", shipment, _records) do
+    display_weight(shipment["weightKg"]) == "412 kg"
   end
 
   defp source_value_matches_display?(
@@ -875,43 +890,19 @@ defmodule OperatorHost.OperatorBookTest do
       String.contains?(completed_case["description"], "#{count} shipments reassigned")
   end
 
-  defp source_value_matches_display?(text, "/flows/1", %{"steps" => steps}, _records) do
-    reassignment = Enum.find(steps, &(&1["order"] == 4))
-    completed = Enum.find(steps, &(&1["order"] == 5))
-    count = get_in(reassignment, ["outcome", "reassignedCount"])
-    action = get_in(reassignment, ["action", "label"])
-    result_copy = get_in(completed, ["expected"])
-
-    text ==
-      "The source flow reports #{count} shipments reassigned after the bulk #{action} action." and
-      is_binary(result_copy) and String.contains?(result_copy, "#{count} shipments reassigned")
-  end
-
   defp source_value_matches_display?(
-         "Not provided in source",
-         "/cases/7",
-         %{"records" => %{"shipmentIds" => shipment_ids}},
-         records
-       ) do
-    flow = resolve_pointer(records, "/flows/1")
-    reassign_step = Enum.find(flow["steps"], &(&1["order"] == 3))
-    selected_count = get_in(reassign_step, ["outcome", "selectedCount"])
-
-    selected_count == 12 and length(shipment_ids) == 2
-  end
-
-  defp source_value_matches_display?(
-         "Not provided in source",
+         "12 shipments reassigned.",
          "/cases/8",
          completed_case,
-         records
+         _records
        ) do
-    flow = resolve_pointer(records, "/flows/1")
-    completed_step = Enum.find(flow["steps"], &(&1["order"] == 5))
+    String.contains?(completed_case["description"], "12 shipments reassigned.")
+  end
 
-    source_value_contains?(completed_step["expected"], "new driver") and
-      not Map.has_key?(completed_case, "driverId") and
-      not Map.has_key?(completed_case, "replacementDriver")
+  defp source_value_matches_display?("Assigned", "/flows/1", %{"steps" => steps}, _records) do
+    reassignment = Enum.find(steps, &(&1["order"] == 4))
+
+    get_in(reassignment, ["outcome", "shipmentStatus"]) == "Assigned"
   end
 
   defp source_value_matches_display?(text, _pointer, source_value, _records) do
@@ -929,13 +920,39 @@ defmodule OperatorHost.OperatorBookTest do
 
   defp source_value_contains?(_value, _text), do: false
 
-  defp display_timestamp(timestamp) do
-    case Regex.run(
-           ~r/\A(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}([+-]\d{2}:\d{2})\z/,
-           timestamp
-         ) do
-      [_, date, time, offset] -> "#{date} #{time} #{offset}"
-      _ -> nil
+  defp display_window(%{"start" => start, "end" => finish}, reference) do
+    with {:ok, start} <- parse_instant(start),
+         {:ok, finish} <- parse_instant(finish),
+         {:ok, reference} <- parse_instant(reference) do
+      "#{day_label(start.date, reference.date)}, #{start.time} to #{finish.time} CET"
+    end
+  end
+
+  defp display_instant(instant, reference) do
+    with {:ok, instant} <- parse_instant(instant),
+         {:ok, reference} <- parse_instant(reference) do
+      "#{day_label(instant.date, reference.date)}, #{instant.time} CET"
+    end
+  end
+
+  defp display_weight(kilograms) do
+    thousands =
+      kilograms
+      |> Integer.to_string()
+      |> String.reverse()
+      |> String.replace(~r/(\d{3})(?=\d)/, "\\1,")
+      |> String.reverse()
+
+    "#{thousands} kg"
+  end
+
+  defp day_label(date, date), do: "Today"
+  defp day_label(_date, _reference), do: nil
+
+  defp parse_instant(instant) do
+    case Regex.run(~r/\A(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}\+01:00\z/, instant) do
+      [_, date, time] -> {:ok, %{date: date, time: time}}
+      _ -> :error
     end
   end
 

@@ -64,8 +64,10 @@ defmodule OperatorHost.Book.DispatcherRecovery do
       facts: [
         %{label: "Shipment", value: "LGX-0417-DE"},
         %{label: "Route", value: "Hamburg to Lyon"},
-        %{label: "Driver before reassignment", value: "M. Keller"},
-        %{label: "Failure reported", value: "2026-11-10 14:20 +01:00"}
+        %{label: "Driver", value: "M. Keller"},
+        %{label: "Window", value: "Today, 14:00 to 16:00 CET"},
+        %{label: "Weight", value: "412 kg"},
+        %{label: "Status since", value: "Today, 14:20 CET"}
       ],
       action: ["Reassign", "Try again"],
       citations: [
@@ -82,7 +84,7 @@ defmodule OperatorHost.Book.DispatcherRecovery do
   end
 
   @scenario title: "Twelve shipments reassigned",
-            desc: "The dispatcher sees the bulk reassignment result and the source gaps.",
+            desc: "The dispatcher sees the bulk reassignment result.",
             persona: "persona-dispatcher",
             job: "job-dispatcher",
             group: "Bulk operations",
@@ -91,16 +93,14 @@ defmodule OperatorHost.Book.DispatcherRecovery do
     %{
       id: "bulk_reassignment",
       title: "Twelve shipments reassigned",
-      status: "Illustrative result",
-      summary: "The source flow reports 12 shipments reassigned after the bulk Reassign action.",
+      status: "Assigned",
+      summary: "12 shipments reassigned.",
       facts: [
-        %{label: "Bulk count", value: "12 selected"},
-        %{label: "Result", value: "12 shipments reassigned"},
-        %{label: "Shipment IDs listed in the bulk case", value: "LGX-0417-DE, LGX-0398-FR"},
-        %{label: "Other shipment identifiers", value: "Not provided in source"},
-        %{label: "Replacement driver", value: "Not provided in source"}
+        %{label: "Action", value: "Reassign"},
+        %{label: "Selected", value: "12 selected"},
+        %{label: "Shipments", value: "LGX-0417-DE, LGX-0398-FR"}
       ],
-      action: ["Reassign"],
+      action: [],
       citations: [
         citation("/flows/1", "Dispatcher recovery flow"),
         citation("/cases/7", "Bulk selection and listed IDs"),
