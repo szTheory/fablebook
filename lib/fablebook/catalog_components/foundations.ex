@@ -45,6 +45,9 @@ defmodule Fablebook.CatalogComponents.Foundations do
   attr :canon, :map, required: true
   attr :scenario_path, :any, required: true
 
+  attr :sections, :list,
+    default: [:tokens, :glossary, :personas, :jobs, :contrast, :provenance, :differences]
+
   def foundations(assigns) do
     canon = assigns.canon
     section_titles = section_titles(canon)
@@ -67,7 +70,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
     ~H"""
     <div class="foundations">
-      <section class="foundations-section" aria-labelledby="foundations-tokens">
+      <section
+        :if={:tokens in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-tokens"
+      >
         <h2 id="foundations-tokens">Tokens</h2>
 
         <h3 id="foundations-color" class="foundations-subheading">Color</h3>
@@ -129,14 +136,18 @@ defmodule Fablebook.CatalogComponents.Foundations do
         </dl>
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-glossary">
+      <section
+        :if={:glossary in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-glossary"
+      >
         <h2 id="foundations-glossary">Glossary</h2>
         <p :if={@glossary == []} class="foundations-empty">
           No terms are declared in this canon.
         </p>
         <div :if={@glossary != []}>
           <p class="foundations-intro">
-            The words this product uses, and the words it avoids.
+            The words this product uses, in the product's own language.
           </p>
           <dl class="foundations-glossary-list">
             <div :for={row <- @glossary} class="foundations-glossary-row">
@@ -151,17 +162,17 @@ defmodule Fablebook.CatalogComponents.Foundations do
                 >
                   {paragraph}
                 </p>
-                <p :if={row.avoid} class="foundations-glossary-avoid">
-                  <span class="foundations-glossary-avoid-label">Avoid</span>
-                  <span>{row.avoid}</span>
-                </p>
               </dd>
             </div>
           </dl>
         </div>
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-personas">
+      <section
+        :if={:personas in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-personas"
+      >
         <h2 id="foundations-personas">Personas</h2>
         <p :if={@persona_cards == []} class="foundations-empty">
           No personas are declared in this canon.
@@ -193,7 +204,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
         </ul>
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-jobs">
+      <section
+        :if={:jobs in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-jobs"
+      >
         <h2 id="foundations-jobs">Jobs</h2>
         <p :if={@job_cards == []} class="foundations-empty">
           No jobs are declared in this canon.
@@ -220,7 +235,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
         </ul>
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-contrast">
+      <section
+        :if={:contrast in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-contrast"
+      >
         <h2 id="foundations-contrast">Contrast pairs</h2>
         <p :if={@contrast_rows == []} class="foundations-empty">
           No contrast pairs are declared in this canon.
@@ -257,7 +276,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
         </div>
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-provenance">
+      <section
+        :if={:provenance in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-provenance"
+      >
         <h2 id="foundations-provenance">Provenance</h2>
         <dl class="foundations-provenance">
           <dt>Repository</dt>
@@ -274,7 +297,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :for={notice <- @provenance["notices"]} class="foundations-notice">{notice}</p>
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-differences">
+      <section
+        :if={:differences in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-differences"
+      >
         <div class="foundations-heading-row">
           <h2 id="foundations-differences">Known source differences</h2>
           <.status_badge
@@ -481,24 +508,12 @@ defmodule Fablebook.CatalogComponents.Foundations do
       %{
         term: humanize(entry.id),
         paragraphs: paragraphs(entry.body),
-        avoid: avoid_label(entry.data["avoid"], entry.data["avoid_exceptions"]),
         status: entry.status
       }
     end)
   end
 
   defp humanize(id), do: id |> String.replace("-", " ") |> String.capitalize()
-
-  defp avoid_label(list, exceptions) when is_list(list) and list != [] do
-    excluded = List.wrap(exceptions)
-
-    case list |> Enum.reject(&(&1 in excluded)) |> Enum.join(", ") do
-      "" -> nil
-      words -> words
-    end
-  end
-
-  defp avoid_label(_list, _exceptions), do: nil
 
   defp paragraphs(body) do
     body

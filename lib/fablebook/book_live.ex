@@ -549,18 +549,28 @@ defmodule Fablebook.BookLive do
               </h2>
               <ul class="nav-group-items">
                 <li>
-                  <a href={foundations_path(@book_info) <> "#foundations-color"}>Color</a>
+                  <.link
+                    patch={foundations_path(@book_info)}
+                    aria-current={if @book_view == "foundations", do: "page"}
+                  >
+                    Design system
+                  </.link>
                 </li>
                 <li>
-                  <a href={foundations_path(@book_info) <> "#foundations-type"}>Type</a>
-                </li>
-                <li>
-                  <a href={foundations_path(@book_info) <> "#foundations-contrast"}>Contrast</a>
-                </li>
-                <li>
-                  <a href={foundations_path(@book_info) <> "#foundations-glossary"}>
+                  <.link
+                    patch={language_path(@book_info)}
+                    aria-current={if @book_view == "language", do: "page"}
+                  >
                     Domain language
-                  </a>
+                  </.link>
+                </li>
+                <li>
+                  <.link
+                    patch={people_path(@book_info)}
+                    aria-current={if @book_view == "people", do: "page"}
+                  >
+                    People
+                  </.link>
                 </li>
               </ul>
             </li>
@@ -583,13 +593,11 @@ defmodule Fablebook.BookLive do
                     }
                   >
                     {journey.title}
+                    <CatalogComponents.platform_icon
+                      :if={CatalogComponents.platform_icon_for(journey_platforms(journey, @catalog))}
+                      platform={CatalogComponents.platform_icon_for(journey_platforms(journey, @catalog))}
+                    />
                   </.link>
-                  <p
-                    :if={journey_platform(journey, @catalog) != nil}
-                    class="platform-marker"
-                  >
-                    {journey_platform(journey, @catalog)}
-                  </p>
                   <ul :if={journey.steps != []} class="journey-step-links">
                     <li :for={step <- journey.steps}>
                       <a
@@ -662,13 +670,21 @@ defmodule Fablebook.BookLive do
           <header class="screen-heading">
             <h1 :if={@book_view == "journeys"} id="book-overview-journeys-heading">Journeys</h1>
             <h1 :if={@book_view == "overview"}>{@book_info.title}</h1>
-            <h1 :if={@book_view == "foundations"}>Foundations</h1>
+            <h1 :if={@book_view == "foundations"}>Design system</h1>
+            <h1 :if={@book_view == "language"}>Domain language</h1>
+            <h1 :if={@book_view == "people"}>People</h1>
             <p :if={@book_view == "overview"} class="book-description">{@book_info.description}</p>
             <p :if={@book_view == "journeys"} class="book-description">
               A job shown end to end as an ordered set of Scenarios.
             </p>
             <p :if={@book_view == "foundations"} class="book-description">
-              The canon this Book renders with: its tokens, terms, personas and jobs.
+              The tokens and contrast pairs this Book renders with.
+            </p>
+            <p :if={@book_view == "language"} class="book-description">
+              The words this product uses, in the product's own language.
+            </p>
+            <p :if={@book_view == "people"} class="book-description">
+              The people this product serves and the jobs they bring.
             </p>
             <p
               :if={
@@ -742,9 +758,10 @@ defmodule Fablebook.BookLive do
           </div>
 
           <CatalogComponents.Foundations.foundations
-            :if={@book_view == "foundations" && @catalog && @catalog.canon}
+            :if={@book_view in ["foundations", "language", "people"] && @catalog && @catalog.canon}
             catalog={@catalog}
             canon={@catalog.canon}
+            sections={foundation_sections(@book_view)}
             scenario_path={fn entry -> book_path(@book_info, entry) end}
           />
         </section>
@@ -1491,7 +1508,7 @@ defmodule Fablebook.BookLive do
   end
 
   defp assign_book_selection(%{"view" => view}, uri, socket, catalog, info)
-       when view in ["overview", "journeys"] do
+       when view in ["overview", "journeys", "language", "people"] do
     if canonical_book_view_uri?(uri, info, view),
       do: assign_book_view(socket, catalog, info, view),
       else: unavailable_socket(socket)
@@ -1536,7 +1553,9 @@ defmodule Fablebook.BookLive do
   end
 
   defp book_view_title(info, "journeys"), do: "#{info.title} — Journeys"
-  defp book_view_title(info, "foundations"), do: "#{info.title} — Foundations"
+  defp book_view_title(info, "foundations"), do: "#{info.title} — Design system"
+  defp book_view_title(info, "language"), do: "#{info.title} — Domain language"
+  defp book_view_title(info, "people"), do: "#{info.title} — People"
   defp book_view_title(info, _view), do: info.title
 
   defp assign_journey(%{"book_id" => book_id, "story_id" => story_id} = params, uri, socket) do
@@ -1780,6 +1799,12 @@ defmodule Fablebook.BookLive do
   defp journeys_path(info), do: "#{book_path(info)}?view=journeys"
 
   defp foundations_path(info), do: "#{book_path(info)}?view=foundations"
+  defp language_path(info), do: "#{book_path(info)}?view=language"
+  defp people_path(info), do: "#{book_path(info)}?view=people"
+
+  defp foundation_sections("foundations"), do: [:tokens, :contrast, :provenance, :differences]
+  defp foundation_sections("language"), do: [:glossary]
+  defp foundation_sections("people"), do: [:personas, :jobs]
 
   defp book_path(info, entry) do
     "#{journey_path(info, %{id: entry.story_id})}?scenario=#{URI.encode_www_form(entry.id)}"
@@ -1868,22 +1893,23 @@ defmodule Fablebook.BookLive do
   end
 
   defp journey_platform(journey, catalog) do
+    journey |> journey_platforms(catalog) |> Fablebook.CatalogComponents.platform_names()
+  end
+
+  defp journey_platforms(journey, catalog) do
     stories = Map.get(catalog || %{}, :stories, [])
 
-    platforms =
-      journey.steps
-      |> Enum.map(& &1.scenario)
-      |> Enum.reject(&is_nil/1)
-      |> Enum.map(& &1.story_id)
-      |> Enum.uniq()
-      |> Enum.map(fn id ->
-        case Enum.find(stories, &(&1.id == id)) do
-          %{platform: platform} -> platform
-          _ -> nil
-        end
-      end)
-
-    Fablebook.CatalogComponents.platform_names(platforms)
+    journey.steps
+    |> Enum.map(& &1.scenario)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.map(& &1.story_id)
+    |> Enum.uniq()
+    |> Enum.map(fn id ->
+      case Enum.find(stories, &(&1.id == id)) do
+        %{platform: platform} -> platform
+        _ -> nil
+      end
+    end)
   end
 
   defp story_viewports(story) do

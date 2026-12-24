@@ -142,22 +142,55 @@ defmodule Fablebook.CatalogComponents do
     ~H"""
     <.link :if={@path} class="component-name" patch={@path} aria-current={if @current, do: "page"}>
       {component_label(@component)}
-      <span :if={platform_label(@component) != nil} class="platform-marker">
-        {platform_label(@component)}
-      </span>
+      <.platform_icon :if={platform_icon_name(@component)} platform={platform_icon_name(@component)} />
     </.link>
     <span :if={!@path} class="component-name">
       {component_label(@component)}
-      <span :if={platform_label(@component) != nil} class="platform-marker">
-        {platform_label(@component)}
-      </span>
+      <.platform_icon :if={platform_icon_name(@component)} platform={platform_icon_name(@component)} />
     </span>
     """
   end
 
   @doc false
-  def platform_label(%{story: %{platform: platform}}), do: platform_name(platform)
-  def platform_label(_component), do: nil
+  def platform_icon_name(%{story: %{platform: platform}}), do: platform_icon_name(platform)
+  def platform_icon_name(platform) when platform in [:mobile, :desktop, :web], do: platform
+  def platform_icon_name(_platform), do: nil
+
+  @doc false
+  def platform_icon_for(platforms) do
+    case platforms |> Enum.reject(&is_nil/1) |> Enum.uniq() do
+      [platform] -> platform_icon_name(platform)
+      _ -> nil
+    end
+  end
+
+  @doc false
+  def platform_icon_label(:mobile), do: "Mobile app"
+  def platform_icon_label(:desktop), do: "Desktop app"
+  def platform_icon_label(:web), do: "Web app"
+
+  attr :platform, :atom, required: true
+
+  def platform_icon(assigns) do
+    ~H"""
+    <span class="platform-icon" data-platform={@platform}>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+        <%= case @platform do %>
+          <% :mobile -> %>
+            <rect x="4.5" y="1.5" width="7" height="13" rx="1.5" />
+            <path d="M7 12.5h2" />
+          <% :desktop -> %>
+            <rect x="1.5" y="3.5" width="13" height="8" rx="1" />
+            <path d="M5 13.5h6" />
+          <% :web -> %>
+            <circle cx="8" cy="8" r="6" />
+            <path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" />
+        <% end %>
+      </svg>
+      <span class="visually-hidden">{platform_icon_label(@platform)}</span>
+    </span>
+    """
+  end
 
   @doc false
   def platform_name(platform) when platform in [:mobile, :desktop, :web],

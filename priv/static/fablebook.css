@@ -161,6 +161,23 @@ html[data-fablebook-theme="dark"]
   min-width: 0;
 }
 
+.platform-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--fb-quiet);
+}
+
+.platform-icon svg {
+  display: block;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
 .platform-marker {
   margin: 0 0 0 8px;
   color: var(--fb-quiet);
@@ -198,7 +215,7 @@ html[data-fablebook-theme="dark"]
   display: grid;
   gap: 4px;
   margin: 0;
-  padding: 0 0 0 12px;
+  padding: 0;
   list-style: none;
 }
 
@@ -761,7 +778,7 @@ html[data-fablebook-theme="dark"]
   display: grid;
   gap: 4px;
   margin: 4px 0 0;
-  padding: 0 0 0 12px;
+  padding: 0;
   list-style: none;
 }
 
@@ -1607,21 +1624,7 @@ html[data-fablebook-theme="dark"]
   margin-top: 8px;
 }
 
-.foundations-glossary-avoid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  margin: 8px 0 0;
-  color: var(--fb-muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
 
-.foundations-glossary-avoid-label {
-  color: var(--fb-ink);
-  font-weight: 600;
-}
 
 @media (min-width: 768px) {
   .foundations-glossary-row {

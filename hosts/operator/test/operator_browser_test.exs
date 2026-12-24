@@ -151,7 +151,7 @@ defmodule OperatorHost.OperatorBrowserTest do
 
   test "Foundations renders every canon section with its counts and statuses", %{conn: conn} do
     conn = visit(conn, @foundations)
-    assert_has(conn, "h1", text: "Foundations")
+    assert_has(conn, "h1", text: "Design system")
 
     data =
       js(conn, """
@@ -177,36 +177,24 @@ defmodule OperatorHost.OperatorBrowserTest do
           proposalNote: !!document.querySelector(".foundations-proposal-note"),
           personaStatus: status("canon-persona-dispatcher"),
           jobStatus: status("canon-job-dispatcher"),
-          shipmentAvoid: shipmentRow
-            ? text(shipmentRow.querySelector(".foundations-glossary-avoid span:last-child"))
-            : null,
           provenance: text(document.querySelector(".foundations-provenance"))
         }
       }
       """)
 
-    assert data["headings"] == [
-             "Tokens",
-             "Glossary",
-             "Personas",
-             "Jobs",
-             "Contrast pairs",
-             "Provenance",
-             "Known source differences"
-           ]
+    assert data["headings"] == ["Tokens", "Contrast pairs", "Provenance", "Known source differences"]
 
     assert data["swatches"] == 34
     assert data["specimens"] == 6
     assert data["roleRows"] == 7
-    assert data["glossaryRows"] == 12
-    assert data["personas"] == 2
-    assert data["jobs"] == 2
+    assert data["glossaryRows"] == 0
+    assert data["personas"] == 0
+    assert data["jobs"] == 0
     assert data["contrastRows"] == 8
     assert data["differenceRows"] == 24
     assert data["proposalNote"] == false
     assert data["personaStatus"] == nil
     assert data["jobStatus"] == nil
-    assert data["shipmentAvoid"] == "order, package"
     assert data["provenance"] =~ "6189eb2f013496644ece948f287d69a6695c1156"
 
     assert_no_errors()
@@ -215,7 +203,7 @@ defmodule OperatorHost.OperatorBrowserTest do
   @tag browser_context_opts: [viewport: %{width: 1280, height: 720}]
   test "Foundations has no page overflow at 1280 by 720", %{conn: conn} do
     conn = visit(conn, @foundations)
-    assert_has(conn, "h1", text: "Foundations")
+    assert_has(conn, "h1", text: "Design system")
 
     assert js(
              conn,
@@ -228,7 +216,7 @@ defmodule OperatorHost.OperatorBrowserTest do
   @tag browser_context_opts: [viewport: %{width: 320, height: 800}]
   test "Foundations has no page overflow at 320 by 800", %{conn: conn} do
     conn = visit(conn, @foundations)
-    assert_has(conn, "h1", text: "Foundations")
+    assert_has(conn, "h1", text: "Design system")
 
     assert js(
              conn,
@@ -243,7 +231,7 @@ defmodule OperatorHost.OperatorBrowserTest do
     conn: conn
   } do
     conn = visit(conn, @foundations)
-    assert_has(conn, "h1", text: "Foundations")
+    assert_has(conn, "h1", text: "Design system")
 
     assert js(
              conn,

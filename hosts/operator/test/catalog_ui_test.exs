@@ -666,12 +666,13 @@ defmodule OperatorHost.CatalogUITest do
   test "the catalog marks which Screens and Journeys are mobile or desktop" do
     body = get(build_conn(), @root) |> html_response(200)
 
-    assert body =~ ~r/Driver app\s*<span[^>]*class="platform-marker"[^>]*>\s*Mobile/s
-    assert body =~ ~r/Dispatcher\s*<span[^>]*class="platform-marker"[^>]*>\s*Desktop/s
-    assert body =~ ~r/Dispatch board\s*<span[^>]*class="platform-marker"[^>]*>\s*Desktop/s
+    assert body =~ ~r/Driver app\s*<span[^>]*class="platform-icon"[^>]*data-platform="mobile"/s
+    assert body =~ ~r/Dispatcher\s*<span[^>]*class="platform-icon"[^>]*data-platform="desktop"/s
 
     assert body =~
-             ~r/Dispatcher recovery\s*<\/a>\s*<p[^>]*class="platform-marker"[^>]*>\s*Mobile \+ Desktop/s
+             ~r/Dispatch board\s*<span[^>]*class="platform-icon"[^>]*data-platform="desktop"/s
+
+    refute body =~ ~r/Dispatcher recovery\s*<span[^>]*class="platform-icon"/s
 
     driver =
       get(build_conn(), "#{@book_path}/screen/driver_app?scenario=driver_next_stop")
@@ -756,9 +757,9 @@ defmodule OperatorHost.CatalogUITest do
     test "the route renders the Tokens section from the catalog canon" do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
-      assert html =~ ~s(<h1>Foundations</h1>)
-      assert html =~ "Logistify — Foundations"
-      assert html =~ "The canon this Book renders with: its tokens, terms, personas and jobs."
+      assert html =~ ~s(<h1>Design system</h1>)
+      assert html =~ "Logistify — Design system"
+      assert html =~ "The tokens and contrast pairs this Book renders with."
 
       for label <- ["Light", "Dark", "Secondary", "Signal", "Status"] do
         assert html =~ ~s(<p class="foundations-group-label">#{label}</p>)
@@ -810,14 +811,11 @@ defmodule OperatorHost.CatalogUITest do
   end
 
   describe "Foundations sections" do
-    test "all seven sections render in the locked order with their content" do
+    test "the design system page renders tokens, contrast, provenance and differences in order" do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
       order = [
         "foundations-tokens",
-        "foundations-glossary",
-        "foundations-personas",
-        "foundations-jobs",
         "foundations-contrast",
         "foundations-provenance",
         "foundations-differences"
@@ -826,15 +824,9 @@ defmodule OperatorHost.CatalogUITest do
       positions = Enum.map(order, &index(html, ~s(id="#{&1}")))
       assert positions == Enum.sort(positions)
 
-      assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 12
-      assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2
-      assert length(Regex.scan(~r/data-kind="job"/, html)) == 2
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
       assert length(Regex.scan(~r/class="foundations-difference-row"/, html)) == 24
       assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
-
-      assert html =~ "order, package"
-      assert html =~ "Appears in 10 Scenarios"
 
       assert html =~
                "Declared pairs and their ratios, checked on every build."
@@ -847,6 +839,30 @@ defmodule OperatorHost.CatalogUITest do
 
       assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
       assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
+
+      refute html =~ ~s(id="foundations-glossary")
+      refute html =~ ~s(id="foundations-personas")
+      refute html =~ ~s(id="foundations-jobs")
+    end
+
+    test "domain language and people render on their own pages" do
+      language = get(build_conn(), "#{@book_path}?view=language") |> html_response(200)
+
+      assert language =~ ~s(<h1>Domain language</h1>)
+      assert language =~ ~s(id="foundations-glossary")
+      assert length(Regex.scan(~r/class="foundations-glossary-row"/, language)) == 12
+      refute language =~ ~s(id="foundations-tokens")
+      refute language =~ ~s(id="foundations-personas")
+
+      people = get(build_conn(), "#{@book_path}?view=people") |> html_response(200)
+
+      assert people =~ ~s(<h1>People</h1>)
+      assert people =~ ~s(id="foundations-personas")
+      assert people =~ ~s(id="foundations-jobs")
+      assert length(Regex.scan(~r/data-kind="persona"/, people)) == 2
+      assert length(Regex.scan(~r/data-kind="job"/, people)) == 2
+      assert people =~ "Appears in 10 Scenarios"
+      refute people =~ ~s(id="foundations-glossary")
     end
 
     test "uniform provenance statuses are stated once, not on every entry" do
