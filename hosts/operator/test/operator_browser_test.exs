@@ -201,6 +201,22 @@ defmodule OperatorHost.OperatorBrowserTest do
   end
 
   @tag browser_context_opts: [viewport: %{width: 1280, height: 720}]
+  @tag browser_context_opts: [viewport: %{width: 390, height: 844}]
+  test "driver state descriptions stay inside the scrolling strip", %{conn: conn} do
+    conn = visit(conn, "#{@book_path}/screen/driver_app?scenario=driver_next_stop")
+    assert_has(conn, ".screen-states ul")
+
+    assert js(conn, """
+           () => {
+             const strip = document.querySelector(".screen-states ul")
+             const page = document.documentElement
+             return strip.scrollWidth > strip.clientWidth && page.scrollWidth <= page.clientWidth
+           }
+           """) == true
+
+    assert_no_errors()
+  end
+
   test "Foundations has no page overflow at 1280 by 720", %{conn: conn} do
     conn = visit(conn, @foundations)
     assert_has(conn, "h1", text: "Design system")
