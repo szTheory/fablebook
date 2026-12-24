@@ -56,6 +56,7 @@ defmodule OperatorHost.Book.DriverApp do
     subject: &OperatorHost.Components.StopScreen.stop/1,
     tier: :screen,
     section: "Driver app",
+    viewports: [:phone],
     state_classes: [
       :happy,
       :one,

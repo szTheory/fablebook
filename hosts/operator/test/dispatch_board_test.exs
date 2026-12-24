@@ -802,15 +802,15 @@ defmodule OperatorHost.DispatchBoardTest do
   end
 
   defp board_css do
-    [_before, board] = String.split(File.read!(@app_css), ".lx-board {", parts: 2)
-    ".lx-board {" <> board
+    [_before, board] = String.split(File.read!(@app_css), ".lx-board,", parts: 2)
+    ".lx-board," <> board
   end
 
   defp declaration_blocks(css) do
-    [light] = Regex.run(~r/\.lx-board \{([^{}]*)\}/s, css, capture: :all_but_first)
+    [light] = Regex.run(~r/\.lx-board(?:,[^{]*)?\s*\{([^{}]*)\}/s, css, capture: :all_but_first)
 
     [dark] =
-      Regex.run(~r/\.lx-board\[data-scheme="dark"\] \{([^{}]*)\}/s, css, capture: :all_but_first)
+      Regex.run(~r/\.lx-board\[data-scheme="dark"\](?:,[^{]*)?\s*\{([^{}]*)\}/s, css, capture: :all_but_first)
 
     {light, dark}
   end

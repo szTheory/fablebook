@@ -41,6 +41,7 @@ defmodule Fablebook.Catalog do
           waiver: map() | nil,
           section: String.t() | nil,
           state_classes: [atom()] | nil,
+          viewports: [atom()] | nil,
           source: %{file: String.t(), line: pos_integer()} | nil,
           scenarios: [scenario()],
           scenario_groups: [{String.t() | nil, [scenario()]}]
@@ -899,6 +900,7 @@ defmodule Fablebook.Catalog do
          waiver: Map.get(metadata, :waiver),
          section: Map.get(metadata, :section),
          state_classes: Map.get(metadata, :state_classes),
+         viewports: Map.get(metadata, :viewports),
          source: Map.get(metadata, :source),
          scenarios: entries,
          scenario_groups: group_scenarios(entries)

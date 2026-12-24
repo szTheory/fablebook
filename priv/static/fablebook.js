@@ -95,7 +95,11 @@
       const opaque = !["rgba(0, 0, 0, 0)", "transparent", ""].includes(background);
       const fullBleed = root.getBoundingClientRect().width >= ground.clientWidth * 0.9;
 
-      ground.style.background = fullBleed && opaque ? background : "#fff";
+      if (fullBleed && opaque) {
+        ground.style.background = background;
+      } else {
+        ground.style.removeProperty("background");
+      }
     },
     destroyed() {
       this.el.removeEventListener("click", this.intercept, true);
@@ -164,9 +168,21 @@
   const systemPrefersDark = () =>
     window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
 
+  const applyToCanvasFrames = (resolved) => {
+    document.querySelectorAll("iframe").forEach((frame) => {
+      try {
+        const doc = frame.contentDocument;
+        if (doc && doc.documentElement) doc.documentElement.dataset.fablebookTheme = resolved;
+      } catch (_error) {
+        // A cross-origin frame keeps its own scheme.
+      }
+    });
+  };
+
   const applyTheme = (value) => {
     const resolved = value === "system" ? (systemPrefersDark() ? "dark" : "light") : value;
     document.documentElement.dataset.fablebookTheme = resolved;
+    applyToCanvasFrames(resolved);
   };
 
   const FablebookTheme = {
@@ -275,6 +291,14 @@
   document.addEventListener("keydown", toggleControls);
 
   const applyStoredTheme = () => applyTheme(storedTheme());
+
+  document.addEventListener(
+    "load",
+    (event) => {
+      if (event.target?.tagName === "IFRAME") applyStoredTheme();
+    },
+    true
+  );
 
   window.addEventListener("phx:page-loading-stop", applyStoredTheme);
 

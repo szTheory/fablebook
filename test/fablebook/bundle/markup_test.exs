@@ -13,8 +13,8 @@ defmodule Fablebook.Bundle.MarkupTest do
                  "../../../hosts/operator/test/fixtures/bundles/failed_shipment.md",
                  __DIR__
                )
-  @v08_tags ~w(div main article header p h1 dl dt dd section h2 span footer)
-  @v08_attributes ~w(aria-label class data-screen role)
+  @v08_tags ~w(div main article header p h1 dl dt dd section h2 span footer button)
+  @v08_attributes ~w(aria-disabled aria-label class data-screen data-tone role type)
   @narrow %{tags: @v08_tags, attributes: @v08_attributes, unlisted_attributes: :reject}
 
   setup_all do

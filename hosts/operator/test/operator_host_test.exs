@@ -554,6 +554,19 @@ defmodule OperatorHost.OperatorBookTest do
     assert js =~ "localStorage.setItem(themeKey"
   end
 
+  test "the appearance picker carries its scheme into the Canvas and the demo apps" do
+    js = File.read!(Path.expand("../../../priv/static/fablebook.js", __DIR__))
+    css = File.read!(@shipped_css)
+    host_css = File.read!(@app_css)
+
+    assert js =~ "contentDocument"
+    assert js =~ ~s(frame.contentDocument)
+    assert css =~ ~r/html\[data-fablebook-theme="dark"\] \.canvas-document/
+    assert host_css =~ ~r/html\[data-fablebook-theme="dark"\] \.lx-board/
+    assert host_css =~ ~r/html\[data-fablebook-theme="dark"\] \.lx-driver-screen/
+    assert host_css =~ ~r/html\[data-fablebook-theme="light"\] \.lx-board/
+  end
+
   test "the canvas shows the app surface edge to edge inside a hairline frame" do
     css = File.read!(@shipped_css)
 

@@ -45,7 +45,7 @@ defmodule OperatorHost.DriverAppTest do
   @driver_font_sizes ~w(16px 17px 20px 24px)
   @driver_font_weights ~w(400 600)
   @driver_line_heights ~w(22px 26px 28px 30px)
-  @driver_min_heights ~w(56px 640px)
+  @driver_min_heights ["56px", "calc(100vh - 32px)"]
   @driver_radii ["2px", "var(--lx-radius-driver)"]
   @driver_states ~w(driver_next_stop driver_completed driver_empty driver_loading
                     driver_offline driver_long driver_many driver_boundary
@@ -95,7 +95,7 @@ defmodule OperatorHost.DriverAppTest do
   test "the driver CSS section sits before the board block" do
     css = File.read!(@app_css)
     {driver_offset, _} = :binary.match(css, ".lx-driver-screen")
-    {board_offset, _} = :binary.match(css, ".lx-board {")
+    {board_offset, _} = :binary.match(css, ".lx-board,")
 
     assert driver_offset < board_offset
   end
@@ -196,7 +196,7 @@ defmodule OperatorHost.DriverAppTest do
     assert Enum.all?(css_values(css, "border-radius"), &(&1 in @driver_radii))
 
     assert css_declaration(css, ".lx-driver-screen", "max-width") == "440px"
-    assert css_declaration(css, ".lx-driver-frame", "min-height") == "640px"
+    assert css_declaration(css, ".lx-driver-frame", "min-height") == "calc(100vh - 32px)"
     assert css_declaration(css, ".lx-driver-stop", "width") == "12px"
     assert css_declaration(css, ".lx-driver-stop", "height") == "12px"
     assert css_declaration(css, ".lx-driver-body", "margin-top") == "auto"
@@ -525,14 +525,14 @@ defmodule OperatorHost.DriverAppTest do
   end
 
   defp driver_css do
-    [before_board | _] = String.split(File.read!(@app_css), ".lx-board {", parts: 2)
+    [before_board | _] = String.split(File.read!(@app_css), ".lx-board,", parts: 2)
     [_before_driver, driver] = String.split(before_board, ".lx-driver-screen", parts: 2)
     ".lx-driver-screen" <> driver
   end
 
   defp driver_light_block(css) do
     [block] =
-      Regex.run(~r/\.lx-driver-screen\[data-scheme="light"\]\s*\{([^{}]*)\}/s, css,
+      Regex.run(~r/\.lx-driver-screen\[data-scheme="light"\][^{]*\{([^{}]*)\}/s, css,
         capture: :all_but_first
       )
 
@@ -541,7 +541,7 @@ defmodule OperatorHost.DriverAppTest do
 
   defp board_light_block do
     [block] =
-      Regex.run(~r/\.lx-board \{([^{}]*)\}/s, File.read!(@app_css), capture: :all_but_first)
+      Regex.run(~r/\.lx-board,[^{]*\{([^{}]*)\}/s, File.read!(@app_css), capture: :all_but_first)
 
     block
   end

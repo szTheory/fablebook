@@ -142,9 +142,36 @@ defmodule Fablebook.CatalogComponents do
     ~H"""
     <.link :if={@path} class="component-name" patch={@path} aria-current={if @current, do: "page"}>
       {component_label(@component)}
+      <span :if={platform_label(@component) != nil} class="platform-marker">
+        {platform_label(@component)}
+      </span>
     </.link>
-    <span :if={!@path} class="component-name">{component_label(@component)}</span>
+    <span :if={!@path} class="component-name">
+      {component_label(@component)}
+      <span :if={platform_label(@component) != nil} class="platform-marker">
+        {platform_label(@component)}
+      </span>
+    </span>
     """
+  end
+
+  @doc false
+  def platform_label(%{story: %{viewports: viewports}}) when is_list(viewports),
+    do: platform_name(viewports)
+
+  def platform_label(_component), do: nil
+
+  @doc false
+  def platform_name(viewports) do
+    phone? = :phone in viewports
+    other? = Enum.any?(viewports, &(&1 != :phone))
+
+    cond do
+      phone? and not other? -> "Mobile"
+      not phone? and other? -> "Desktop"
+      phone? and other? -> "Mobile + Desktop"
+      true -> nil
+    end
   end
 
   defp tier_groups(components) do

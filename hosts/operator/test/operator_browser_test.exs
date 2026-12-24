@@ -74,6 +74,52 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
+  test "the appearance picker repaints the demo app inside the Canvas", %{conn: conn} do
+    conn = visit(conn, @board)
+    conn = wait_for_canvas(conn, ".lx-board")
+
+    read = fn conn ->
+      js(conn, """
+      () => {
+        const frame = document.querySelector("iframe#book-canvas")
+        const doc = frame && frame.contentDocument
+        const board = doc && doc.querySelector(".lx-board")
+        return {
+          chrome: document.documentElement.getAttribute("data-fablebook-theme"),
+          canvas: doc && doc.documentElement.getAttribute("data-fablebook-theme"),
+          board: board ? getComputedStyle(board).backgroundColor : null
+        }
+      }
+      """)
+    end
+
+    light = read.(conn)
+    assert light["chrome"] == "light"
+    assert light["canvas"] == "light"
+    assert light["board"] == "rgb(244, 246, 248)"
+
+    js(conn, ~s|() => document.querySelector('[data-theme-value="dark"]').click()|)
+
+    wait_for_function(
+      conn,
+      """
+      () => {
+        const frame = document.querySelector("iframe#book-canvas")
+        const doc = frame && frame.contentDocument
+        return !!doc && doc.documentElement.getAttribute("data-fablebook-theme") === "dark"
+      }
+      """,
+      "the Canvas never took the dark theme"
+    )
+
+    dark = read.(conn)
+    assert dark["chrome"] == "dark"
+    assert dark["canvas"] == "dark"
+    assert dark["board"] == "rgb(14, 18, 23)"
+
+    assert_no_errors()
+  end
+
   test "Foundations renders every canon section with its counts and statuses", %{conn: conn} do
     conn = visit(conn, @foundations)
     assert_has(conn, "h1", text: "Foundations")

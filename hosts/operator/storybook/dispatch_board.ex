@@ -215,6 +215,7 @@ defmodule OperatorHost.Book.DispatchBoard do
   use Fablebook.Story,
     subject: &OperatorHost.Components.DispatchBoard.board/1,
     tier: :screen,
+    viewports: [:tablet, :laptop, :fill],
     section: "Operator console",
     state_classes: [
       :happy,

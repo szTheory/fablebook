@@ -584,6 +584,12 @@ defmodule Fablebook.BookLive do
                   >
                     {journey.title}
                   </.link>
+                  <p
+                    :if={journey_platform(journey, @catalog) != nil}
+                    class="platform-marker"
+                  >
+                    {journey_platform(journey, @catalog)}
+                  </p>
                   <ul :if={journey.steps != []} class="journey-step-links">
                     <li :for={step <- journey.steps}>
                       <a
@@ -914,7 +920,7 @@ defmodule Fablebook.BookLive do
               <div class="screen-toolbar-controls">
                 <div class="view-controls" role="group" aria-label="Viewport">
                   <.link
-                    :for={{label, width} <- [{"Phone", "390"}, {"Tablet", "834"}, {"Laptop", "1280"}, {"Fill", "fill"}]}
+                    :for={{label, width} <- story_viewports(@selected_story)}
                     patch={
                       view_path(
                         @current_uri,
@@ -1843,6 +1849,47 @@ defmodule Fablebook.BookLive do
     end
   end
 
+  defp journey_platform(journey, catalog) do
+    stories = Map.get(catalog || %{}, :stories, [])
+
+    viewports =
+      journey.steps
+      |> Enum.map(& &1.scenario)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(& &1.story_id)
+      |> Enum.uniq()
+      |> Enum.flat_map(fn id ->
+        case Enum.find(stories, &(&1.id == id)) do
+          %{viewports: viewports} when is_list(viewports) -> viewports
+          _ -> []
+        end
+      end)
+
+    Fablebook.CatalogComponents.platform_name(viewports)
+  end
+
+  defp story_viewports(story) do
+    allowed = Map.get(story, :viewports) || Fablebook.Story.viewports()
+
+    Enum.filter(
+      [
+        {"Phone", "390", :phone},
+        {"Tablet", "834", :tablet},
+        {"Laptop", "1280", :laptop},
+        {"Fill", "fill", :fill}
+      ],
+      fn {_label, _width, viewport} -> viewport in allowed end
+    )
+    |> Enum.map(fn {label, width, _viewport} -> {label, width} end)
+  end
+
+  defp clamp_view_state(view, story) do
+    [{_label, width} | _rest] = story_viewports(story)
+    widths = Enum.map(story_viewports(story), &elem(&1, 1))
+
+    if Map.get(view, "vw", "fill") in widths, do: view, else: Map.put(view, "vw", width)
+  end
+
   defp viewport_current?(view, width), do: Map.get(view, "vw", "fill") == width
 
   defp viewport_value(view) do
@@ -1955,6 +2002,8 @@ defmodule Fablebook.BookLive do
 
     case {view_state_result, overrides_result} do
       {{:ok, %{view: view_state}}, {:ok, overrides}} ->
+        view_state = clamp_view_state(view_state, socket.assigns.selected_story)
+
         assign(socket,
           scenario_result: apply_overrides(socket.assigns.scenario_base_result, overrides),
           scenario_view_state: view_state,
@@ -1973,6 +2022,8 @@ defmodule Fablebook.BookLive do
         )
 
       {{:ok, %{view: view_state}}, {:error, %Error{} = error}} ->
+        view_state = clamp_view_state(view_state, socket.assigns.selected_story)
+
         assign(socket,
           scenario_result: socket.assigns.scenario_base_result,
           scenario_view_state: view_state,

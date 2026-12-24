@@ -300,7 +300,7 @@ defmodule OperatorHost.CatalogUITest do
     refute body =~ "role=\"tree\""
 
     assert body =~
-             ~r{<a[^>]*href="#{@book_path}/screen/dispatcher_screen"[^>]*>\s*Dispatcher\s*</a>}
+             ~r{<a[^>]*href="#{@book_path}/screen/dispatcher_screen"[^>]*>\s*Dispatcher\b}
   end
 
   test "the sidebar carries the appearance picker for system, light and dark" do
@@ -632,6 +632,46 @@ defmodule OperatorHost.CatalogUITest do
       "#{@book_path}/journey/dispatch_board?scenario=dispatch_board"
 
     assert html =~ "href=\"#{board_path}\""
+  end
+
+  test "the viewport control offers only the viewports a Story supports" do
+    driver =
+      get(
+        build_conn(),
+        "#{@book_path}/screen/driver_app?scenario=driver_next_stop"
+      )
+      |> html_response(200)
+
+    assert driver =~ ~s(aria-label="Viewport")
+    assert driver =~ ~r/>\s*Phone\s*<\/a>/
+    refute driver =~ ~r/>\s*Tablet\s*<\/a>/
+    refute driver =~ ~r/>\s*Laptop\s*<\/a>/
+    refute driver =~ ~r/>\s*Fill\s*<\/a>/
+    assert driver =~ ~s(data-viewport="phone")
+
+    board =
+      get(
+        build_conn(),
+        "#{@book_path}/screen/dispatch_board?scenario=dispatch_board"
+      )
+      |> html_response(200)
+
+    for label <- ["Tablet", "Laptop", "Fill"] do
+      assert board =~ ~r/>\s*#{label}\s*<\/a>/
+    end
+
+    refute board =~ ~r/>\s*Phone\s*<\/a>/
+  end
+
+  test "the catalog marks which Screens and Journeys are mobile or desktop" do
+    body = get(build_conn(), @root) |> html_response(200)
+
+    assert body =~ ~r/Driver app\s*<span[^>]*class="platform-marker"[^>]*>\s*Mobile/s
+    assert body =~ ~r/Dispatcher\s*<span[^>]*class="platform-marker"[^>]*>\s*Desktop/s
+    assert body =~ ~r/Dispatch board\s*<span[^>]*class="platform-marker"[^>]*>\s*Desktop/s
+
+    assert body =~
+             ~r/Dispatcher recovery\s*<\/a>\s*<p[^>]*class="platform-marker"[^>]*>\s*Mobile \+ Desktop/s
   end
 
   test "the Dispatcher Screen opens its Canvas and switches Scenarios within Screens" do

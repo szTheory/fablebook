@@ -41,6 +41,7 @@ defmodule OperatorHost.Book.DispatcherRecovery do
   use Fablebook.Story,
     subject: &Fablebook.Render.operator_content/1,
     tier: :screen,
+    viewports: [:tablet, :laptop, :fill],
     controls: %{summary: %{label: "Summary", type: :text}},
     section: "Operator console",
     state_classes: [:happy, :error]
