@@ -642,56 +642,39 @@ defmodule OperatorHost.CatalogUITest do
       )
       |> html_response(200)
 
-    assert driver =~ ~s(aria-label="Viewport")
-    assert driver =~ ~r/>\s*Phone\s*<\/a>/
-    refute driver =~ ~r/>\s*Tablet\s*<\/a>/
-    refute driver =~ ~r/>\s*Laptop\s*<\/a>/
-    refute driver =~ ~r/>\s*Fill\s*<\/a>/
+    driver_doc = LazyHTML.from_document(driver)
+    assert devices(driver_doc, ".view-controls") == ["phone"]
     assert driver =~ ~s(data-viewport="phone")
+    assert Enum.count(LazyHTML.query(driver_doc, "button[data-scenario-step=previous][disabled]")) == 1
+    assert Enum.count(LazyHTML.query(driver_doc, "a[data-scenario-step=next]")) == 1
 
     board =
-      get(
-        build_conn(),
-        "#{@book_path}/screen/dispatch_board?scenario=dispatch_board"
-      )
+      get(build_conn(), "#{@book_path}/screen/dispatch_board?scenario=dispatch_board")
       |> html_response(200)
+      |> LazyHTML.from_document()
 
-    for label <- ["Tablet", "Laptop", "Fill"] do
-      assert board =~ ~r/>\s*#{label}\s*<\/a>/
-    end
-
-    refute board =~ ~r/>\s*Phone\s*<\/a>/
+    assert devices(board, ".view-controls") == ["tablet", "laptop", "fill"]
+    assert Enum.count(LazyHTML.query(board, ".view-control[aria-current=true] [data-device=fill]")) == 1
   end
 
-  test "the catalog marks which Screens and Journeys are mobile or desktop" do
-    body = get(build_conn(), @root) |> html_response(200)
+  test "sidebar icons reflect supported devices and breadcrumbs show only the path" do
+    doc = get(build_conn(), @root) |> html_response(200) |> LazyHTML.from_document()
 
-    assert body =~ ~r/Driver app\s*<span[^>]*class="platform-icon"[^>]*data-platform="mobile"/s
-    assert body =~ ~r/Dispatcher\s*<span[^>]*class="platform-icon"[^>]*data-platform="desktop"/s
+    assert devices(doc, "[data-component=driver_app]") == ["phone"]
+    assert devices(doc, "[data-component=dispatcher_screen]") == ["tablet", "laptop"]
+    assert devices(doc, "[data-component=dispatch_board]") == ["tablet", "laptop"]
+    assert devices(doc, ".journey-link") == ["phone", "tablet", "laptop"]
 
-    assert body =~
-             ~r/Dispatch board\s*<span[^>]*class="platform-icon"[^>]*data-platform="desktop"/s
+    for id <- ["driver_app", "dispatcher_screen"] do
+      screen = get(build_conn(), "#{@book_path}/screen/#{id}") |> html_response(200)
+      refute screen =~ "platform-marker"
+    end
+  end
 
-    refute body =~ ~r/Dispatcher recovery\s*<span[^>]*class="platform-icon"/s
-
-    overview = get(build_conn(), "#{@book_path}?view=overview") |> html_response(200)
-    [_, overview_screens] = String.split(overview, ~s(id="book-overview-tier-screen"), parts: 2)
-    [screens_card, _] = String.split(overview_screens, "</section>", parts: 2)
-    refute screens_card =~ "platform-icon"
-
-    driver =
-      get(build_conn(), "#{@book_path}/screen/driver_app?scenario=driver_next_stop")
-      |> html_response(200)
-
-    assert driver =~
-             ~r/<h1[^>]*>\s*Driver app\s*<\/h1>\s*<span[^>]*class="platform-marker"[^>]*>\s*Mobile/s
-
-    console =
-      get(build_conn(), "#{@book_path}/screen/dispatcher_screen")
-      |> html_response(200)
-
-    assert console =~
-             ~r/<h1[^>]*>\s*Dispatcher\s*<\/h1>\s*<span[^>]*class="platform-marker"[^>]*>\s*Desktop/s
+  defp devices(doc, selector) do
+    doc
+    |> LazyHTML.query("#{selector} [data-device]")
+    |> LazyHTML.attribute("data-device")
   end
 
   test "the Dispatcher Screen opens its Canvas and switches Scenarios within Screens" do

@@ -200,7 +200,6 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
-  @tag browser_context_opts: [viewport: %{width: 1280, height: 720}]
   @tag browser_context_opts: [viewport: %{width: 390, height: 844}]
   test "driver state descriptions stay inside the scrolling strip", %{conn: conn} do
     conn = visit(conn, "#{@book_path}/screen/driver_app?scenario=driver_next_stop")
@@ -217,6 +216,7 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
+  @tag browser_context_opts: [viewport: %{width: 1280, height: 720}]
   test "Foundations has no page overflow at 1280 by 720", %{conn: conn} do
     conn = visit(conn, @foundations)
     assert_has(conn, "h1", text: "Design system")

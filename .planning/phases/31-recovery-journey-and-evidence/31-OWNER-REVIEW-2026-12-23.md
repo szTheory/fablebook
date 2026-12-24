@@ -35,3 +35,7 @@ in `.planning/intent/sources/` as INT-20261223-05 to INT-20261223-11.
 The viewport control, theme switch and Canvas theme propagation now exist. Phase 32 ("viewing
 toolbar: viewport presets, theme switch and stepping") should plan against this implementation
 rather than rebuild it; stepping and the remaining toolbar affordances are still open.
+
+## December 24 correction
+
+[Owner feedback](../../intent/sources/2026-12-24-01-device-icons-and-stepping.md) supersedes the platform markers. Sidebar icons use Story viewports, with the union of devices for a Journey. Fill is a Canvas mode. The picker uses labelled icons and both scenario arrows remain visible at the boundaries. The browser verified both directions and Tablet selection on the board and checked the driver at 390 px.

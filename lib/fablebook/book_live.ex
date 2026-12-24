@@ -593,10 +593,7 @@ defmodule Fablebook.BookLive do
                     }
                   >
                     {journey.title}
-                    <CatalogComponents.platform_icon
-                      :if={CatalogComponents.platform_icon_for(journey_platforms(journey, @catalog))}
-                      platform={CatalogComponents.platform_icon_for(journey_platforms(journey, @catalog))}
-                    />
+                    <CatalogComponents.device_icons stories={journey_stories(journey, @catalog)} />
                   </.link>
                   <ul :if={journey.steps != []} class="journey-step-links">
                     <li :for={step <- journey.steps}>
@@ -618,7 +615,7 @@ defmodule Fablebook.BookLive do
           <CatalogComponents.components
             :if={@catalog}
             catalog={@catalog}
-            show_platform={true}
+            show_devices={true}
             previews={@component_previews}
             current_component={(@selected_screen && @selected_screen.id) || (@selected_story && @selected_story.id)}
             component_path={fn component -> component_path(@book_info, component) end}
@@ -785,12 +782,6 @@ defmodule Fablebook.BookLive do
             <h1>{@selected_journey.title}</h1>
             <p class="screen-description">{@selected_journey.body}</p>
             <p class="journey-meta">
-              <span
-                :if={journey_platform(@selected_journey, @catalog) != nil}
-                class="platform-marker"
-              >
-                {journey_platform(@selected_journey, @catalog)}
-              </span>
               <span>
                 Job: {journey_job_title(@catalog, @selected_journey)} · Started by: {journey_persona_who(
                   @catalog,
@@ -924,12 +915,6 @@ defmodule Fablebook.BookLive do
                   </li>
                   <li :if={@selected_screen}>
                     <h1 aria-current="page">{CatalogComponents.component_label(@selected_screen)}</h1>
-                    <span
-                      :if={CatalogComponents.platform_name(@selected_story.platform) != nil}
-                      class="platform-marker"
-                    >
-                      {CatalogComponents.platform_name(@selected_story.platform)}
-                    </span>
                   </li>
                   <li :if={!@selected_screen}>
                     <.link patch={journeys_path(@book_info)}>Journeys</.link>
@@ -943,12 +928,6 @@ defmodule Fablebook.BookLive do
                   </li>
                   <li :if={!@selected_screen}>
                     <h1 aria-current="page">{@selected_entry.title}</h1>
-                    <span
-                      :if={CatalogComponents.platform_name(@selected_story.platform) != nil}
-                      class="platform-marker"
-                    >
-                      {CatalogComponents.platform_name(@selected_story.platform)}
-                    </span>
                   </li>
                 </ol>
               </nav>
@@ -956,7 +935,7 @@ defmodule Fablebook.BookLive do
               <div class="screen-toolbar-controls">
                 <div class="view-controls" role="group" aria-label="Viewport">
                   <.link
-                    :for={{label, width} <- story_viewports(@selected_story)}
+                    :for={{device, label, width} <- CatalogComponents.story_viewports(@selected_story)}
                     patch={
                       view_path(
                         @current_uri,
@@ -969,47 +948,45 @@ defmodule Fablebook.BookLive do
                     class="view-control"
                     aria-current={if viewport_current?(@scenario_view_state, width), do: "true"}
                   >
+                    <CatalogComponents.viewport_icon device={device} />
                     {label}
                   </.link>
                 </div>
 
                 <div class="view-stepping" role="group" aria-label="Step through scenarios">
-                  <.link
-                    :if={previous_scenario(@selected_story, @selected_entry)}
-                    patch={
-                      entry_path(
-                        @book_info,
-                        @selected_screen,
-                        previous_scenario(@selected_story, @selected_entry),
-                        @scenario_view_state,
-                        @scenario_overrides,
-                        @scenario_controls
-                      )
-                    }
-                    class="view-step"
-                    data-scenario-step="previous"
-                    aria-label={"Previous scenario: #{previous_scenario(@selected_story, @selected_entry).title}"}
-                  >
-                    ←
-                  </.link>
-                  <.link
-                    :if={next_scenario(@selected_story, @selected_entry)}
-                    patch={
-                      entry_path(
-                        @book_info,
-                        @selected_screen,
-                        next_scenario(@selected_story, @selected_entry),
-                        @scenario_view_state,
-                        @scenario_overrides,
-                        @scenario_controls
-                      )
-                    }
-                    class="view-step"
-                    data-scenario-step="next"
-                    aria-label={"Next scenario: #{next_scenario(@selected_story, @selected_entry).title}"}
-                  >
-                    →
-                  </.link>
+                  <%= for {direction, arrow, entry} <- [
+                    {"previous", "←", previous_scenario(@selected_story, @selected_entry)},
+                    {"next", "→", next_scenario(@selected_story, @selected_entry)}
+                  ] do %>
+                    <.link
+                      :if={entry}
+                      patch={
+                        entry_path(
+                          @book_info,
+                          @selected_screen,
+                          entry,
+                          @scenario_view_state,
+                          @scenario_overrides,
+                          @scenario_controls
+                        )
+                      }
+                      class="view-step"
+                      data-scenario-step={direction}
+                      aria-label={"#{String.capitalize(direction)} scenario: #{entry.title}"}
+                    >
+                      {arrow}
+                    </.link>
+                    <button
+                      :if={!entry}
+                      type="button"
+                      disabled
+                      class="view-step"
+                      data-scenario-step={direction}
+                      aria-label={"#{String.capitalize(direction)} scenario"}
+                    >
+                      {arrow}
+                    </button>
+                  <% end %>
                 </div>
 
                 <button
@@ -1893,44 +1870,14 @@ defmodule Fablebook.BookLive do
     end
   end
 
-  defp journey_platform(journey, catalog) do
-    journey |> journey_platforms(catalog) |> Fablebook.CatalogComponents.platform_names()
-  end
-
-  defp journey_platforms(journey, catalog) do
-    stories = Map.get(catalog || %{}, :stories, [])
-
-    journey.steps
-    |> Enum.map(& &1.scenario)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.map(& &1.story_id)
-    |> Enum.uniq()
-    |> Enum.map(fn id ->
-      case Enum.find(stories, &(&1.id == id)) do
-        %{platform: platform} -> platform
-        _ -> nil
-      end
-    end)
-  end
-
-  defp story_viewports(story) do
-    allowed = Map.get(story, :viewports) || Fablebook.Story.viewports()
-
-    Enum.filter(
-      [
-        {"Phone", "390", :phone},
-        {"Tablet", "834", :tablet},
-        {"Laptop", "1280", :laptop},
-        {"Fill", "fill", :fill}
-      ],
-      fn {_label, _width, viewport} -> viewport in allowed end
-    )
-    |> Enum.map(fn {label, width, _viewport} -> {label, width} end)
+  defp journey_stories(journey, catalog) do
+    ids = for %{scenario: %{story_id: id}} <- journey.steps, do: id
+    Enum.filter(Map.get(catalog || %{}, :stories, []), &(&1.id in ids))
   end
 
   defp clamp_view_state(view, story) do
-    [{_label, width} | _rest] = story_viewports(story)
-    widths = Enum.map(story_viewports(story), &elem(&1, 1))
+    widths = Enum.map(CatalogComponents.story_viewports(story), &elem(&1, 2))
+    [width | _rest] = widths
 
     if Map.get(view, "vw", "fill") in widths, do: view, else: Map.put(view, "vw", width)
   end
