@@ -3,7 +3,7 @@ defmodule OperatorHost.CanonCopyTest do
 
   alias Fablebook.{Catalog, Render}
 
-  @operator_section "Operator console"
+  @operator_section "Dispatcher console"
   @accessible_names ~w(aria-label title placeholder alt value)
 
   setup_all do
@@ -29,7 +29,7 @@ defmodule OperatorHost.CanonCopyTest do
       assert "Nothing to see here!" in phrases
     end
 
-    test "one Operator console Scenario scans clean over text nodes and accessible names",
+    test "one Dispatcher console Scenario scans clean over text nodes and accessible names",
          %{catalog: catalog} do
       scenario = find_scenario(catalog, "board_error")
       assert {checked, []} = scan_scenarios([scenario], forbidden_terms(catalog))
@@ -64,7 +64,7 @@ defmodule OperatorHost.CanonCopyTest do
   end
 
   describe "full board and edges" do
-    test "all 12 Operator console Scenarios scan clean over text and accessible names",
+    test "all 12 Dispatcher console Scenarios scan clean over text and accessible names",
          %{catalog: catalog} do
       scenarios = operator_scenarios(catalog)
 
@@ -73,7 +73,7 @@ defmodule OperatorHost.CanonCopyTest do
       assert checked > 0
     end
 
-    test "the thisNotThat phrases are absent and the check stays on the Operator console scope",
+    test "the thisNotThat phrases are absent and the check stays on the Dispatcher console scope",
          %{catalog: catalog} do
       scenarios = operator_scenarios(catalog)
       phrases = forbidden(:phrase, this_not_that_phrases(catalog))
@@ -152,7 +152,7 @@ defmodule OperatorHost.CanonCopyTest do
 
   defp find_scenario(catalog, id) do
     Enum.find(operator_scenarios(catalog), &(&1.id == id)) ||
-      flunk("no Operator console Scenario #{id}")
+      flunk("no Dispatcher console Scenario #{id}")
   end
 
   defp term_entries(catalog), do: Enum.filter(catalog.canon.entries, &(&1.kind == "term"))

@@ -211,7 +211,7 @@ end
 
 defmodule OperatorHost.Book.DispatchBoard do
   @moduledoc """
-  The operator console board and its states.
+  The Dispatcher console board and its states.
 
   The reassigned row's driver, R. Lindqvist, is an authored sample value: the source flow
   says the shipment has a new driver but names none, and a board cell never prints a
@@ -227,7 +227,7 @@ defmodule OperatorHost.Book.DispatchBoard do
     tier: :screen,
     viewports: [:tablet, :laptop, :fill],
     platform: :desktop,
-    section: "Operator console",
+    section: "Dispatcher console",
     state_classes: [
       :happy,
       :empty,
