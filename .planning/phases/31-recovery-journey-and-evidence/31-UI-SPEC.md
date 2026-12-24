@@ -563,3 +563,5 @@ Anything unrun is `not-run`, never `pass`.
 [Journey wording](../../intent/sources/2026-12-24-08-journey-task-labels.md) aligns the four shared steps with the persona task labels. The recovery path ends by checking the reassignment result. Reviewing the board and collecting a signature have their own task links.
 
 [Glossary links](../../intent/sources/2026-12-24-09-glossary-persona-links.md) use a portrait, term and small Persona label as one link to the matching card. The fragment focuses the card and the other terms keep their aligned icons.
+
+[Journey participants and job flows](../../intent/sources/2026-12-24-11-journey-personas-and-job-flows.md) supersedes the example disclosure. Ordered flow lists belong to the two proposed job entries. A full Journey link opens the detail, a matching step link opens its anchor, and a standalone flow opens its cited Scenario. Unbuilt flows show Not started. Journey portrait links use the initiating persona and the cited participants in step order.

@@ -718,6 +718,7 @@ defmodule Fablebook.BookLive do
                   <span class="journey-status" data-status={journey.status}>{journey.status}</span>
                 </p>
                 <p class="journey-entry-description">{journey.body}</p>
+                <.journey_people catalog={@catalog} info={@book_info} journey={journey} />
               </article>
             </li>
           </ul>
@@ -769,7 +770,8 @@ defmodule Fablebook.BookLive do
             canon={@catalog.canon}
             sections={foundation_sections(@book_view)}
             scenario_path={fn entry -> book_path(@book_info, entry) end}
-            persona_path={fn id -> book_path(@book_info) <> "?view=personas#canon-" <> URI.encode_www_form(id) end}
+            persona_path={fn id -> persona_path(@book_info, id) end}
+            journey_path={fn journey, step -> journey_step_path(@book_info, journey, step) end}
           />
         </section>
 
@@ -790,13 +792,9 @@ defmodule Fablebook.BookLive do
             </nav>
             <h1>{@selected_journey.title}</h1>
             <p class="screen-description">{@selected_journey.body}</p>
+            <.journey_people catalog={@catalog} info={@book_info} journey={@selected_journey} />
             <p class="journey-meta">
-              <span>
-                Job: {journey_job_title(@catalog, @selected_journey)} · Started by: {journey_persona_who(
-                  @catalog,
-                  @selected_journey
-                )}
-              </span>
+              <span>Job: {journey_job_title(@catalog, @selected_journey)}</span>
               <span class="journey-status" data-status={@selected_journey.status}>
                 {@selected_journey.status}
               </span>
@@ -818,9 +816,17 @@ defmodule Fablebook.BookLive do
             </ul>
             <ul class="journey-step-list">
               <li :for={step <- @selected_journey.steps} class="journey-step">
-                <h3 id={"journey-step-#{step.number}"} tabindex="-1">
-                  {step.title}
-                </h3>
+                <div class="journey-step-heading">
+                  <h3 id={"journey-step-#{step.number}"} tabindex="-1">
+                    {step.title}
+                  </h3>
+                  <.journey_persona
+                    :for={id <- step_personas(step)}
+                    catalog={@catalog}
+                    info={@book_info}
+                    id={id}
+                  />
+                </div>
                 <p :if={step.description} class="journey-step-description">{step.description}</p>
                 <p class="journey-step-scenario">
                   Scenario:
@@ -1809,6 +1815,11 @@ defmodule Fablebook.BookLive do
     "#{book_path(info)}/journeys/#{URI.encode_www_form(journey.id)}"
   end
 
+  defp journey_step_path(info, journey, nil), do: journey_detail_path(info, journey)
+
+  defp journey_step_path(info, journey, step),
+    do: journey_detail_path(info, journey) <> "#journey-step-#{step}"
+
   defp sorted_journeys(journeys), do: Enum.sort_by(journeys, &{&1.title || "", &1.id})
 
   defp step_count(%{steps: steps}) do
@@ -1823,14 +1834,38 @@ defmodule Fablebook.BookLive do
     end
   end
 
-  defp journey_persona_who(%{canon: %{entries: entries}}, journey) do
-    who =
-      for id <- journey.provenance_ids,
-          %{kind: "persona", id: ^id, data: %{"who" => who}} <- entries,
-          is_binary(who),
-          do: who
+  defp persona_path(info, id) do
+    book_path(info) <> "?view=personas#canon-" <> URI.encode_www_form(id)
+  end
 
-    List.first(who) || List.first(journey.provenance_ids)
+  defp step_personas(step) do
+    for %{kind: :persona, id: id} <- step.scenario.citations, do: id
+  end
+
+  defp journey_people(assigns) do
+    ids = assigns.journey.provenance_ids ++ Enum.flat_map(assigns.journey.steps, &step_personas/1)
+    assigns = assign(assigns, :ids, Enum.uniq(ids))
+
+    ~H"""
+    <div :if={@ids != []} class="journey-people">
+      <.journey_persona :for={id <- @ids} catalog={@catalog} info={@info} id={id} />
+    </div>
+    """
+  end
+
+  defp journey_persona(assigns) do
+    persona =
+      Enum.find(assigns.catalog.canon.entries, &(&1.kind == "persona" and &1.id == assigns.id))
+
+    illustrations = Map.get(assigns.catalog.book, :persona_illustrations, %{})
+    assigns = assign(assigns, persona: persona, illustration: illustrations[assigns.id])
+
+    ~H"""
+    <a :if={@persona} class="journey-persona" href={persona_path(@info, @id)}>
+      <span :if={@illustration} class="job-avatar">{@illustration.(%{})}</span>
+      {@persona.data["who"] || @id}
+    </a>
+    """
   end
 
   defp component_path(info, %{tier: :screen, story: %{scenarios: [_ | _]}} = screen),
