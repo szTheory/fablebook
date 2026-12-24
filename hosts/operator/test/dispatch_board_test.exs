@@ -237,7 +237,8 @@ defmodule OperatorHost.DispatchBoardTest do
     assert css_declaration(css, ".lx-rail-group", "margin") ==
              "var(--lx-space-3) 0 var(--lx-space-1)"
 
-    assert css_declaration(css, ".lx-board", "border-radius") == "var(--lx-radius-console)"
+    assert css_declaration(css, ".lx-board", "min-height") == "100vh"
+    assert css_declaration(css, ".lx-board", "border") == nil
   end
 
   test "the board matches the approved geometry and typography" do

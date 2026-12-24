@@ -358,6 +358,41 @@ h2 {
   line-height: 28px;
 }
 
+.lx-driver-recipient {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.lx-driver-window {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.lx-driver-load {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.lx-driver-load > span + span::before {
+  margin-right: var(--lx-space-2);
+  margin-left: var(--lx-space-2);
+  color: var(--lx-hairline);
+  content: "·";
+}
+
+.lx-driver-id {
+  font-family: "Red Hat Mono", ui-monospace, monospace;
+}
+
 .lx-driver-lane {
   display: flex;
   gap: var(--lx-space-2);
@@ -587,9 +622,8 @@ h2 {
   container: lx-board / inline-size;
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
   overflow: hidden;
-  border: 1px solid var(--lx-hairline);
-  border-radius: var(--lx-radius-console);
   background: var(--lx-paper);
   color: var(--lx-ink);
   font-family: "Archivo", system-ui, sans-serif;

@@ -35,6 +35,10 @@ defmodule OperatorHost.DriverAppTest do
     case_id: "case-driver-failed-stop",
     title: "What happened?",
     reasons: ["Nobody was there", "Refused", "Address not found", "Something else"],
+    address: "Rue de la Gare 4, Lyon",
+    recipient: "M. Dupont",
+    shipment: "LGX-0417-DE",
+    secondary: %{label: "Back"},
     citations: [%{pointer: "/cases/24"}]
   }
 
@@ -297,7 +301,7 @@ defmodule OperatorHost.DriverAppTest do
     refute fragment =~ "lx-driver-status"
   end
 
-  test "the failed-reason screen renders four inert reason buttons and no stop shell" do
+  test "the failed-reason screen renders four inert reasons, the stop and one Back" do
     fragment =
       render_component(&OperatorHost.Components.FailedReason.failed_reason/1, @failed_attrs)
 
@@ -307,8 +311,8 @@ defmodule OperatorHost.DriverAppTest do
     assert fragment =~ ~s(data-case-id="case-driver-failed-stop")
     assert fragment =~ "What happened?"
     assert length(Regex.scan(~r/class="lx-driver-reason"/, fragment)) == 4
-    assert length(Regex.scan(~r/aria-disabled="true"/, fragment)) == 4
-    assert length(Regex.scan(~r/tabindex="-1"/, fragment)) == 4
+    assert length(Regex.scan(~r/aria-disabled="true"/, fragment)) == 5
+    assert length(Regex.scan(~r/tabindex="-1"/, fragment)) == 5
 
     for reason <- ["Nobody was there", "Refused", "Address not found", "Something else"] do
       assert fragment =~ reason
@@ -319,7 +323,7 @@ defmodule OperatorHost.DriverAppTest do
     refute fragment =~ "lx-driver-label"
     refute fragment =~ "lx-driver-status"
     refute fragment =~ "lx-driver-primary"
-    refute fragment =~ "lx-driver-secondary"
+    assert fragment =~ "lx-driver-secondary"
   end
 
   test "the screen dispatch returns the delegated root unchanged with one driver root" do
@@ -388,7 +392,7 @@ defmodule OperatorHost.DriverAppTest do
     refute fragment =~ "lx-driver-status"
   end
 
-  test "the failed-reason Scenario renders the four declared reasons and no stop shell" do
+  test "the failed-reason Scenario names the stop and keeps a Back out of the four reasons" do
     fragment = render_scenario("driver_failed_stop")
 
     assert fragment =~ ~s(data-screen="failed")
@@ -396,7 +400,11 @@ defmodule OperatorHost.DriverAppTest do
     assert fragment =~ ~s(data-case-id="case-driver-failed-stop")
     assert one_heading?(fragment)
     assert fragment =~ "What happened?"
+    assert fragment =~ "Rue de la Gare 4, Lyon"
+    assert fragment =~ "M. Dupont"
+    assert fragment =~ "LGX-0417-DE"
     assert length(Regex.scan(~r/class="lx-driver-reason"/, fragment)) == 4
+    assert length(Regex.scan(~r/class="lx-driver-secondary"/, fragment)) == 1
 
     for reason <- ["Nobody was there", "Refused", "Address not found", "Something else"] do
       assert fragment =~ reason
@@ -405,7 +413,6 @@ defmodule OperatorHost.DriverAppTest do
     refute fragment =~ "lx-driver-lane"
     refute fragment =~ "lx-driver-label"
     refute fragment =~ "lx-driver-primary"
-    refute fragment =~ "lx-driver-secondary"
   end
 
   test "the delegated Scenarios pass the declared component input rule" do

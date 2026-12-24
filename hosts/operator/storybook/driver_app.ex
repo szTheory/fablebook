@@ -24,11 +24,12 @@ defmodule OperatorHost.Book.DriverApp do
   8. The source's driver illustration is drawn at 60 percent; the contract uses the stated
      density values, not the drawing's scale.
   9. The hand-over picture names M. Keller as signing for 3 pallets and 412 kg, while the records
-     make M. Dupont the recipient and M. Keller the driver with 6 pallets; the screen names no
-     recipient or driver and keeps the source summary verbatim.
+     make M. Dupont the recipient and M. Keller the driver with 6 pallets. The screen names the
+     records' recipient, M. Dupont, and keeps the source summary verbatim.
   10. The dense-table picture uses `Zustellfenster überschritten` for a failure the records call
       `Nobody was there`; the German phrase stays a layout sample and the failed-reason screen
-      uses the four declared reasons.
+      uses the four declared reasons. The failed-reason screen names the stop and offers the
+      declared `Back` copy as the way out of a mis-tap.
   11. The base shipment record is `Failed` while the completed case declares `Delivered`; the
       screen depicts the flow outcome and cites its case rather than rewriting the record.
   12. The steel link color is links only; the driver screens contain no links, so Steel appears
@@ -41,9 +42,8 @@ defmodule OperatorHost.Book.DriverApp do
       the sidebar, Foundations copy and pinned tests state that title.
   16. No screen carries an illustrative-notice footer; the owner removed the demo-name notice
       from the rendered UI, and the provenance record keeps it.
-  17. The contract's Id role (16 px Red Hat Mono, never wrapped) is declared for ids, but no
-      pinned driver case renders one, so no Scenario exercises it and the driver screens show no
-      id; the face stays available for ids when a case declares one.
+  17. The contract's Id role (16 px Red Hat Mono, never wrapped) is declared for ids; the
+      next-stop, hand-over and failed-reason screens carry the shipment id in that role.
   18. The source names no map. The screens fill their empty top area with a decorative map panel
       drawn only from Ink, Panel and Hairline tokens. It carries no streets, labels, pins or
       data and is `aria-hidden`, so it is artwork, never information.
@@ -96,7 +96,12 @@ defmodule OperatorHost.Book.DriverApp do
         case_id: "case-driver-next-stop",
         label: "Next stop 7 of 12",
         address: "Rue de la Gare 4, Lyon",
+        recipient: "M. Dupont",
+        window: "Today, 14:00 to 16:00 CET",
         instruction: [%{text: "Hand over 3 pallets.", lang: nil}],
+        load: "3 of 6 pallets",
+        weight: "412 kg",
+        shipment: "LGX-0417-DE",
         lane: [:next, :upcoming, :upcoming, :upcoming, :upcoming],
         primary: %{label: "Complete stop"},
         secondary: %{label: "Report a problem"},
@@ -108,6 +113,7 @@ defmodule OperatorHost.Book.DriverApp do
           citation("/copy/driver-complete"),
           citation("/copy/driver-report"),
           citation("/stops/2"),
+          citation("/recipients/0"),
           citation("/shipments/0")
         ]
       }
@@ -321,6 +327,10 @@ defmodule OperatorHost.Book.DriverApp do
         case_id: "case-driver-hand-over",
         title: "Recipient signs",
         summary: "3 pallets, 412 kg.",
+        recipient: "M. Dupont",
+        address: "Rue de la Gare 4, Lyon",
+        load: "3 of 6 pallets",
+        shipment: "LGX-0417-DE",
         primary: %{label: "Confirm delivery"},
         secondary: %{label: "Back"},
         citations: [
@@ -329,7 +339,8 @@ defmodule OperatorHost.Book.DriverApp do
           citation("/copy/driver-sign-summary"),
           citation("/copy/driver-confirm"),
           citation("/copy/driver-back"),
-          citation("/stops/2")
+          citation("/stops/2"),
+          citation("/recipients/0")
         ]
       }
     }
@@ -351,6 +362,10 @@ defmodule OperatorHost.Book.DriverApp do
         case_id: "case-driver-failed-stop",
         title: "What happened?",
         reasons: ["Nobody was there", "Refused", "Address not found", "Something else"],
+        address: "Rue de la Gare 4, Lyon",
+        recipient: "M. Dupont",
+        shipment: "LGX-0417-DE",
+        secondary: %{label: "Back"},
         citations: [
           citation("/cases/24"),
           citation("/copy/driver-failed-title"),
@@ -358,7 +373,9 @@ defmodule OperatorHost.Book.DriverApp do
           citation("/copy/driver-failed-2"),
           citation("/copy/driver-failed-3"),
           citation("/copy/driver-failed-4"),
-          citation("/stops/2")
+          citation("/copy/driver-back"),
+          citation("/stops/2"),
+          citation("/recipients/0")
         ]
       }
     }

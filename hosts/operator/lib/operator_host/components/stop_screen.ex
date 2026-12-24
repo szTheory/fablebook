@@ -10,6 +10,11 @@ defmodule OperatorHost.Components.StopScreen do
   attr(:citations, :list, required: true)
   attr(:label, :string, default: nil)
   attr(:address, :string, default: nil)
+  attr(:recipient, :string, default: nil)
+  attr(:window, :string, default: nil)
+  attr(:load, :string, default: nil)
+  attr(:weight, :string, default: nil)
+  attr(:shipment, :string, default: nil)
   attr(:instruction, :list, default: [])
   attr(:status, :string, default: nil)
   attr(:lane, :list, default: [])
@@ -58,8 +63,17 @@ defmodule OperatorHost.Components.StopScreen do
 
           <h1 :if={@address && @message == nil} class="lx-driver-title">{@address}</h1>
 
+          <p :if={@recipient} class="lx-driver-recipient">{@recipient}</p>
+          <p :if={@window} class="lx-driver-window">{@window}</p>
+
           <p :for={line <- @instruction} class="lx-driver-instruction" lang={line.lang}>
             {line.text}
+          </p>
+
+          <p :if={@load || @weight || @shipment} class="lx-driver-load">
+            <span :if={@load}>{@load}</span>
+            <span :if={@weight}>{@weight}</span>
+            <span :if={@shipment} class="lx-driver-id">{@shipment}</span>
           </p>
 
           <span :if={@status} class="lx-driver-status">{@status}</span>

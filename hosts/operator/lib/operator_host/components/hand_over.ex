@@ -8,6 +8,10 @@ defmodule OperatorHost.Components.HandOver do
   attr(:citations, :list, required: true)
   attr(:title, :string, required: true)
   attr(:summary, :string, required: true)
+  attr(:recipient, :string, default: nil)
+  attr(:address, :string, default: nil)
+  attr(:load, :string, default: nil)
+  attr(:shipment, :string, default: nil)
   attr(:primary, :map, required: true)
   attr(:secondary, :map, required: true)
 
@@ -29,7 +33,14 @@ defmodule OperatorHost.Components.HandOver do
         <div class="lx-driver-map" aria-hidden="true"></div>
 
         <div class="lx-driver-body">
+          <p :if={@recipient} class="lx-driver-recipient">{@recipient}</p>
+          <p :if={@address} class="lx-driver-window">{@address}</p>
           <p class="lx-driver-body-copy">{@summary}</p>
+
+          <p :if={@load || @shipment} class="lx-driver-load">
+            <span :if={@load}>{@load}</span>
+            <span :if={@shipment} class="lx-driver-id">{@shipment}</span>
+          </p>
 
           <div class="lx-driver-signature" aria-hidden="true"></div>
 
