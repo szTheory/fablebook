@@ -56,6 +56,13 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert Enum.map(actors, &String.trim(LazyHTML.text(&1))) ==
              ["Drivers", "Drivers", "Dispatchers", "Dispatchers", "Dispatchers"]
 
+    index_actors = LazyHTML.query(doc, ".journey-step-index a .journey-persona")
+    assert Enum.map(index_actors, &String.trim(LazyHTML.text(&1))) ==
+             Enum.map(actors, &String.trim(LazyHTML.text(&1)))
+
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-index a svg")) == 5
+    assert Enum.empty?(LazyHTML.query(doc, ".journey-step-index a a"))
+
     headings = LazyHTML.query(doc, "h3[id^=journey-step]")
 
     assert LazyHTML.attribute(headings, "id") ==
@@ -122,8 +129,12 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert LazyHTML.attribute(LazyHTML.query(doc, ".journey-entry-title a"), "href") ==
              ["#{@book_path}/journeys/dispatcher-recovery"]
 
-    assert LazyHTML.query(doc, ".journey-entry-meta") |> LazyHTML.text() =~
-             "5 steps"
+    steps = LazyHTML.query(doc, ".journey-entry-card .journey-step-index a")
+    assert LazyHTML.attribute(steps, "href") ==
+             Enum.map(1..5, &"#{@book_path}/journeys/dispatcher-recovery#journey-step-#{&1}")
+
+    assert Enum.count(LazyHTML.query(steps, "svg")) == 5
+    refute body =~ "5 steps"
 
     assert LazyHTML.query(doc, ".journey-entry-description") |> LazyHTML.text() =~
              "A driver reports a failed stop"
