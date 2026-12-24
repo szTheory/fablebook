@@ -359,40 +359,34 @@ defmodule OperatorHost.OperatorBrowserTest do
     current = ~s(.journey-step-link[aria-current="location"])
     assert_has(conn, current <> ~s([href$="#journey-step-1"]))
 
-    js(conn, ~s|() => document.querySelector('.journey-step-index a[href="#journey-step-2"]').click()|)
+    js(
+      conn,
+      ~s|() => document.querySelector('.journey-step-index a[href="#journey-step-2"]').click()|
+    )
+
     assert_has(conn, current <> ~s([href$="#journey-step-2"]))
-    assert js(conn, "() => document.querySelectorAll('.journey-step-link[aria-current]').length") == 1
+    assert_has(conn, ".journey-step:not([hidden]) #journey-step-2")
+
+    assert js(conn, "() => document.querySelectorAll('.journey-step-link[aria-current]').length") ==
+             1
 
     js(conn, "() => history.back()")
     assert_has(conn, current <> ~s([href$="#journey-step-1"]))
+    assert_has(conn, ".journey-step:not([hidden]) #journey-step-1")
     assert_no_errors()
   end
 
-  test "every Journey frame loads its Canvas after scrolling into view", %{conn: conn} do
+  test "each Journey step shows only its own Canvas", %{conn: conn} do
     conn = visit(conn, @journey_detail)
 
-    for {index, selector} <- [
-          {1, ".lx-driver-screen"},
-          {2, ".lx-driver-screen"},
-          {3, ".lx-board"},
-          {4, ".lx-board"},
-          {5, ".lx-board"}
-        ] do
-      wait_for_frame(
-        conn,
-        ".journey-step-list > li:nth-child(#{index}) .journey-step-frame",
-        selector
-      )
-    end
+    for index <- 1..5 do
+      select_journey_step(conn, index)
+      expected_border = if index <= 2, do: "0px", else: "1px"
 
-    assert js(
-             conn,
-             """
-             () => Array.from(document.querySelectorAll(".journey-step-frame"))
-               .map((frame) => !!(frame.contentDocument &&
-                 frame.contentDocument.querySelector(".lx-board, .lx-driver-screen")))
-             """
-           ) == [true, true, true, true, true]
+      assert js(conn, """
+             () => getComputedStyle(document.querySelector(".journey-step:not([hidden]) iframe")).borderWidth
+             """) == expected_border
+    end
 
     assert_no_errors()
   end
@@ -501,20 +495,6 @@ defmodule OperatorHost.OperatorBrowserTest do
   test "fonts are ready in the parent and every Journey frame", %{conn: conn} do
     conn = visit(conn, @journey_detail)
 
-    for {index, selector} <- [
-          {1, ".lx-driver-screen"},
-          {2, ".lx-driver-screen"},
-          {3, ".lx-board"},
-          {4, ".lx-board"},
-          {5, ".lx-board"}
-        ] do
-      wait_for_frame(
-        conn,
-        ".journey-step-list > li:nth-child(#{index}) .journey-step-frame",
-        selector
-      )
-    end
-
     parent =
       js(conn, """
       () => document.fonts.ready.then(() => ({
@@ -525,24 +505,25 @@ defmodule OperatorHost.OperatorBrowserTest do
 
     assert parent == %{"status" => "loaded", "archivo" => true}
 
-    frames =
-      js(conn, """
-      () => Promise.all(Array.from(document.querySelectorAll(".journey-step-frame")).map((frame) => {
-        const doc = frame && frame.contentDocument
-        if (!doc) return null
-        return doc.fonts.ready.then(() => ({
-          status: doc.fonts.status,
-          archivo: doc.fonts.check('13px Archivo'),
-          mono: doc.fonts.check('13px "Red Hat Mono"')
-        }))
-      }))
-      """)
+    for index <- 1..5 do
+      select_journey_step(conn, index)
 
-    assert length(frames) == 5
-    assert Enum.all?(frames, &(&1["status"] == "loaded" and &1["archivo"] == true))
+      fonts =
+        js(conn, """
+        () => {
+          const doc = document.querySelector(".journey-step:not([hidden]) iframe").contentDocument
+          return doc.fonts.ready.then(() => ({
+            status: doc.fonts.status,
+            archivo: doc.fonts.check('13px Archivo'),
+            mono: doc.fonts.check('13px "Red Hat Mono"')
+          }))
+        }
+        """)
 
-    # The driver screens declare Archivo only; the board screens add Red Hat Mono.
-    for frame <- Enum.drop(frames, 2), do: assert(frame["mono"] == true)
+      assert fonts["status"] == "loaded"
+      assert fonts["archivo"]
+      if index > 2, do: assert(fonts["mono"])
+    end
 
     assert_no_errors()
   end
@@ -590,6 +571,20 @@ defmodule OperatorHost.OperatorBrowserTest do
   end
 
   defp wait_for_canvas(conn, selector), do: wait_for_frame(conn, "iframe#book-canvas", selector)
+
+  defp select_journey_step(conn, index) do
+    if index > 1 do
+      js(
+        conn,
+        ~s|() => document.querySelector('.journey-step-index a[href="#journey-step-#{index}"]').click()|
+      )
+    end
+
+    assert_has(conn, ".journey-step:not([hidden]) #journey-step-#{index}")
+    assert js(conn, "() => document.querySelectorAll('.journey-step:not([hidden])').length") == 1
+    selector = if index <= 2, do: ".lx-driver-screen", else: ".lx-board"
+    wait_for_frame(conn, ".journey-step:not([hidden]) iframe", selector)
+  end
 
   defp wait_for_frame(conn, frame_selector, selector) do
     wait_for_function(

@@ -111,22 +111,40 @@
   const FablebookJourneySteps = {
     mounted() {
       this.selectStep = () => {
+        const steps = document.querySelectorAll(".journey-step");
+        const selected = Array.from(steps).find(step =>
+          "#" + step.querySelector("h3").id === window.location.hash
+        ) || steps[0];
+        for (const step of steps) step.hidden = step !== selected;
+        const hash = selected ? "#" + selected.querySelector("h3").id : null;
+        for (const link of document.querySelectorAll(".journey-step-index a")) {
+          if (link.hash === hash) link.setAttribute("aria-current", "step");
+          else link.removeAttribute("aria-current");
+        }
         for (const link of this.el.querySelectorAll(".journey-step-link")) {
-          const current = sameDocument(link) && link.hash === window.location.hash;
+          const current = sameDocument(link) && link.hash === hash;
           if (current) link.setAttribute("aria-current", "location");
           else link.removeAttribute("aria-current");
         }
       };
+      this.jumpToStep = () => {
+        this.selectStep();
+        const heading = document.getElementById(window.location.hash.slice(1));
+        if (heading?.closest(".journey-step")) {
+          heading.focus({ preventScroll: true });
+          heading.scrollIntoView();
+        }
+      };
       this.selectStep();
-      window.addEventListener("hashchange", this.selectStep);
-      window.addEventListener("phx:page-loading-stop", this.selectStep);
+      window.addEventListener("hashchange", this.jumpToStep);
+      window.addEventListener("phx:page-loading-stop", this.jumpToStep);
     },
     updated() {
       this.selectStep();
     },
     destroyed() {
-      window.removeEventListener("hashchange", this.selectStep);
-      window.removeEventListener("phx:page-loading-stop", this.selectStep);
+      window.removeEventListener("hashchange", this.jumpToStep);
+      window.removeEventListener("phx:page-loading-stop", this.jumpToStep);
     }
   };
 
