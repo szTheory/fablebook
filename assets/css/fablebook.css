@@ -732,6 +732,10 @@ html[data-fablebook-theme="dark"]
   gap: 32px;
 }
 
+.journey-view .screen-heading > h1 {
+  margin-bottom: 0;
+}
+
 .journey-steps {
   max-width: 960px;
 }
@@ -769,6 +773,11 @@ html[data-fablebook-theme="dark"]
 .journey-step-index a:hover {
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+.journey-step-index a[aria-current="step"] {
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .journey-step-index-number {
@@ -863,6 +872,10 @@ html[data-fablebook-theme="dark"]
   min-height: 680px;
   border: 1px solid var(--fb-line);
   background: var(--fb-surface);
+}
+
+.journey-step-frame.is-phone {
+  border: 0;
 }
 
 .journey-people,

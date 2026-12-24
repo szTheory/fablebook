@@ -838,7 +838,7 @@ defmodule Fablebook.BookLive do
                   </.link>
                 </p>
                 <iframe
-                  class="journey-step-frame"
+                  class={["journey-step-frame", phone_only?(@catalog, step) && "is-phone"]}
                   loading="lazy"
                   title={step.scenario.title}
                   src={
@@ -1916,6 +1916,11 @@ defmodule Fablebook.BookLive do
       {:ok, path} -> path
       {:error, _error} -> base
     end
+  end
+
+  defp phone_only?(catalog, step) do
+    story = Enum.find(catalog.stories, &(&1.id == step.scenario.story_id))
+    story && match?([{:phone, _, _}], CatalogComponents.story_viewports(story))
   end
 
   defp journey_stories(journey, catalog) do
