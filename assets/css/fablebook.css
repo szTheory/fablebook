@@ -1219,6 +1219,10 @@ html[data-fablebook-theme="dark"]
   mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
 }
 
+.screen-states li {
+  position: relative;
+}
+
 .screen-state-option {
   display: inline-flex;
   flex: none;
