@@ -429,8 +429,19 @@ defmodule Fablebook.Catalog do
     modules = Map.get(metadata, :story_modules, [])
     otp_app = Map.get(metadata, :otp_app)
     namespace = Map.get(metadata, :namespace)
+    stylesheet = Map.get(metadata, :catalog_stylesheet)
+    illustrations = Map.get(metadata, :persona_illustrations, %{})
+    term_icons = Map.get(metadata, :term_icons, %{})
 
-    with :ok <- validate_story_source(modules, otp_app, namespace, module),
+    with true <- valid_catalog_stylesheet?(stylesheet),
+         true <- is_map(term_icons),
+         true <- Enum.all?(term_icons, fn {id, path} -> is_binary(id) and is_binary(path) end),
+         true <- is_map(illustrations),
+         true <-
+           Enum.all?(illustrations, fn {id, render} ->
+             is_binary(id) and is_function(render, 1)
+           end),
+         :ok <- validate_story_source(modules, otp_app, namespace, module),
          {:ok, pages} <- normalize_pages(Map.get(metadata, :pages, [])),
          {:ok, components} <-
            normalize_component_declarations(Map.get(metadata, :components, [])),
@@ -445,6 +456,9 @@ defmodule Fablebook.Catalog do
          module: module,
          otp_app: otp_app,
          namespace: namespace,
+         catalog_stylesheet: stylesheet,
+         persona_illustrations: illustrations,
+         term_icons: term_icons,
          story_modules: modules,
          discovery?: modules == :discover,
          pages: pages,
@@ -460,6 +474,14 @@ defmodule Fablebook.Catalog do
   end
 
   defp normalize_book(_metadata, _module), do: {:error, :invalid_attrs}
+
+  defp valid_catalog_stylesheet?(nil), do: true
+
+  defp valid_catalog_stylesheet?(path) when is_binary(path) do
+    Regex.match?(~r{\A/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.css\z}, path)
+  end
+
+  defp valid_catalog_stylesheet?(_), do: false
 
   defp normalize_canon(nil), do: {:ok, nil}
 

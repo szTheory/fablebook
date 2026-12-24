@@ -38,6 +38,7 @@ defmodule OperatorHost.OperatorBrowserTest do
           if (!el) return null
           const style = getComputedStyle(el)
           return {
+            font: style.fontFamily,
             position: style.position,
             backgroundColor: style.backgroundColor,
             borderRightWidth: style.borderRightWidth,
@@ -57,14 +58,17 @@ defmodule OperatorHost.OperatorBrowserTest do
       """)
 
     assert data["sidebar"]["position"] == "sticky"
-    assert data["sidebar"]["backgroundColor"] == "rgb(246, 244, 239)"
+    assert data["sidebar"]["font"] =~ "Archivo"
+    assert data["sidebar"]["backgroundColor"] == "rgb(244, 246, 248)"
     assert data["sidebar"]["borderRightWidth"] == "1px"
-    assert data["sidebar"]["borderRightColor"] == "rgb(217, 214, 206)"
+    assert data["sidebar"]["borderRightColor"] == "rgb(201, 209, 218)"
 
     assert data["main"]["paddingTop"] == "32px"
     assert data["main"]["paddingLeft"] == "32px"
     assert data["main"]["paddingBottom"] == "48px"
     assert data["main"]["backgroundColor"] == "rgb(255, 255, 255)"
+
+    assert Enum.any?(data["sheets"], &String.ends_with?(&1["href"] || "", "/assets/logistify-catalog.css"))
 
     assert Enum.any?(data["sheets"], fn sheet ->
              String.ends_with?(sheet["href"] || "", "/assets/css-#{@css_hash}") and
@@ -86,6 +90,7 @@ defmodule OperatorHost.OperatorBrowserTest do
         const board = doc.querySelector(".lx-board")
         const style = doc.defaultView.getComputedStyle(board)
         return {
+          catalogStyles: doc.querySelectorAll("link[href$='logistify-catalog.css']").length,
           boardHeight: board.getBoundingClientRect().height,
           frameHeight: frame.getBoundingClientRect().height,
           overflow: doc.documentElement.scrollHeight - doc.documentElement.clientHeight,
@@ -95,6 +100,7 @@ defmodule OperatorHost.OperatorBrowserTest do
       }
       """)
 
+    assert data["catalogStyles"] == 0
     assert data["boardHeight"] >= data["frameHeight"] - 1
     assert data["overflow"] <= 0
     assert data["borderWidth"] == "0px"
@@ -127,7 +133,9 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert light["canvas"] == "light"
     assert light["board"] == "rgb(244, 246, 248)"
 
-    js(conn, ~s|() => document.querySelector('[data-theme-value="dark"]').click()|)
+    assert_has(conn, ".phx-connected [data-theme-value=dark]")
+    js(conn, ~s|() => document.querySelector('[data-theme-value="dark"] svg').closest("button").click()|)
+    assert_has(conn, ~s([data-theme-value="dark"][aria-pressed="true"]))
 
     wait_for_function(
       conn,
@@ -346,6 +354,20 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
+  test "the sidebar tracks the selected Journey step through fragment navigation", %{conn: conn} do
+    conn = visit(conn, @journey_detail <> "#journey-step-1")
+    current = ~s(.journey-step-link[aria-current="location"])
+    assert_has(conn, current <> ~s([href$="#journey-step-1"]))
+
+    js(conn, ~s|() => document.querySelector('.journey-step-index a[href="#journey-step-2"]').click()|)
+    assert_has(conn, current <> ~s([href$="#journey-step-2"]))
+    assert js(conn, "() => document.querySelectorAll('.journey-step-link[aria-current]').length") == 1
+
+    js(conn, "() => history.back()")
+    assert_has(conn, current <> ~s([href$="#journey-step-1"]))
+    assert_no_errors()
+  end
+
   test "every Journey frame loads its Canvas after scrolling into view", %{conn: conn} do
     conn = visit(conn, @journey_detail)
 
@@ -497,11 +519,11 @@ defmodule OperatorHost.OperatorBrowserTest do
       js(conn, """
       () => document.fonts.ready.then(() => ({
         status: document.fonts.status,
-        schibsted: document.fonts.check('13px "Schibsted Grotesk"')
+        archivo: document.fonts.check('13px Archivo')
       }))
       """)
 
-    assert parent == %{"status" => "loaded", "schibsted" => true}
+    assert parent == %{"status" => "loaded", "archivo" => true}
 
     frames =
       js(conn, """

@@ -52,7 +52,12 @@ defmodule Fablebook.CatalogComponents.Foundations do
     canon = assigns.canon
     section_titles = section_titles(canon)
     job_titles = job_titles(canon)
-    citations = citation_map(assigns.catalog)
+    scenarios = Enum.flat_map(assigns.catalog.stories, & &1.scenarios)
+    book = Map.get(assigns.catalog, :book, %{})
+    illustrations = Map.get(book, :persona_illustrations, %{})
+    term_icons = Map.get(book, :term_icons, %{})
+    personas = persona_cards(canon, illustrations, job_titles, section_titles)
+    jobs = job_cards(canon, citations_by(scenarios, :job), section_titles)
 
     assigns =
       assigns
@@ -60,23 +65,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
       |> assign(:specimens, specimens(canon.tokens))
       |> assign(:font_line, font_line(canon.tokens))
       |> assign(:role_rows, role_rows(canon.scheme))
-      |> assign(:glossary, glossary_rows(canon))
-      |> assign(:persona_cards, persona_cards(canon, citations, job_titles, section_titles))
-      |> assign(:job_cards, job_cards(canon, citations, section_titles))
-      |> assign(
-        :job_groups,
-        job_groups(
-          persona_cards(canon, citations, job_titles, section_titles),
-          job_cards(canon, citations, section_titles)
-        )
-      )
-      |> assign(
-        :orphan_jobs,
-        orphan_jobs(
-          persona_cards(canon, citations, job_titles, section_titles),
-          job_cards(canon, citations, section_titles)
-        )
-      )
+      |> assign(:glossary, glossary_rows(canon, term_icons))
+      |> assign(:persona_cards, personas)
+      |> assign(:job_cards, jobs)
+      |> assign(:job_groups, job_groups(personas, jobs))
+      |> assign(:orphan_jobs, orphan_jobs(personas, jobs))
       |> assign(:contrast_rows, contrast_rows(canon))
       |> assign(:provenance, canon.provenance)
       |> assign(:difference_rule, difference_rule(canon))
@@ -162,6 +155,9 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <dl :if={@glossary != []} class="foundations-glossary-list">
           <div :for={row <- @glossary} class="foundations-glossary-row">
             <dt class="foundations-glossary-term">
+              <svg :if={row.icon} class="term-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                <path d={row.icon} />
+              </svg>
               <span class="foundations-glossary-word">{row.term}</span>
               <.status_badge :if={row.status == "confirmed"} status={row.status} />
             </dt>
@@ -194,20 +190,19 @@ defmodule Fablebook.CatalogComponents.Foundations do
               id={"canon-#{card.entry.id}"}
               tabindex="-1"
             >
-              <div class="foundations-card-header">
-                <h3 class="foundations-card-title">{card.title}</h3>
-                <.status_badge :if={card.entry.status == "confirmed"} status={card.entry.status} />
+              <div :if={card.illustration} class="persona-illustration">
+                {card.illustration.(%{})}
               </div>
-              <p :if={card.section} class="foundations-card-meta">{card.section}</p>
-              <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
-                {paragraph}
-              </p>
-              <.citations
-                kind="persona"
-                citing={card.citing}
-                scenario_path={@scenario_path}
-                list={false}
-              />
+              <div>
+                <div class="foundations-card-header">
+                  <h3 class="foundations-card-title">{card.title}</h3>
+                  <.status_badge :if={card.entry.status == "confirmed"} status={card.entry.status} />
+                </div>
+                <p :if={card.section} class="foundations-card-meta">{card.section}</p>
+                <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
+                  {paragraph}
+                </p>
+              </div>
             </article>
           </li>
         </ul>
@@ -344,15 +339,12 @@ defmodule Fablebook.CatalogComponents.Foundations do
     """
   end
 
-  attr :kind, :string, required: true
   attr :citing, :list, required: true
   attr :scenario_path, :any, required: true
-  attr :list, :boolean, default: true
 
   defp citations(assigns) do
     assigns =
       assigns
-      |> assign(:empty_label, citations_empty(assigns.kind))
       |> assign(
         :heading,
         "Appears in #{length(assigns.citing)} #{scenario_count_label(assigns.citing)}"
@@ -360,22 +352,19 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
     ~H"""
     <h4 :if={@citing != []} class="foundations-citations-heading">{@heading}</h4>
-    <ul :if={@citing != [] && @list} class="foundations-citations">
+    <ul :if={@citing != []} class="foundations-citations">
       <li :for={scenario <- @citing}>
         <.link patch={@scenario_path.(scenario)} class="foundations-citation-link">
           {scenario.title}
         </.link>
       </li>
     </ul>
-    <p :if={@citing == []} class="foundations-citations-empty">{@empty_label}</p>
+    <p :if={@citing == []} class="foundations-citations-empty">No Scenario uses this job yet.</p>
     """
   end
 
   defp scenario_count_label([_single]), do: "Scenario"
   defp scenario_count_label(_many), do: "Scenarios"
-
-  defp citations_empty("persona"), do: "No Scenario uses this persona yet."
-  defp citations_empty("job"), do: "No Scenario uses this job yet."
 
   defp entries(canon, kind) do
     canon.entries
@@ -499,12 +488,13 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   defp role_value(value), do: to_string(value)
 
-  defp glossary_rows(canon) do
+  defp glossary_rows(canon, term_icons) do
     canon
     |> entries("term")
     |> Enum.map(fn entry ->
       %{
         term: humanize(entry.id),
+        icon: Map.get(term_icons, entry.id),
         paragraphs: paragraphs(entry.body),
         status: entry.status
       }
@@ -530,7 +520,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
       <p :for={paragraph <- @card.paragraphs} class="foundations-card-body">
         {paragraph}
       </p>
-      <.citations kind="job" citing={@card.citing} scenario_path={@scenario_path} />
+      <.citations citing={@card.citing} scenario_path={@scenario_path} />
     </article>
     """
   end
@@ -574,7 +564,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
   defp section_title(_titles, nil), do: nil
   defp section_title(titles, id), do: Map.get(titles, id, id)
 
-  defp persona_cards(canon, citations, job_titles, section_titles) do
+  defp persona_cards(canon, illustrations, job_titles, section_titles) do
     canon
     |> entries("persona")
     |> Enum.map(fn entry ->
@@ -584,7 +574,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
         section: section_title(section_titles, entry.data["section"]),
         paragraphs: paragraphs(entry.body),
         job: persona_job(entry.data["job"], job_titles),
-        citing: Map.get(citations.persona, entry.id, [])
+        illustration: Map.get(illustrations, entry.id)
       }
     end)
   end
@@ -608,18 +598,9 @@ defmodule Fablebook.CatalogComponents.Foundations do
         title: entry.data["title"] || entry.id,
         section: section_title(section_titles, entry.data["section"]),
         paragraphs: paragraphs(entry.body),
-        citing: Map.get(citations.job, entry.id, [])
+        citing: Map.get(citations, entry.id, [])
       }
     end)
-  end
-
-  defp citation_map(catalog) do
-    scenarios = Enum.flat_map(catalog.stories, & &1.scenarios)
-
-    %{
-      persona: citations_by(scenarios, :persona),
-      job: citations_by(scenarios, :job)
-    }
   end
 
   defp citations_by(scenarios, kind) do
