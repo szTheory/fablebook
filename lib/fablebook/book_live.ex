@@ -769,6 +769,7 @@ defmodule Fablebook.BookLive do
             canon={@catalog.canon}
             sections={foundation_sections(@book_view)}
             scenario_path={fn entry -> book_path(@book_info, entry) end}
+            persona_path={fn id -> book_path(@book_info) <> "?view=personas#canon-" <> URI.encode_www_form(id) end}
           />
         </section>
 

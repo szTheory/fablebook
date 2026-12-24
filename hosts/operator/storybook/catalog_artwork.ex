@@ -26,10 +26,8 @@ defmodule OperatorHost.CatalogArtwork do
         {"Route planning", ~w(route stop delivery-window assignment)},
         {"Delivery outcomes", ~w(delivered failed proof-of-delivery)}
       ],
+      term_personas: %{"driver" => "persona-driver", "dispatcher" => "persona-dispatcher"},
       term_icons: %{
-        "dispatcher" => "M4 13v-3a8 8 0 0 1 16 0v3M4 12H2v6h5v-6zM20 12h2v6h-5v-6zM20 18q0 3-5 3h-3m0-1v2",
-        "driver" => "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 11h18M9 11a3 3 0 1 0 6 0m-3 3v7",
-
         "assignment" => "M9 5H5v17h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6",
         "carrier" => "M2 17V5h12v12H8m6-8h5l3 4v4h-2m-4 0h-2M2 17h2M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
         "delivered" => "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M7.5 12l3 3 6-6",

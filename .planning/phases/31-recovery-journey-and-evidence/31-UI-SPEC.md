@@ -561,3 +561,5 @@ Anything unrun is `not-run`, never `pass`.
 [Persona tasks and role names](../../intent/sources/2026-12-24-07-persona-tasks-and-roles.md) adds three curated task links per persona and removes app labels. Jobs show each matching persona beside the title and disclose the full list of examples on demand. The product glossary defines Driver and Dispatcher as proposed terms.
 
 [Journey wording](../../intent/sources/2026-12-24-08-journey-task-labels.md) aligns the four shared steps with the persona task labels. The recovery path ends by checking the reassignment result. Reviewing the board and collecting a signature have their own task links.
+
+[Glossary links](../../intent/sources/2026-12-24-09-glossary-persona-links.md) use a portrait, term and small Persona label as one link to the matching card. The fragment focuses the card and the other terms keep their aligned icons.
