@@ -151,5 +151,5 @@
     "?? .impeccable/"
   ],
   "next_action": "Owner reviews the current screens and decides which of nine canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
-  "context_notes": "Phase 31 on gsd/phase-31-recovery-journey-and-evidence. PR #194 includes the branded catalog, separate Foundations pages and grouped glossary. Preview running on port 4055. See 31-UAT.md for current evidence. Serialize Mix suites and restart the server after asset builds. Preserve visual baseline stop. Review page is at /private/tmp/fablebook-31.YJz9qM/review.html. Hosted checks passed on the current PR head at https://github.com/szTheory/fablebook/actions/runs/51670991580."
+  "context_notes": "Phase 31 on gsd/phase-31-recovery-journey-and-evidence. PR #194 includes the vertical persona list, branded catalog, separate Foundations pages and grouped glossary. Preview running on port 4055. See 31-UAT.md for current evidence. Serialize Mix suites and restart the server after asset builds. Preserve visual baseline stop. Review page is at /private/tmp/fablebook-31.YJz9qM/review.html. Hosted checks passed on the current PR head at https://github.com/szTheory/fablebook/actions/runs/51671993247."
 }

@@ -4,7 +4,7 @@ plan: 05
 requirement: [EVID-01, EVID-02]
 status: pending-owner-review
 created: "2026-12-22"
-exact_head: 2c9be473f4f35a0ccdf18be97a110b77a46af5ea
+exact_head: cdea13ac89d4c17cfd14b7aed6b747e078e8bd3e
 hosted_e2e: pass
 owner_review: not-run
 visual_baseline: none
@@ -23,11 +23,11 @@ perform the owner's judgment.
 |-------|-------|
 | Branch | `gsd/phase-31-recovery-journey-and-evidence` |
 | PR | https://github.com/szTheory/fablebook/pull/194 |
-| Exact head SHA | `2c9be473f4f35a0ccdf18be97a110b77a46af5ea` (branded catalog and Foundations review) |
-| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51670991580 |
+| Exact head SHA | `cdea13ac89d4c17cfd14b7aed6b747e078e8bd3e` (vertical persona list) |
+| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51671993247 |
 | `ci` conclusion | `success` |
-| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51670991580/job/159723040400 |
-| `e2e` duration | 192 s (3m12s, 21:34:38 to 21:37:50 UTC on December 24) |
+| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51671993247/job/159726377546 |
+| `e2e` duration | 176 s (2m56s, 21:41:53 to 21:44:49 UTC on December 24) |
 | `ci-gate` | `success` at the same head |
 
 The operator `e2e` leg now runs 17 browser tests (it was 7 before this plan) and the vanilla
@@ -37,13 +37,14 @@ leg runs 11; both are green in the hosted job.
 
 | Run | Head | `e2e` | Note |
 |-----|------|-------|------|
-| Current PR revision | `2c9be47` | 192 s | Branded Book, grouped terms and step selection |
+| Current PR revision | `cdea13a` | 176 s | Vertical persona list |
+| Earlier PR revision | `2c9be47` | 192 s | Branded Book, grouped terms and step selection |
 | Earlier PR revision | `7b33320` | 175 s | Screen overflow regression |
 | Earlier PR revision | `cb745d5` | 165 s | 13 operator tests, 11 vanilla tests |
 | Prior main `ci` (warm) | `b6c935d` | 154 s | 7 operator tests |
 | Prior main `ci` (cold/contended) | `467d9f5` | 783 s | same workflow, cold container cache |
 
-The latest browser job took 38 s longer than the warm baseline, against a
+The earlier browser job took 38 s longer than the warm baseline, against a
 618 s spread between the two prior runs. The spread is runner/container-cache driven, not
 code driven. No safe reduction is identified: the container image is digest-pinned, the
 dependency and asset steps are cached, and the only growth is the intended coverage. No
@@ -51,7 +52,9 @@ dependency and asset steps are cached, and the only growth is the intended cover
 
 The earlier run queued for approximately two seconds. Core partition 3 took 315 seconds, including 198 seconds of tests. The preceding run was limited by a floor partition at 344 seconds. The slowest partition changed and that browser job spent 72 seconds running tests. The remaining time included container startup and setup. These timings do not establish a repeatable improvement from changing the workflow.
 
-The final run queued for two seconds. Floor partition 3 took 289 seconds, including 164 seconds of tests. The previous green run took 335 seconds on that partition. The browser checks ran for 93 seconds of the 192-second job. Setup and host verification still contribute to the slowest partition. The variation in elapsed time gives no repeatable basis for changing coverage or the workflow.
+The previous run queued for two seconds. Floor partition 3 took 289 seconds, including 164 seconds of tests. The previous green run took 335 seconds on that partition. The browser checks ran for 93 seconds of the 192-second job. Setup and host verification still contribute to the slowest partition. The variation in elapsed time gives no repeatable basis for changing coverage or the workflow.
+
+The vertical-list run queued for three seconds. Core partition 3 took 311 seconds including 191 seconds of tests, compared with the prior bottleneck of 289 seconds in a floor partition. The browser job ran its checks for 85 seconds. There is no repeatable improvement established by changing the workflow.
 
 ## Automated evidence (local, earlier revision)
 
@@ -126,7 +129,7 @@ The browser found horizontal page scrolling on both board and both driver views.
 
 ### Final review refresh
 
-The current preview rendered eleven routes in 18 captures. The sidebar shows Design system, Personas, Domain language and Jobs to be done. Its selected page has the same marker as a selected Screen. The step marker follows the fragment on initial load, navigation and browser history. The separate catalog stylesheet applies Archivo and the Logistify palette to the Book. Browser checks verified the Canvas does not receive that stylesheet. Mobile and desktop captures show the two persona illustrations, grouped terms and aligned icons. Jobs retain their Scenario links. The design reference presents swatches, type examples, spacing, motion and contrast, with source records retained in canon.
+The persona list stacked vertically at 320, 390, 768, 1280 and 1440 px without horizontal page overflow. The current preview rendered eleven routes in 18 captures. The sidebar shows Design system, Personas, Domain language and Jobs to be done. Its selected page has the same marker as a selected Screen. The step marker follows the fragment on initial load, navigation and browser history. The separate catalog stylesheet applies Archivo and the Logistify palette to the Book. Browser checks verified the Canvas does not receive that stylesheet. Mobile and desktop captures show the two persona illustrations, grouped terms and aligned icons. Jobs retain their Scenario links. The design reference presents swatches, type examples, spacing, motion and contrast, with source records retained in canon.
 
 The dispatcher and driver records use the same shipment and delivery window. The carrier entry names the Dispatcher console and the dispatcher who operates it. The German window message remains an open copy decision. The browser verified the current screenshots fit their viewports. The local review page is at `/private/tmp/fablebook-31.YJz9qM/review.html`.
 
