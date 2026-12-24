@@ -836,7 +836,13 @@ defmodule OperatorHost.CatalogUITest do
       refute language =~ ">Glossary</h2>"
       refute language =~ "The words this product uses"
       assert length(Regex.scan(~r/class="foundations-glossary-row"/, language)) == 14
-      assert length(Regex.scan(~r/class="term-icon"/, language)) == 14
+      assert length(Regex.scan(~r/class="term-icon"/, language)) == 12
+      assert length(Regex.scan(~r/class="glossary-portrait"/, language)) == 2
+      assert length(Regex.scan(~r/class="persona-label"/, language)) == 2
+
+      for id <- ["driver", "dispatcher"] do
+        assert language =~ ~s(href="#{@book_path}?view=personas#canon-persona-#{id}")
+      end
       assert language =~ "Delivery outcomes"
       assert language =~ "Its dispatchers use the Dispatcher console"
       refute language =~ ~s(id="foundations-tokens")

@@ -433,6 +433,7 @@ defmodule Fablebook.Catalog do
     illustrations = Map.get(metadata, :persona_illustrations, %{})
     tasks = Map.get(metadata, :persona_tasks, %{})
     term_icons = Map.get(metadata, :term_icons, %{})
+    term_personas = Map.get(metadata, :term_personas, %{})
     job_icons = Map.get(metadata, :job_icons, %{})
     term_groups = Map.get(metadata, :term_groups, [])
 
@@ -444,8 +445,9 @@ defmodule Fablebook.Catalog do
              {title, ids} when is_binary(title) and is_list(ids) -> Enum.all?(ids, &is_binary/1)
              _ -> false
            end),
-         true <- valid_icons?(term_icons),
-         true <- valid_icons?(job_icons),
+         true <- valid_string_map?(term_personas),
+         true <- valid_string_map?(term_icons),
+         true <- valid_string_map?(job_icons),
          true <- is_map(illustrations),
          true <-
            Enum.all?(illustrations, fn {id, render} ->
@@ -470,6 +472,7 @@ defmodule Fablebook.Catalog do
          persona_illustrations: illustrations,
          persona_tasks: tasks,
          term_icons: term_icons,
+         term_personas: term_personas,
          job_icons: job_icons,
          term_groups: term_groups,
          story_modules: modules,
@@ -488,8 +491,9 @@ defmodule Fablebook.Catalog do
 
   defp normalize_book(_metadata, _module), do: {:error, :invalid_attrs}
 
-  defp valid_icons?(icons) do
-    is_map(icons) and Enum.all?(icons, fn {id, path} -> is_binary(id) and is_binary(path) end)
+  defp valid_string_map?(entries) do
+    is_map(entries) and
+      Enum.all?(entries, fn {id, value} -> is_binary(id) and is_binary(value) end)
   end
 
   defp valid_persona_tasks?(tasks) when is_map(tasks) do

@@ -61,6 +61,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
   attr :catalog, :map, required: true
   attr :canon, :map, required: true
   attr :scenario_path, :any, required: true
+  attr :persona_path, :any, default: nil
 
   attr :sections, :list, default: [:tokens, :glossary, :personas, :jobs, :contrast]
 
@@ -68,8 +69,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
     canon = assigns.canon
     scenarios = Enum.flat_map(assigns.catalog.stories, & &1.scenarios)
     book = Map.get(assigns.catalog, :book, %{})
-    term_icons = Map.get(book, :term_icons, %{})
-    term_groups = Map.get(book, :term_groups, [])
     personas = persona_cards(canon, book, citations_by(scenarios, :persona))
 
     jobs =
@@ -81,7 +80,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
       |> assign(:specimens, specimens(canon.tokens))
       |> assign(:font_line, font_line(canon.tokens))
       |> assign(:role_rows, role_rows(canon.scheme))
-      |> assign(:glossary, glossary_groups(canon, term_icons, term_groups))
+      |> assign(:glossary, glossary_groups(canon, book, personas))
       |> assign(:persona_cards, personas)
       |> assign(:job_cards, jobs)
       |> assign(:contrast_rows, contrast_rows(canon))
@@ -169,8 +168,21 @@ defmodule Fablebook.CatalogComponents.Foundations do
           <dl class="foundations-glossary-list">
             <div :for={row <- rows} class="foundations-glossary-row">
               <dt class="foundations-glossary-term">
-                <.line_icon path={row.icon} />
-                <span class="foundations-glossary-word">{row.term}</span>
+                <a
+                  :if={row.persona && @persona_path}
+                  class="glossary-persona"
+                  href={@persona_path.(row.persona.entry.id)}
+                >
+                  <span :if={row.persona.illustration} class="glossary-portrait">
+                    {row.persona.illustration.(%{})}
+                  </span>
+                  <span class="foundations-glossary-word">{row.term}</span>
+                  <span class="persona-label">Persona</span>
+                </a>
+                <%= unless row.persona && @persona_path do %>
+                  <.line_icon path={row.icon} />
+                  <span class="foundations-glossary-word">{row.term}</span>
+                <% end %>
                 <.status_badge :if={row.status == "confirmed"} status={row.status} />
               </dt>
               <dd class="foundations-glossary-body">
@@ -445,7 +457,12 @@ defmodule Fablebook.CatalogComponents.Foundations do
     %{label: "Entrance", value: "Slows to a stop", size: nil, radius: nil}
   end
 
-  defp glossary_groups(canon, term_icons, term_groups) do
+  defp glossary_groups(canon, book, personas) do
+    term_groups = Map.get(book, :term_groups, [])
+    term_icons = Map.get(book, :term_icons, %{})
+    term_personas = Map.get(book, :term_personas, %{})
+    by_persona = Map.new(personas, &{&1.entry.id, &1})
+
     terms = entries(canon, "term")
     by_id = Map.new(terms, &{&1.id, &1})
 
@@ -459,15 +476,18 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
     (groups ++ [{nil, ungrouped}])
     |> Enum.reject(fn {_, rows} -> rows == [] end)
-    |> Enum.map(fn {title, rows} -> {title, glossary_rows(rows, term_icons)} end)
+    |> Enum.map(fn {title, rows} ->
+      {title, glossary_rows(rows, term_icons, term_personas, by_persona)}
+    end)
   end
 
-  defp glossary_rows(terms, term_icons) do
+  defp glossary_rows(terms, term_icons, term_personas, by_persona) do
     terms
     |> Enum.map(fn entry ->
       %{
         term: humanize(entry.id),
         icon: Map.get(term_icons, entry.id),
+        persona: Map.get(by_persona, term_personas[entry.id]),
         paragraphs: paragraphs(entry.body),
         status: entry.status
       }

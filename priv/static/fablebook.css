@@ -1741,6 +1741,44 @@ html[data-fablebook-theme="dark"]
   color: var(--fb-muted);
 }
 
+.glossary-persona {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.glossary-persona:hover .foundations-glossary-word {
+  text-decoration: underline;
+}
+
+.glossary-portrait {
+  position: absolute;
+  top: -4px;
+  left: 0;
+}
+
+.glossary-portrait svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.persona-label {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--fb-bg);
+  color: var(--fb-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.foundations-card[data-kind="persona"]:target {
+  scroll-margin-top: 16px;
+  background: var(--fb-bg);
+}
+
 .foundations-glossary-body {
   margin: 0 0 0 36px;
 }
