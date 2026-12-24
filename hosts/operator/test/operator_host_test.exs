@@ -107,7 +107,7 @@ defmodule OperatorHost.OperatorBookTest do
     assert body =~ ~s(aria-labelledby="scenario-navigation-heading")
     assert body =~ "Journeys"
     refute body =~ ">Story</span>"
-    assert length(Regex.scan(~r/href="#{Regex.escape(@book_path)}\?view=overview"/, body)) == 2
+    assert length(Regex.scan(~r/href="#{Regex.escape(@book_path)}\?view=overview"/, body)) == 1
 
     assert body =~
              "href=\"#{@root}/book/operator/journey/dispatch_board?scenario=dispatch_board\""
@@ -170,7 +170,8 @@ defmodule OperatorHost.OperatorBookTest do
 
     assert collection =~ ~s(href="#{@book_path}/journeys/dispatcher-recovery")
     assert collection =~ "Dispatcher recovery"
-    assert collection =~ "Job: Run the dispatch day"
+    assert collection =~ "5 steps"
+    refute collection =~ "Job: Run the dispatch day"
     refute collection =~ "A failed shipment"
     refute body =~ ~s(class="book-component-overview")
     refute body =~ "data-canvas-frame"
@@ -600,10 +601,7 @@ defmodule OperatorHost.OperatorBookTest do
         capture: :all_but_first
       )
 
-    assert Regex.match?(
-             ~r{<a[^>]*href="#{Regex.escape(@book_path)}\?view=overview"[^>]*>\s*Logistify\s*</a>},
-             breadcrumbs
-           )
+    refute breadcrumbs =~ "Logistify"
 
     assert breadcrumbs =~
              ~r{<a[^>]*href="#{Regex.escape(@book_path)}\?view=journeys"[^>]*>Journeys</a>}

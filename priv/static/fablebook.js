@@ -111,12 +111,7 @@
   const FablebookJourneySteps = {
     mounted() {
       this.selectStep = () => {
-        const steps = document.querySelectorAll(".journey-step");
-        const selected = Array.from(steps).find(step =>
-          "#" + step.querySelector("h3").id === window.location.hash
-        ) || steps[0];
-        for (const step of steps) step.hidden = step !== selected;
-        const hash = selected ? "#" + selected.querySelector("h3").id : null;
+        const hash = window.location.hash;
         for (const link of document.querySelectorAll(".journey-step-index a")) {
           if (link.hash === hash) link.setAttribute("aria-current", "step");
           else link.removeAttribute("aria-current");

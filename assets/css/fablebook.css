@@ -915,46 +915,11 @@ html[data-fablebook-theme="dark"]
   height: 28px;
 }
 
-.journey-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 0 0;
-  color: var(--fb-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.journey-proposal-note {
-  margin: 8px 0 0;
-  color: var(--fb-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
 .journey-empty {
   margin: 0;
   color: var(--fb-muted);
   font-size: 14px;
   line-height: 1.5;
-}
-
-.journey-status {
-  display: inline-block;
-  padding: 4px 8px;
-  border: 1px solid var(--fb-line);
-  border-radius: 4px;
-  color: var(--fb-muted);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.journey-status[data-status="confirmed"] {
-  border-color: var(--fb-ink);
-  color: var(--fb-ink);
 }
 
 .journey-entry-list {
@@ -992,10 +957,6 @@ html[data-fablebook-theme="dark"]
 }
 
 .journey-entry-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
   margin: 8px 0 0;
   color: var(--fb-muted);
   font-size: 13px;
