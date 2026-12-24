@@ -750,17 +750,23 @@ html[data-fablebook-theme="dark"]
 
 .journey-step-index {
   display: grid;
-  gap: 4px;
+  grid-template-columns: fit-content(48%) minmax(0, 1fr);
+  gap: 4px 16px;
   max-width: 640px;
   margin: 0 0 32px;
   padding: 0;
   list-style: none;
 }
 
+.journey-step-index li,
 .journey-step-index a {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.journey-step-index a {
+  align-items: center;
   min-height: 32px;
   padding: 4px 0;
   color: var(--fb-ink);
@@ -780,11 +786,14 @@ html[data-fablebook-theme="dark"]
   text-decoration: underline;
 }
 
-.journey-step-index-number {
-  min-width: 16px;
+.journey-step-actors {
+  display: grid;
+  gap: 4px;
+}
+
+.journey-step-actors:empty::before {
+  content: "•";
   color: var(--fb-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
 }
 
 .journey-step-links {
@@ -891,7 +900,6 @@ html[data-fablebook-theme="dark"]
 }
 
 .journey-step-heading {
-  justify-content: space-between;
   margin-bottom: 8px;
 }
 
@@ -910,6 +918,7 @@ html[data-fablebook-theme="dark"]
   text-decoration: underline;
 }
 
+.journey-step-actors .job-avatar svg,
 .journey-step-heading .job-avatar svg {
   width: 28px;
   height: 28px;
@@ -935,6 +944,10 @@ html[data-fablebook-theme="dark"]
 .journey-entry-card {
   padding: 20px 0;
   border-bottom: 1px solid var(--fb-line);
+}
+
+.journey-entry-card .journey-step-index {
+  margin: 16px 0 0;
 }
 
 .journey-entry-title {

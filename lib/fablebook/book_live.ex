@@ -704,9 +704,8 @@ defmodule Fablebook.BookLive do
                 <h2 class="journey-entry-title">
                   <.link patch={journey_detail_path(@book_info, journey)}>{journey.title}</.link>
                 </h2>
-                <p class="journey-entry-meta">{step_count(journey)}</p>
                 <p class="journey-entry-description">{journey.body}</p>
-                <.journey_people catalog={@catalog} info={@book_info} journey={journey} />
+                <.journey_step_index catalog={@catalog} info={@book_info} journey={journey} />
               </article>
             </li>
           </ul>
@@ -774,26 +773,19 @@ defmodule Fablebook.BookLive do
 
           <section class="journey-steps" aria-labelledby="journey-steps-heading">
             <h2 id="journey-steps-heading">Steps</h2>
-            <ul class="journey-step-index">
-              <li :for={step <- @selected_journey.steps}>
-                <a href={"#journey-step-#{step.number}"}>
-                  <span class="journey-step-index-number">{step.number}</span>
-                  <span>{step.title}</span>
-                </a>
-              </li>
-            </ul>
+            <.journey_step_index catalog={@catalog} info={@book_info} journey={@selected_journey} />
             <ul class="journey-step-list">
               <li :for={step <- @selected_journey.steps} class="journey-step">
                 <div class="journey-step-heading">
-                  <h3 id={"journey-step-#{step.number}"} tabindex="-1">
-                    {step.title}
-                  </h3>
                   <.journey_persona
                     :for={id <- step_personas(step)}
                     catalog={@catalog}
                     info={@book_info}
                     id={id}
                   />
+                  <h3 id={"journey-step-#{step.number}"} tabindex="-1">
+                    {step.title}
+                  </h3>
                 </div>
                 <p :if={step.description} class="journey-step-description">{step.description}</p>
                 <p class="journey-step-scenario">
@@ -1795,6 +1787,27 @@ defmodule Fablebook.BookLive do
     for %{kind: :persona, id: id} <- step.scenario.citations, do: id
   end
 
+  defp journey_step_index(assigns) do
+    ~H"""
+    <ul class="journey-step-index">
+      <li :for={step <- @journey.steps}>
+        <a href={journey_step_path(@info, @journey, step.number)}>
+          <span class="journey-step-actors">
+            <.journey_persona
+              :for={id <- step_personas(step)}
+              catalog={@catalog}
+              info={@info}
+              id={id}
+              linked={false}
+            />
+          </span>
+          <span>{step.title}</span>
+        </a>
+      </li>
+    </ul>
+    """
+  end
+
   defp journey_people(assigns) do
     ids = assigns.journey.provenance_ids ++ Enum.flat_map(assigns.journey.steps, &step_personas/1)
     assigns = assign(assigns, :ids, Enum.uniq(ids))
@@ -1806,6 +1819,11 @@ defmodule Fablebook.BookLive do
     """
   end
 
+  attr :catalog, :map, required: true
+  attr :info, :map, required: true
+  attr :id, :string, required: true
+  attr :linked, :boolean, default: true
+
   defp journey_persona(assigns) do
     persona =
       Enum.find(assigns.catalog.canon.entries, &(&1.kind == "persona" and &1.id == assigns.id))
@@ -1814,10 +1832,19 @@ defmodule Fablebook.BookLive do
     assigns = assign(assigns, persona: persona, illustration: illustrations[assigns.id])
 
     ~H"""
-    <a :if={@persona} class="journey-persona" href={persona_path(@info, @id)}>
-      <span :if={@illustration} class="job-avatar">{@illustration.(%{})}</span>
-      {@persona.data["who"] || @id}
+    <a :if={@persona && @linked} class="journey-persona" href={persona_path(@info, @id)}>
+      <.journey_persona_label persona={@persona} illustration={@illustration} />
     </a>
+    <span :if={@persona && !@linked} class="journey-persona">
+      <.journey_persona_label persona={@persona} illustration={@illustration} />
+    </span>
+    """
+  end
+
+  defp journey_persona_label(assigns) do
+    ~H"""
+    <span :if={@illustration} class="job-avatar">{@illustration.(%{})}</span>
+    {@persona.data["who"] || @persona.id}
     """
   end
 

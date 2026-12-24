@@ -289,7 +289,7 @@ defmodule OperatorHost.OperatorBrowserTest do
         return {
           count: cards.length,
           title: card ? text(card.querySelector(".journey-entry-title")) : null,
-          meta: card ? text(card.querySelector(".journey-entry-meta")) : null,
+          steps: card ? card.querySelectorAll(".journey-step-index a").length : 0,
           href: card ? card.querySelector(".journey-entry-title a").getAttribute("href") : null
         }
       }
@@ -297,8 +297,11 @@ defmodule OperatorHost.OperatorBrowserTest do
 
     assert data["count"] == 1
     assert data["title"] == "Dispatcher recovery"
-    assert data["meta"] == "5 steps"
+    assert data["steps"] == 5
     assert data["href"] == @journey_detail
+    js(conn, ~s|() => document.querySelector('.journey-step-index a[href$="#journey-step-3"]').click()|)
+    assert_has(conn, "h1", text: "Dispatcher recovery")
+    assert_step_in_view(conn, 3)
 
     assert_no_errors()
   end
@@ -361,7 +364,7 @@ defmodule OperatorHost.OperatorBrowserTest do
 
     js(
       conn,
-      ~s|() => document.querySelector('.journey-step-index a[href="#journey-step-2"]').click()|
+      ~s|() => document.querySelector('.journey-step-index a[href$="#journey-step-2"]').click()|
     )
 
     assert_has(conn, current <> ~s([href$="#journey-step-2"]))

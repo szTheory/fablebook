@@ -170,7 +170,8 @@ defmodule OperatorHost.OperatorBookTest do
 
     assert collection =~ ~s(href="#{@book_path}/journeys/dispatcher-recovery")
     assert collection =~ "Dispatcher recovery"
-    assert collection =~ "5 steps"
+    assert collection =~ "Check the next stop"
+    refute collection =~ "5 steps"
     refute collection =~ "Job: Run the dispatch day"
     refute collection =~ "A failed shipment"
     refute body =~ ~s(class="book-component-overview")
