@@ -523,6 +523,28 @@ defmodule OperatorHost.OperatorBookTest do
     assert contrast_ratio(line, surface) >= 1.5
   end
 
+  test "a dark system preference never overrides an explicit Light choice" do
+    css = File.read!(@shipped_css)
+
+    [_, fallback] =
+      Regex.run(~r/@media \(prefers-color-scheme: dark\) \{(.*?)\n\}/s, css)
+
+    [_, selectors] = Regex.run(~r/\A(.*?)\{/s, fallback)
+
+    selectors =
+      selectors
+      |> String.split(",")
+      |> Enum.map(&String.trim/1)
+      |> Enum.reject(&(&1 == ""))
+
+    assert selectors != []
+
+    for selector <- selectors do
+      assert selector =~ ~s|html:not([data-fablebook-theme="light"])|,
+             "the dark fallback must stand down when Light is chosen, got: #{selector}"
+    end
+  end
+
   test "the chrome keyboard opens Controls and the theme picker persists" do
     js = File.read!(Path.expand("../../../priv/static/fablebook.js", __DIR__))
 

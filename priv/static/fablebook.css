@@ -53,7 +53,6 @@
   color-scheme: light;
 }
 
-.ui-catalog[data-theme="dark"],
 html[data-fablebook-theme="dark"] .ui-catalog {
   --fb-bg: #15161a;
   --fb-surface: #1e2026;
@@ -67,7 +66,6 @@ html[data-fablebook-theme="dark"] .ui-catalog {
 }
 
 @media (prefers-color-scheme: dark) {
-  .ui-catalog:not([data-theme="light"]),
   html:not([data-fablebook-theme="light"]) .ui-catalog {
     --fb-bg: #15161a;
     --fb-surface: #1e2026;
