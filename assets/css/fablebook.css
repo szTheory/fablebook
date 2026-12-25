@@ -766,22 +766,83 @@ html[data-fablebook-theme="dark"]
 }
 
 .journey-step-group {
+  --branch-color: var(--fb-line);
+  --bullet-color: var(--catalog-marker, var(--fb-muted));
+  position: relative;
   margin: 0;
-  padding: 0 0 0 16px;
-  border-left: 2px solid var(--fb-line);
+  padding: 0;
   list-style: none;
 }
 
+.journey-step-group::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: -8px;
+  width: 16px;
+  height: 2px;
+  background: var(--branch-color);
+}
+
 .journey-step-index a {
+  position: relative;
   display: flex;
   align-items: center;
   min-height: 32px;
-  padding: 4px 0;
+  padding: 4px 0 4px 36px;
   color: var(--fb-ink);
   font-size: 14px;
   line-height: 1.4;
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.journey-step-group a::before,
+.journey-step-group a::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.journey-step-group a::before {
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  border-left: 2px solid var(--branch-color);
+  background: linear-gradient(var(--branch-color), var(--branch-color)) center / 100% 2px no-repeat;
+}
+
+.journey-step-group li:first-child a::before {
+  top: calc(50% - 1px);
+  border-top: 2px solid var(--branch-color);
+  border-top-left-radius: 8px;
+  background: none;
+}
+
+.journey-step-group li:last-child a::before {
+  bottom: calc(50% - 1px);
+  border-bottom: 2px solid var(--branch-color);
+  border-bottom-left-radius: 8px;
+  background: none;
+}
+
+.journey-step-group li:only-child a::before {
+  border: 0;
+  background: var(--branch-color);
+}
+
+.journey-step-group a::after {
+  top: calc(50% - 4px);
+  left: 20px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bullet-color);
+}
+
+.journey-step-group a[aria-current="step"]::after {
+  box-shadow: 0 0 0 3px var(--fb-line);
 }
 
 .journey-step-index a:hover > .journey-step-title,
