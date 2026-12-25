@@ -956,17 +956,6 @@ html[data-fablebook-theme="dark"]
   border: 0;
 }
 
-.journey-people {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-
-.journey-people {
-  margin-top: 16px;
-}
-
 .journey-step-details {
   display: flex;
   margin-bottom: 12px;
