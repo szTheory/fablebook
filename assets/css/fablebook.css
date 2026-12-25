@@ -776,14 +776,14 @@ html[data-fablebook-theme="dark"]
   overflow-wrap: anywhere;
 }
 
-.journey-step-index a:hover {
+.journey-step-index a:hover > .journey-step-title,
+.journey-step-index a[aria-current="step"] > .journey-step-title {
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
-.journey-step-index a[aria-current="step"] {
+.journey-step-index a[aria-current="step"] > .journey-step-title {
   font-weight: 600;
-  text-decoration: underline;
 }
 
 .journey-step-actors {
@@ -863,8 +863,8 @@ html[data-fablebook-theme="dark"]
 
 .journey-step-list h3 {
   width: fit-content;
-  margin: 0 0 4px;
-  font-size: 16px;
+  margin: 0 0 12px;
+  font-size: 20px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -887,8 +887,7 @@ html[data-fablebook-theme="dark"]
   border: 0;
 }
 
-.journey-people,
-.journey-step-heading {
+.journey-people {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -899,8 +898,20 @@ html[data-fablebook-theme="dark"]
   margin-top: 16px;
 }
 
-.journey-step-heading {
+.journey-step-details {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
   margin-bottom: 8px;
+}
+
+.journey-step-details .journey-persona {
+  flex: 0 0 76px;
+  max-width: 35%;
+}
+
+.journey-step-details > div {
+  min-width: 0;
 }
 
 .journey-persona {
@@ -914,12 +925,21 @@ html[data-fablebook-theme="dark"]
   text-decoration: none;
 }
 
-.journey-persona:hover {
-  text-decoration: underline;
+.journey-step-actors .journey-persona,
+.journey-step-details .journey-persona {
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+a.journey-persona:hover {
+  color: var(--fb-muted);
 }
 
 .journey-step-actors .job-avatar svg,
-.journey-step-heading .job-avatar svg {
+.journey-step-details .job-avatar svg {
   width: 28px;
   height: 28px;
 }
@@ -1018,9 +1038,7 @@ html[data-fablebook-theme="dark"]
   max-width: 100%;
   min-height: 44px;
   align-items: center;
-  padding: 8px 16px;
-  border: 1px solid var(--fb-ink);
-  border-radius: 4px;
+  padding: 8px 0;
   color: var(--fb-ink);
   font-size: 14px;
   font-weight: 600;
@@ -1030,7 +1048,8 @@ html[data-fablebook-theme="dark"]
 }
 
 .journey-step-action:hover {
-  background: var(--fb-bg);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .journey-step-terminal {

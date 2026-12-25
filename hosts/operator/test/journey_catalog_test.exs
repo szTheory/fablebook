@@ -45,16 +45,16 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert LazyHTML.query(doc, ".breadcrumbs a") |> LazyHTML.text() |> String.trim() == "Journeys"
 
     people = LazyHTML.query(doc, ".journey-people .journey-persona")
-    assert Enum.map(people, &String.trim(LazyHTML.text(&1))) == ["Drivers", "Dispatchers"]
+    assert Enum.map(people, &String.trim(LazyHTML.text(&1))) == ["Driver", "Dispatcher"]
     assert LazyHTML.attribute(people, "href") == [
       "#{@book_path}?view=personas#canon-persona-driver",
       "#{@book_path}?view=personas#canon-persona-dispatcher"
     ]
     assert Enum.count(LazyHTML.query(doc, ".journey-people svg")) == 2
 
-    actors = LazyHTML.query(doc, ".journey-step-heading .journey-persona")
+    actors = LazyHTML.query(doc, ".journey-step-details .journey-persona")
     assert Enum.map(actors, &String.trim(LazyHTML.text(&1))) ==
-             ["Drivers", "Drivers", "Dispatchers", "Dispatchers", "Dispatchers"]
+             ["Driver", "Driver", "Dispatcher", "Dispatcher", "Dispatcher"]
 
     index_actors = LazyHTML.query(doc, ".journey-step-index a .journey-persona")
     assert Enum.map(index_actors, &String.trim(LazyHTML.text(&1))) ==
@@ -92,10 +92,10 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert Enum.count(LazyHTML.query(doc, ".journey-step-scenario-link")) == 5
 
     for {href, label} <- [
-          {"#journey-step-2", "Report a problem"},
-          {"#journey-step-3", "Nobody was there"},
-          {"#journey-step-4", "Reassign"},
-          {"#journey-step-5", "Reassign"}
+          {"#journey-step-2", "Next: Report a failed delivery"},
+          {"#journey-step-3", "Next: Find a failed shipment"},
+          {"#journey-step-4", "Next: Reassign shipments in bulk"},
+          {"#journey-step-5", "Next: Check the reassignment result"}
         ] do
       link = LazyHTML.query(doc, ~s(.journey-step-action[href="#{href}"]))
       assert link |> LazyHTML.text() |> String.trim() == label

@@ -775,28 +775,30 @@ defmodule Fablebook.BookLive do
             <h2 id="journey-steps-heading">Steps</h2>
             <.journey_step_index catalog={@catalog} info={@book_info} journey={@selected_journey} />
             <ul class="journey-step-list">
-              <li :for={step <- @selected_journey.steps} class="journey-step">
-                <div class="journey-step-heading">
+              <li :for={{step, next} <- journey_steps(@selected_journey)} class="journey-step">
+                <h3 id={"journey-step-#{step.number}"} tabindex="-1">
+                  {step.title}
+                </h3>
+                <div class="journey-step-details">
                   <.journey_persona
                     :for={id <- step_personas(step)}
                     catalog={@catalog}
                     info={@book_info}
                     id={id}
                   />
-                  <h3 id={"journey-step-#{step.number}"} tabindex="-1">
-                    {step.title}
-                  </h3>
+                  <div>
+                    <p :if={step.description} class="journey-step-description">{step.description}</p>
+                    <p class="journey-step-scenario">
+                      Scenario:
+                      <.link
+                        class="journey-step-scenario-link"
+                        patch={book_path(@book_info, step.scenario)}
+                      >
+                        {step.scenario.title}
+                      </.link>
+                    </p>
+                  </div>
                 </div>
-                <p :if={step.description} class="journey-step-description">{step.description}</p>
-                <p class="journey-step-scenario">
-                  Scenario:
-                  <.link
-                    class="journey-step-scenario-link"
-                    patch={book_path(@book_info, step.scenario)}
-                  >
-                    {step.scenario.title}
-                  </.link>
-                </p>
                 <iframe
                   class={["journey-step-frame", phone_only?(@catalog, step) && "is-phone"]}
                   loading="lazy"
@@ -810,13 +812,13 @@ defmodule Fablebook.BookLive do
                 />
                 <p class="journey-step-action-row">
                   <.link
-                    :if={step.action}
+                    :if={next}
                     class="journey-step-action"
-                    href={"#journey-step-#{step.number + 1}"}
+                    href={"#journey-step-#{next.number}"}
                   >
-                    {step.action}
+                    Next: {next.title}
                   </.link>
-                  <span :if={!step.action} class="journey-step-terminal">End of journey.</span>
+                  <span :if={!next} class="journey-step-terminal">End of journey.</span>
                 </p>
               </li>
             </ul>
@@ -1783,6 +1785,10 @@ defmodule Fablebook.BookLive do
     book_path(info) <> "?view=personas#canon-" <> URI.encode_www_form(id)
   end
 
+  defp journey_steps(%{steps: steps}) do
+    Enum.zip(steps, Enum.drop(steps, 1) ++ [nil])
+  end
+
   defp step_personas(step) do
     for %{kind: :persona, id: id} <- step.scenario.citations, do: id
   end
@@ -1801,7 +1807,7 @@ defmodule Fablebook.BookLive do
               linked={false}
             />
           </span>
-          <span>{step.title}</span>
+          <span class="journey-step-title">{step.title}</span>
         </a>
       </li>
     </ul>
@@ -1828,15 +1834,23 @@ defmodule Fablebook.BookLive do
     persona =
       Enum.find(assigns.catalog.canon.entries, &(&1.kind == "persona" and &1.id == assigns.id))
 
-    illustrations = Map.get(assigns.catalog.book, :persona_illustrations, %{})
-    assigns = assign(assigns, persona: persona, illustration: illustrations[assigns.id])
+    book = assigns.catalog.book
+    illustrations = Map.get(book, :persona_illustrations, %{})
+
+    role =
+      Enum.find_value(Map.get(book, :term_personas, %{}), fn {term, id} ->
+        if id == assigns.id, do: String.replace(term, "-", " ") |> String.capitalize()
+      end)
+
+    assigns =
+      assign(assigns, persona: persona, role: role, illustration: illustrations[assigns.id])
 
     ~H"""
     <a :if={@persona && @linked} class="journey-persona" href={persona_path(@info, @id)}>
-      <.journey_persona_label persona={@persona} illustration={@illustration} />
+      <.journey_persona_label persona={@persona} role={@role} illustration={@illustration} />
     </a>
     <span :if={@persona && !@linked} class="journey-persona">
-      <.journey_persona_label persona={@persona} illustration={@illustration} />
+      <.journey_persona_label persona={@persona} role={@role} illustration={@illustration} />
     </span>
     """
   end
@@ -1844,7 +1858,7 @@ defmodule Fablebook.BookLive do
   defp journey_persona_label(assigns) do
     ~H"""
     <span :if={@illustration} class="job-avatar">{@illustration.(%{})}</span>
-    {@persona.data["who"] || @persona.id}
+    {@role || @persona.data["who"] || @persona.id}
     """
   end
 
