@@ -60,7 +60,11 @@ defmodule OperatorHost.JourneyCatalogTest do
 
     groups = LazyHTML.query(doc, ".journey-step-group")
     assert Enum.map(groups, &Enum.count(LazyHTML.query(&1, "a"))) == [2, 3]
-    assert Enum.count(LazyHTML.query(doc, ".journey-step-index svg")) == 2
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-actors svg")) == 2
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-device [data-device=phone]")) == 2
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-symbol")) == 2
+    assert Enum.map(LazyHTML.query(doc, ".journey-step-outcome"), &LazyHTML.text/1) ==
+             ["Failed", "Reassigned"]
     assert Enum.empty?(LazyHTML.query(doc, ".journey-step-index a a"))
 
     headings = LazyHTML.query(doc, "h3[id^=journey-step]")
@@ -123,7 +127,7 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert LazyHTML.attribute(steps, "href") ==
              Enum.map(1..5, &"#{@book_path}/journeys/dispatcher-recovery#journey-step-#{&1}")
 
-    assert Enum.count(LazyHTML.query(doc, ".journey-step-index svg")) == 2
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-actors svg")) == 2
     refute body =~ "5 steps"
 
     assert LazyHTML.query(doc, ".journey-entry-description") |> LazyHTML.text() =~

@@ -54,6 +54,7 @@ defmodule Fablebook.Catalog do
           title: String.t() | nil,
           description: String.t() | nil,
           action: String.t() | nil,
+          outcome: %{label: String.t(), tone: String.t()} | nil,
           scenario: scenario() | nil
         }
 
@@ -1329,6 +1330,7 @@ defmodule Fablebook.Catalog do
     with {:ok, title} <- step_title(entry, number, title),
          {:ok, description} <- step_optional_string(entry, step, number, title, "description"),
          {:ok, action} <- step_optional_string(entry, step, number, title, "action"),
+         {:ok, outcome} <- step_outcome(entry, step, number, title),
          {:ok, reference} <- step_reference(entry, step, number, title),
          {:ok, scenario} <- step_scenario(entry, reference, number, title, scenarios) do
       key = {scenario.story_id, scenario.id}
@@ -1345,7 +1347,7 @@ defmodule Fablebook.Catalog do
            "Each step must reference a different Scenario."
          )}
       else
-        {:ok, step_map(number, title, description, action, scenario), key}
+        {:ok, step_map(number, title, description, action, outcome, scenario), key}
       end
     end
   end
@@ -1416,14 +1418,38 @@ defmodule Fablebook.Catalog do
     end
   end
 
-  defp step_map(number, title, description, action, scenario) do
+  defp step_map(number, title, description, action, outcome, scenario) do
     %{
       number: number,
       title: title,
       description: description,
       action: action,
+      outcome: outcome,
       scenario: scenario
     }
+  end
+
+  defp step_outcome(entry, step, number, title) do
+    case {step["outcome"], step["outcome_tone"]} do
+      {nil, nil} ->
+        {:ok, nil}
+
+      {label, tone}
+      when is_binary(label) and label != "" and tone in ~w(error warning success) ->
+        {:ok, %{label: label, tone: tone}}
+
+      value ->
+        {:error,
+         step_error(
+           :canon_invalid,
+           entry,
+           number,
+           title,
+           "outcome",
+           value,
+           "Use an outcome label and an outcome_tone of error, warning or success."
+         )}
+    end
   end
 
   defp step_optional_string(entry, step, number, title, key) do
