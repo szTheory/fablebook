@@ -863,7 +863,7 @@ html[data-fablebook-theme="dark"]
 
 .journey-step-list h3 {
   width: fit-content;
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 20px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -898,20 +898,31 @@ html[data-fablebook-theme="dark"]
   margin-top: 16px;
 }
 
-.journey-step-details {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 8px;
+.journey-step-header {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.journey-step-details .journey-persona {
-  flex: 0 0 76px;
-  max-width: 35%;
+.journey-step-details {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .journey-step-details > div {
+  flex: 1;
   min-width: 0;
+}
+
+.journey-step-details .journey-persona {
+  flex: 0 0 72px;
+  max-width: 32%;
+}
+
+.journey-step-details .journey-step-description {
+  margin: 4px 0 0;
+  color: var(--fb-muted);
 }
 
 .journey-persona {
@@ -1006,18 +1017,40 @@ a.journey-persona:hover {
 }
 
 .journey-step-scenario {
-  margin: 0 0 8px;
-  color: var(--fb-muted);
-  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 4px solid var(--catalog-marker, var(--fb-muted));
+  background: var(--fb-bg);
+  color: var(--fb-ink);
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-.journey-step-scenario-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: var(--fb-ink);
-  font-size: 14px;
+.journey-step-scenario-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.journey-step-scenario-label {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--fb-surface);
+  color: var(--fb-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.journey-step-scenario-copy {
+  flex: 1 1 360px;
+  color: var(--fb-muted);
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .journey-step-description {
@@ -1029,30 +1062,8 @@ a.journey-persona:hover {
   overflow-wrap: anywhere;
 }
 
-.journey-step-list .journey-step-action-row {
+.journey-step-list .journey-step-terminal {
   margin: 16px 0 0;
-}
-
-.journey-step-action {
-  display: inline-flex;
-  max-width: 100%;
-  min-height: 44px;
-  align-items: center;
-  padding: 8px 0;
-  color: var(--fb-ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  text-decoration: none;
-}
-
-.journey-step-action:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-
-.journey-step-terminal {
   color: var(--fb-muted);
   font-size: 13px;
   line-height: 1.4;

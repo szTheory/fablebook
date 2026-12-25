@@ -89,17 +89,12 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert Enum.count(LazyHTML.query(doc, ".journey-step")) == 5
     assert Enum.count(LazyHTML.query(doc, ".journey-step-index a")) == 5
     assert Enum.count(LazyHTML.query(doc, ".journey-step-gap")) == 0
-    assert Enum.count(LazyHTML.query(doc, ".journey-step-scenario-link")) == 5
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-scenario")) == 5
+    assert Enum.empty?(LazyHTML.query(doc, ".journey-step-scenario a"))
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-scenario-copy")) == 5
+    assert body =~ "Four one-tap reasons for a stop that did not complete."
 
-    for {href, label} <- [
-          {"#journey-step-2", "Next: Report a failed delivery"},
-          {"#journey-step-3", "Next: Find a failed shipment"},
-          {"#journey-step-4", "Next: Reassign shipments in bulk"},
-          {"#journey-step-5", "Next: Check the reassignment result"}
-        ] do
-      link = LazyHTML.query(doc, ~s(.journey-step-action[href="#{href}"]))
-      assert link |> LazyHTML.text() |> String.trim() == label
-    end
+    assert Enum.empty?(LazyHTML.query(doc, ".journey-step-action"))
 
     terminal = LazyHTML.query(doc, ".journey-step-terminal")
     assert terminal |> LazyHTML.text() |> String.trim() == "End of journey."
