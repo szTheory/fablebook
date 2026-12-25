@@ -326,8 +326,7 @@ defmodule OperatorHost.OperatorBrowserTest do
             heading(step) ? heading(step).getAttribute("tabindex") : null
           ),
           gaps: document.querySelectorAll(".journey-step-gap").length,
-          scenarioCount: document.querySelectorAll(".journey-step-scenario").length,
-          descriptions: document.querySelectorAll(".journey-step-scenario-copy").length,
+          descriptions: document.querySelectorAll(".journey-step-description").length,
           lastTerminal: steps[4] ? text(steps[4].querySelector(".journey-step-terminal")) : null,
           srcs: Array.from(document.querySelectorAll(".journey-step-frame")).map((frame) =>
             frame.getAttribute("src")
@@ -341,7 +340,6 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["headingIds"] == Enum.map(1..5, &"journey-step-#{&1}")
     assert data["tabindexes"] == List.duplicate("-1", 5)
     assert data["gaps"] == 0
-    assert data["scenarioCount"] == 5
     assert data["descriptions"] == 5
     assert data["lastTerminal"] == "End of journey."
 
@@ -461,7 +459,7 @@ defmodule OperatorHost.OperatorBrowserTest do
   end
 
   @tag browser_context_opts: [viewport: %{width: 320, height: 800}]
-  test "the Journey detail keeps its headings and scenario descriptions inside the page at 320 by 800", %{
+  test "the Journey detail keeps its headings and step descriptions inside the page at 320 by 800", %{
     conn: conn
   } do
     conn = visit(conn, @journey_detail)
@@ -473,13 +471,13 @@ defmodule OperatorHost.OperatorBrowserTest do
         const fits = (el) =>
           getComputedStyle(el).overflowWrap === "anywhere" && el.scrollWidth <= el.clientWidth + 1
         const headings = Array.from(document.querySelectorAll(".journey-step-list h3"))
-        const scenarios = Array.from(document.querySelectorAll(".journey-step-scenario"))
+        const descriptions = Array.from(document.querySelectorAll(".journey-step-description"))
         return {
           pageOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
           headings: headings.length,
           headingsFit: headings.every(fits),
-          scenarios: scenarios.length,
-          scenariosFit: scenarios.every(fits)
+          descriptions: descriptions.length,
+          descriptionsFit: descriptions.every(fits)
         }
       }
       """)
@@ -487,8 +485,8 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["pageOverflow"] == true
     assert data["headings"] == 5
     assert data["headingsFit"] == true
-    assert data["scenarios"] == 5
-    assert data["scenariosFit"] == true
+    assert data["descriptions"] == 5
+    assert data["descriptionsFit"] == true
 
     assert_no_errors()
   end
