@@ -768,7 +768,6 @@ defmodule Fablebook.BookLive do
             </nav>
             <h1>{@selected_journey.title}</h1>
             <p class="screen-description">{@selected_journey.body}</p>
-            <.journey_people catalog={@catalog} info={@book_info} journey={@selected_journey} />
           </header>
 
           <section class="journey-steps" aria-labelledby="journey-steps-heading">
@@ -1797,17 +1796,6 @@ defmodule Fablebook.BookLive do
         </ul>
       </li>
     </ul>
-    """
-  end
-
-  defp journey_people(assigns) do
-    ids = assigns.journey.provenance_ids ++ Enum.flat_map(assigns.journey.steps, &step_personas/1)
-    assigns = assign(assigns, :ids, Enum.uniq(ids))
-
-    ~H"""
-    <div :if={@ids != []} class="journey-people">
-      <.journey_persona :for={id <- @ids} catalog={@catalog} info={@info} id={id} />
-    </div>
     """
   end
 

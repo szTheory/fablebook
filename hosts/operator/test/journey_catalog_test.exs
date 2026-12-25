@@ -44,15 +44,14 @@ defmodule OperatorHost.JourneyCatalogTest do
 
     assert LazyHTML.query(doc, ".breadcrumbs a") |> LazyHTML.text() |> String.trim() == "Journeys"
 
-    people = LazyHTML.query(doc, ".journey-people .journey-persona")
-    assert Enum.map(people, &String.trim(LazyHTML.text(&1))) == ["Driver", "Dispatcher"]
-    assert LazyHTML.attribute(people, "href") == [
+    assert Enum.empty?(LazyHTML.query(doc, ".journey-view > header .journey-persona"))
+
+    actors = LazyHTML.query(doc, ".journey-step-details .journey-persona")
+    assert Enum.uniq(LazyHTML.attribute(actors, "href")) == [
       "#{@book_path}?view=personas#canon-persona-driver",
       "#{@book_path}?view=personas#canon-persona-dispatcher"
     ]
-    assert Enum.count(LazyHTML.query(doc, ".journey-people svg")) == 2
 
-    actors = LazyHTML.query(doc, ".journey-step-details .journey-persona")
     assert Enum.map(actors, &String.trim(LazyHTML.text(&1))) ==
              ["Driver", "Driver", "Dispatcher", "Dispatcher", "Dispatcher"]
 
