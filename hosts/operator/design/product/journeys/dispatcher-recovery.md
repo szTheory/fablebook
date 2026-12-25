@@ -19,7 +19,7 @@ steps:
     outcome: "Failed"
     outcome_tone: "error"
   - title: "Find a failed shipment"
-    description: "The dispatcher sees the failed shipment and chooses Reassign."
+    description: "The dispatcher reads the note “Nobody was at the dock.” She chooses Reassign."
     scenario: "dispatch_board/board_failed_shipment"
     action: "Reassign"
   - title: "Reassign shipments in bulk"
