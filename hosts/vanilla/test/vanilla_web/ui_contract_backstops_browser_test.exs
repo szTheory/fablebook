@@ -145,7 +145,6 @@ defmodule VanillaWeb.UIContractBackstopsBrowserTest do
           }
         }
         return {
-          scenario: read(".journey-step-scenario"),
           step: read("h3#journey-step-1"),
           innerWidth: window.innerWidth,
           documentScrollWidth: document.documentElement.scrollWidth
@@ -153,7 +152,7 @@ defmodule VanillaWeb.UIContractBackstopsBrowserTest do
       }
       """)
 
-    for key <- ["scenario", "step"] do
+    for key <- ["step"] do
       entry = detail[key]
 
       assert entry, "the long-name Journey detail has no #{key} element"

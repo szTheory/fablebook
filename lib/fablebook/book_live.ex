@@ -1760,26 +1760,17 @@ defmodule Fablebook.BookLive do
 
   defp journey_step_header(assigns) do
     ~H"""
-    <header class="journey-step-header">
-      <div class="journey-step-details">
-        <div>
-          <h3 id={"journey-step-#{@step.number}"} tabindex="-1">{@step.title}</h3>
-          <p :if={@step.description} class="journey-step-description">{@step.description}</p>
-        </div>
-        <.journey_persona
-          :for={id <- step_personas(@step)}
-          catalog={@catalog}
-          info={@info}
-          id={id}
-        />
+    <header class="journey-step-details">
+      <div>
+        <h3 id={"journey-step-#{@step.number}"} tabindex="-1">{@step.title}</h3>
+        <p :if={@step.description} class="journey-step-description">{@step.description}</p>
       </div>
-      <div class="journey-step-scenario">
-        <span class="journey-step-scenario-label">Scenario</span>
-        <h4 class="journey-step-scenario-title">{@step.scenario.title}</h4>
-        <span :if={@step.scenario.description} class="journey-step-scenario-copy">
-          {@step.scenario.description}
-        </span>
-      </div>
+      <.journey_persona
+        :for={id <- step_personas(@step)}
+        catalog={@catalog}
+        info={@info}
+        id={id}
+      />
     </header>
     """
   end
@@ -1787,19 +1778,23 @@ defmodule Fablebook.BookLive do
   defp journey_step_index(assigns) do
     ~H"""
     <ul class="journey-step-index">
-      <li :for={step <- @journey.steps}>
-        <a href={journey_step_path(@info, @journey, step.number)}>
-          <span class="journey-step-actors">
-            <.journey_persona
-              :for={id <- step_personas(step)}
-              catalog={@catalog}
-              info={@info}
-              id={id}
-              linked={false}
-            />
-          </span>
-          <span class="journey-step-title">{step.title}</span>
-        </a>
+      <li :for={steps <- Enum.chunk_by(@journey.steps, &step_personas/1)}>
+        <span class="journey-step-actors">
+          <.journey_persona
+            :for={id <- step_personas(hd(steps))}
+            catalog={@catalog}
+            info={@info}
+            id={id}
+            linked={false}
+          />
+        </span>
+        <ul class="journey-step-group">
+          <li :for={step <- steps}>
+            <a href={journey_step_path(@info, @journey, step.number)}>
+              <span class="journey-step-title">{step.title}</span>
+            </a>
+          </li>
+        </ul>
       </li>
     </ul>
     """
