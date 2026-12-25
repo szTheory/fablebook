@@ -775,30 +775,8 @@ defmodule Fablebook.BookLive do
             <h2 id="journey-steps-heading">Steps</h2>
             <.journey_step_index catalog={@catalog} info={@book_info} journey={@selected_journey} />
             <ul class="journey-step-list">
-              <li :for={{step, next} <- journey_steps(@selected_journey)} class="journey-step">
-                <h3 id={"journey-step-#{step.number}"} tabindex="-1">
-                  {step.title}
-                </h3>
-                <div class="journey-step-details">
-                  <.journey_persona
-                    :for={id <- step_personas(step)}
-                    catalog={@catalog}
-                    info={@book_info}
-                    id={id}
-                  />
-                  <div>
-                    <p :if={step.description} class="journey-step-description">{step.description}</p>
-                    <p class="journey-step-scenario">
-                      Scenario:
-                      <.link
-                        class="journey-step-scenario-link"
-                        patch={book_path(@book_info, step.scenario)}
-                      >
-                        {step.scenario.title}
-                      </.link>
-                    </p>
-                  </div>
-                </div>
+              <li :for={step <- @selected_journey.steps} class="journey-step">
+                <.journey_step_header step={step} catalog={@catalog} info={@book_info} />
                 <iframe
                   class={["journey-step-frame", phone_only?(@catalog, step) && "is-phone"]}
                   loading="lazy"
@@ -810,16 +788,7 @@ defmodule Fablebook.BookLive do
                     )
                   }
                 />
-                <p class="journey-step-action-row">
-                  <.link
-                    :if={next}
-                    class="journey-step-action"
-                    href={"#journey-step-#{next.number}"}
-                  >
-                    Next: {next.title}
-                  </.link>
-                  <span :if={!next} class="journey-step-terminal">End of journey.</span>
-                </p>
+                <p :if={!step.action} class="journey-step-terminal">End of journey.</p>
               </li>
             </ul>
           </section>
@@ -1785,12 +1754,34 @@ defmodule Fablebook.BookLive do
     book_path(info) <> "?view=personas#canon-" <> URI.encode_www_form(id)
   end
 
-  defp journey_steps(%{steps: steps}) do
-    Enum.zip(steps, Enum.drop(steps, 1) ++ [nil])
-  end
-
   defp step_personas(step) do
     for %{kind: :persona, id: id} <- step.scenario.citations, do: id
+  end
+
+  defp journey_step_header(assigns) do
+    ~H"""
+    <header class="journey-step-header">
+      <div class="journey-step-details">
+        <div>
+          <h3 id={"journey-step-#{@step.number}"} tabindex="-1">{@step.title}</h3>
+          <p :if={@step.description} class="journey-step-description">{@step.description}</p>
+        </div>
+        <.journey_persona
+          :for={id <- step_personas(@step)}
+          catalog={@catalog}
+          info={@info}
+          id={id}
+        />
+      </div>
+      <div class="journey-step-scenario">
+        <span class="journey-step-scenario-label">Scenario</span>
+        <h4 class="journey-step-scenario-title">{@step.scenario.title}</h4>
+        <span :if={@step.scenario.description} class="journey-step-scenario-copy">
+          {@step.scenario.description}
+        </span>
+      </div>
+    </header>
+    """
   end
 
   defp journey_step_index(assigns) do

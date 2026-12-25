@@ -306,7 +306,7 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
-  test "the Journey detail renders five steps with their actions and a terminal step", %{
+  test "the Journey detail renders five steps with their scenarios and a terminal step", %{
     conn: conn
   } do
     conn = visit(conn, @journey_detail)
@@ -326,9 +326,8 @@ defmodule OperatorHost.OperatorBrowserTest do
             heading(step) ? heading(step).getAttribute("tabindex") : null
           ),
           gaps: document.querySelectorAll(".journey-step-gap").length,
-          scenarioLinks: document.querySelectorAll(".journey-step-scenario-link").length,
-          actions: Array.from(document.querySelectorAll(".journey-step-action")).map(text),
-          lastActions: steps[4] ? steps[4].querySelectorAll(".journey-step-action").length : -1,
+          scenarioCount: document.querySelectorAll(".journey-step-scenario").length,
+          descriptions: document.querySelectorAll(".journey-step-scenario-copy").length,
           lastTerminal: steps[4] ? text(steps[4].querySelector(".journey-step-terminal")) : null,
           srcs: Array.from(document.querySelectorAll(".journey-step-frame")).map((frame) =>
             frame.getAttribute("src")
@@ -342,14 +341,8 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["headingIds"] == Enum.map(1..5, &"journey-step-#{&1}")
     assert data["tabindexes"] == List.duplicate("-1", 5)
     assert data["gaps"] == 0
-    assert data["scenarioLinks"] == 5
-    assert data["actions"] == [
-             "Next: Report a failed delivery",
-             "Next: Find a failed shipment",
-             "Next: Reassign shipments in bulk",
-             "Next: Check the reassignment result"
-           ]
-    assert data["lastActions"] == 0
+    assert data["scenarioCount"] == 5
+    assert data["descriptions"] == 5
     assert data["lastTerminal"] == "End of journey."
 
     assert length(data["srcs"]) == 5
@@ -468,7 +461,7 @@ defmodule OperatorHost.OperatorBrowserTest do
   end
 
   @tag browser_context_opts: [viewport: %{width: 320, height: 800}]
-  test "the Journey detail keeps its headings and action labels inside the page at 320 by 800", %{
+  test "the Journey detail keeps its headings and scenario descriptions inside the page at 320 by 800", %{
     conn: conn
   } do
     conn = visit(conn, @journey_detail)
@@ -480,13 +473,13 @@ defmodule OperatorHost.OperatorBrowserTest do
         const fits = (el) =>
           getComputedStyle(el).overflowWrap === "anywhere" && el.scrollWidth <= el.clientWidth + 1
         const headings = Array.from(document.querySelectorAll(".journey-step-list h3"))
-        const actions = Array.from(document.querySelectorAll(".journey-step-action"))
+        const scenarios = Array.from(document.querySelectorAll(".journey-step-scenario"))
         return {
           pageOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
           headings: headings.length,
           headingsFit: headings.every(fits),
-          actions: actions.length,
-          actionsFit: actions.every(fits)
+          scenarios: scenarios.length,
+          scenariosFit: scenarios.every(fits)
         }
       }
       """)
@@ -494,8 +487,8 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["pageOverflow"] == true
     assert data["headings"] == 5
     assert data["headingsFit"] == true
-    assert data["actions"] == 4
-    assert data["actionsFit"] == true
+    assert data["scenarios"] == 5
+    assert data["scenariosFit"] == true
 
     assert_no_errors()
   end

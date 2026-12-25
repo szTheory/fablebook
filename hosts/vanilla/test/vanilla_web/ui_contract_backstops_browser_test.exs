@@ -145,7 +145,7 @@ defmodule VanillaWeb.UIContractBackstopsBrowserTest do
           }
         }
         return {
-          scenario: read(".journey-step-scenario-link"),
+          scenario: read(".journey-step-scenario"),
           step: read("h3#journey-step-1"),
           innerWidth: window.innerWidth,
           documentScrollWidth: document.documentElement.scrollWidth
