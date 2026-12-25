@@ -778,6 +778,7 @@ defmodule Fablebook.BookLive do
                 <.journey_step_header step={step} catalog={@catalog} info={@book_info} />
                 <iframe
                   class={["journey-step-frame", phone_only?(@catalog, step) && "is-phone"]}
+                  data-journey-action={step.action}
                   loading="lazy"
                   title={step.scenario.title}
                   src={
@@ -787,7 +788,6 @@ defmodule Fablebook.BookLive do
                     )
                   }
                 />
-                <p :if={!step.action} class="journey-step-terminal">End of journey.</p>
               </li>
             </ul>
           </section>

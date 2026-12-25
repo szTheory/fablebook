@@ -9,7 +9,7 @@ job: "job-dispatcher"
 provenance: ["persona-driver"]
 steps:
   - title: "Check the next stop"
-    description: "The driver checks the next stop and opens Report a problem when nobody is there."
+    description: "The driver checks their next stop and opens Report a problem when nobody is there."
     scenario: "driver_app/driver_next_stop"
     action: "Report a problem"
   - title: "Report a failed delivery"

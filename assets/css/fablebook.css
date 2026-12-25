@@ -1079,13 +1079,6 @@ a.journey-persona:hover {
   overflow-wrap: anywhere;
 }
 
-.journey-step-list .journey-step-terminal {
-  margin: 16px 0 0;
-  color: var(--fb-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
 .screen-heading {
   position: relative;
   display: grid;
@@ -2357,6 +2350,12 @@ a.journey-persona:hover {
   padding: 0;
   overflow-y: auto;
   background: #fff;
+}
+
+.canvas-document [data-fablebook-journey-action] {
+  outline: 3px solid #2875ce;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
 }
 
 html[data-fablebook-theme="dark"] .canvas-document {
