@@ -445,7 +445,7 @@ defmodule OperatorHost.Book.DispatchBoard do
   end
 
   @scenario title: "A failed shipment",
-            desc: "The row names what happened and offers Reassign and Try again in place.",
+            desc: "The row explains why delivery failed and offers Reassign.",
             persona: "persona-dispatcher",
             job: "job-dispatcher",
             group: "Board states",
@@ -462,13 +462,12 @@ defmodule OperatorHost.Book.DispatchBoard do
         note: %{
           kind: :failed,
           lead: "Nobody was at the dock.",
-          actions: ["Reassign", "Try again"]
+          actions: ["Reassign"]
         },
         citations: [
           citation("/cases/9"),
           citation("/copy/console-failed-note"),
-          citation("/copy/console-failed-reassign"),
-          citation("/copy/console-failed-retry")
+          citation("/copy/console-failed-reassign")
         ]
       }
     }

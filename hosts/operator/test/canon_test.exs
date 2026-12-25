@@ -325,7 +325,7 @@ defmodule OperatorHost.CanonTest do
     assert entry_data(canon, "job", "job-driver")["title"] == "Work the stops"
   end
 
-  test "the known source differences rule parses with 24 rows", %{canon: canon} do
+  test "the known source differences rule parses with 25 rows", %{canon: canon} do
     rule =
       Enum.find(canon.entries, &(&1.kind == "rule" and &1.id == "known-source-differences"))
 
@@ -336,8 +336,8 @@ defmodule OperatorHost.CanonTest do
              "Where this Book deliberately differs from the pinned source."
 
     differences = rule.data["differences"]
-    assert length(differences) == 24
-    assert Enum.map(differences, & &1["number"]) == Enum.to_list(1..24)
+    assert length(differences) == 25
+    assert Enum.map(differences, & &1["number"]) == Enum.to_list(1..25)
 
     for row <- differences do
       for key <- ["number", "source", "contract", "why"] do

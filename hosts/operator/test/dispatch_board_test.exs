@@ -577,8 +577,7 @@ defmodule OperatorHost.DispatchBoardTest do
     assert fragment =~
              ~r/<button type="button" class="lx-note-action" tabindex="-1" aria-disabled="true">\s*Reassign\s*<\/button>/
 
-    assert fragment =~
-             ~r/<button type="button" class="lx-note-action" tabindex="-1" aria-disabled="true">\s*Try again\s*<\/button>/
+    refute fragment =~ "Try again"
 
     refute fragment =~ "lx-bulk"
   end
