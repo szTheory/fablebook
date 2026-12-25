@@ -47,24 +47,38 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert Enum.empty?(LazyHTML.query(doc, ".journey-view > header .journey-persona"))
 
     actors = LazyHTML.query(doc, ".journey-step-details .journey-persona")
-    assert Enum.uniq(LazyHTML.attribute(actors, "href")) == [
-      "#{@book_path}?view=personas#canon-persona-driver",
-      "#{@book_path}?view=personas#canon-persona-dispatcher"
-    ]
 
-    assert Enum.map(actors, &String.trim(LazyHTML.text(&1))) ==
+    assert Enum.uniq(LazyHTML.attribute(actors, "href")) == [
+             "#{@book_path}?view=personas#canon-persona-driver",
+             "#{@book_path}?view=personas#canon-persona-dispatcher"
+           ]
+
+    assert Enum.map(LazyHTML.query(actors, ".journey-persona-name"), &LazyHTML.text/1) ==
              ["Driver", "Driver", "Dispatcher", "Dispatcher", "Dispatcher"]
 
     index_actors = LazyHTML.query(doc, ".journey-step-index .journey-persona")
-    assert Enum.map(index_actors, &String.trim(LazyHTML.text(&1))) == ["Driver", "Dispatcher"]
+
+    assert Enum.map(LazyHTML.query(index_actors, ".journey-persona-name"), &LazyHTML.text/1) == [
+             "Driver",
+             "Dispatcher"
+           ]
+
+    assert Enum.map(index_actors, fn actor ->
+             LazyHTML.attribute(LazyHTML.query(actor, ".device-icons svg"), "data-device")
+           end) == [["phone"], ["tablet", "laptop"]]
 
     groups = LazyHTML.query(doc, ".journey-step-group")
     assert Enum.map(groups, &Enum.count(LazyHTML.query(&1, "a"))) == [2, 3]
-    assert Enum.count(LazyHTML.query(doc, ".journey-step-actors svg")) == 2
-    assert Enum.count(LazyHTML.query(doc, ".journey-step-device [data-device=phone]")) == 2
-    assert Enum.count(LazyHTML.query(doc, ".journey-step-symbol")) == 2
-    assert Enum.map(LazyHTML.query(doc, ".journey-step-outcome"), &LazyHTML.text/1) ==
-             ["Failed", "Reassigned"]
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-actors .job-avatar svg")) == 2
+
+    for section <- [".journey-step-index", ".journey-step-details"] do
+      assert Enum.empty?(LazyHTML.query(doc, section <> " .journey-step-title .device-icons"))
+      assert Enum.count(LazyHTML.query(doc, section <> " .journey-step-symbol")) == 2
+
+      assert Enum.map(LazyHTML.query(doc, section <> " .journey-step-outcome"), &LazyHTML.text/1) ==
+               ["Failed", "Reassigned"]
+    end
+
     assert Enum.empty?(LazyHTML.query(doc, ".journey-step-index a a"))
 
     headings = LazyHTML.query(doc, "h3[id^=journey-step]")
@@ -73,8 +87,13 @@ defmodule OperatorHost.JourneyCatalogTest do
              Enum.map(1..5, &"journey-step-#{&1}")
 
     assert LazyHTML.attribute(headings, "tabindex") == List.duplicate("-1", 5)
-    sidebar = LazyHTML.query(doc, ".journey-step-link") |> Enum.map(&String.trim(LazyHTML.text(&1)))
-    assert sidebar == Enum.map(headings, &String.trim(LazyHTML.text(&1)))
+    assert LazyHTML.attribute(LazyHTML.query(headings, "a"), "href") ==
+             Enum.map(1..5, &"#journey-step-#{&1}")
+
+    sidebar =
+      LazyHTML.query(doc, ".journey-step-link") |> Enum.map(&String.trim(LazyHTML.text(&1)))
+
+    assert sidebar == Enum.map(LazyHTML.query(headings, ".journey-step-title"), &LazyHTML.text/1)
 
     personas = get(build_conn(), "#{@book_path}?view=personas") |> html_response(200)
     tasks = LazyHTML.from_document(personas) |> LazyHTML.query(".persona-tasks a")
@@ -86,7 +105,8 @@ defmodule OperatorHost.JourneyCatalogTest do
       end)
 
     assert Enum.take(sidebar, 4) ==
-             Enum.map(~w(driver_next_stop driver_failed_stop board_failed_shipment board_bulk_selected),
+             Enum.map(
+               ~w(driver_next_stop driver_failed_stop board_failed_shipment board_bulk_selected),
                &Map.fetch!(labels, &1)
              )
 
@@ -124,10 +144,11 @@ defmodule OperatorHost.JourneyCatalogTest do
              ["#{@book_path}/journeys/dispatcher-recovery"]
 
     steps = LazyHTML.query(doc, ".journey-entry-card .journey-step-index a")
+
     assert LazyHTML.attribute(steps, "href") ==
              Enum.map(1..5, &"#{@book_path}/journeys/dispatcher-recovery#journey-step-#{&1}")
 
-    assert Enum.count(LazyHTML.query(doc, ".journey-step-actors svg")) == 2
+    assert Enum.count(LazyHTML.query(doc, ".journey-step-actors .job-avatar svg")) == 2
     refute body =~ "5 steps"
 
     assert LazyHTML.query(doc, ".journey-entry-description") |> LazyHTML.text() =~

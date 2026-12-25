@@ -1761,16 +1761,34 @@ defmodule Fablebook.BookLive do
     ~H"""
     <header class="journey-step-details">
       <div>
-        <h3 id={"journey-step-#{@step.number}"} tabindex="-1">{@step.title}</h3>
+        <h3 id={"journey-step-#{@step.number}"} tabindex="-1" data-outcome={@step.outcome && @step.outcome.tone}>
+          <a class="journey-step-anchor" href={"#journey-step-#{@step.number}"}>
+            <.journey_step_markers step={@step} />
+            <span class="journey-step-hash" aria-hidden="true">#</span>
+          </a>
+        </h3>
         <p :if={@step.description} class="journey-step-description">{@step.description}</p>
       </div>
       <.journey_persona
         :for={id <- step_personas(@step)}
+        stories={journey_stories(%{steps: [@step]}, @catalog)}
         catalog={@catalog}
         info={@info}
         id={id}
       />
     </header>
+    """
+  end
+
+  defp journey_step_markers(assigns) do
+    ~H"""
+    <svg :if={@step.outcome} class="journey-step-symbol" viewBox="0 0 16 16" aria-hidden="true">
+      <path :if={@step.outcome.tone == "success"} d="M4 8l3 3 5-6" />
+      <path :if={@step.outcome.tone == "error"} d="M5 5l6 6m0-6-6 6" />
+      <path :if={@step.outcome.tone == "warning"} d="M8 4v5m0 3h.01" />
+    </svg>
+    <span class="journey-step-title">{@step.title}</span>
+    <span :if={@step.outcome} class="journey-step-outcome">{@step.outcome.label}</span>
     """
   end
 
@@ -1781,6 +1799,7 @@ defmodule Fablebook.BookLive do
         <span class="journey-step-actors">
           <.journey_persona
             :for={id <- step_personas(hd(steps))}
+            stories={journey_stories(%{steps: steps}, @catalog)}
             catalog={@catalog}
             info={@info}
             id={id}
@@ -1790,17 +1809,7 @@ defmodule Fablebook.BookLive do
         <ul class="journey-step-group">
           <li :for={step <- steps}>
             <a href={journey_step_path(@info, @journey, step.number)} data-outcome={step.outcome && step.outcome.tone}>
-              <svg :if={step.outcome} class="journey-step-symbol" viewBox="0 0 16 16" aria-hidden="true">
-                <path :if={step.outcome.tone == "success"} d="M4 8l3 3 5-6" />
-                <path :if={step.outcome.tone == "error"} d="M5 5l6 6m0-6-6 6" />
-                <path :if={step.outcome.tone == "warning"} d="M8 4v5m0 3h.01" />
-              </svg>
-              <span class="journey-step-title">{step.title}</span>
-              <span :if={phone_only?(@catalog, step)} class="journey-step-device" title="Mobile only">
-                <CatalogComponents.viewport_icon device={:phone} />
-                <span class="visually-hidden">Mobile only</span>
-              </span>
-              <span :if={step.outcome} class="journey-step-outcome">{step.outcome.label}</span>
+              <.journey_step_markers step={step} />
             </a>
           </li>
         </ul>
@@ -1813,6 +1822,7 @@ defmodule Fablebook.BookLive do
   attr :info, :map, required: true
   attr :id, :string, required: true
   attr :linked, :boolean, default: true
+  attr :stories, :list, required: true
 
   defp journey_persona(assigns) do
     persona =
@@ -1831,10 +1841,10 @@ defmodule Fablebook.BookLive do
 
     ~H"""
     <a :if={@persona && @linked} class="journey-persona" href={persona_path(@info, @id)}>
-      <.journey_persona_label persona={@persona} role={@role} illustration={@illustration} />
+      <.journey_persona_label persona={@persona} role={@role} illustration={@illustration} stories={@stories} />
     </a>
     <span :if={@persona && !@linked} class="journey-persona">
-      <.journey_persona_label persona={@persona} role={@role} illustration={@illustration} />
+      <.journey_persona_label persona={@persona} role={@role} illustration={@illustration} stories={@stories} />
     </span>
     """
   end
@@ -1842,7 +1852,8 @@ defmodule Fablebook.BookLive do
   defp journey_persona_label(assigns) do
     ~H"""
     <span :if={@illustration} class="job-avatar">{@illustration.(%{})}</span>
-    {@role || @persona.data["who"] || @persona.id}
+    <span class="journey-persona-name">{@role || @persona.data["who"] || @persona.id}</span>
+    <CatalogComponents.device_icons stories={@stories} />
     """
   end
 
