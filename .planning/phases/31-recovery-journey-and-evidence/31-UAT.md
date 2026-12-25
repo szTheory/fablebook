@@ -4,7 +4,7 @@ plan: 05
 requirement: [EVID-01, EVID-02]
 status: pending-owner-review
 created: "2026-12-22"
-exact_head: 7567ca8cad7ac0d3e9e4298300dcde0807e09b5b
+exact_head: dc1ff8a15a74a700cc22e6bff9cbb9393ba1a0eb
 hosted_e2e: pass
 owner_review: not-run
 visual_baseline: none
@@ -23,11 +23,11 @@ perform the owner's judgment.
 |-------|-------|
 | Branch | `gsd/phase-31-recovery-journey-and-evidence` |
 | PR | https://github.com/szTheory/fablebook/pull/194 |
-| Exact head SHA | `7567ca8cad7ac0d3e9e4298300dcde0807e09b5b` (Branching Journey step bullets) |
-| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51701532983 |
+| Exact head SHA | `dc1ff8a15a74a700cc22e6bff9cbb9393ba1a0eb` (Journey links, device markers and failed shipment action) |
+| `ci` run | https://github.com/szTheory/fablebook/actions/runs/51705482974 |
 | `ci` conclusion | `success` |
-| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51701532983/job/159823852454 |
-| `e2e` duration | 152 s (2m32s, 01:25:41 to 01:28:13 UTC on December 25) |
+| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51705482974/job/159836908729 |
+| `e2e` duration | 173 s (2m53s, 01:57:16 to 02:00:09 UTC on December 25) |
 | `ci-gate` | `success` at the same head |
 
 The operator `e2e` leg now runs 17 browser tests (it was 7 before this plan) and the vanilla
@@ -37,7 +37,9 @@ leg runs 11; both are green in the hosted job.
 
 | Run | Head | `e2e` | Note |
 |-----|------|-------|------|
-| Current PR revision | `7567ca8` | 152 s | Branching Journey step bullets |
+| Current PR revision | `dc1ff8a` | 173 s | Journey links, device markers and failed shipment action |
+| Earlier PR revision | `8dad5cd` | 169 s | Outcome markers and mobile-only steps |
+| Earlier PR revision | `7567ca8` | 152 s | Branching Journey step bullets |
 | Earlier PR revision | `b96c5e0` | 152 s | Grouped steps and compact screen headers |
 | Earlier PR revision | `82b75f5` | 139 s | Step hierarchy and scroll tracking |
 | Earlier PR revision | `a916139` | 153 s | Linked Journey steps with personas |
@@ -83,6 +85,12 @@ The step hierarchy run queued for three seconds. Core partition 3 took 278 secon
 The grouped Journey run queued for two seconds. Floor partition 3 took 300 seconds, with 165 seconds of tests, compared with 278 seconds on core partition 3 in the previous run. Browser checks took 64 seconds of the 152-second job. This variation provides no repeatable basis for changing the workflow.
 
 The branching bullet run queued for three seconds. Floor partition 3 took 303 seconds including 169 seconds of tests, compared with 300 seconds and 165 seconds previously. The browser checks took 62 seconds of the 152-second job. The timing is consistent with the previous run and gives no basis for a workflow change.
+
+The two intermediate runs for the participant row and action highlights passed the browser job. Each newer push canceled the previous run before the remaining jobs finished. The gate rejected canceled jobs, as configured. The outcome marker run passed all required checks. The next run caught a stale operator manifest after the failed shipment copy changed. The regenerated manifest updates the description and two source locations. The bundle tests and manifest check passed locally. The latest run covers permalinks, device placement and the failed shipment decision.
+
+The outcome marker run queued for 26 seconds while the superseded run stopped. Floor partition 3 took 249 seconds including 127 seconds of tests. Browser checks took 71 seconds of the 169-second job. These timings show no repeatable workflow improvement.
+
+The corrected manifest run queued for 24 seconds while the previous run stopped. Floor partition 3 took 298 seconds including 170 seconds of tests, compared with 249 seconds and 127 seconds in the outcome marker run. The browser checks took 73 seconds of the 173-second job. The two partitions that caught the stale manifest passed. No repeatable workflow improvement is established.
 
 ## Automated evidence (local, earlier revision)
 
@@ -158,7 +166,7 @@ The browser found horizontal page scrolling on both board and both driver views.
 
 The persona list stacked vertically at 320, 390, 768, 1280 and 1440 px without horizontal page overflow. The current preview rendered eleven routes in 18 captures. The sidebar shows Design system, Personas, Domain language and Jobs to be done. Its selected page has the same marker as a selected Screen. The step marker follows the fragment on initial load, navigation and browser history. The separate catalog stylesheet applies Archivo and the Logistify palette to the Book. Browser checks verified the Canvas does not receive that stylesheet. Mobile and desktop captures show the two persona illustrations, grouped terms and aligned icons. Each persona lists three linked tasks with icons and no app label. Jobs show the associated portraits and names next to the job title. The two visible flow lists include Dispatcher recovery, its five step links, four standalone screens and three unstarted proposals. Chrome verified the six persona task links, both flow lists and the five step links at 320 and 1280 px. The Journey header shows both participants in order and each step identifies its actor using Scenario citations. The glossary labels sit beneath the role names. The grouped glossary includes Driver and Dispatcher as proposed product terms. Each portrait, name and Persona label is a single link. Keyboard activation focused the matching persona card at both 320 and 1280 px. The four recovery steps shared with the task list use the same names in the sidebar and detail. The fifth step confirms the reassignment result. The design reference presents swatches, type examples, spacing, motion and contrast, with source records retained in canon.
 
-The refreshed Journey captures show all five screens in order. A direct link to step two, the step index and Back navigation scroll to the matching heading. The sidebar links to Logistify. The Journeys page and detail index show the same five linked tasks grouped by consecutive actor. A rounded branch connects each actor to a blue bullet at each step. The selected step has a ring around its bullet. The Driver handles the first two tasks and the Dispatcher the last three. The portrait sits above the singular role name. Only the selected title is underlined. Each step places the actor to the left of its title and description. The screen follows directly, with no separate Scenario ribbon or Next link. The sidebar follows manual scrolling. A link from the listing opens the corresponding screen. Titles align at phone, tablet and desktop widths. Review status stays in canon. At 320 and 1280 px the title and summary have an 8 px gap, the phone preview has no outer border and the board retains its 1 px frame. The browser checks visited each of the five steps and verified its Canvas and fonts.
+The refreshed Journey captures show all five screens in order. A direct link to step two, the step index and Back navigation scroll to the matching heading. The sidebar links to Logistify. The Journeys page and detail index show the same five linked tasks grouped by consecutive actor. A rounded branch connects each actor to a blue bullet at each step. The selected step has a ring around its bullet. The duplicate participant row is gone. The Driver has a phone icon and the Dispatcher has tablet and laptop icons below their names. The failure and reassignment outcomes have labeled symbols in the step list and detail headings. Each heading links to its own fragment. The failed shipment offers Reassign alone, as recorded in Known Source Differences #25. The older source example retains its original actions. The Driver handles the first two tasks and the Dispatcher the last three. The portrait sits above the singular role name. Only the selected title is underlined. Each step places the actor to the left of its title and description. The screen follows directly, with no separate Scenario ribbon, Next link or closing label. The four declared actions have a visible outline in their Journey previews. The standalone driver screen and the final screen have no action outline. The sidebar follows manual scrolling. A link from the listing opens the corresponding screen. Titles align at phone, tablet and desktop widths. Review status stays in canon. At 320 and 1280 px the title and summary have an 8 px gap, the phone preview has no outer border and the board retains its 1 px frame. The browser checks visited each of the five steps and verified its Canvas and fonts.
 
 The dispatcher and driver records use the same shipment and delivery window. The carrier entry names the Dispatcher console and the dispatcher who operates it. The German window message remains an open copy decision. The browser verified the current screenshots fit their viewports. The local review page is at `/private/tmp/fablebook-31.YJz9qM/review.html`.
 
@@ -169,7 +177,7 @@ Actual findings only. Empty rows are not invented.
 | Issue | Caught by | Disposition |
 |-------|-----------|-------------|
 | The shipped journey entry had five titles but only two Scenario references and no `provenance` | The fail-closed journey resolver (31-01) | Entry completed with five story-qualified steps and `provenance: ["persona-driver"]` |
-| The source flow's step 3 prose "chooses Reassign" is not an accessible name | The action-to-screen check (`journey_action_test.exs`) | Action label normalized to the board's exact `Reassign`; recorded in Known Source Differences #6 |
+| The source flow's step 3 prose "chooses Reassign" is not an accessible name | The action-to-screen check (`journey_action_test.exs`) | Action label normalized to the board's exact `Reassign` |
 | The shared `test/fixtures/canon` journey resolved only for one Book | `mix ci` `:broken_citation` after 31-01 | Journey moved to a per-Book tmp canon root in `CanonFixtures.Book` |
 | The driver frames declare Archivo only; they do not load Red Hat Mono | This plan's `e2e` fonts check | Mono is asserted on the board frames that declare it; Archivo and `fonts.ready` on every frame |
 
