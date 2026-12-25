@@ -66,7 +66,6 @@ defmodule OperatorHost.ControlsSecurityTest do
       before_atoms = atom_count()
       hostile_html = render_patch(url_view, @scenario_path <> suffix)
       assert atom_count() == before_atoms
-      assert has_element?(url_view, ".scenario-link[aria-current=page]", "Controls demonstration")
       assert has_element?(url_view, ".scenario-state-error[role=alert]")
       assert canvas_html(hostile_html) =~ "Controls demonstration"
     end

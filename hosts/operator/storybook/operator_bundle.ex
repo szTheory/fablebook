@@ -4,6 +4,7 @@ defmodule OperatorHost.Bundle do
 
   alias Fablebook.{Error, Render}
   alias Fablebook.Bundle.{Builder, Markup, Redact}
+  alias OperatorHost.Records
 
   @ids %{
     "book" => "operator",
@@ -29,8 +30,8 @@ defmodule OperatorHost.Bundle do
   @source_lock Path.join(@repo_root, "brand_sources.lock.json")
   @approved_root Path.join(@repo_root, "_build/operator_host/bundles")
   @policy %{
-    tags: ~w(div main article header p h1 dl dt dd section h2 span footer),
-    attributes: ~w(aria-label class data-screen role),
+    tags: ~w(div main article header p h1 dl dt dd section h2 span footer button),
+    attributes: ~w(aria-disabled aria-label class data-screen data-tone role type),
     unlisted_attributes: :reject
   }
   @private_patterns [
@@ -343,12 +344,14 @@ defmodule OperatorHost.Bundle do
       scenario.status == shipment["status"],
       facts["Shipment"] == shipment["id"],
       facts["Route"] == shipment["routeText"],
-      facts["Driver before reassignment"] == driver["name"],
-      facts["Failure reported"] == display_timestamp(event["at"]),
+      facts["Driver"] == driver["name"],
+      facts["Window"] == Records.display_window(shipment["window"], event["at"]),
+      facts["Weight"] == Records.display_weight(shipment["weightKg"]),
+      facts["Status since"] == Records.display_instant(shipment["statusSince"], event["at"]),
       scenario.summary == values["/copy/console-failed-note"]["text"],
       scenario.action == expected_actions,
       Enum.map(Map.get(scenario, :facts, []), &Map.get(&1, :label)) ==
-        ["Shipment", "Route", "Driver before reassignment", "Failure reported"]
+        ["Shipment", "Route", "Driver", "Window", "Weight", "Status since"]
     ]
 
     if Enum.all?(checks, &(&1 == true)) do
@@ -365,18 +368,6 @@ defmodule OperatorHost.Bundle do
   end
 
   defp facts_by_label(_facts), do: %{}
-
-  defp display_timestamp(timestamp) when is_binary(timestamp) do
-    case Regex.run(
-           ~r/\A(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}([+-]\d{2}:\d{2})\z/,
-           timestamp
-         ) do
-      [_, date, time, offset] -> "#{date} #{time} #{offset}"
-      _ -> nil
-    end
-  end
-
-  defp display_timestamp(_timestamp), do: nil
 
   defp validate_public_content(scenario, entry, citations, source) do
     texts =

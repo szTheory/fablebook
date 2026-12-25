@@ -280,13 +280,19 @@ defmodule OperatorHost.CatalogUITest do
     assert index(body, ~s(id="journeys-heading")) < index(body, ">Screens</h2>")
 
     assert index(body, "<h1") <
-             index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>))
+             index(
+               body,
+               ~s(<h2 id="scenario-navigation-heading" class="scenario-navigation-label visually-hidden">)
+             )
 
-    assert index(body, ~s(<h2 class="scenario-navigation-label">Scenarios</h2>)) <
-             index(body, ~s(<h3 class="scenario-option-group">Board</h3>))
+    assert index(
+             body,
+             ~s(<h2 id="scenario-navigation-heading" class="scenario-navigation-label visually-hidden">)
+           ) <
+             index(body, ~s(class="scenario-option-group visually-hidden">Board</h3>))
 
     refute body =~ ~s(<h3 class="scenario-group-heading">Exceptions</h3>)
-    assert body =~ ~s(<h3 class="scenario-option-group">Board</h3>)
+    assert body =~ ~s(class="scenario-option-group visually-hidden">Board</h3>)
     assert body =~ "href=\"#{@book_path}?view=overview\""
     assert body =~ "href=\"#{@book_path}/journey/dispatch_board?scenario=dispatch_board\""
     assert body =~ "src=\"#{@root}/canvas/operator/dispatch_board/dispatch_board\""
@@ -294,13 +300,36 @@ defmodule OperatorHost.CatalogUITest do
     refute body =~ "role=\"tree\""
 
     assert body =~
-             ~r{<a[^>]*href="#{@book_path}/screen/dispatcher_screen"[^>]*>\s*Dispatcher\s*</a>}
+             ~r{<a[^>]*href="#{@book_path}/screen/dispatcher_screen"[^>]*>\s*Dispatcher\b}
   end
 
-  test "the board and recovery components group under the Operator console Section" do
+  test "the sidebar carries the appearance picker for system, light and dark" do
     body = get(build_conn(), @root) |> html_response(200)
 
-    assert body =~ "<h3>Operator console</h3>"
+    assert body =~ ~s(id="catalog-appearance")
+    assert body =~ ~s(phx-hook="FablebookTheme")
+    assert body =~ ~s(aria-labelledby="catalog-appearance-label")
+    assert body =~ ">Appearance</p>"
+
+    for value <- ["system", "light", "dark"] do
+      assert body =~ ~s(data-theme-value="#{value}")
+      assert body =~ ~r/data-theme-value="#{value}"[^>]*>\s*<svg/
+    end
+
+    assert length(Regex.scan(~r/data-theme-value="/, body)) == 3
+  end
+
+  test "the Book's own views carry no breadcrumb" do
+    for view <- ["overview", "journeys", "foundations"] do
+      body = get(build_conn(), "#{@book_path}?view=#{view}") |> html_response(200)
+      refute body =~ ~s(aria-label="Breadcrumb"), "#{view} still renders a breadcrumb"
+    end
+  end
+
+  test "every screen is a flat leaf under the Screens group" do
+    body = get(build_conn(), @root) |> html_response(200)
+
+    refute body =~ "<h3>Dispatcher console</h3>"
     refute body =~ "<h3>Board</h3>"
     refute body =~ "<h3>Dispatcher</h3>"
 
@@ -312,8 +341,9 @@ defmodule OperatorHost.CatalogUITest do
         "http://localhost#{@book_path}?view=overview"
       )
 
-    assert overview =~ "<h3>Operator console</h3>"
-    refute overview =~ "<h3>Dispatcher</h3>"
+    [navigation] = Regex.run(~r{<nav id="catalog-navigation".*?</nav>}s, overview)
+    refute navigation =~ "<h3>Dispatcher console</h3>"
+    refute navigation =~ "<h3>Dispatcher</h3>"
   end
 
   test "the catalog presents plural tiers high-to-low and declared Unstoried candidates" do
@@ -383,13 +413,13 @@ defmodule OperatorHost.CatalogUITest do
     overview_content =
       String.split(overview, ~s(<section class="book-view">), parts: 2) |> List.last()
 
-    assert overview =~ ~s(<h1>Logistify operator console</h1>)
+    assert overview =~ ~s(<h1>Logistify</h1>)
     assert overview =~ ~s(aria-current="page")
     assert index(overview_content, ">Journeys</h2>") < index(overview_content, ">Screens</h2>")
     refute overview_content =~ ">Areas</h2>"
     refute overview_content =~ ">Patterns</h2>"
     refute overview_content =~ ">Primitives</h2>"
-    assert overview =~ "href=\"#{@book_path}/journey/dispatcher_recovery\""
+    assert overview =~ "href=\"#{@book_path}/journeys/dispatcher-recovery\""
     assert overview =~ "href=\"#{@book_path}/screen/dispatcher_screen\""
 
     refute overview =~ "data-canvas-frame"
@@ -433,7 +463,6 @@ defmodule OperatorHost.CatalogUITest do
 
     assert journey =~ "No Scenarios are declared for this Journey."
     assert journey =~ "Add a Scenario function to the compiled Story to list it here."
-    assert journey =~ "Other workflow"
     refute journey =~ "data-canvas-frame"
   end
 
@@ -597,52 +626,56 @@ defmodule OperatorHost.CatalogUITest do
     assert Enum.map(story.scenarios, & &1.id) == ["primary", "secondary"]
     assert Enum.map(story.scenario_groups, &elem(&1, 0)) == ["First group", "Second group"]
 
-    {:ok, view, html} = build_conn() |> get(@root) |> live()
-    assert html =~ ~s(<h3 class="scenario-option-group">Board</h3>)
+    {:ok, _view, html} = build_conn() |> get(@root) |> live()
+    assert html =~ ~s(class="scenario-option-group visually-hidden">Board</h3>)
 
     board_path =
       "#{@book_path}/journey/dispatch_board?scenario=dispatch_board"
 
     assert html =~ "href=\"#{board_path}\""
+  end
 
-    journey_path = "#{@book_path}/journey/dispatcher_recovery"
-    render_patch(view, journey_path)
-    journey_html = render(view)
-    assert journey_html =~ ~s(id="journey-step-1")
-    assert journey_html =~ ~s(id="journey-step-5")
-    refute has_element?(view, ~s{a.journey-link[aria-current="page"] + ul.scenario-groups})
+  test "the viewport control offers only the viewports a Story supports" do
+    driver =
+      get(
+        build_conn(),
+        "#{@book_path}/screen/driver_app?scenario=driver_next_stop"
+      )
+      |> html_response(200)
 
-    step_ids =
-      Regex.scan(~r/<li id="(journey-step-\d+)"/, journey_html, capture: :all_but_first)
-      |> List.flatten()
+    driver_doc = LazyHTML.from_document(driver)
+    assert devices(driver_doc, ".view-controls") == ["phone"]
+    assert driver =~ ~s(data-viewport="phone")
+    assert Enum.count(LazyHTML.query(driver_doc, "button[data-scenario-step=previous][disabled]")) == 1
+    assert Enum.count(LazyHTML.query(driver_doc, "a[data-scenario-step=next]")) == 1
 
-    assert step_ids == Enum.map(1..5, &"journey-step-#{&1}")
-    assert length(Regex.scan(~r/class="journey-step-frame"/, journey_html)) == 2
-    assert length(Regex.scan(~r/class="journey-step-gap"/, journey_html)) == 3
+    board =
+      get(build_conn(), "#{@book_path}/screen/dispatch_board?scenario=dispatch_board")
+      |> html_response(200)
+      |> LazyHTML.from_document()
 
-    assert has_element?(
-             view,
-             "#journey-step-1 .journey-step-gap",
-             "Screen preview not available."
-           )
+    assert devices(board, ".view-controls") == ["tablet", "laptop", "fill"]
+    assert Enum.count(LazyHTML.query(board, ".view-control[aria-current=true] [data-device=fill]")) == 1
+  end
 
-    assert has_element?(
-             view,
-             "#journey-step-2 .journey-step-gap",
-             "Screen preview not available."
-           )
+  test "sidebar icons reflect supported devices and breadcrumbs show only the path" do
+    doc = get(build_conn(), @root) |> html_response(200) |> LazyHTML.from_document()
 
-    assert has_element?(
-             view,
-             "#journey-step-4 .journey-step-gap",
-             "Screen preview not available."
-           )
+    assert devices(doc, "[data-component=driver_app]") == ["phone"]
+    assert devices(doc, "[data-component=dispatcher_screen]") == ["tablet", "laptop"]
+    assert devices(doc, "[data-component=dispatch_board]") == ["tablet", "laptop"]
+    assert devices(doc, ".journey-link") == ["phone", "tablet", "laptop"]
 
-    assert has_element?(view, "#journey-step-3 iframe.journey-step-frame[src$=failed_shipment]")
-    assert has_element?(view, "#journey-step-5 iframe.journey-step-frame[src$=bulk_reassignment]")
+    for id <- ["driver_app", "dispatcher_screen"] do
+      screen = get(build_conn(), "#{@book_path}/screen/#{id}") |> html_response(200)
+      refute screen =~ "platform-marker"
+    end
+  end
 
-    render_patch(view, "#{journey_path}?scenario=failed_shipment")
-    assert render(view) =~ ~s(data-selected-step="journey-step-3")
+  defp devices(doc, selector) do
+    doc
+    |> LazyHTML.query("#{selector} [data-device]")
+    |> LazyHTML.attribute("data-device")
   end
 
   test "the Dispatcher Screen opens its Canvas and switches Scenarios within Screens" do
@@ -669,6 +702,7 @@ defmodule OperatorHost.CatalogUITest do
     assert_patch(view, screen_path, @patch_guard_ms)
     assert has_element?(view, "h1", "Dispatcher")
     assert has_element?(view, ".breadcrumbs [aria-current=page]", "Dispatcher")
+    refute has_element?(view, ".breadcrumbs", "Logistify")
     assert has_element?(view, ".component-entry [aria-current=page]", "Dispatcher")
     refute has_element?(view, ".journey-list [aria-current=page]")
     refute has_element?(view, ".screen-heading > .screen-description")
@@ -713,23 +747,21 @@ defmodule OperatorHost.CatalogUITest do
     test "the route renders the Tokens section from the catalog canon" do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
-      assert html =~ ~s(<h1>Foundations</h1>)
-      assert html =~ "Logistify operator console — Foundations"
-      assert html =~ "The canon this Book renders with: its tokens, terms, personas and jobs."
+      assert html =~ ~s(<h1>Design system</h1>)
+      assert html =~ "Logistify — Design system"
+      refute html =~ "The tokens and contrast pairs this Book renders with."
 
       for label <- ["Light", "Dark", "Secondary", "Signal", "Status"] do
-        assert html =~ ~s(<p class="foundations-group-label">#{label}</p>)
+        assert html =~ ~s(<h3 class="foundations-group-label">#{label}</h3>)
       end
 
       assert html =~ "Orange is artwork, never a status."
       assert length(Regex.scan(~r/class="foundations-swatch"/, html)) == 34
       assert length(Regex.scan(~r/class="foundations-type-specimen"/, html)) == 6
-      assert html =~ "Sans: Archivo"
-      assert html =~ "Mono: Red Hat Mono"
-      assert html =~ "The same values apply in both schemes."
+      assert html =~ "Archivo for text; Red Hat Mono for codes."
 
-      for role <- ["space-1", "space-2", "space-3", "space-4", "console", "press", "enter"] do
-        assert html =~ "<td>#{role}</td>"
+      for role <- ["Space 1", "Space 2", "Space 3", "Space 4", "Console corners", "Button press", "Entrance"] do
+        assert html =~ "<dt>#{role}</dt>"
       end
 
       refute html =~ "book-overview-collections"
@@ -769,72 +801,139 @@ defmodule OperatorHost.CatalogUITest do
   end
 
   describe "Foundations sections" do
-    test "all seven sections render in the locked order with their content" do
+    test "the design system shows visual examples and the brand notice without source bookkeeping" do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
       order = [
         "foundations-tokens",
-        "foundations-glossary",
-        "foundations-personas",
-        "foundations-jobs",
-        "foundations-contrast",
-        "foundations-provenance",
-        "foundations-differences"
+        "foundations-type",
+        "foundations-contrast"
       ]
 
       positions = Enum.map(order, &index(html, ~s(id="#{&1}")))
       assert positions == Enum.sort(positions)
 
-      assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 12
-      assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2
-      assert length(Regex.scan(~r/data-kind="job"/, html)) == 2
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
-      assert length(Regex.scan(~r/class="foundations-difference-row"/, html)) == 24
       assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
 
-      assert html =~ "order, package"
-      assert html =~ "Citing Scenarios"
-
-      assert html =~
-               "Declared pairs, with the ratio stated in the canon. The build fails if a pair falls below its minimum."
-
-      assert html =~ "Where this Book deliberately differs from the pinned source."
+      refute html =~ "Where this Book deliberately differs from the pinned source."
       assert html =~ "4.5:1"
       assert html =~ "3:1"
-      assert html =~ "6189eb2f013496644ece948f287d69a6695c1156"
+      refute html =~ "6189eb2f013496644ece948f287d69a6695c1156"
       assert html =~ "Logistify is a fictional brand. The name is not cleared for real-world use."
-      assert html =~ "Entries marked proposal or assumed await a person's confirmation."
 
-      assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
-      assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
+
+      refute html =~ ~s(id="foundations-glossary")
+      refute html =~ "The tokens and contrast pairs this Book renders with."
+      refute html =~ ~s(id="foundations-personas")
+      refute html =~ ~s(id="foundations-jobs")
     end
 
-    test "the driver persona and job cards cite the ten driver Scenarios without moving the pinned counts" do
+    test "Foundations pages show their own content and keep the sidebar order" do
+      language = get(build_conn(), "#{@book_path}?view=language") |> html_response(200)
+
+      assert language =~ ~s(<h1>Domain language</h1>)
+      assert language =~ ~s(id="foundations-glossary")
+      refute language =~ ">Glossary</h2>"
+      refute language =~ "The words this product uses"
+      assert length(Regex.scan(~r/class="foundations-glossary-row"/, language)) == 14
+      assert length(Regex.scan(~r/class="term-icon"/, language)) == 12
+      assert length(Regex.scan(~r/class="glossary-portrait"/, language)) == 2
+      assert length(Regex.scan(~r/class="persona-label"/, language)) == 2
+
+      for id <- ["driver", "dispatcher"] do
+        assert language =~ ~s(href="#{@book_path}?view=personas#canon-persona-#{id}")
+      end
+      assert language =~ "Delivery outcomes"
+      assert language =~ "Its dispatchers use the Dispatcher console"
+      refute language =~ ~s(id="foundations-tokens")
+      refute language =~ ~s(id="foundations-personas")
+
+      for view <- ["people", "personas"] do
+        personas = get(build_conn(), "#{@book_path}?view=#{view}") |> html_response(200)
+        assert personas =~ "<h1>Personas</h1>"
+        assert personas =~ ~s(id="foundations-personas")
+        assert length(Regex.scan(~r/data-kind="persona"/, personas)) == 2
+        refute personas =~ ~s(id="foundations-jobs")
+        refute personas =~ "Appears in"
+      end
+
+      jobs = get(build_conn(), "#{@book_path}?view=jobs") |> html_response(200)
+      assert jobs =~ "<h1>Jobs to be done</h1>"
+      assert jobs =~ ~s(id="foundations-jobs")
+      assert length(Regex.scan(~r/data-kind="job"/, jobs)) == 2
+      refute jobs =~ "Appears in"
+      refute jobs =~ "See examples"
+      assert length(Regex.scan(~r/class="job-flow-status"/, jobs)) == 3
+      assert length(Regex.scan(~r/class="term-icon"/, jobs)) == 16
+      assert jobs =~ ~s(href="#{@book_path}/journeys/dispatcher-recovery")
+      for step <- 1..5 do
+        assert jobs =~ ~s(href="#{@book_path}/journeys/dispatcher-recovery#journey-step-#{step}")
+      end
+      assert jobs =~ ~s(href="#{@book_path}/journey/driver_app?scenario=driver_hand_over")
+      assert jobs =~ ~s(href="#{@book_path}?view=personas#canon-persona-driver")
+      assert length(Regex.scan(~r/class="job-avatar"/, jobs)) == 2
+      refute jobs =~ ~s(id="foundations-personas")
+
+      assert jobs =~ ~r/view=personas".*view=language".*view=jobs"/s
+      assert jobs =~ ~r/view=jobs"[^>]*aria-current="page"/
+    end
+
+    test "uniform provenance statuses are stated once, not on every entry" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
       html = render_foundations(catalog)
 
-      assert length(Regex.scan(~r/class="foundations-citation-link"/, html)) == 44
+      [_, after_glossary] = String.split(html, ~s(id="foundations-glossary"), parts: 2)
+      [glossary, _] = String.split(after_glossary, ~s(id="foundations-personas"), parts: 2)
+
+      refute glossary =~ "foundations-status"
+      refute card_slice(html, "canon-persona-dispatcher") =~ "foundations-status"
+      refute card_slice(html, "canon-job-driver") =~ "foundations-status"
+    end
+
+    test "personas show common tasks and jobs list flows without scenario dumps" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      html = render_foundations(catalog)
+
+      refute html =~ "See examples"
 
       persona = card_slice(html, "canon-persona-driver")
       job = card_slice(html, "canon-job-driver")
 
-      for slice <- [persona, job] do
-        assert length(Regex.scan(~r/class="foundations-citation-link"/, slice)) == 10
-        assert slice =~ "/scenario/driver_next_stop"
-        assert slice =~ "/scenario/driver_long"
-        assert slice =~ "/scenario/driver_failed_stop"
-        refute slice =~ "No Scenario cites this persona yet."
-        refute slice =~ "No Scenario cites this job yet."
+      for id <- ["canon-persona-driver", "canon-persona-dispatcher"] do
+        card = card_slice(html, id)
+        assert card =~ ~s(class="persona-illustration")
+        assert card =~ ~s(viewBox="0 0 100 100")
+        refute card =~ "Appears in"
+        refute card =~ "foundations-card-meta"
+        assert card =~ "<h3>Common tasks</h3>"
+        assert length(Regex.scan(~r/class="term-icon"/, card)) == 3
+        assert length(Regex.scan(~r/<a [^>]*href=/, card)) == 3
       end
 
-      assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 12
+      assert persona =~ "/scenario/driver_hand_over"
+      assert persona =~ "/scenario/driver_failed_stop"
+      refute persona =~ "/scenario/board_failed_shipment"
+      assert card_slice(html, "canon-persona-dispatcher") =~ "/scenario/board_bulk_selected"
+      assert job =~ "Collect the recipient’s signature"
+      assert job =~ ~s(class="term-icon")
+      assert job =~ "Drivers"
+      refute job =~ "Dispatchers"
+      refute job =~ "Appears in"
+      refute persona =~ ~s(class="foundations-citation-link")
+
+      assert job =~ "Record a delivery photo"
+      assert job =~ "Not started"
+      assert job =~ "/scenario/driver_next_stop"
+      refute job =~ "/scenario/driver_long"
+      assert job =~ "/scenario/driver_failed_stop"
+      refute job =~ "No Scenario uses this job yet."
+
+      assert length(Regex.scan(~r/class="foundations-glossary-row"/, html)) == 14
       assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2
       assert length(Regex.scan(~r/data-kind="job"/, html)) == 2
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
-      assert length(Regex.scan(~r/class="foundations-difference-row"/, html)) == 24
       assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
-      assert html =~ ~r/<dt>Files checked<\/dt>\s*<dd>5<\/dd>/
-      assert html =~ ~r/<dt>Provenance entries<\/dt>\s*<dd>30<\/dd>/
     end
 
     test "rows render in a deterministic order" do
@@ -843,47 +942,37 @@ defmodule OperatorHost.CatalogUITest do
       assert render_foundations(catalog) == html
 
       assert glossary_terms(html) == [
-               "Assignment",
-               "Carrier",
-               "Delivered",
-               "Delivery window",
-               "Failed",
-               "Pallet",
-               "Proof of delivery",
-               "Recipient",
-               "Route",
-               "Shipment",
-               "Shipper",
-               "Stop"
+               "Shipper", "Carrier", "Dispatcher", "Driver", "Recipient", "Shipment", "Pallet", "Route",
+               "Stop", "Delivery window", "Assignment", "Delivered", "Failed", "Proof of delivery"
              ]
 
       assert article_ids(html, "persona") == ["canon-persona-dispatcher", "canon-persona-driver"]
       assert article_ids(html, "job") == ["canon-job-dispatcher", "canon-job-driver"]
 
       assert contrast_pairs(html) == [
-               "body",
-               "descriptor",
-               "caption",
-               "application-copy",
-               "hero",
-               "link",
-               "focus",
-               "artwork"
+               "Body",
+               "Descriptor",
+               "Caption",
+               "Application copy",
+               "Hero",
+               "Link",
+               "Focus",
+               "Artwork"
              ]
 
-      assert difference_numbers(html) == Enum.to_list(1..24)
     end
 
-    test "the proposal note is absent when every rendered entry is confirmed" do
+    test "only a confirmed entry carries a status badge" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      refute render_foundations(catalog) =~ "foundations-status"
 
       confirmed = %{
         catalog.canon
         | entries: Enum.map(catalog.canon.entries, &%{&1 | status: "confirmed"})
       }
 
-      html = render_foundations(catalog, confirmed)
-      refute html =~ "Entries marked proposal or assumed await a person's confirmation."
+      assert render_foundations(catalog, confirmed) =~ ~s(data-status="confirmed")
     end
 
     test "each section renders its documented empty sentence when its kind is absent" do
@@ -910,11 +999,6 @@ defmodule OperatorHost.CatalogUITest do
       contrast_empty = render_foundations(catalog, %{canon | contrast: %{}})
       assert contrast_empty =~ "No contrast pairs are declared in this canon."
 
-      differences_empty =
-        render_foundations(catalog, %{canon | entries: without_kind(canon.entries, "rule")})
-
-      assert differences_empty =~ "No known source differences are declared."
-
       tokenless = %{
         canon
         | tokens:
@@ -932,14 +1016,15 @@ defmodule OperatorHost.CatalogUITest do
       assert tokens_empty =~ "No spacing, radius or motion roles are declared in this canon."
     end
 
-    test "a persona whose job entry is missing shows the job id as text" do
+    test "a persona whose job entry is missing renders no job group for it" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
       canon = %{catalog.canon | entries: without_kind(catalog.canon.entries, "job")}
 
       html = render_foundations(catalog, canon)
 
-      assert html =~ "<code>job-dispatcher</code>"
-      refute html =~ ~s(href="#canon-job-dispatcher")
+      assert html =~ "No jobs are declared in this canon."
+      refute html =~ ~s(data-kind="job")
+      refute html =~ "job-personas"
     end
   end
 
@@ -1039,7 +1124,7 @@ defmodule OperatorHost.CatalogUITest do
   defp without_kind(entries, kind), do: Enum.reject(entries, &(&1.kind == kind))
 
   defp glossary_terms(html) do
-    ~r/<tr class="foundations-glossary-row">\s*<td>([^<]+)<\/td>/
+    ~r/<span class="foundations-glossary-word">([^<]+)<\/span>/
     |> Regex.scan(html, capture: :all_but_first)
     |> List.flatten()
   end
@@ -1057,16 +1142,9 @@ defmodule OperatorHost.CatalogUITest do
   end
 
   defp contrast_pairs(html) do
-    ~r/<td class="foundations-contrast-pair">([^<]+)<\/td>/
+    ~r/<h3 class="foundations-contrast-pair">([^<]+)<\/h3>/
     |> Regex.scan(html, capture: :all_but_first)
     |> List.flatten()
-  end
-
-  defp difference_numbers(html) do
-    ~r/<td class="foundations-difference-number">(\d+)<\/td>/
-    |> Regex.scan(html, capture: :all_but_first)
-    |> List.flatten()
-    |> Enum.map(&String.to_integer/1)
   end
 
   defp render_components(catalog, previews \\ %{}) do

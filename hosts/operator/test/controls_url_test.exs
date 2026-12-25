@@ -13,7 +13,6 @@ defmodule OperatorHost.ControlsURLTest do
     uri = @scenario_path <> @global_query <> "&o=title%3DShared+title%26enabled%3Dfalse"
     {:ok, view, html} = live(build_conn(), uri)
 
-    assert has_element?(view, ".scenario-link[aria-current=page]", "Controls demonstration")
     assert has_element?(view, "#scenario-control-input-title[value='Shared title']")
     assert has_element?(view, "#scenario-control-input-enabled")
     refute has_element?(view, "#scenario-control-input-enabled[checked]")
@@ -110,7 +109,6 @@ defmodule OperatorHost.ControlsURLTest do
 
     render_patch(view, bad_uri)
     assert_patch(view, bad_uri, @patch_guard_ms)
-    assert has_element?(view, ".scenario-link[aria-current=page]", "Controls demonstration")
     assert has_element?(view, ".scenario-state-error[role=alert]")
     assert has_element?(view, ".scenario-restore", "Restore scenario")
 

@@ -144,11 +144,12 @@ defmodule OperatorHost.Router do
       get("/fablebook/assets/css-:digest", Fablebook.Assets, :css, as: :fablebook_asset_css)
       get("/fablebook/assets/js-:digest", Fablebook.Assets, :js, as: :fablebook_asset_js)
 
-      live_session :operator_book, session: {OperatorHost.Book.JourneyPreview, :session, []} do
+      live_session :operator_book, session: {OperatorHost.Book.Session, :session, []} do
         live("/fablebook", Fablebook.BookLive, :catalog)
         live("/fablebook/book", Fablebook.BookLive, :unavailable)
         live("/fablebook/book/:book_id", Fablebook.BookLive, :book)
         live("/fablebook/book/:book_id/journey/:story_id", Fablebook.BookLive, :journey)
+        live("/fablebook/book/:book_id/journeys/:journey_id", Fablebook.BookLive, :journey_detail)
         live("/fablebook/book/:book_id/screen/:component_id", Fablebook.BookLive, :screen)
         live("/fablebook/book/*rest", Fablebook.BookLive, :unavailable)
         live("/fablebook/canvas", Fablebook.BookLive, :unavailable)

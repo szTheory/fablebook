@@ -11,6 +11,23 @@ defmodule Fablebook.CatalogComponents.Foundations do
     {"color.status.", "Status"}
   ]
 
+  @color_order [
+    "color.light.paper",
+    "color.light.card",
+    "color.light.ink",
+    "color.light.steel",
+    "color.light.hairline",
+    "color.dark.night",
+    "color.dark.panel",
+    "color.dark.fog",
+    "color.dark.steel-light",
+    "color.dark.night-line",
+    "color.secondary.slate",
+    "color.secondary.mist",
+    "color.secondary.control-edge",
+    "color.secondary.control-edge-night"
+  ]
+
   @role_order [
     {"space-1", "space"},
     {"space-2", "space"},
@@ -44,12 +61,19 @@ defmodule Fablebook.CatalogComponents.Foundations do
   attr :catalog, :map, required: true
   attr :canon, :map, required: true
   attr :scenario_path, :any, required: true
+  attr :persona_path, :any, default: nil
+  attr :journey_path, :any, default: nil
+
+  attr :sections, :list, default: [:tokens, :glossary, :personas, :jobs, :contrast]
 
   def foundations(assigns) do
     canon = assigns.canon
-    section_titles = section_titles(canon)
-    job_titles = job_titles(canon)
-    citations = citation_map(assigns.catalog)
+    scenarios = Enum.flat_map(assigns.catalog.stories, & &1.scenarios)
+    book = Map.get(assigns.catalog, :book, %{})
+    personas = persona_cards(canon, book, citations_by(scenarios, :persona))
+
+    jobs =
+      job_cards(canon, citations_by(scenarios, :job), personas, assigns.catalog)
 
     assigns =
       assigns
@@ -57,60 +81,52 @@ defmodule Fablebook.CatalogComponents.Foundations do
       |> assign(:specimens, specimens(canon.tokens))
       |> assign(:font_line, font_line(canon.tokens))
       |> assign(:role_rows, role_rows(canon.scheme))
-      |> assign(:glossary, glossary_rows(canon))
-      |> assign(:persona_cards, persona_cards(canon, citations, job_titles, section_titles))
-      |> assign(:job_cards, job_cards(canon, citations, section_titles))
+      |> assign(:glossary, glossary_groups(canon, book, personas))
+      |> assign(:persona_cards, personas)
+      |> assign(:job_cards, jobs)
       |> assign(:contrast_rows, contrast_rows(canon))
       |> assign(:provenance, canon.provenance)
-      |> assign(:difference_rule, difference_rule(canon))
-      |> assign(:difference_rows, difference_rows(canon))
-      |> assign(:proposal_note?, proposal_note?(canon))
 
     ~H"""
     <div class="foundations">
-      <p :if={@proposal_note?} class="foundations-proposal-note">
-        Entries marked proposal or assumed await a person's confirmation.
-      </p>
-
-      <section class="foundations-section" aria-labelledby="foundations-tokens">
-        <h2 id="foundations-tokens">Tokens</h2>
-
-        <h3 class="foundations-subheading">Color</h3>
+      <section
+        :if={:tokens in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-tokens"
+      >
+        <h2 id="foundations-tokens">Color</h2>
         <p :if={@color_groups == []} class="foundations-empty">
           No color tokens are declared in this canon.
         </p>
         <div :for={{label, tokens, prefix} <- @color_groups} class="foundations-color-group">
-          <p class="foundations-group-label">{label}</p>
+          <h3 class="foundations-group-label">{label}</h3>
           <ul class="foundations-swatch-grid">
             <li :for={token <- tokens} class="foundations-swatch">
-              <svg width="48" height="48" aria-hidden="true">
-                <rect
-                  width="48"
-                  height="48"
-                  rx="4"
-                  fill={color_hex(token)}
-                  stroke="#D9D6CE"
-                  stroke-width="1"
-                />
+              <svg class="foundations-swatch-color" aria-hidden="true">
+                <rect width="100%" height="100%" rx="8" fill={color_hex(token)} />
               </svg>
-              <code class="foundations-token-path">{relative_path(token.path, prefix)}</code>
+              <span class="foundations-color-name">{color_name(token.path, prefix)}</span>
               <code class="foundations-token-value">{color_hex(token)}</code>
             </li>
           </ul>
           <p :if={label == "Signal"} class="foundations-note">Orange is artwork, never a status.</p>
         </div>
 
-        <h3 class="foundations-subheading">Type</h3>
+        <h2 id="foundations-type" class="foundations-subheading">Typography</h2>
         <p :if={@specimens == []} class="foundations-empty">
           No type tokens are declared in this canon.
         </p>
         <p :if={@specimens != []} class="foundations-font-line">{@font_line}</p>
         <ul :if={@specimens != []} class="foundations-type-list">
           <li :for={specimen <- @specimens} class="foundations-type-row">
+            <p class="foundations-type-meta">
+              <span class="foundations-type-name">{specimen.key}</span>
+              <span class="foundations-type-values">{specimen.values}</span>
+            </p>
             <svg class="foundations-type-specimen" aria-hidden="true">
               <text
                 x="0"
-                y="60"
+                y="48"
                 font-family={specimen.family}
                 font-size={specimen.size}
                 font-weight={specimen.weight}
@@ -119,87 +135,77 @@ defmodule Fablebook.CatalogComponents.Foundations do
                 {specimen.sample}
               </text>
             </svg>
-            <p class="foundations-type-values">
-              <code class="foundations-token-path">{specimen.path}</code>
-              <span>{specimen.values}</span>
-            </p>
           </li>
         </ul>
 
-        <h3 class="foundations-subheading">Spacing, radius and motion</h3>
+        <h2 class="foundations-subheading">Spacing, corners and motion</h2>
         <p :if={@role_rows == []} class="foundations-empty">
           No spacing, radius or motion roles are declared in this canon.
         </p>
-        <div
-          :if={@role_rows != []}
-          class="foundations-table-scroll"
-          role="region"
-          aria-label="Role values"
-          tabindex="0"
-        >
-          <table class="foundations-table foundations-table-roles">
-            <caption class="visually-hidden">Role values</caption>
-            <thead>
-              <tr>
-                <th scope="col">Role</th>
-                <th scope="col">Token</th>
-                <th scope="col">Value</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr :for={row <- @role_rows} class="foundations-role-row">
-                <td>{row.role}</td>
-                <td><code class="foundations-token-path">{row.path}</code></td>
-                <td>{row.value}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p :if={@role_rows != []} class="foundations-note">
-          The same values apply in both schemes.
-        </p>
+        <dl :if={@role_rows != []} class="foundations-role-list">
+          <div :for={row <- @role_rows} class="foundations-role-row">
+            <dt>{row.label}</dt>
+            <dd>
+              <svg :if={row.size} viewBox="0 0 32 24" width="32" height="24" aria-hidden="true">
+                <rect x="0" y="0" width={row.size} height="24" rx={row.radius} fill="currentColor" />
+              </svg>
+              <span>{row.value}</span>
+            </dd>
+          </div>
+        </dl>
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-glossary">
-        <h2 id="foundations-glossary">Glossary</h2>
+      <section
+        :if={:glossary in @sections}
+        class="foundations-section"
+        id="foundations-glossary"
+        aria-label="Domain language"
+      >
         <p :if={@glossary == []} class="foundations-empty">
           No terms are declared in this canon.
         </p>
-        <div
-          :if={@glossary != []}
-          class="foundations-table-scroll"
-          role="region"
-          aria-label="Glossary terms"
-          tabindex="0"
-        >
-          <table class="foundations-table foundations-table-glossary">
-            <caption class="visually-hidden">Glossary terms</caption>
-            <thead>
-              <tr>
-                <th scope="col">Term</th>
-                <th scope="col">Definition</th>
-                <th scope="col">Avoid</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr :for={row <- @glossary} class="foundations-glossary-row">
-                <td>{row.term}</td>
-                <td>
-                  <p :for={paragraph <- row.paragraphs} class="foundations-cell-paragraph">
-                    {paragraph}
-                  </p>
-                </td>
-                <td>{row.avoid}</td>
-                <td><.status_badge status={row.status} /></td>
-              </tr>
-            </tbody>
-          </table>
+        <div :for={{title, rows} <- @glossary} class="foundations-term-group">
+          <h2 :if={title}>{title}</h2>
+          <dl class="foundations-glossary-list">
+            <div :for={row <- rows} class="foundations-glossary-row">
+              <dt class="foundations-glossary-term">
+                <a
+                  :if={row.persona && @persona_path}
+                  class="glossary-persona"
+                  href={@persona_path.(row.persona.entry.id)}
+                >
+                  <span :if={row.persona.illustration} class="glossary-portrait">
+                    {row.persona.illustration.(%{})}
+                  </span>
+                  <span class="foundations-glossary-word">{row.term}</span>
+                  <span class="persona-label">Persona</span>
+                </a>
+                <%= unless row.persona && @persona_path do %>
+                  <.line_icon path={row.icon} />
+                  <span class="foundations-glossary-word">{row.term}</span>
+                <% end %>
+                <.status_badge :if={row.status == "confirmed"} status={row.status} />
+              </dt>
+              <dd class="foundations-glossary-body">
+                <p
+                  :for={paragraph <- row.paragraphs}
+                  class="foundations-glossary-definition"
+                >
+                  {paragraph}
+                </p>
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-personas">
-        <h2 id="foundations-personas">Personas</h2>
+      <section
+        :if={:personas in @sections}
+        class="foundations-section"
+        id="foundations-personas"
+        aria-label="Personas"
+      >
+        <h2 :if={length(@sections) > 1}>Personas</h2>
         <p :if={@persona_cards == []} class="foundations-empty">
           No personas are declared in this canon.
         </p>
@@ -211,182 +217,100 @@ defmodule Fablebook.CatalogComponents.Foundations do
               id={"canon-#{card.entry.id}"}
               tabindex="-1"
             >
-              <div class="foundations-card-header">
-                <h3 class="foundations-card-title">{card.title}</h3>
-                <.status_badge status={card.entry.status} />
+              <div :if={card.illustration} class="persona-illustration">
+                {card.illustration.(%{})}
               </div>
-              <p class="foundations-card-meta">
-                <code>{card.entry.id}</code><span :if={card.section}> · {card.section}</span>
-              </p>
-              <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
-                {paragraph}
-              </p>
-              <p :if={card.job} class="foundations-card-meta">
-                Job:
-                <a :if={card.job.linked} href={"#canon-#{card.job.id}"}>{card.job.title}</a>
-                <code :if={!card.job.linked}>{card.job.id}</code>
-              </p>
-              <.citations kind="persona" citing={card.citing} scenario_path={@scenario_path} />
+              <div>
+                <div class="foundations-card-header">
+                  <h2 class="foundations-card-title">{card.title}</h2>
+                  <.status_badge :if={card.entry.status == "confirmed"} status={card.entry.status} />
+                </div>
+                <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
+                  {paragraph}
+                </p>
+                <div :if={card.tasks != []} class="persona-tasks">
+                  <h3>Common tasks</h3>
+                  <ul>
+                    <li :for={{label, scenario, icon} <- card.tasks}>
+                      <.line_icon path={icon} />
+                      <.link patch={@scenario_path.(scenario)}>{label}</.link>
+                    </li>
+                  </ul>
+                </div>
+              </div>
             </article>
           </li>
         </ul>
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-jobs">
-        <h2 id="foundations-jobs">Jobs</h2>
+      <section
+        :if={:jobs in @sections}
+        class="foundations-section"
+        id="foundations-jobs"
+        aria-label="Jobs to be done"
+      >
+        <h2 :if={length(@sections) > 1}>Jobs to be done</h2>
         <p :if={@job_cards == []} class="foundations-empty">
           No jobs are declared in this canon.
         </p>
-        <ul :if={@job_cards != []} class="foundations-card-grid">
-          <li :for={card <- @job_cards}>
-            <article
-              class="foundations-card"
-              data-kind="job"
-              id={"canon-#{card.entry.id}"}
-              tabindex="-1"
-            >
-              <div class="foundations-card-header">
-                <h3 class="foundations-card-title">{card.title}</h3>
-                <.status_badge status={card.entry.status} />
-              </div>
-              <p class="foundations-card-meta">
-                <code>{card.entry.id}</code><span :if={card.section}> · {card.section}</span>
-              </p>
-              <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
-                {paragraph}
-              </p>
-              <.citations kind="job" citing={card.citing} scenario_path={@scenario_path} />
-            </article>
-          </li>
-        </ul>
+        <.job_card
+          :for={card <- @job_cards}
+          card={card}
+          scenario_path={@scenario_path}
+          journey_path={@journey_path}
+          persona_path={@persona_path}
+        />
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-contrast">
+      <section
+        :if={:contrast in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-contrast"
+      >
         <h2 id="foundations-contrast">Contrast pairs</h2>
         <p :if={@contrast_rows == []} class="foundations-empty">
           No contrast pairs are declared in this canon.
         </p>
         <div :if={@contrast_rows != []}>
-          <p class="foundations-intro">
-            Declared pairs, with the ratio stated in the canon. The build fails if a pair falls below its minimum.
-          </p>
-          <div
-            class="foundations-table-scroll"
-            role="region"
-            aria-label="Contrast pairs"
-            tabindex="0"
-          >
-            <table class="foundations-table foundations-table-contrast">
-              <caption class="visually-hidden">Contrast pairs</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Pair</th>
-                  <th scope="col">Light</th>
-                  <th scope="col">Dark</th>
-                  <th scope="col">Minimum</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr :for={row <- @contrast_rows} class="foundations-contrast-row">
-                  <td class="foundations-contrast-pair">{row.pair}</td>
-                  <td>
-                    <svg class="foundations-contrast-sample" width="96" height="32" aria-hidden="true">
-                      <rect
-                        width="96"
-                        height="32"
-                        rx="4"
-                        fill={row.light.ground}
-                        stroke="#D9D6CE"
-                        stroke-width="1"
-                      />
-                      <text x="8" y="22" font-size="16" fill={row.light.text}>Aa</text>
-                    </svg>
-                    <span class="foundations-contrast-values">
-                      <code>{row.light.text}</code> on <code>{row.light.ground}</code>
-                      <span> · {row.light.stated}</span>
-                    </span>
-                  </td>
-                  <td>
-                    <svg class="foundations-contrast-sample" width="96" height="32" aria-hidden="true">
-                      <rect
-                        width="96"
-                        height="32"
-                        rx="4"
-                        fill={row.dark.ground}
-                        stroke="#D9D6CE"
-                        stroke-width="1"
-                      />
-                      <text x="8" y="22" font-size="16" fill={row.dark.text}>Aa</text>
-                    </svg>
-                    <span class="foundations-contrast-values">
-                      <code>{row.dark.text}</code> on <code>{row.dark.ground}</code>
-                      <span> · {row.dark.stated}</span>
-                    </span>
-                  </td>
-                  <td>{row.minimum}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ul class="foundations-contrast-list">
+            <li :for={row <- @contrast_rows} class="foundations-contrast-row">
+              <div class="foundations-contrast-header">
+                <h3 class="foundations-contrast-pair">{humanize(row.pair)}</h3>
+                <p class="foundations-contrast-minimum">Minimum {row.minimum}</p>
+              </div>
+              <div class="foundations-contrast-samples">
+                <div
+                  :for={{scheme, sample} <- [{"Light", row.light}, {"Dark", row.dark}]}
+                  class="foundations-contrast-sample-row"
+                >
+                  <svg class="foundations-contrast-sample" aria-hidden="true">
+                    <rect width="100%" height="100%" rx="8" fill={sample.ground} />
+                    <text x="16" y="38" font-size="20" fill={sample.text}>Aa</text>
+                  </svg>
+                  <p class="foundations-contrast-values">
+                    <span class="foundations-contrast-scheme">{scheme}</span>
+                    <span>{sample.stated}</span>
+                  </p>
+                  <.status_badge :if={sample.status != "pass"} status={sample.status} />
+                </div>
+              </div>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section class="foundations-section" aria-labelledby="foundations-provenance">
-        <h2 id="foundations-provenance">Provenance</h2>
-        <dl class="foundations-provenance">
-          <dt>Repository</dt>
-          <dd><code>{@provenance["source"]["repository"]}</code></dd>
-          <dt>Tag</dt>
-          <dd>{@provenance["source"]["tag"]}</dd>
-          <dt>Commit</dt>
-          <dd><code>{@provenance["source"]["commit"]}</code></dd>
-          <dt>Files checked</dt>
-          <dd>{length(@provenance["files"])}</dd>
-          <dt>Provenance entries</dt>
-          <dd>{length(@provenance["entries"])}</dd>
-        </dl>
-        <p :for={notice <- @provenance["notices"]} class="foundations-notice">{notice}</p>
-      </section>
-
-      <section class="foundations-section" aria-labelledby="foundations-differences">
-        <div class="foundations-heading-row">
-          <h2 id="foundations-differences">Known source differences</h2>
-          <.status_badge :if={@difference_rule} status={@difference_rule.status} />
-        </div>
-        <p :if={@difference_rule == nil} class="foundations-empty">
-          No known source differences are declared.
-        </p>
-        <div :if={@difference_rule} class="foundations-differences">
-          <p class="foundations-intro">{@difference_rule.body}</p>
-          <div
-            class="foundations-table-scroll"
-            role="region"
-            aria-label="Known source differences"
-            tabindex="0"
-          >
-            <table class="foundations-table foundations-table-differences">
-              <caption class="visually-hidden">Known source differences</caption>
-              <thead>
-                <tr>
-                  <th scope="col">#</th>
-                  <th scope="col">Source</th>
-                  <th scope="col">Contract</th>
-                  <th scope="col">Why</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr :for={row <- @difference_rows} class="foundations-difference-row">
-                  <td class="foundations-difference-number">{row["number"]}</td>
-                  <td>{row["source"]}</td>
-                  <td>{row["contract"]}</td>
-                  <td>{row["why"]}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      <p :for={notice <- @provenance["notices"]} :if={:tokens in @sections} class="foundations-notice">{notice}</p>
     </div>
+    """
+  end
+
+  attr :path, :string, default: nil
+
+  defp line_icon(assigns) do
+    ~H"""
+    <svg :if={@path} class="term-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+      <path d={@path} />
+    </svg>
     """
   end
 
@@ -397,29 +321,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
     <span class="foundations-status" data-status={@status}>{@status}</span>
     """
   end
-
-  attr :kind, :string, required: true
-  attr :citing, :list, required: true
-  attr :scenario_path, :any, required: true
-
-  defp citations(assigns) do
-    assigns = assign(assigns, :empty_label, citations_empty(assigns.kind))
-
-    ~H"""
-    <h4 :if={@citing != []} class="foundations-citations-heading">Citing Scenarios</h4>
-    <ul :if={@citing != []} class="foundations-citations">
-      <li :for={scenario <- @citing}>
-        <.link patch={@scenario_path.(scenario)} class="foundations-citation-link">
-          {scenario.title}
-        </.link>
-      </li>
-    </ul>
-    <p :if={@citing == []} class="foundations-citations-empty">{@empty_label}</p>
-    """
-  end
-
-  defp citations_empty("persona"), do: "No Scenario cites this persona yet."
-  defp citations_empty("job"), do: "No Scenario cites this job yet."
 
   defp entries(canon, kind) do
     canon.entries
@@ -432,7 +333,9 @@ defmodule Fablebook.CatalogComponents.Foundations do
     |> Map.values()
     |> Enum.filter(&(&1.type == "color"))
     |> Enum.reject(&String.starts_with?(&1.path, "color.contrast-pairs."))
-    |> Enum.sort_by(& &1.path)
+    |> Enum.sort_by(fn token ->
+      {Enum.find_index(@color_order, &(&1 == token.path)), token.path}
+    end)
   end
 
   defp color_groups(tokens) do
@@ -444,7 +347,12 @@ defmodule Fablebook.CatalogComponents.Foundations do
     end)
   end
 
-  defp relative_path(path, prefix), do: String.replace_prefix(path, prefix, "")
+  defp color_name(path, prefix) do
+    path
+    |> String.replace_prefix(prefix, "")
+    |> String.replace(".", " · ")
+    |> humanize()
+  end
 
   defp color_hex(%{value: %{hex: hex}}), do: hex
   defp color_hex(%{resolved: %{hex: hex}}), do: hex
@@ -461,7 +369,10 @@ defmodule Fablebook.CatalogComponents.Foundations do
     tokens
     |> Map.values()
     |> Enum.filter(&(&1.type == "typography"))
-    |> Enum.sort_by(& &1.path)
+    |> Enum.sort_by(fn token ->
+      order = ~w(display heading body dense-text label ids-and-codes)
+      {Enum.find_index(order, &("typography." <> &1 == token.path)), token.path}
+    end)
     |> Enum.map(&specimen/1)
   end
 
@@ -470,17 +381,17 @@ defmodule Fablebook.CatalogComponents.Foundations do
     family = family_string(value["fontFamily"])
     size = dimension(value["fontSize"])
     weight = format_number(value["fontWeight"])
-    line_height = line_height(value["lineHeight"])
     tracking = tracking(value["letterSpacing"])
 
     %{
       path: token.path,
+      key: token.path |> String.replace_prefix("typography.", "") |> humanize(),
       family: family,
       size: size,
       weight: weight,
       tracking: tracking,
       sample: Map.get(@specimen_samples, token.path, token.path),
-      values: Enum.join([family, size, weight, line_height, tracking], " · ")
+      values: "#{size} · #{weight_name(weight)}"
     }
   end
 
@@ -495,8 +406,10 @@ defmodule Fablebook.CatalogComponents.Foundations do
   defp dimension(%{"value" => value, "unit" => unit}), do: "#{format_number(value)}#{unit}"
   defp dimension(_value), do: ""
 
-  defp line_height(value) when is_number(value), do: format_number(value)
-  defp line_height(value), do: dimension(value)
+  defp weight_name("400"), do: "Regular"
+  defp weight_name("600"), do: "Semibold"
+  defp weight_name("700"), do: "Bold"
+  defp weight_name(value), do: value
 
   defp tracking(%{"value" => 0}), do: "0"
   defp tracking(nil), do: "0"
@@ -507,12 +420,17 @@ defmodule Fablebook.CatalogComponents.Foundations do
   defp format_number(value), do: to_string(value)
 
   defp font_line(tokens) do
-    "Sans: #{font_family(tokens, "font.sans")} / Mono: #{font_family(tokens, "font.mono")}"
+    case {font_family(tokens, "font.sans"), font_family(tokens, "font.mono")} do
+      {"", ""} -> ""
+      {sans, ""} -> "#{sans} for text."
+      {"", mono} -> "#{mono} for codes."
+      {sans, mono} -> "#{sans} for text; #{mono} for codes."
+    end
   end
 
   defp font_family(tokens, path) do
     case Map.fetch(tokens, path) do
-      {:ok, token} -> family_string(token.value)
+      {:ok, token} -> token.value |> family_string() |> String.split(",") |> hd() |> String.trim()
       :error -> ""
     end
   end
@@ -522,7 +440,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
     Enum.flat_map(@role_order, fn {role, group} ->
       case get_in(light, [group, role]) do
-        %{path: path, value: value} -> [%{role: role, path: path, value: role_value(value)}]
+        %{value: value} -> [role_row(role, group, value)]
         _ -> []
       end
     end)
@@ -530,34 +448,108 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   defp role_rows(_scheme), do: []
 
-  defp role_value(%{"value" => value, "unit" => unit}), do: "#{format_number(value)}#{unit}"
+  defp role_row(role, "space", value) do
+    %{label: humanize(role), value: dimension(value), size: value["value"], radius: 0}
+  end
 
-  defp role_value(value) when is_list(value),
-    do: "cubic-bezier(#{Enum.map_join(value, ", ", &format_number/1)})"
+  defp role_row(_role, "radius", value) do
+    %{label: "Console corners", value: dimension(value), size: 24, radius: value["value"]}
+  end
 
-  defp role_value(value), do: to_string(value)
+  defp role_row("press", "motion", value) do
+    %{label: "Button press", value: dimension(value), size: nil, radius: nil}
+  end
 
-  defp glossary_rows(canon) do
-    canon
-    |> entries("term")
+  defp role_row("enter", "motion", _value) do
+    %{label: "Entrance", value: "Slows to a stop", size: nil, radius: nil}
+  end
+
+  defp glossary_groups(canon, book, personas) do
+    term_groups = Map.get(book, :term_groups, [])
+    term_icons = Map.get(book, :term_icons, %{})
+    term_personas = Map.get(book, :term_personas, %{})
+    by_persona = Map.new(personas, &{&1.entry.id, &1})
+
+    terms = entries(canon, "term")
+    by_id = Map.new(terms, &{&1.id, &1})
+
+    {groups, remaining} =
+      Enum.map_reduce(term_groups, by_id, fn {title, ids}, available ->
+        rows = for id <- Enum.uniq(ids), entry = available[id], do: entry
+        {{title, rows}, Map.drop(available, ids)}
+      end)
+
+    ungrouped = Enum.filter(terms, &Map.has_key?(remaining, &1.id))
+
+    (groups ++ [{nil, ungrouped}])
+    |> Enum.reject(fn {_, rows} -> rows == [] end)
+    |> Enum.map(fn {title, rows} ->
+      {title, glossary_rows(rows, term_icons, term_personas, by_persona)}
+    end)
+  end
+
+  defp glossary_rows(terms, term_icons, term_personas, by_persona) do
+    terms
     |> Enum.map(fn entry ->
       %{
         term: humanize(entry.id),
+        icon: Map.get(term_icons, entry.id),
+        persona: Map.get(by_persona, term_personas[entry.id]),
         paragraphs: paragraphs(entry.body),
-        avoid: avoid_label(entry.data["avoid"], entry.data["avoid_exceptions"]),
         status: entry.status
       }
     end)
   end
 
-  defp humanize(id), do: id |> String.replace("-", " ") |> String.capitalize()
+  attr :card, :map, required: true
+  attr :scenario_path, :any, required: true
+  attr :journey_path, :any, required: true
+  attr :persona_path, :any, required: true
 
-  defp avoid_label(list, exceptions) when is_list(list) and list != [] do
-    excluded = List.wrap(exceptions)
-    list |> Enum.reject(&(&1 in excluded)) |> Enum.join(", ")
+  defp job_card(assigns) do
+    ~H"""
+    <article
+      class="foundations-card"
+      data-kind="job"
+      id={"canon-#{@card.entry.id}"}
+      tabindex="-1"
+    >
+      <div class="foundations-card-header">
+        <h2 class="foundations-card-title">
+          <.line_icon path={@card.icon} />
+          {@card.title}
+        </h2>
+        <.status_badge :if={@card.entry.status == "confirmed"} status={@card.entry.status} />
+        <ul :if={@card.personas != []} class="job-personas">
+          <li :for={persona <- @card.personas}>
+            <a href={@persona_path && @persona_path.(persona.entry.id)}>
+              <span :if={persona.illustration} class="job-avatar">{persona.illustration.(%{})}</span>
+              {persona.title}
+            </a>
+          </li>
+        </ul>
+      </div>
+      <p :for={paragraph <- @card.paragraphs} class="foundations-card-body">
+        {paragraph}
+      </p>
+      <ul :if={@card.flows != []} class="job-flows">
+        <li :for={flow <- @card.flows}>
+          <.line_icon path={flow.icon} />
+          <a :if={flow.journey && @journey_path} href={@journey_path.(flow.journey, flow.step)}>
+            {flow.title}
+          </a>
+          <.link :if={flow.scenario && (!flow.journey || !@journey_path)} patch={@scenario_path.(flow.scenario)}>
+            {flow.title}
+          </.link>
+          <span :if={!flow.scenario && (!flow.journey || !@journey_path)}>{flow.title}</span>
+          <span :if={flow.planned} class="job-flow-status">Not started</span>
+        </li>
+      </ul>
+    </article>
+    """
   end
 
-  defp avoid_label(_list, _exceptions), do: "—"
+  defp humanize(id), do: id |> String.replace("-", " ") |> String.capitalize()
 
   defp paragraphs(body) do
     body
@@ -566,67 +558,88 @@ defmodule Fablebook.CatalogComponents.Foundations do
     |> Enum.reject(&(&1 == ""))
   end
 
-  defp section_titles(canon) do
-    canon.entries
-    |> Enum.filter(&(&1.kind == "section"))
-    |> Map.new(&{&1.id, &1.data["title"] || &1.id})
-  end
+  defp persona_cards(canon, book, citations) do
+    tasks = Map.get(book, :persona_tasks, %{})
+    illustrations = Map.get(book, :persona_illustrations, %{})
 
-  defp job_titles(canon) do
-    canon.entries
-    |> Enum.filter(&(&1.kind == "job"))
-    |> Map.new(&{&1.id, &1.data["title"] || &1.id})
-  end
-
-  defp section_title(_titles, nil), do: nil
-  defp section_title(titles, id), do: Map.get(titles, id, id)
-
-  defp persona_cards(canon, citations, job_titles, section_titles) do
     canon
     |> entries("persona")
     |> Enum.map(fn entry ->
       %{
         entry: entry,
         title: entry.data["who"] || entry.id,
-        section: section_title(section_titles, entry.data["section"]),
+        tasks: persona_tasks(Map.get(tasks, entry.id, []), Map.get(citations, entry.id, [])),
         paragraphs: paragraphs(entry.body),
-        job: persona_job(entry.data["job"], job_titles),
-        citing: Map.get(citations.persona, entry.id, [])
+        job_id: entry.data["job"],
+        illustration: Map.get(illustrations, entry.id)
       }
     end)
   end
 
-  defp persona_job(job_id, job_titles) when is_binary(job_id) do
-    %{
-      id: job_id,
-      title: Map.get(job_titles, job_id, job_id),
-      linked: Map.has_key?(job_titles, job_id)
-    }
+  defp persona_tasks(tasks, scenarios) do
+    by_id = Map.new(scenarios, &{{&1.story_id, &1.id}, &1})
+
+    for {label, story, id, icon} <- tasks,
+        scenario = by_id[{story, id}],
+        do: {label, scenario, icon}
   end
 
-  defp persona_job(_job_id, _job_titles), do: nil
+  defp job_cards(canon, citations, personas, catalog) do
+    book = Map.get(catalog, :book, %{})
+    icons = Map.merge(Map.get(book, :term_icons, %{}), Map.get(book, :job_icons, %{}))
+    journeys = Map.get(catalog, :journeys, [])
 
-  defp job_cards(canon, citations, section_titles) do
     canon
     |> entries("job")
     |> Enum.map(fn entry ->
       %{
         entry: entry,
         title: entry.data["title"] || entry.id,
-        section: section_title(section_titles, entry.data["section"]),
+        icon: Map.get(icons, entry.id),
+        personas: Enum.filter(personas, &(&1.job_id == entry.id)),
         paragraphs: paragraphs(entry.body),
-        citing: Map.get(citations.job, entry.id, [])
+        flows: job_flows(entry, Map.get(citations, entry.id, []), personas, journeys, icons)
       }
     end)
   end
 
-  defp citation_map(catalog) do
-    scenarios = Enum.flat_map(catalog.stories, & &1.scenarios)
+  defp job_flows(entry, scenarios, personas, journeys, icons) do
+    tasks = for persona <- personas, persona.job_id == entry.id, task <- persona.tasks, do: task
 
-    %{
-      persona: citations_by(scenarios, :persona),
-      job: citations_by(scenarios, :job)
-    }
+    task_icons =
+      Map.new(tasks, fn {_, scenario, icon} -> {{scenario.story_id, scenario.id}, icon} end)
+
+    by_id = Map.new(scenarios, &{"#{&1.story_id}/#{&1.id}", &1})
+
+    for %{"title" => title} = flow <- List.wrap(entry.data["flows"]) do
+      scenario = by_id[flow["scenario"]]
+      {journey, step} = flow_destination(flow, scenario, journeys)
+      icon = if scenario, do: task_icons[{scenario.story_id, scenario.id}]
+
+      %{
+        title: title,
+        icon: icon || icons[flow["icon"]],
+        scenario: scenario,
+        journey: journey,
+        step: step,
+        planned: flow["status"] == "not-started"
+      }
+    end
+  end
+
+  defp flow_destination(%{"journey" => id}, _scenario, journeys) do
+    {Enum.find(journeys, &(&1.id == id)), nil}
+  end
+
+  defp flow_destination(_flow, nil, _journeys), do: {nil, nil}
+
+  defp flow_destination(_flow, scenario, journeys) do
+    Enum.find_value(journeys, {nil, nil}, fn journey ->
+      case Enum.find(journey.steps, &(&1.scenario == scenario)) do
+        nil -> nil
+        step -> {journey, step.number}
+      end
+    end)
   end
 
   defp citations_by(scenarios, kind) do
@@ -650,24 +663,37 @@ defmodule Fablebook.CatalogComponents.Foundations do
       Enum.map(@contrast_order, fn pair ->
         light = get_in(canon.contrast, [pair, "light"]) || %{}
         dark = get_in(canon.contrast, [pair, "dark"]) || %{}
+        minimum = Map.get(light, :minimum)
 
         %{
           pair: pair,
-          minimum: minimum_label(Map.get(light, :minimum)),
-          light: contrast_sample(canon.tokens, pair, "light", light),
-          dark: contrast_sample(canon.tokens, pair, "dark", dark)
+          minimum: minimum_label(minimum),
+          light: contrast_sample(canon.tokens, pair, "light", light, minimum),
+          dark: contrast_sample(canon.tokens, pair, "dark", dark, minimum)
         }
       end)
     end
   end
 
-  defp contrast_sample(tokens, pair, scheme, entry) do
+  defp contrast_sample(tokens, pair, scheme, entry, minimum) do
+    stated = Map.get(entry, :stated)
+
     %{
       text: color_hex_at(tokens, "color.contrast-pairs.#{pair}.#{scheme}.text"),
       ground: color_hex_at(tokens, "color.contrast-pairs.#{pair}.#{scheme}.ground"),
-      stated: stated_label(Map.get(entry, :stated))
+      stated: stated_label(stated),
+      status: contrast_status(stated, minimum)
     }
   end
+
+  defp contrast_status(stated, minimum)
+       when is_number(stated) and is_number(minimum) and stated >= minimum,
+       do: "pass"
+
+  defp contrast_status(stated, minimum) when is_number(stated) and is_number(minimum),
+    do: "below minimum"
+
+  defp contrast_status(_stated, _minimum), do: "not stated"
 
   defp stated_label(value) when is_float(value),
     do: :erlang.float_to_binary(value, decimals: 2) <> ":1"
@@ -679,23 +705,4 @@ defmodule Fablebook.CatalogComponents.Foundations do
   defp minimum_label(3.0), do: "3:1"
   defp minimum_label(value) when is_number(value), do: "#{value}:1"
   defp minimum_label(_value), do: ""
-
-  defp difference_rule(canon) do
-    Enum.find(canon.entries, &(&1.kind == "rule" and &1.id == "known-source-differences"))
-  end
-
-  defp difference_rows(canon) do
-    case difference_rule(canon) do
-      nil -> []
-      rule -> rule.data["differences"] |> List.wrap() |> Enum.sort_by(& &1["number"])
-    end
-  end
-
-  defp proposal_note?(canon) do
-    rendered =
-      Enum.filter(canon.entries, &(&1.kind in ["term", "persona", "job"])) ++
-        Enum.filter(canon.entries, &(&1.kind == "rule" and &1.id == "known-source-differences"))
-
-    Enum.any?(rendered, &(&1.status in ["proposal", "assumed"]))
-  end
 end

@@ -15,8 +15,6 @@ defmodule OperatorHost.DispatchBoardTest do
   @board_source Path.expand("../storybook/dispatch_board.ex", __DIR__)
   @app_css Path.expand("../priv/static/assets/app.css", __DIR__)
   @fonts_dir Path.expand("../priv/static/assets/fonts/logistify", __DIR__)
-  @notice "The Logistify name is a fictional demo name and is not cleared for real-world use. " <>
-            "Records and actions are illustrative; no live dispatch or external changes."
 
   @rows [
     %{
@@ -88,7 +86,7 @@ defmodule OperatorHost.DispatchBoardTest do
   test "the UI catalog opens the dispatch board as its first Canvas" do
     body = get(build_conn(), @root) |> html_response(200)
 
-    assert body =~ "aria-label=\"Scenarios in Dispatch board\""
+    assert body =~ ~s(aria-labelledby="scenario-navigation-heading")
     assert body =~ "The dispatch board"
     assert body =~ "src=\"#{@board_scenario}\""
   end
@@ -199,22 +197,11 @@ defmodule OperatorHost.DispatchBoardTest do
     assert length(Regex.scan(~r/<button type="button"/, fragment)) == 3
   end
 
-  test "the board renders the name-not-cleared notice footer exactly once" do
+  test "the board renders without the demo-name notice footer" do
     fragment = render_board()
 
-    footer_pattern =
-      ~r/<footer\b(?=[^>]*\brole="contentinfo")(?=[^>]*\bclass="illustrative-notice")[^>]*>(.*?)<\/footer>/s
-
-    assert length(Regex.scan(footer_pattern, fragment)) == 1
-    assert [_, footer_content] = Regex.run(footer_pattern, fragment)
-
-    footer_text =
-      footer_content
-      |> String.replace(~r/<[^>]+>/, "")
-      |> String.replace(~r/\s+/, " ")
-      |> String.trim()
-
-    assert footer_text == @notice
+    refute fragment =~ "fictional demo name"
+    refute fragment =~ ~s(class="illustrative-notice")
   end
 
   test "the board declares the canon spacing and radius roles and uses them" do
@@ -250,10 +237,8 @@ defmodule OperatorHost.DispatchBoardTest do
     assert css_declaration(css, ".lx-rail-group", "margin") ==
              "var(--lx-space-3) 0 var(--lx-space-1)"
 
-    assert css_declaration(css, ".lx-board .illustrative-notice", "padding") ==
-             "var(--lx-space-2) var(--lx-space-3)"
-
-    assert css_declaration(css, ".lx-board", "border-radius") == "var(--lx-radius-console)"
+    assert css_declaration(css, ".lx-board", "min-height") == "100vh"
+    assert css_declaration(css, ".lx-board", "border") == nil
   end
 
   test "the board matches the approved geometry and typography" do
@@ -333,10 +318,10 @@ defmodule OperatorHost.DispatchBoardTest do
     refute css =~ "@media"
 
     assert css =~
-             ~r/\.lx-route,\s*\.lx-driver,\s*\.lx-window\s*\{[^}]*position:\s*absolute[^}]*clip-path:\s*inset\(50%\)/s
+             ~r/\.lx-route,\s*\.lx-window,\s*\.lx-weight\s*\{[^}]*position:\s*absolute[^}]*clip-path:\s*inset\(50%\)/s
 
     refute css =~
-             ~r/\.lx-route,\s*\.lx-driver,\s*\.lx-window[^{]*\{[^}]*display:\s*none/s
+             ~r/\.lx-route,\s*\.lx-window,\s*\.lx-weight[^{]*\{[^}]*display:\s*none/s
 
     assert css_declaration(css, ".lx-search", "display") == "none"
     assert css_declaration(css, ".lx-user", "display") == "none"
@@ -592,8 +577,7 @@ defmodule OperatorHost.DispatchBoardTest do
     assert fragment =~
              ~r/<button type="button" class="lx-note-action" tabindex="-1" aria-disabled="true">\s*Reassign\s*<\/button>/
 
-    assert fragment =~
-             ~r/<button type="button" class="lx-note-action" tabindex="-1" aria-disabled="true">\s*Try again\s*<\/button>/
+    refute fragment =~ "Try again"
 
     refute fragment =~ "lx-bulk"
   end
@@ -623,7 +607,7 @@ defmodule OperatorHost.DispatchBoardTest do
     assert fragment =~ ~s(aria-label="Dispatch board, 1 shipment")
     assert fragment =~ ~s(aria-selected="false")
     assert fragment =~ ~s(<span class="lx-chip lx-chip-neutral">Assigned</span>)
-    assert fragment =~ "Not provided"
+    assert fragment =~ "R. Lindqvist"
     assert fragment =~ "12 shipments reassigned."
     assert length(Regex.scan(~r/<button /, fragment)) == 0
     refute fragment =~ ~s(role="status")
@@ -644,13 +628,10 @@ defmodule OperatorHost.DispatchBoardTest do
     end
   end
 
-  test "every state carries the notice footer once and no inline style, binding or signal" do
-    footer_pattern =
-      ~r/<footer\b(?=[^>]*\brole="contentinfo")(?=[^>]*\bclass="illustrative-notice")[^>]*>(.*?)<\/footer>/s
-
+  test "every state carries no inline style, binding or signal" do
     for id <- @board_state_ids do
       fragment = render_scenario(id)
-      assert length(Regex.scan(footer_pattern, fragment)) == 1, "#{id} footer"
+      refute fragment =~ "fictional demo name", "#{id} footer"
       refute fragment =~ ~r/\bstyle\s*=/, id
       refute fragment =~ ~r/\bphx-[a-z]/, id
       refute fragment =~ ~r/#f0501e/i, id
@@ -664,8 +645,8 @@ defmodule OperatorHost.DispatchBoardTest do
 
     assert state_declaration(css, ".lx-state", "padding") == "var(--lx-space-4)"
     assert state_declaration(css, ".lx-state", "gap") == "var(--lx-space-2)"
-    assert state_declaration(css, ".lx-state-title", "font-size") == "28px"
-    assert state_declaration(css, ".lx-state-title", "line-height") == "34px"
+    assert state_declaration(css, ".lx-state-title", "font-size") == "16px"
+    assert state_declaration(css, ".lx-state-title", "line-height") == "20px"
     assert state_declaration(css, ".lx-state-title", "font-weight") == "600"
     assert state_declaration(css, ".lx-state-body", "font-size") == "13px"
     assert state_declaration(css, ".lx-state-body", "line-height") == "18px"
@@ -684,7 +665,7 @@ defmodule OperatorHost.DispatchBoardTest do
     assert state_declaration(css, ".lx-state-action", "color") == "var(--lx-ink)"
 
     assert state_declaration(css, ".lx-state-action[aria-disabled=\"true\"]", "border") ==
-             "1px dashed var(--lx-control-edge)"
+             "1px solid var(--lx-control-edge)"
 
     assert state_declaration(css, ".lx-state-action[aria-disabled=\"true\"]", "color") ==
              "var(--lx-secondary)"
@@ -727,7 +708,7 @@ defmodule OperatorHost.DispatchBoardTest do
 
     scenarios =
       for story <- catalog.stories,
-          story.section == "Operator console",
+          story.section == "Dispatcher console",
           scenario <- story.scenarios,
           do: scenario
 
@@ -759,14 +740,14 @@ defmodule OperatorHost.DispatchBoardTest do
     assert catalog.coverage.uncovered_jobs == []
 
     assert [operator] =
-             Enum.filter(catalog.coverage.sections, &(&1.section == "Operator console"))
+             Enum.filter(catalog.coverage.sections, &(&1.section == "Dispatcher console"))
 
     assert operator.gaps == []
     assert :one in operator.waived
 
     operator_scenarios =
       for story <- catalog.stories,
-          story.section == "Operator console",
+          story.section == "Dispatcher console",
           scenario <- story.scenarios,
           do: scenario
 
@@ -820,15 +801,15 @@ defmodule OperatorHost.DispatchBoardTest do
   end
 
   defp board_css do
-    [_before, board] = String.split(File.read!(@app_css), ".lx-board {", parts: 2)
-    ".lx-board {" <> board
+    [_before, board] = String.split(File.read!(@app_css), ".lx-board,", parts: 2)
+    ".lx-board," <> board
   end
 
   defp declaration_blocks(css) do
-    [light] = Regex.run(~r/\.lx-board \{([^{}]*)\}/s, css, capture: :all_but_first)
+    [light] = Regex.run(~r/\.lx-board(?:,[^{]*)?\s*\{([^{}]*)\}/s, css, capture: :all_but_first)
 
     [dark] =
-      Regex.run(~r/\.lx-board\[data-scheme="dark"\] \{([^{}]*)\}/s, css, capture: :all_but_first)
+      Regex.run(~r/\.lx-board\[data-scheme="dark"\](?:,[^{]*)?\s*\{([^{}]*)\}/s, css, capture: :all_but_first)
 
     {light, dark}
   end

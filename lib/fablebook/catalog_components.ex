@@ -14,6 +14,7 @@ defmodule Fablebook.CatalogComponents do
   attr :previews, :map, default: %{}
   attr :current_component, :string, default: nil
   attr :component_path, :any, required: true
+  attr :show_devices, :boolean, default: false
 
   def components(assigns) do
     assigns = assign(assigns, :tier_groups, tier_groups(assigns.catalog.components))
@@ -25,12 +26,17 @@ defmodule Fablebook.CatalogComponents do
         <p>Add components to the Book's components list to browse them here.</p>
       </div>
       <div :for={{tier, label, sections} <- @tier_groups} class="component-tier" data-tier={tier}>
-        <h2>{label}</h2>
+        <h2 class="group-label">{label}</h2>
         <section :for={{section, entries} <- sections} class="component-section">
-          <h3 :if={component_section_heading?(section, entries)}>{section}</h3>
-          <ul>
+          <h3 :if={tier != :screen && component_section_heading?(section, entries)}>{section}</h3>
+          <ul class="nav-group-items">
             <li :for={component <- entries} class="component-entry" data-component={component.id}>
-              <.component_name component={component} path={@component_path.(component)} current={component.id === @current_component} />
+              <.component_name
+                component={component}
+                path={@component_path.(component)}
+                current={component.id === @current_component}
+                show_devices={@show_devices}
+              />
               <div
                 :if={!component.story && component.status == :normal}
                 class="component-declarations"
@@ -120,7 +126,7 @@ defmodule Fablebook.CatalogComponents do
         data-tier={tier}
         aria-labelledby={"book-overview-tier-#{tier}"}
       >
-        <h2 id={"book-overview-tier-#{tier}"}>{label}</h2>
+        <h2 id={"book-overview-tier-#{tier}"} class="group-label">{label}</h2>
         <section :for={{section, entries} <- sections} class="book-overview-section">
           <h3 :if={component_section_heading?(section, entries)}>{section}</h3>
           <ul>
@@ -137,13 +143,69 @@ defmodule Fablebook.CatalogComponents do
   attr :component, :map, required: true
   attr :path, :string, default: nil
   attr :current, :boolean, default: false
+  attr :show_devices, :boolean, default: false
 
   defp component_name(assigns) do
     ~H"""
     <.link :if={@path} class="component-name" patch={@path} aria-current={if @current, do: "page"}>
       {component_label(@component)}
+      <.device_icons :if={@show_devices && @component.story} stories={[@component.story]} />
     </.link>
-    <span :if={!@path} class="component-name">{component_label(@component)}</span>
+    <span :if={!@path} class="component-name">
+      {component_label(@component)}
+      <.device_icons :if={@show_devices && @component.story} stories={[@component.story]} />
+    </span>
+    """
+  end
+
+  @viewports [
+    {:phone, "Mobile", "390"},
+    {:tablet, "Tablet", "834"},
+    {:laptop, "Laptop", "1280"},
+    {:fill, "Fill", "fill"}
+  ]
+
+  def story_viewports(story) do
+    allowed = Map.get(story, :viewports) || Fablebook.Story.viewports()
+    Enum.filter(@viewports, fn {device, _, _} -> device in allowed end)
+  end
+
+  attr :stories, :list, required: true
+
+  def device_icons(assigns) do
+    supported = Enum.flat_map(assigns.stories, &story_viewports/1)
+    devices = Enum.filter(@viewports, &(elem(&1, 0) != :fill and &1 in supported))
+    assigns = assign(assigns, :devices, devices)
+
+    ~H"""
+    <span :if={@devices != []} class="device-icons">
+      <span :for={{device, label, _} <- @devices} title={label}>
+        <.viewport_icon device={device} />
+        <span class="visually-hidden">{label}</span>
+      </span>
+    </span>
+    """
+  end
+
+  attr :device, :atom, required: true
+
+  def viewport_icon(assigns) do
+    ~H"""
+    <svg class="viewport-icon" data-device={@device} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+      <%= case @device do %>
+        <% :phone -> %>
+          <rect x="4.5" y="1.5" width="7" height="13" rx="1.5" />
+          <path d="M7 12.5h2" />
+        <% :tablet -> %>
+          <rect x="2.5" y="1.5" width="11" height="13" rx="1.5" />
+          <path d="M7 12.5h2" />
+        <% :laptop -> %>
+          <rect x="2.5" y="2.5" width="11" height="8.5" rx="1" />
+          <path d="M1 13.5h14" />
+        <% :fill -> %>
+          <path d="M6 6 2 2m0 3V2h3m5 4 4-4m-3 0h3v3M6 10l-4 4m0-3v3h3m5-4 4 4m-3 0h3v-3" />
+      <% end %>
+    </svg>
     """
   end
 

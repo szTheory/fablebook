@@ -89,8 +89,8 @@ defmodule OperatorHost.CanonTest do
     assert Enum.any?(canon.entries, &(&1.kind == "job" and &1.id == "job-dispatcher"))
   end
 
-  test "the product canon declares the Operator console and Driver app Sections", %{canon: canon} do
-    for {id, title} <- [{"operator-console", "Operator console"}, {"driver-app", "Driver app"}] do
+  test "the product canon declares the Dispatcher console and Driver app Sections", %{canon: canon} do
+    for {id, title} <- [{"operator-console", "Dispatcher console"}, {"driver-app", "Driver app"}] do
       entry = Enum.find(canon.entries, &(&1.kind == "section" and &1.id == id))
       assert entry, "missing section/#{id}"
       assert entry.data["title"] == title
@@ -137,19 +137,34 @@ defmodule OperatorHost.CanonTest do
     assert catalog.coverage.uncovered_jobs == []
   end
 
-  test "the journey has five steps and two scenario references", %{canon: canon} do
+  test "the journey has five story-qualified steps and the driver persona as provenance", %{
+    canon: canon
+  } do
     journey = Enum.find(canon.entries, &(&1.kind == "journey" and &1.id == "dispatcher-recovery"))
+    assert journey.data["title"] == "Dispatcher recovery"
+    assert journey.data["job"] == "job-dispatcher"
+    assert journey.data["provenance"] == ["persona-driver"]
     assert is_list(journey.data["steps"])
     assert length(journey.data["steps"]) == 5
 
-    scenarios =
-      journey.data["steps"]
-      |> Enum.map(& &1["scenario"])
-      |> Enum.reject(&is_nil/1)
+    assert Enum.map(journey.data["steps"], & &1["scenario"]) == [
+             "driver_app/driver_next_stop",
+             "driver_app/driver_failed_stop",
+             "dispatch_board/board_failed_shipment",
+             "dispatch_board/board_bulk_selected",
+             "dispatch_board/board_bulk_done"
+           ]
 
-    assert scenarios == [
-             "dispatcher_recovery/failed_shipment",
-             "dispatcher_recovery/bulk_reassignment"
+    assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+    assert [resolved] = catalog.journeys
+    assert resolved.id == "dispatcher-recovery"
+
+    assert Enum.map(resolved.steps, & &1.scenario.id) == [
+             "driver_next_stop",
+             "driver_failed_stop",
+             "board_failed_shipment",
+             "board_bulk_selected",
+             "board_bulk_done"
            ]
   end
 
@@ -288,7 +303,7 @@ defmodule OperatorHost.CanonTest do
 
   test "every term carries an avoid list and no body Avoid line", %{canon: canon} do
     terms = Enum.filter(canon.entries, &(&1.kind == "term"))
-    assert length(terms) == 12
+    assert length(terms) == 14
 
     for term <- terms do
       avoid = term.data["avoid"]
@@ -310,17 +325,19 @@ defmodule OperatorHost.CanonTest do
     assert entry_data(canon, "job", "job-driver")["title"] == "Work the stops"
   end
 
-  test "the known source differences rule parses with 24 rows", %{canon: canon} do
+  test "the known source differences rule parses with 25 rows", %{canon: canon} do
     rule =
       Enum.find(canon.entries, &(&1.kind == "rule" and &1.id == "known-source-differences"))
 
     assert rule
     assert rule.status == "proposal"
-    assert String.trim(rule.body) == "Where this Book deliberately differs from the pinned source."
+
+    assert String.trim(rule.body) ==
+             "Where this Book deliberately differs from the pinned source."
 
     differences = rule.data["differences"]
-    assert length(differences) == 24
-    assert Enum.map(differences, & &1["number"]) == Enum.to_list(1..24)
+    assert length(differences) == 25
+    assert Enum.map(differences, & &1["number"]) == Enum.to_list(1..25)
 
     for row <- differences do
       for key <- ["number", "source", "contract", "why"] do
@@ -329,10 +346,12 @@ defmodule OperatorHost.CanonTest do
     end
   end
 
-  test "provenance lists the new rule file and totals 30", %{canon: canon} do
+  test "provenance includes the product glossary and source differences", %{canon: canon} do
     entries = canon.provenance["entries"]
     assert "design/product/rules/known-source-differences.md" in entries
-    assert length(entries) == 30
+    assert "design/product/glossary/driver.md" in entries
+    assert "design/product/glossary/dispatcher.md" in entries
+    assert length(entries) == 32
   end
 
   defp entry_data(canon, kind, id) do

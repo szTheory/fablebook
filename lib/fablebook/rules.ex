@@ -29,7 +29,18 @@ defmodule Fablebook.Rules do
   @numeric_reference ~r/&#(?:([0-9]+)|[xX]([0-9a-fA-F]+));?/
   @space_references ~r/&(?:nbsp|NonBreakingSpace|Tab|NewLine|ZeroWidthSpace|ensp|emsp|emsp13|emsp14|numsp|puncsp|thinsp|ThinSpace|hairsp|VeryThinSpace|MediumSpace|ThickSpace|NegativeThinSpace|NegativeMediumSpace|NegativeThickSpace|NegativeVeryThinSpace);?/u
   @unicode_spaces ~r/[\s\p{Z}]+/u
-  @placeholder ~r/lorem\s+ipsum/i
+  @scaffolding_copy [
+    ~r/illustrative/i,
+    ~r/not provided in source/i,
+    ~r/sample data/i,
+    ~r/demo data/i,
+    ~r/lorem\s+ipsum/i,
+    ~r/\bTODO\b/i,
+    ~r/\bFIXME\b/i,
+    ~r/\bplaceholder\b/i,
+    ~r/\bdummy\b/i
+  ]
+  @copy_attributes ~r/\b(?:aria-label|title|alt|placeholder|value)\s*=\s*(?:"([^"]*)"|'([^']*)')/iu
 
   @doc "Evaluates the bounded Scenario rules against compiled declarations and explicit local evidence."
   @spec evaluate(map(), map(), map()) :: map()
@@ -359,11 +370,13 @@ defmodule Fablebook.Rules do
         markup = rendered |> Safe.to_iodata() |> IO.iodata_to_binary()
 
         case placeholder_status(markup) do
-          :present ->
-            result(
-              findings ++ [finding(@rule_visible_placeholder_copy, :fail, :visible_placeholder)],
-              markup
-            )
+          {:present, word} ->
+            finding =
+              @rule_visible_placeholder_copy
+              |> finding(:fail, :visible_placeholder)
+              |> Map.put(:detail, word)
+
+            result(findings ++ [finding], markup)
 
           :absent ->
             result(findings ++ [finding(@rule_visible_placeholder_copy, :pass)], markup)
@@ -390,16 +403,33 @@ defmodule Fablebook.Rules do
   end
 
   defp placeholder_status(markup) when byte_size(markup) <= @max_markup_bytes do
-    visible_text =
+    cleaned =
       markup
+      |> then(&Regex.replace(@hidden_blocks, &1, " "))
+      |> then(&Regex.replace(@comments, &1, " "))
+
+    visible_text =
+      cleaned
       |> visible_text()
       |> decode_character_references()
       |> then(&Regex.replace(@unicode_spaces, &1, " "))
 
-    if Regex.match?(@placeholder, visible_text), do: :present, else: :absent
+    attribute_copy =
+      @copy_attributes
+      |> Regex.scan(cleaned, capture: :all_but_first)
+      |> Enum.map_join(" ", fn captures -> Enum.find(captures, "", &(&1 != "")) end)
+
+    scaffolding_word(visible_text <> " " <> attribute_copy)
   end
 
   defp placeholder_status(_markup), do: :unknown
+
+  defp scaffolding_word(copy) do
+    case Enum.find_value(@scaffolding_copy, &Regex.run(&1, copy)) do
+      nil -> :absent
+      [word | _] -> {:present, word}
+    end
+  end
 
   defp visible_text(markup) do
     markup =

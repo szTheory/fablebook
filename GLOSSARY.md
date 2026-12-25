@@ -93,8 +93,16 @@ How a scenario sits inside the canvas: centered, padded, or full-screen.
 _Avoid_: layout
 
 **Appearance**:
-The Fablebook UI catalog's own light/dark setting. It never affects the scenario. The scenario's look is set by its theme and color scheme.
+The Fablebook UI catalog's light/dark setting. It applies to the catalog chrome and to the scenarios rendered in the Canvas, overriding a scenario's own declared color scheme.
 _Avoid_: theme
+
+**Platform**:
+What kind of app a Story's screens belong to: mobile, desktop or web. Declared per Story independently of the Canvas widths.
+_Avoid_: viewport, device, breakpoint
+
+**Supported viewport**:
+The Canvas widths a Story declares it supports: phone, tablet, laptop or fill. The viewport control offers only the declared widths. The sidebar shows device icons for phone, tablet and laptop. Fill expands the Canvas to the available width.
+_Avoid_: breakpoint, screen size, resolution
 
 **Mobile layout**:
 How the Fablebook UI catalog arranges itself on a phone-sized screen.

@@ -12,7 +12,16 @@ defmodule Fablebook.Story do
 
   @tiers [:primitive, :pattern, :area, :screen]
 
-  @story_option_keys [:subject, :tier, :controls, :waiver, :section, :state_classes]
+  @story_option_keys [
+    :subject,
+    :tier,
+    :controls,
+    :waiver,
+    :section,
+    :state_classes,
+    :viewports,
+    :platform
+  ]
 
   @scenario_option_keys [
     :title,
@@ -25,6 +34,9 @@ defmodule Fablebook.Story do
     :tags,
     :waiver
   ]
+
+  @viewports [:phone, :tablet, :laptop, :fill]
+  @platforms [:mobile, :desktop, :web]
 
   @state_classes [
     :happy,
@@ -46,6 +58,12 @@ defmodule Fablebook.Story do
 
   @doc "Returns the closed state-class set in canonical order."
   def state_classes, do: @state_classes
+
+  @doc "Returns the closed viewport set in canonical order."
+  def viewports, do: @viewports
+
+  @doc "Returns the closed platform set in canonical order."
+  def platforms, do: @platforms
 
   defmacro __using__(options) do
     metadata = validate_story_options!(options, __CALLER__)
@@ -119,6 +137,37 @@ defmodule Fablebook.Story do
     end
   end
 
+  defp validate_platform!(nil, _env), do: :ok
+  defp validate_platform!(platform, _env) when platform in @platforms, do: :ok
+
+  defp validate_platform!(platform, env) do
+    compile_error!(
+      env,
+      platform,
+      "platform must be one of #{inspect(@platforms)}"
+    )
+  end
+
+  defp validate_viewports!(nil, _env), do: :ok
+
+  defp validate_viewports!(viewports, env) when is_list(viewports) and viewports != [] do
+    if length(Enum.uniq(viewports)) != length(viewports) do
+      compile_error!(env, viewports, "viewports must not duplicate a viewport")
+    end
+
+    if Enum.any?(viewports, &(not is_atom(&1) or &1 not in @viewports)) do
+      compile_error!(env, viewports, "viewports must use viewports from #{inspect(@viewports)}")
+    end
+  end
+
+  defp validate_viewports!(viewports, env) do
+    compile_error!(
+      env,
+      viewports,
+      "viewports must be a nonempty list of viewports from #{inspect(@viewports)}"
+    )
+  end
+
   defp validate_story_options!(options, env) when is_list(options) do
     if not Keyword.keyword?(options) do
       compile_error!(env, options, "use keyword options with literal keys")
@@ -165,11 +214,15 @@ defmodule Fablebook.Story do
     waiver = option_literal!(options, :waiver, env)
     section = option_literal!(options, :section, env)
     state_classes = option_literal!(options, :state_classes, env)
+    viewports = option_literal!(options, :viewports, env)
+    platform = option_literal!(options, :platform, env)
 
     validate_controls!(controls, env)
     validate_waiver!(waiver, env)
     validate_section!(section, env)
     validate_state_classes!(state_classes, env)
+    validate_viewports!(viewports, env)
+    validate_platform!(platform, env)
 
     %{
       subject: subject,
@@ -178,6 +231,8 @@ defmodule Fablebook.Story do
       waiver: waiver,
       section: section,
       state_classes: state_classes,
+      viewports: viewports,
+      platform: platform,
       source_line: env.line
     }
   end

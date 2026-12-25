@@ -13,15 +13,41 @@ defmodule Fablebook.CanonFixtures do
   end
 end
 
+defmodule Fablebook.CanonFixtures.JourneySubject do
+  @moduledoc false
+
+  use Phoenix.Component
+
+  attr :label, :string, default: "Fixture step"
+  def render(assigns), do: ~H"<span>{@label}</span>"
+end
+
 defmodule Fablebook.CanonFixtures.Book do
   @moduledoc false
 
   def __fablebook_book__ do
     Fablebook.CanonFixtures.book("canon_fixture",
-      brand: "test/fixtures/canon/brand",
-      product: "test/fixtures/canon/product"
+      brand: "test/fixtures/tmp_canon_journey/brand",
+      product: "test/fixtures/tmp_canon_journey/product"
     )
+    |> Map.put(:story_modules, [Fablebook.CanonFixtures.Book.JourneyFixture])
   end
+end
+
+defmodule Fablebook.CanonFixtures.Book.JourneyFixture do
+  @moduledoc false
+
+  alias Fablebook.CanonFixtures.JourneySubject
+
+  use Fablebook.Story,
+    subject: &JourneySubject.render/1,
+    tier: :primitive
+
+  @scenario title: "Fixture step",
+            desc: "The fixture journey's one resolvable Scenario.",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher"
+  def fixture_step, do: %{attrs: %{label: "Fixture step"}}
 end
 
 defmodule Fablebook.CanonFixtures.CanonlessBook do

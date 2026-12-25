@@ -82,7 +82,7 @@ defmodule OperatorHost.CatalogReloadTest do
     live_pid = view.pid
 
     assert is_pid(live_pid)
-    assert html =~ "Logistify operator console"
+    assert html =~ "Logistify"
     initial_build_id = assert_catalog_lifecycle(catalog_events_for(live_pid), "compile", :ok)
 
     File.write!(@fixture, story_source("Added while the Book was open", "Initial reload probe."))
@@ -98,10 +98,9 @@ defmodule OperatorHost.CatalogReloadTest do
       reload_build_id = assert_catalog_lifecycle(catalog_events_for(live_pid), "reload", :ok)
       refute reload_build_id == initial_build_id
       assert Process.alive?(live_pid)
-      assert render(view) =~ "Added while the Book was open"
-      assert render(view) =~ "href=\"#{@story_link}\""
 
       {:ok, membership} = Fablebook.Catalog.membership(OperatorHost.Book)
+      assert Map.has_key?(membership, OperatorHost.Book.Journeys.Phase10ReloadProbe)
 
       {_, build_count} =
         trace_builds(view, fn ->
@@ -242,7 +241,7 @@ defmodule OperatorHost.CatalogReloadTest do
       removed = render(view)
       assert removed =~ @unavailable
       assert removed =~ "Dispatcher recovery"
-      assert removed =~ "Logistify operator console"
+      assert removed =~ "Logistify"
       refute_patched(view)
       refute_redirected(view)
 
@@ -370,7 +369,7 @@ defmodule OperatorHost.CatalogReloadTest do
       assert {:error, diagnostics} = result
       assert build_count == 0
       assert Process.alive?(live_pid)
-      assert render(view) =~ "Logistify operator console"
+      assert render(view) =~ "Logistify"
       refute render(view) =~ "Duplicate ownership"
 
       owner_diagnostics =
@@ -383,7 +382,7 @@ defmodule OperatorHost.CatalogReloadTest do
       assert length(owner_diagnostics) == 2, inspect(diagnostics)
 
       assert Enum.any?(owner_diagnostics, fn diagnostic ->
-               diagnostic.file =~ "operator_book.ex" and diagnostic.position == 41
+               diagnostic.file =~ "operator_book.ex" and diagnostic.position == 49
              end)
 
       assert Enum.any?(owner_diagnostics, fn diagnostic ->
@@ -398,17 +397,17 @@ defmodule OperatorHost.CatalogReloadTest do
                [
                  {
                    "storybook/operator_book.ex",
-                   41,
+                   49,
                    "Story OperatorHost.Book.DispatcherRecovery claims component subject {:component, Fablebook.Render, :operator_content, 1} more than once in Book OperatorHost.Book. Give this subject to one Story. Other declaration(s): OperatorHost.Book.Journeys.Phase10ReloadProbe at storybook/phase10_reload_probe.ex:2."
                  },
                  {
                    "storybook/phase10_reload_probe.ex",
                    2,
-                   "Story OperatorHost.Book.Journeys.Phase10ReloadProbe claims component subject {:component, Fablebook.Render, :operator_content, 1} more than once in Book OperatorHost.Book. Give this subject to one Story. Other declaration(s): OperatorHost.Book.DispatcherRecovery at storybook/operator_book.ex:41."
+                   "Story OperatorHost.Book.Journeys.Phase10ReloadProbe claims component subject {:component, Fablebook.Render, :operator_content, 1} more than once in Book OperatorHost.Book. Give this subject to one Story. Other declaration(s): OperatorHost.Book.DispatcherRecovery at storybook/operator_book.ex:49."
                  }
                ]
 
-      assert initial_html =~ "Logistify operator console"
+      assert initial_html =~ "Logistify"
     after
       File.rm(@fixture)
       compile_host!()

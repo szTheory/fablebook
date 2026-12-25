@@ -30,7 +30,7 @@ v0.19 Logistify Showcase and Design Canon is active by owner direction (INT-2026
 
 **Milestone key:** logistify-showcase
 
-Five phases, at most five plans each, after the upstream sanity-check pass. Phase 27 loads the pinned Logistify canon through Fablebook's own parser, token profile and scheme/role manifest and ships the operator dispatch board's happy state, so no phase is canon-only. Phase 28 enforces citation existence, completes the operator state set and declares coverage. Phase 29 presents Foundations with the cheap canon checks and puts the operator-host browser harness in place. Phase 30 adds the driver stop, hand-over and failed-reason screens. Phase 31 makes the recovery Journey a first-class canon entry, proves the whole showcase in the existing `e2e` lane and puts it to the owner. New reviewable UI is the exit test; Placement and static render follow.
+Eight phases, at most five plans each, after the upstream sanity-check pass. Phase 27 loads the pinned Logistify canon through Fablebook's own parser, token profile and scheme/role manifest and ships the operator dispatch board's happy state, so no phase is canon-only. Phase 28 enforces citation existence, completes the operator state set and declares coverage. Phase 29 presents Foundations with the cheap canon checks and puts the operator-host browser harness in place. Phase 30 adds the driver stop, hand-over and failed-reason screens. Phase 31 makes the recovery Journey a first-class canon entry, proves the whole showcase in the existing `e2e` lane and puts it to the owner. Phases 32 to 34 were added from the phase 31 owner review and the Storybook quality manual: a top-level viewing toolbar, the Docs surface, and the two coverage ratchets. New reviewable UI is the exit test; Placement and static render follow.
 
 The canon is host-owned under `hosts/operator/design/`; the token reader uses a documented compatibility profile plus a scheme/role manifest because the pinned source has no resolver and does not pass strict DTCG. One Book carries the Operator console and Driver app Sections; ADR 0020 records that bounded topology and the later three-Book split. The two OFL fonts are copied with their licenses; no logo, photo, sound or other asset is copied.
 
@@ -43,6 +43,9 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 - [x] **Phase 29: Foundations, cheap checks and operator browser harness** - Present the canon in Foundations, run the cheap canon checks in the existing lanes, and put the operator-host browser harness in place (completed 2026-12-21)
 - [x] **Phase 30: Driver app screens** - Render the driver stop, hand-over and failed-reason screens as real host-owned components covering the source's declared states (completed 2026-12-22)
 - [ ] **Phase 31: Recovery Journey and evidence** - Make the recovery Journey a first-class entry with zero gaps, prove the showcase in a browser, and put it to the owner
+- [ ] **Phase 32: Viewing toolbar: viewport presets, theme switch and stepping**
+- [ ] **Phase 33: Docs surface: domain language and jobs-to-be-done**
+- [ ] **Phase 34: Coverage ratchets: screen states and avoided words**
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -50,7 +53,10 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 | 28. Citation enforcement and operator state set | 5/5 | Complete    | 2026-12-21 |
 | 29. Foundations, cheap checks and operator browser harness | 4/4 | Complete    | 2026-12-21 |
 | 30. Driver app screens | 3/3 | Complete    | 2026-12-22 |
-| 31. Recovery Journey and evidence | 0/4 | Not started | - |
+| 31. Recovery Journey and evidence | 5/5 | In Progress | - |
+| 32. Viewing toolbar: viewport presets, theme switch and stepping | 0/0 | Not started | - |
+| 33. Docs surface: domain language and jobs-to-be-done | 0/0 | Not started | - |
+| 34. Coverage ratchets: screen states and avoided words | 0/0 | Not started | - |
 
 <details>
 <summary>✅ v0.18 Chrome Asset Delivery (Phases 25 and 26) — SHIPPED 2026-12-20</summary>
@@ -215,5 +221,49 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
   2. The Journey renders all five steps with real Scenarios and zero gaps; each step with a declared action has an interactive element with that accessible name; the terminal read step has no action and is honestly terminal.
   3. The UI catalog shows the Journey as a first-class entry with its own id and route and each step linked to its Scenario; the sidebar separates Screens from Journeys; the host-session `journey_previews` map is removed; the contract-test rename lands in its own PR under ADR 0021.
   4. The operator-host `e2e` leg proves the catalog, the operator board, the driver components and the Journey with computed geometry, fonts ready and zero console or page errors on hosted exact-head CI; the owner reviews named routes and viewports with screenshots as artifacts, records the "canon caught issues" report and confirms the `assumed`/`proposal` canon entries; no visual baseline is auto-accepted and anything unrun is `not-run`.
-**Plans**: 4 (estimate)
+**Plans:** 5/5 plans executed
+**Wave 1**
+- [x] 31-01-PLAN.md — Journey canon entry, build-time resolver and action-to-screen proof
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 31-02-PLAN.md — Test-only move, Journey listing, detail route, sidebar split and the `Logistify` rename
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 31-03-PLAN.md — Vanilla long-title canon Journey and its detail routes
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [x] 31-04-PLAN.md — Retire `journey_previews` and repoint the vanilla browser tests
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [x] 31-05-PLAN.md — Operator browser proof and owner review evidence
 **UI hint**: yes
+
+### Phase 32: Viewing toolbar: viewport presets, theme switch and stepping
+
+**Goal:** Give the Book a top-level viewing toolbar over the existing URL view state: viewport presets (phone 390, tablet 834, laptop 1280), a light/dark/system switch, and left/right stepping through the current Story's Scenarios.
+**Depends on**: Phase 31
+**Requirements**: INT-20261223-02, INT-20261222-02
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 32 to break down)
+
+### Phase 33: Docs surface: domain language and jobs-to-be-done
+
+**Goal:** Render the canon's user-facing glossary and the Journeys / jobs-to-be-done under a top-level Docs header in the sidebar, from a machine-readable JSON source of truth, for humans and LLM context. Docs sits above User flows, Screens, Areas, Patterns and Primitives.
+**Depends on**: Phase 32
+**Requirements**: INT-20261223-01, INT-20261223-04, INT-20261222-02
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 33 to break down)
+
+### Phase 34: Coverage ratchets: screen states and avoided words
+
+**Goal:** Make the Storybook quality manual's two coverage ratchets executable: every Screen declares loading, failure, empty and a phone width or a reasoned waiver; and rendered copy cannot gain a glossary `avoid` word, with today's hits baselined so the list can only shrink.
+**Depends on**: Phase 33
+**Requirements**: INT-20261222-02
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 34 to break down)

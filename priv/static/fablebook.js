@@ -80,7 +80,40 @@
       this.el.addEventListener("submit", intercept, true);
       window.addEventListener("message", statusRequest);
 
+      this.paintGround();
+      this.markJourneyAction();
       announceCanvasState("ready", this.el.dataset.screen);
+    },
+    updated() {
+      this.paintGround();
+      this.markJourneyAction();
+    },
+    markJourneyAction() {
+      const action = window.frameElement?.dataset.journeyAction;
+      if (!action) return;
+      const controls = this.el.querySelectorAll('button, a, [role="button"]');
+      const matches = Array.from(controls).filter(control => {
+        const label = control.getAttribute("aria-label") || control.textContent;
+        return label.replace(/\s+/g, " ").trim() === action;
+      });
+      for (const control of controls) {
+        control.toggleAttribute("data-fablebook-journey-action", matches.length === 1 && matches[0] === control);
+      }
+    },
+    paintGround() {
+      const ground = this.el.parentElement;
+      const root = this.el.firstElementChild;
+      if (!ground || !root) return;
+
+      const background = getComputedStyle(root).backgroundColor;
+      const opaque = !["rgba(0, 0, 0, 0)", "transparent", ""].includes(background);
+      const fullBleed = root.getBoundingClientRect().width >= ground.clientWidth * 0.9;
+
+      if (fullBleed && opaque) {
+        ground.style.background = background;
+      } else {
+        ground.style.removeProperty("background");
+      }
     },
     destroyed() {
       this.el.removeEventListener("click", this.intercept, true);
@@ -91,23 +124,45 @@
 
   const FablebookJourneySteps = {
     mounted() {
-      this.revealStep();
+      this.selectStep = (hash = window.location.hash) => {
+        for (const link of document.querySelectorAll(".journey-step-index a")) {
+          if (link.hash === hash) link.setAttribute("aria-current", "step");
+          else link.removeAttribute("aria-current");
+        }
+        for (const link of this.el.querySelectorAll(".journey-step-link")) {
+          const current = sameDocument(link) && link.hash === hash;
+          if (current) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+      };
+      this.jumpToStep = () => {
+        this.selectStep();
+        const heading = document.getElementById(window.location.hash.slice(1));
+        if (heading?.closest(".journey-step")) {
+          heading.focus({ preventScroll: true });
+          heading.scrollIntoView();
+        }
+      };
+      this.trackScroll = () => {
+        const steps = document.querySelectorAll(".journey-step");
+        if (!steps.length) return;
+        const line = window.innerHeight / 3;
+        const visible = Array.from(steps).find(step => step.getBoundingClientRect().bottom > line);
+        const heading = visible?.querySelector("h3");
+        this.selectStep(heading && visible.getBoundingClientRect().top <= line ? "#" + heading.id : "");
+      };
+      this.jumpToStep();
+      window.addEventListener("scroll", this.trackScroll, { passive: true });
+      window.addEventListener("hashchange", this.jumpToStep);
+      window.addEventListener("phx:page-loading-stop", this.jumpToStep);
     },
     updated() {
-      this.revealStep();
+      this.selectStep();
     },
-    revealStep() {
-      const id = this.el.dataset.selectedStep;
-      if (id === this.previousStep) return;
-      this.previousStep = id;
-      if (!id || window.location.hash) return;
-
-      requestAnimationFrame(() => {
-        const step = document.getElementById(id);
-        if (!step || !this.el.contains(step)) return;
-        step.scrollIntoView({ block: "start" });
-        step.querySelector("h3")?.focus({ preventScroll: true });
-      });
+    destroyed() {
+      window.removeEventListener("scroll", this.trackScroll);
+      window.removeEventListener("hashchange", this.jumpToStep);
+      window.removeEventListener("phx:page-loading-stop", this.jumpToStep);
     }
   };
 
@@ -134,9 +189,166 @@
     }
   };
 
+  const themeKey = "fablebook:theme";
+  const themeValues = ["system", "light", "dark"];
+
+  const storedTheme = () => {
+    try {
+      const value = window.localStorage.getItem(themeKey);
+      return themeValues.includes(value) ? value : "system";
+    } catch (_error) {
+      return "system";
+    }
+  };
+
+  const systemPrefersDark = () =>
+    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+  const applyToCanvasFrames = (resolved) => {
+    document.querySelectorAll("iframe").forEach((frame) => {
+      try {
+        const doc = frame.contentDocument;
+        if (doc && doc.documentElement) doc.documentElement.dataset.fablebookTheme = resolved;
+      } catch (_error) {
+        // A cross-origin frame keeps its own scheme.
+      }
+    });
+  };
+
+  const applyTheme = (value) => {
+    const resolved = value === "system" ? (systemPrefersDark() ? "dark" : "light") : value;
+    document.documentElement.dataset.fablebookTheme = resolved;
+    applyToCanvasFrames(resolved);
+  };
+
+  const FablebookTheme = {
+    mounted() {
+      this.media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+      this.onSystemChange = () => {
+        if (storedTheme() === "system") applyTheme("system");
+      };
+
+      this.onSelect = (event) => {
+        const option = event.target.closest("[data-theme-value]");
+        if (!option) return;
+
+        try {
+          window.localStorage.setItem(themeKey, option.dataset.themeValue);
+        } catch (_error) {
+          // A browser without storage keeps the choice for this page only.
+        }
+
+        applyTheme(option.dataset.themeValue);
+        this.sync();
+      };
+
+      this.media?.addEventListener("change", this.onSystemChange);
+      this.el.addEventListener("click", this.onSelect);
+      applyTheme(storedTheme());
+      this.sync();
+    },
+    sync() {
+      const value = storedTheme();
+      this.el.querySelectorAll("[data-theme-value]").forEach((option) => {
+        option.setAttribute("aria-pressed", String(option.dataset.themeValue === value));
+      });
+    },
+    destroyed() {
+      this.media?.removeEventListener("change", this.onSystemChange);
+      this.el.removeEventListener("click", this.onSelect);
+    }
+  };
+
+  const stepScenarios = (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
+      return;
+    }
+
+    const target = event.target;
+    const tag = target?.tagName;
+
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || target?.isContentEditable) return;
+
+    const direction =
+      event.key === "ArrowLeft" ? "previous" : event.key === "ArrowRight" ? "next" : null;
+
+    if (!direction) return;
+
+    const link = document.querySelector(`[data-scenario-step="${direction}"]`);
+
+    if (link) {
+      event.preventDefault();
+      link.click();
+    }
+  };
+
+  const syncStrip = (list) => {
+    const option = list.querySelector('[aria-current="page"]');
+    if (option) option.scrollIntoView({ block: "nearest", inline: "nearest" });
+
+    const overflow = list.scrollWidth > list.clientWidth + 1;
+    list.dataset.fadeStart = overflow && list.scrollLeft > 1 ? "true" : "false";
+    list.dataset.fadeEnd =
+      overflow && list.scrollLeft + list.clientWidth < list.scrollWidth - 1 ? "true" : "false";
+  };
+
+  const FablebookStates = {
+    mounted() {
+      this.strips = [...this.el.querySelectorAll("[data-scroll-strip]")];
+      this.sync = () => this.strips.forEach(syncStrip);
+      this.strips.forEach((list) =>
+        list.addEventListener("scroll", () => syncStrip(list), { passive: true })
+      );
+      this.sync();
+    },
+    updated() {
+      this.sync();
+    }
+  };
+
+  const toggleControls = (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key !== "?") return;
+
+    const target = event.target;
+    const tag = target?.tagName;
+
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || target?.isContentEditable) return;
+
+    const toggle = document.getElementById("scenario-attrs-toggle");
+    if (!toggle) return;
+
+    event.preventDefault();
+    toggle.click();
+  };
+
+  document.addEventListener("keydown", stepScenarios);
+  document.addEventListener("keydown", toggleControls);
+
+  const applyStoredTheme = () => applyTheme(storedTheme());
+
+  document.addEventListener(
+    "load",
+    (event) => {
+      if (event.target?.tagName === "IFRAME") applyStoredTheme();
+    },
+    true
+  );
+
+  window.addEventListener("phx:page-loading-stop", applyStoredTheme);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyStoredTheme, { once: true });
+  } else {
+    applyStoredTheme();
+  }
+
   window.FablebookHooks = {
     FablebookCanvas,
     FablebookCopyScenario,
-    FablebookJourneySteps
+    FablebookJourneySteps,
+    FablebookStates,
+    FablebookTheme
   };
 })();

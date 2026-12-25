@@ -213,12 +213,18 @@ defmodule Fablebook.Render do
           <header class="preview-header">
             <p class="preview-brand">Logistify — dispatcher console</p>
             <h1>{@scenario.title}</h1>
-            <p class="status-word">{@scenario.status}</p>
+            <p
+              :if={@scenario.status}
+              class="status-word"
+              data-tone={status_tone(@scenario.status)}
+            >
+              {@scenario.status}
+            </p>
           </header>
 
           <p :if={@scenario.summary} class="preview-summary">{@scenario.summary}</p>
 
-          <dl class="record-facts">
+          <dl :if={@scenario.facts != []} class="record-facts">
             <div :for={fact <- @scenario.facts}>
               <dt>{fact.label}</dt>
               <dd>{fact.value}</dd>
@@ -226,29 +232,29 @@ defmodule Fablebook.Render do
           </dl>
 
           <p :if={@scenario.facts == []} class="empty-scenario">
-            No source-backed details are available for this screen.
+            No details to show yet.
           </p>
 
-          <section
-            :if={@scenario.action != []}
-            class="illustrative-actions"
-            aria-label="Illustrative actions"
-          >
-            <h2>Illustrative actions</h2>
-            <span :for={action <- @scenario.action} class="illustrative-action">
-              Illustrative: {action}
-            </span>
-          </section>
+          <div :if={@scenario.action != []} class="scenario-actions">
+            <button
+              :for={action <- @scenario.action}
+              type="button"
+              class="scenario-action"
+              aria-disabled="true"
+            >
+              {action}
+            </button>
+          </div>
         </article>
       </main>
-
-      <footer class="illustrative-notice" role="contentinfo">
-        The Logistify name is a fictional demo name and is not cleared for real-world use.
-        Records and actions are illustrative; no live dispatch or external changes.
-      </footer>
     </div>
     """
   end
+
+  defp status_tone("Failed"), do: "failed"
+  defp status_tone("Delayed"), do: "delayed"
+  defp status_tone("Delivered"), do: "delivered"
+  defp status_tone(_status), do: "neutral"
 
   defp safe_iodata(fragment) do
     {:ok, Safe.to_iodata(fragment)}
