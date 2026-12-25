@@ -81,10 +81,24 @@
       window.addEventListener("message", statusRequest);
 
       this.paintGround();
+      this.markJourneyAction();
       announceCanvasState("ready", this.el.dataset.screen);
     },
     updated() {
       this.paintGround();
+      this.markJourneyAction();
+    },
+    markJourneyAction() {
+      const action = window.frameElement?.dataset.journeyAction;
+      if (!action) return;
+      const controls = this.el.querySelectorAll('button, a, [role="button"]');
+      const matches = Array.from(controls).filter(control => {
+        const label = control.getAttribute("aria-label") || control.textContent;
+        return label.replace(/\s+/g, " ").trim() === action;
+      });
+      for (const control of controls) {
+        control.toggleAttribute("data-fablebook-journey-action", matches.length === 1 && matches[0] === control);
+      }
     },
     paintGround() {
       const ground = this.el.parentElement;

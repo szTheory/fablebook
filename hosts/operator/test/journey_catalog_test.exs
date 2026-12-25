@@ -93,9 +93,7 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert Enum.count(LazyHTML.query(doc, ".journey-step-description")) == 5
     assert Enum.empty?(LazyHTML.query(doc, ".journey-step-action"))
 
-    terminal = LazyHTML.query(doc, ".journey-step-terminal")
-    assert terminal |> LazyHTML.text() |> String.trim() == "End of journey."
-    assert Enum.count(terminal) == 1
+    refute body =~ "End of journey."
 
     frame_srcs = doc |> LazyHTML.query(".journey-step-frame") |> LazyHTML.attribute("src")
     assert length(frame_srcs) == 5

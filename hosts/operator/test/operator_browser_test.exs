@@ -306,7 +306,7 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
-  test "the Journey detail renders five steps with their scenarios and a terminal step", %{
+  test "the Journey detail renders five steps with their scenarios", %{
     conn: conn
   } do
     conn = visit(conn, @journey_detail)
@@ -327,7 +327,6 @@ defmodule OperatorHost.OperatorBrowserTest do
           ),
           gaps: document.querySelectorAll(".journey-step-gap").length,
           descriptions: document.querySelectorAll(".journey-step-description").length,
-          lastTerminal: steps[4] ? text(steps[4].querySelector(".journey-step-terminal")) : null,
           srcs: Array.from(document.querySelectorAll(".journey-step-frame")).map((frame) =>
             frame.getAttribute("src")
           )
@@ -341,7 +340,6 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["tabindexes"] == List.duplicate("-1", 5)
     assert data["gaps"] == 0
     assert data["descriptions"] == 5
-    assert data["lastTerminal"] == "End of journey."
 
     assert length(data["srcs"]) == 5
     assert Enum.at(data["srcs"], 0) =~ "driver_next_stop"
@@ -387,12 +385,31 @@ defmodule OperatorHost.OperatorBrowserTest do
              """) == expected_border
     end
 
+    wait_for_function(
+      conn,
+      """
+      () => {
+        const expected = ["Report a problem", "Nobody was there", "Reassign", "Reassign", null]
+        return Array.from(document.querySelectorAll(".journey-step-frame")).every((frame, index) => {
+          const marked = frame.contentDocument.querySelectorAll("[data-fablebook-journey-action]")
+          if (!expected[index]) return marked.length === 0
+          return marked.length === 1 && marked[0].textContent.trim() === expected[index]
+        })
+      }
+      """,
+      "each Journey Canvas should highlight only the declared action"
+    )
+
     assert_no_errors()
   end
 
   test "the driver next stop screen keeps its geometry inside the canvas iframe", %{conn: conn} do
     conn = visit(conn, @driver_next)
     wait_for_canvas(conn, ".lx-driver-screen")
+    assert js(conn, """
+           () => document.querySelector("iframe#book-canvas").contentDocument
+             .querySelector("[data-fablebook-journey-action]") === null
+           """)
 
     data =
       js(conn, """
