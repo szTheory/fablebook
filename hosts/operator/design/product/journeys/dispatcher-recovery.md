@@ -16,6 +16,8 @@ steps:
     description: "The driver selects Nobody was there. The shipment becomes Failed."
     scenario: "driver_app/driver_failed_stop"
     action: "Nobody was there"
+    outcome: "Failed"
+    outcome_tone: "error"
   - title: "Find a failed shipment"
     description: "The dispatcher sees the failed shipment and chooses Reassign."
     scenario: "dispatch_board/board_failed_shipment"
@@ -27,5 +29,7 @@ steps:
   - title: "Check the reassignment result"
     description: "The dispatcher sees that 12 shipments were reassigned."
     scenario: "dispatch_board/board_bulk_done"
+    outcome: "Reassigned"
+    outcome_tone: "success"
 ---
 A driver reports a failed stop so the dispatcher can reassign the shipment.

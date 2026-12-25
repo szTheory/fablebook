@@ -1789,8 +1789,18 @@ defmodule Fablebook.BookLive do
         </span>
         <ul class="journey-step-group">
           <li :for={step <- steps}>
-            <a href={journey_step_path(@info, @journey, step.number)}>
+            <a href={journey_step_path(@info, @journey, step.number)} data-outcome={step.outcome && step.outcome.tone}>
+              <svg :if={step.outcome} class="journey-step-symbol" viewBox="0 0 16 16" aria-hidden="true">
+                <path :if={step.outcome.tone == "success"} d="M4 8l3 3 5-6" />
+                <path :if={step.outcome.tone == "error"} d="M5 5l6 6m0-6-6 6" />
+                <path :if={step.outcome.tone == "warning"} d="M8 4v5m0 3h.01" />
+              </svg>
               <span class="journey-step-title">{step.title}</span>
+              <span :if={phone_only?(@catalog, step)} class="journey-step-device" title="Mobile only">
+                <CatalogComponents.viewport_icon device={:phone} />
+                <span class="visually-hidden">Mobile only</span>
+              </span>
+              <span :if={step.outcome} class="journey-step-outcome">{step.outcome.label}</span>
             </a>
           </li>
         </ul>

@@ -787,6 +787,8 @@ html[data-fablebook-theme="dark"]
 .journey-step-index a {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   align-items: center;
   min-height: 32px;
   padding: 4px 0 4px 36px;
@@ -841,7 +843,52 @@ html[data-fablebook-theme="dark"]
   background: var(--bullet-color);
 }
 
-.journey-step-group a[aria-current="step"]::after {
+.journey-step-group a[data-outcome]::after {
+  content: none;
+}
+
+.journey-step-group a[data-outcome="error"] {
+  --bullet-color: var(--fb-error);
+}
+
+.journey-step-group a[data-outcome="success"] {
+  --bullet-color: light-dark(#176746, #88d9ad);
+}
+
+.journey-step-group a[data-outcome="warning"] {
+  --bullet-color: light-dark(#87540c, #ffce7b);
+}
+
+.journey-step-symbol {
+  position: absolute;
+  left: 16px;
+  top: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bullet-color);
+  fill: none;
+  stroke: var(--fb-surface);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.journey-step-outcome {
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--bullet-color);
+  background: color-mix(in srgb, var(--bullet-color) 9%, var(--fb-surface));
+  font-size: 13px;
+}
+
+.journey-step-device {
+  display: inline-flex;
+  color: var(--fb-quiet);
+}
+
+.journey-step-group a[aria-current="step"]::after,
+.journey-step-group a[aria-current="step"] .journey-step-symbol {
   box-shadow: 0 0 0 3px var(--fb-line);
 }
 
