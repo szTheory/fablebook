@@ -343,7 +343,12 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["tabindexes"] == List.duplicate("-1", 5)
     assert data["gaps"] == 0
     assert data["scenarioLinks"] == 5
-    assert data["actions"] == ["Report a problem", "Nobody was there", "Reassign", "Reassign"]
+    assert data["actions"] == [
+             "Next: Report a failed delivery",
+             "Next: Find a failed shipment",
+             "Next: Reassign shipments in bulk",
+             "Next: Check the reassignment result"
+           ]
     assert data["lastActions"] == 0
     assert data["lastTerminal"] == "End of journey."
 

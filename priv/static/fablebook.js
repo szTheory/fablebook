@@ -110,8 +110,7 @@
 
   const FablebookJourneySteps = {
     mounted() {
-      this.selectStep = () => {
-        const hash = window.location.hash;
+      this.selectStep = (hash = window.location.hash) => {
         for (const link of document.querySelectorAll(".journey-step-index a")) {
           if (link.hash === hash) link.setAttribute("aria-current", "step");
           else link.removeAttribute("aria-current");
@@ -130,7 +129,16 @@
           heading.scrollIntoView();
         }
       };
-      this.selectStep();
+      this.trackScroll = () => {
+        const steps = document.querySelectorAll(".journey-step");
+        if (!steps.length) return;
+        const line = window.innerHeight / 3;
+        const visible = Array.from(steps).find(step => step.getBoundingClientRect().bottom > line);
+        const heading = visible?.querySelector("h3");
+        this.selectStep(heading && visible.getBoundingClientRect().top <= line ? "#" + heading.id : "");
+      };
+      this.jumpToStep();
+      window.addEventListener("scroll", this.trackScroll, { passive: true });
       window.addEventListener("hashchange", this.jumpToStep);
       window.addEventListener("phx:page-loading-stop", this.jumpToStep);
     },
@@ -138,6 +146,7 @@
       this.selectStep();
     },
     destroyed() {
+      window.removeEventListener("scroll", this.trackScroll);
       window.removeEventListener("hashchange", this.jumpToStep);
       window.removeEventListener("phx:page-loading-stop", this.jumpToStep);
     }
