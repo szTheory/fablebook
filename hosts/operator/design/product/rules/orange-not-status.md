@@ -1,9 +1,9 @@
 ---
 kind: rule
 id: orange-not-status
-status: proposal
+status: confirmed
 owner: "Fablebook"
-reviewed: "2026-12-20"
+reviewed: "2026-12-28"
 waiver:
   reason: "The product canon narrows the brand rule to the Dispatcher console board."
 ---

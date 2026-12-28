@@ -1,9 +1,9 @@
 ---
 kind: rule
 id: known-source-differences
-status: proposal
+status: confirmed
 owner: "Fablebook"
-reviewed: "2026-12-21"
+reviewed: "2026-12-28"
 differences:
   - number: 1
     source: "Prose: 220px rail"

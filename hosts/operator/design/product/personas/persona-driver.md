@@ -1,9 +1,9 @@
 ---
 kind: persona
 id: persona-driver
-status: proposal
+status: confirmed
 owner: "Fablebook"
-reviewed: "2026-12-21"
+reviewed: "2026-12-28"
 who: "Drivers"
 job: "job-driver"
 section: "driver-app"

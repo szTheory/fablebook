@@ -1,9 +1,9 @@
 ---
 kind: journey
 id: dispatcher-recovery
-status: proposal
+status: confirmed
 owner: "Fablebook"
-reviewed: "2026-12-20"
+reviewed: "2026-12-28"
 title: "Dispatcher recovery"
 job: "job-dispatcher"
 provenance: ["persona-driver"]
@@ -19,7 +19,7 @@ steps:
     outcome: "Failed"
     outcome_tone: "error"
   - title: "Find a failed shipment"
-    description: "The dispatcher reads the note “Nobody was at the dock.” She chooses Reassign."
+    description: "The dispatcher reads the note “Nobody was at the dock.” and chooses Reassign."
     scenario: "dispatch_board/board_failed_shipment"
     action: "Reassign"
   - title: "Reassign shipments in bulk"

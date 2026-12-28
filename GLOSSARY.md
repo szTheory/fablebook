@@ -165,7 +165,7 @@ _Avoid_: base, theme
 ## Journeys and motion
 
 **Journey**:
-A job shown end to end as an ordered set of scenarios, usually spanning several screens, so the transitions between them get reviewed as well as the screens themselves.
+A job shown end to end as an ordered set of scenarios, usually spanning several screens and sometimes two personas' apps, so the transitions between them get reviewed as well as the screens themselves. It starts with the persona who triggers it.
 _Avoid_: flow, user flow, path
 
 **Step**:

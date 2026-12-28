@@ -1,9 +1,9 @@
 ---
 kind: persona
 id: persona-dispatcher
-status: proposal
+status: confirmed
 owner: "Fablebook"
-reviewed: "2026-12-20"
+reviewed: "2026-12-28"
 who: "Dispatchers"
 job: "job-dispatcher"
 section: "operator-console"

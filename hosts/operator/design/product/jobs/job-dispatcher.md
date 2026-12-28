@@ -1,9 +1,9 @@
 ---
 kind: job
 id: job-dispatcher
-status: proposal
+status: confirmed
 owner: "Fablebook"
-reviewed: "2026-12-20"
+reviewed: "2026-12-28"
 section: "operator-console"
 title: "Run the dispatch day"
 flows:

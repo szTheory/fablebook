@@ -1,9 +1,9 @@
 ---
 kind: job
 id: job-driver
-status: proposal
+status: confirmed
 owner: "Fablebook"
-reviewed: "2026-12-21"
+reviewed: "2026-12-28"
 section: "driver-app"
 title: "Work the stops"
 flows:
