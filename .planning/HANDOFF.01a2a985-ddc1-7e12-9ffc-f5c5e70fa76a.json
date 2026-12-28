@@ -1,0 +1,69 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-28T19:06:28.673Z",
+  "session_id": "01a2a985-ddc1-7e12-9ffc-f5c5e70fa76a",
+  "role": null,
+  "role_id": null,
+  "phase": "31",
+  "phase_name": "recovery-journey-and-evidence",
+  "phase_dir": ".planning/phases/31-recovery-journey-and-evidence",
+  "plan": 5,
+  "task": 3,
+  "total_tasks": 3,
+  "status": "paused",
+  "completed_tasks": [
+    {
+      "id": 1,
+      "name": "Operator browser coverage",
+      "status": "done",
+      "commit": "6f72255"
+    },
+    {
+      "id": 2,
+      "name": "Hosted results and timings",
+      "status": "done",
+      "commit": "e5d23ef"
+    },
+    {
+      "id": 3,
+      "name": "Review record and local evidence",
+      "status": "done",
+      "commit": "e5d23ef"
+    }
+  ],
+  "remaining_tasks": [
+    {
+      "id": 3,
+      "name": "Owner review and canon decisions",
+      "status": "pending_owner_review"
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Owner visual review and eleven canon decisions pending",
+      "type": "human_action",
+      "workaround": "Use the live preview and review record."
+    }
+  ],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {
+      "action": "Review the screens and decide the eleven proposals",
+      "context": "Phase 31 acceptance",
+      "blocking": true
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Reassign only for the unattended dock. Schedule another delivery attempt separately.",
+      "rationale": "The retry label was ambiguous. Retain the original source example and export.",
+      "phase": "31"
+    }
+  ],
+  "uncommitted_files": [
+    " M .planning/config.json",
+    "?? .impeccable/"
+  ],
+  "next_action": "Owner reviews the current screens and decides which of eleven entries to confirm or keep proposed. Codex records the decisions in 31-UAT.md, checks the PR head and required checks, merges when eligible and completes Phase 31 verification. Preserve the visual baseline stop and the milestone boundary.",
+  "context_notes": "/Users/jon/projects/fablebook on gsd/phase-31-recovery-journey-and-evidence, v0.19 Phase 31. Five plans complete. PR #194 is open at dc1ff8a15a74a700cc22e6bff9cbb9393ba1a0eb with green CI https://github.com/szTheory/fablebook/actions/runs/51705482974. Local planning commits are separate from the PR. Preserve the owner's .planning/config.json and .impeccable/ edits. No async jobs pending. Review page /private/tmp/fablebook-31.YJz9qM/review.html. Preview http://127.0.0.1:4055/admin/dev/fablebook/book/operator/journeys/dispatcher-recovery. German window copy remains open."
+}

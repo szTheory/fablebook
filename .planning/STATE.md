@@ -5,11 +5,11 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: verifying
-stopped_at: "Phase 31 awaiting owner visual review and canon decisions on PR #194"
-last_updated: "2026-12-24T19:33:33.707057+00:00"
+stopped_at: "Paused at Phase 31 plan 5 task 3/3: owner reviews PR #194 screens and decides the eleven canon entries before Codex verifies and merges."
+last_updated: "2026-12-28T19:05:48.797Z"
 last_activity: 2026-12-24
 last_activity_desc: Phase 31 Journey links, action highlights and the failed shipment decision ready for owner review
-state_head: cefa01e63f4a2619cf4df41f0d962ba7e1ee059b
+state_head: e5d23eff5395c6b8b1ca7cd83d45636f39d60bb6
 progress:
   total_phases: 8
   completed_phases: 4
@@ -167,8 +167,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-25T02:02:38.311324+00:00
-Stopped at: Phase 31 awaiting owner visual review and canon decisions on PR #194
+Last session: 2026-12-28T19:05:38.634Z
+Stopped at: Paused at Phase 31 plan 5 task 3/3: owner reviews PR #194 screens and decides the eleven canon entries before Codex verifies and merges.
 Resume file: .planning/phases/31-recovery-journey-and-evidence/31-UAT.md
 
 ## Operator Next Steps
