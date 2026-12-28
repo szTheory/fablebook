@@ -483,8 +483,7 @@ defmodule OperatorHost.BundleTest do
     assert normalized_canvas == bundle["markup"]
     assert normalized_detached == bundle["markup"]
 
-    assert canvas_markup =~
-             "The Logistify name is a fictional demo name and is not cleared for real-world use."
+    refute canvas_markup =~ "fictional demo name"
 
     refute body =~ "JSON Pointer"
     refute body =~ "source_sha"

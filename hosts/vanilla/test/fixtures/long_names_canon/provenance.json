@@ -1,0 +1,38 @@
+{
+  "format": "fablebook-canon-provenance/v1",
+  "source": {
+    "repository": "https://github.com/szTheory/fablebook",
+    "tag": "fixture",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "files": [
+    {
+      "path": "long_names_canon/brand/tokens/scheme.json",
+      "sha256": "9eedfc92acf43a48d7f9f4597ae996841ff4af9e504347783e102376fedd3171"
+    },
+    {
+      "path": "long_names_canon/brand/tokens/long-names.tokens.json",
+      "sha256": "dd923fffd0ed104d664f3178d4beed106131c697d3c2601b54a7efdfa8b8a563"
+    },
+    {
+      "path": "long_names_canon/product/journeys/long-names.md",
+      "sha256": "569f3cb3ffea6d8e4bdfdafdb485c26ba3cf5b01889a85fbed9a64e846460ce5"
+    },
+    {
+      "path": "long_names_canon/product/personas/persona-driver.md",
+      "sha256": "3cc1f8a28f4bb88da527d5add6632c930cd29465b2a69029bd28586d528d6440"
+    },
+    {
+      "path": "long_names_canon/product/jobs/job-driver.md",
+      "sha256": "73fcef1934308a61af1e0781a0fc310e97df4ac6eae681760fb8dce5a605a6c2"
+    }
+  ],
+  "entries": [
+    "long_names_canon/product/journeys/long-names.md",
+    "long_names_canon/product/personas/persona-driver.md",
+    "long_names_canon/product/jobs/job-driver.md"
+  ],
+  "notices": [
+    "The long-names fixture is synthetic. The name is not cleared for real-world use."
+  ]
+}

@@ -596,6 +596,36 @@
       "depends_on": [
         "logistify-showcase:30"
       ]
+    },
+    {
+      "milestone_key": "logistify-showcase",
+      "milestone_name": "Logistify Showcase and Design Canon",
+      "phase": 32,
+      "name": "Viewing toolbar: viewport presets, theme switch and stepping",
+      "status": "future-pending",
+      "depends_on": [
+        "logistify-showcase:31"
+      ]
+    },
+    {
+      "milestone_key": "logistify-showcase",
+      "milestone_name": "Logistify Showcase and Design Canon",
+      "phase": 33,
+      "name": "Docs surface: domain language and jobs-to-be-done",
+      "status": "future-pending",
+      "depends_on": [
+        "logistify-showcase:32"
+      ]
+    },
+    {
+      "milestone_key": "logistify-showcase",
+      "milestone_name": "Logistify Showcase and Design Canon",
+      "phase": 34,
+      "name": "Coverage ratchets: screen states and avoided words",
+      "status": "future-pending",
+      "depends_on": [
+        "logistify-showcase:33"
+      ]
     }
   ],
   "created_for_milestone": "v0.2",

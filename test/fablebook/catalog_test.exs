@@ -5,6 +5,7 @@ defmodule Fablebook.CatalogTest do
 
   alias Fablebook.{Catalog, Error}
   alias Fablebook.CatalogFixtures
+  alias Fablebook.CatalogTest.JourneyBook
   alias Phoenix.HTML.Safe
 
   test "namespace discovery derives full relative Story IDs and keeps repeated Scenario names distinct" do
@@ -67,7 +68,7 @@ defmodule Fablebook.CatalogTest do
       |> IO.iodata_to_binary()
 
     assert journey_html =~
-             "href=\"/admin/dev/fablebook/book/catalog_fixture/journey/journeys%2Ffirst\""
+             "href=\"/admin/dev/fablebook/book/catalog_fixture/journey/journeys%2Ffirst?scenario=default\""
 
     canvas_uri =
       "http://localhost/admin/dev/fablebook/canvas/catalog_fixture/journeys%2Ffirst/default"
@@ -236,6 +237,283 @@ defmodule Fablebook.CatalogTest do
       refute inspect(error.details) =~ root_a
     end
   end
+
+  test "a journey step whose Scenario does not resolve fails with a broken citation" do
+    document = """
+    ---
+    kind: journey
+    id: dispatcher-recovery
+    status: proposal
+    owner: "Fablebook"
+    reviewed: "2026-12-20"
+    title: "Dispatcher recovery"
+    job: "job-dispatcher"
+    provenance: ["persona-dispatcher"]
+    steps:
+      - title: "Find the failed shipment"
+        scenario: "step_story/ghost_step"
+    ---
+    A driver reports a failed stop.
+    """
+
+    setup_journey_canon(document)
+
+    assert {:error,
+            %Error{
+              type: :broken_citation,
+              details: %{
+                journey_id: "dispatcher-recovery",
+                step: %{number: 1, title: "Find the failed shipment"},
+                reference: "step_story/ghost_step",
+                file: file,
+                line: line,
+                fix: fix
+              }
+            }} = Catalog.build(JourneyBook)
+
+    assert file =~ "dispatcher-recovery.md"
+    assert is_integer(line) and line > 1
+    assert is_binary(fix) and fix != ""
+  end
+
+  test "a journey with zero steps fails with canon_invalid naming steps" do
+    document = """
+    ---
+    kind: journey
+    id: dispatcher-recovery
+    status: proposal
+    owner: "Fablebook"
+    reviewed: "2026-12-20"
+    title: "Dispatcher recovery"
+    job: "job-dispatcher"
+    provenance: ["persona-dispatcher"]
+    steps: []
+    ---
+    A driver reports a failed stop.
+    """
+
+    setup_journey_canon(document)
+
+    assert {:error,
+            %Error{
+              type: :canon_invalid,
+              details: %{journey_id: "dispatcher-recovery", key: "steps", value: [], fix: fix}
+            }} = Catalog.build(JourneyBook)
+
+    assert is_binary(fix) and fix != ""
+  end
+
+  test "a journey without a job fails with canon_invalid naming job" do
+    document = """
+    ---
+    kind: journey
+    id: dispatcher-recovery
+    status: proposal
+    owner: "Fablebook"
+    reviewed: "2026-12-20"
+    title: "Dispatcher recovery"
+    provenance: ["persona-dispatcher"]
+    steps:
+      - title: "Find the failed shipment"
+        scenario: "step_story/fixture_step"
+    ---
+    A driver reports a failed stop.
+    """
+
+    setup_journey_canon(document)
+
+    assert {:error,
+            %Error{
+              type: :canon_invalid,
+              details: %{journey_id: "dispatcher-recovery", key: "job", value: nil, fix: fix}
+            }} = Catalog.build(JourneyBook)
+
+    assert is_binary(fix) and fix != ""
+  end
+
+  test "a journey without provenance fails with canon_invalid naming provenance" do
+    document = """
+    ---
+    kind: journey
+    id: dispatcher-recovery
+    status: proposal
+    owner: "Fablebook"
+    reviewed: "2026-12-20"
+    title: "Dispatcher recovery"
+    job: "job-dispatcher"
+    steps:
+      - title: "Find the failed shipment"
+        scenario: "step_story/fixture_step"
+    ---
+    A driver reports a failed stop.
+    """
+
+    setup_journey_canon(document)
+
+    assert {:error,
+            %Error{
+              type: :canon_invalid,
+              details: %{
+                journey_id: "dispatcher-recovery",
+                key: "provenance",
+                value: nil,
+                fix: fix
+              }
+            }} = Catalog.build(JourneyBook)
+
+    assert is_binary(fix) and fix != ""
+  end
+
+  test "a journey provenance that names no canon persona fails with a broken citation" do
+    document = """
+    ---
+    kind: journey
+    id: dispatcher-recovery
+    status: proposal
+    owner: "Fablebook"
+    reviewed: "2026-12-20"
+    title: "Dispatcher recovery"
+    job: "job-dispatcher"
+    provenance: ["persona-ghost"]
+    steps:
+      - title: "Find the failed shipment"
+        scenario: "step_story/fixture_step"
+    ---
+    A driver reports a failed stop.
+    """
+
+    setup_journey_canon(document)
+
+    assert {:error,
+            %Error{
+              type: :broken_citation,
+              details: %{
+                journey_id: "dispatcher-recovery",
+                key: "provenance",
+                value: ["persona-ghost"],
+                fix: fix
+              }
+            }} = Catalog.build(JourneyBook)
+
+    assert is_binary(fix) and fix != ""
+  end
+
+  test "a journey step without a scenario fails with canon_invalid naming the step" do
+    document = """
+    ---
+    kind: journey
+    id: dispatcher-recovery
+    status: proposal
+    owner: "Fablebook"
+    reviewed: "2026-12-20"
+    title: "Dispatcher recovery"
+    job: "job-dispatcher"
+    provenance: ["persona-dispatcher"]
+    steps:
+      - title: "No scenario here"
+    ---
+    A driver reports a failed stop.
+    """
+
+    setup_journey_canon(document)
+
+    assert {:error,
+            %Error{
+              type: :canon_invalid,
+              details: %{
+                journey_id: "dispatcher-recovery",
+                step: %{number: 1, title: "No scenario here"},
+                key: "scenario",
+                fix: fix
+              }
+            }} = Catalog.build(JourneyBook)
+
+    assert is_binary(fix) and fix != ""
+  end
+
+  test "two steps referencing the same Scenario fail with canon_invalid" do
+    document = """
+    ---
+    kind: journey
+    id: dispatcher-recovery
+    status: proposal
+    owner: "Fablebook"
+    reviewed: "2026-12-20"
+    title: "Dispatcher recovery"
+    job: "job-dispatcher"
+    provenance: ["persona-dispatcher"]
+    steps:
+      - title: "First"
+        scenario: "step_story/fixture_step"
+      - title: "Second"
+        scenario: "step_story/fixture_step"
+    ---
+    A driver reports a failed stop.
+    """
+
+    setup_journey_canon(document)
+
+    assert {:error,
+            %Error{
+              type: :canon_invalid,
+              details: %{
+                journey_id: "dispatcher-recovery",
+                step: %{number: 2, title: "Second"},
+                key: "scenario",
+                value: "step_story/fixture_step",
+                fix: fix
+              }
+            }} = Catalog.build(JourneyBook)
+
+    assert is_binary(fix) and fix != ""
+  end
+
+  test "a journey entry with an unknown kind is rejected naming kind and value" do
+    document = """
+    ---
+    kind: banana
+    id: dispatcher-recovery
+    status: proposal
+    owner: "Fablebook"
+    reviewed: "2026-12-20"
+    title: "Dispatcher recovery"
+    job: "job-dispatcher"
+    provenance: ["persona-dispatcher"]
+    steps:
+      - title: "Find the failed shipment"
+        scenario: "step_story/fixture_step"
+    ---
+    A driver reports a failed stop.
+    """
+
+    setup_journey_canon(document)
+
+    assert {:error,
+            %Error{
+              type: :canon_invalid,
+              details: %{key: "kind", value: "banana", file: file, fix: fix}
+            }} = Catalog.build(JourneyBook)
+
+    assert file =~ "dispatcher-recovery.md"
+    assert is_binary(fix) and fix != ""
+  end
+
+  defp setup_journey_canon(document) do
+    dir = "test/fixtures/tmp_journey"
+    File.rm_rf!(dir)
+    File.mkdir_p!(Path.join(dir, "canon"))
+    File.cp_r!("test/fixtures/canon/brand", Path.join([dir, "canon", "brand"]))
+    File.cp_r!("test/fixtures/canon/product", Path.join([dir, "canon", "product"]))
+    File.cp!("test/fixtures/canon/provenance.json", Path.join([dir, "canon", "provenance.json"]))
+    File.mkdir_p!(Path.join([dir, "canon", "product", "journeys"]))
+
+    File.write!(
+      Path.join([dir, "canon", "product", "journeys", "dispatcher-recovery.md"]),
+      document
+    )
+
+    on_exit(fn -> File.rm_rf(dir) end)
+  end
 end
 
 defmodule Fablebook.CatalogTest.MetadataSubject do
@@ -402,4 +680,38 @@ defmodule Fablebook.CatalogTest.SectionBook do
       section: section
     }
   end
+end
+
+defmodule Fablebook.CatalogTest.JourneyBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "journey_fixture",
+      title: "Journey fixture",
+      description: "Compiled journey resolver fixture.",
+      path: "/admin/dev/fablebook",
+      story_modules: [Fablebook.CatalogTest.JourneyBook.StepStory],
+      canon: [
+        brand: "test/fixtures/tmp_journey/canon/brand",
+        product: "test/fixtures/tmp_journey/canon/product"
+      ]
+    }
+  end
+end
+
+defmodule Fablebook.CatalogTest.JourneyBook.StepStory do
+  @moduledoc false
+
+  alias Fablebook.CanonFixtures.JourneySubject
+
+  use Fablebook.Story,
+    subject: &JourneySubject.render/1,
+    tier: :primitive
+
+  @scenario title: "Fixture step",
+            desc: "A resolvable Scenario for the journey resolver cases.",
+            persona: "persona-dispatcher",
+            job: "job-dispatcher"
+  def fixture_step, do: %{attrs: %{label: "Fixture step"}}
 end

@@ -1,0 +1,173 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-24T15:10:15.936Z",
+  "session_id": "32f7e7db-b787-44c1-9991-82dde281aaf9",
+  "role": null,
+  "role_id": null,
+  "phase": "31",
+  "phase_name": "Recovery Journey and evidence",
+  "phase_dir": ".planning/phases/31-recovery-journey-and-evidence",
+  "plan": 5,
+  "task": null,
+  "total_tasks": null,
+  "status": "paused",
+  "completed_tasks": [
+    {
+      "id": "owner-review-light-mode",
+      "name": "Explicit Light choice overrides a dark OS preference",
+      "status": "done",
+      "commit": "1d14dfc"
+    },
+    {
+      "id": "owner-review-console",
+      "name": "Dispatcher detail renders as a real screen with status chips and real actions",
+      "status": "done",
+      "commit": "4e0e2c1"
+    },
+    {
+      "id": "owner-review-driver",
+      "name": "Driver screens name recipient, window, load and shipment; board fills the Canvas",
+      "status": "done",
+      "commit": "bf4711b"
+    },
+    {
+      "id": "owner-review-theme-viewports",
+      "name": "One appearance across chrome and Canvas; Story viewports; Mobile/Desktop markers",
+      "status": "done",
+      "commit": "a12aa93"
+    },
+    {
+      "id": "fidelity-checks",
+      "name": "Platform option, library copy rule, host fidelity suite, shared record formatters",
+      "status": "done",
+      "commit": "4f2fa1e"
+    },
+    {
+      "id": "foundations-split",
+      "name": "Sidebar alignment, platform icons, three Foundations pages, glossary Avoid removed",
+      "status": "done",
+      "commit": "5f49419"
+    },
+    {
+      "id": "people-jobs",
+      "name": "Personas & jobs page with jobs grouped under each persona",
+      "status": "done",
+      "commit": "56c05ce"
+    },
+    {
+      "id": "persona-citations",
+      "name": "Persona cards show the count; the job card carries the scenario links",
+      "status": "done",
+      "commit": "cefa01e"
+    },
+    {
+      "id": "screen-state-overflow",
+      "name": "Keep hidden descriptions inside the scrolling strip and cover the mobile regression",
+      "status": "done",
+      "commit": "7b33320"
+    },
+    {
+      "id": "foundations-review",
+      "name": "Separate Foundations pages, group related terms and use Dispatcher console consistently",
+      "status": "done",
+      "commit": "2c9be47"
+    },
+    {
+      "id": "persona-tasks",
+      "name": "Show common tasks and job examples, and define Driver and Dispatcher",
+      "status": "done",
+      "commit": "00c0e6b"
+    },
+    {
+      "id": "role-links",
+      "name": "Link role portraits to their persona cards and align the recovery steps with common tasks",
+      "status": "done",
+      "commit": "d4cbd6f"
+    },
+    {
+      "id": "job-flows",
+      "name": "Show Journey participants and link job flows to steps and standalone screens",
+      "status": "done",
+      "commit": "65dfc23"
+    }
+  ],
+  "remaining_tasks": [
+    {
+      "id": "merge-pr-194",
+      "name": "Owner reviews the current screens and decides which of eleven canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
+      "status": "not_started"
+    },
+    {
+      "id": "verify-work-31",
+      "name": "/gsd-verify-work 31 — the checks are the re-review; record EVID-02",
+      "status": "not_started"
+    },
+    {
+      "id": "german-window-copy",
+      "name": "Owner decision: the German long-label screen says the window was exceeded at 14:20 while stop 7's window runs to 16:00; fixing it needs new copy",
+      "status": "not_started"
+    },
+    {
+      "id": "deferred-content",
+      "name": "Deferred content critiques from earlier audits (false counts, light/dark split, completed dead-end, failed screen context, one-tap failure, Report a problem coverage, address/instruction missing, German window copy, 'Rest well.', role=grid vs table)",
+      "status": "not_started"
+    }
+  ],
+  "blockers": [],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {
+      "action": "Owner: review screens and decide the eleven proposals in 31-UAT.md",
+      "context": "The phase closes only after the owner's review; every change this session came from that review.",
+      "blocking": true
+    },
+    {
+      "action": "Owner: decide the German long-label copy",
+      "context": "The pinned source picture contradicts itself; the screen cannot be made truthful without new copy.",
+      "blocking": false
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Build the six demo-fidelity checks before sweeping the remaining screens",
+      "rationale": "The same defect class survived from screen to screen when fixed by hand; the checks make the sweep mechanical.",
+      "phase": "31"
+    },
+    {
+      "decision": "Platform is a separate Story option from viewports",
+      "rationale": "App type (mobile/desktop/web) is not preview width; the marker reads platform, the toolbar reads viewports.",
+      "phase": "31"
+    },
+    {
+      "decision": "The appearance picker always wins inside the Canvas; no per-screen override",
+      "rationale": "Change-them-all is the intuitive behaviour; a screen-level override can be added later without changing precedence.",
+      "phase": "31"
+    },
+    {
+      "decision": "Scaffolding vocabulary is a library rule; domain checks stay host tests",
+      "rationale": "The library cannot know a Book's status words, ids or counts; the host has the pinned records as oracle.",
+      "phase": "31"
+    },
+    {
+      "decision": "Known-and-accepted findings use the existing waiver mechanism",
+      "rationale": "Keeps the finding visible instead of weakening the check.",
+      "phase": "31"
+    },
+    {
+      "decision": "Foundations splits into Design system, Domain language and Personas & jobs",
+      "rationale": "Owner direction: each concern gets its own page; the sidebar matches.",
+      "phase": "31"
+    },
+    {
+      "decision": "The People page groups jobs under the persona who has them; persona cards show counts only",
+      "rationale": "Owner direction: more jobs-to-be-done focus; the scenario list belongs to the job.",
+      "phase": "31"
+    }
+  ],
+  "uncommitted_files": [
+    " M .planning/config.json",
+    "?? .impeccable/"
+  ],
+  "next_action": "Owner reviews the current screens and decides which of eleven canon entries to confirm or leave proposed. Codex checks the exact PR #194 head, merges when green and runs $gsd-verify-work 31.",
+  "context_notes": "Phase 31 on gsd/phase-31-recovery-journey-and-evidence. PR #194 includes the vertical persona list, branded catalog, separate Foundations pages and grouped glossary. Preview running on port 4055. See 31-UAT.md for current evidence. Serialize Mix suites and restart the server after asset builds. Preserve visual baseline stop. Review page is at /private/tmp/fablebook-31.YJz9qM/review.html. Current review includes task links, job icons, expandable examples and two proposed role terms. The current review also includes aligned Journey wording and glossary links to persona cards. The latest review shows linked Journey participants and visible job flows with three Not started entries. Hosted CI passed at https://github.com/szTheory/fablebook/actions/runs/51679968818."
+}

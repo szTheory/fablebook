@@ -8,6 +8,10 @@ defmodule OperatorHost.Components.FailedReason do
   attr(:citations, :list, required: true)
   attr(:title, :string, required: true)
   attr(:reasons, :list, required: true)
+  attr(:address, :string, default: nil)
+  attr(:recipient, :string, default: nil)
+  attr(:shipment, :string, default: nil)
+  attr(:secondary, :map, default: nil)
 
   def failed_reason(assigns) do
     ~H"""
@@ -24,7 +28,15 @@ defmodule OperatorHost.Components.FailedReason do
           <h1 class="lx-driver-title">{@title}</h1>
         </div>
 
+        <div class="lx-driver-map" aria-hidden="true"></div>
+
         <div class="lx-driver-body">
+          <p :if={@address || @recipient || @shipment} class="lx-driver-load">
+            <span :if={@address}>{@address}</span>
+            <span :if={@recipient}>{@recipient}</span>
+            <span :if={@shipment} class="lx-driver-id">{@shipment}</span>
+          </p>
+
           <button
             :for={reason <- @reasons}
             type="button"
@@ -33,6 +45,16 @@ defmodule OperatorHost.Components.FailedReason do
             tabindex="-1"
           >
             {reason}
+          </button>
+
+          <button
+            :if={@secondary}
+            type="button"
+            class="lx-driver-secondary"
+            aria-disabled="true"
+            tabindex="-1"
+          >
+            {@secondary.label}
           </button>
         </div>
       </div>

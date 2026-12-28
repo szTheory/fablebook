@@ -73,7 +73,7 @@ defmodule OperatorHost.Components.DispatchBoard do
 
             <div :if={@message} class="lx-row lx-message-row" role="row">
               <span role="gridcell" aria-colspan="7">
-                <div class="lx-state" role={@message[:role]}>
+                <div class="lx-state" data-tone={if @state == :error, do: "error"} role={@message[:role]}>
                   <p class="lx-state-title">{@message.title}</p>
                   <p class="lx-state-body">{@message.body}</p>
                   <button type="button" class="lx-state-action" tabindex="-1" aria-disabled="true">
@@ -183,11 +183,6 @@ defmodule OperatorHost.Components.DispatchBoard do
           </div>
         </main>
       </div>
-
-      <footer class="illustrative-notice" role="contentinfo">
-        The Logistify name is a fictional demo name and is not cleared for real-world use.
-        Records and actions are illustrative; no live dispatch or external changes.
-      </footer>
     </div>
     """
   end
@@ -215,12 +210,24 @@ defmodule OperatorHost.Components.DispatchBoard do
 end
 
 defmodule OperatorHost.Book.DispatchBoard do
-  @moduledoc false
+  @moduledoc """
+  The Dispatcher console board and its states.
+
+  The reassigned row's driver, R. Lindqvist, is an authored sample value: the source flow
+  says the shipment has a new driver but names none, and a board cell never prints a
+  placeholder.
+  """
+
+  alias OperatorHost.Records
+
+  @sample_now "2026-11-10T14:20:00+01:00"
 
   use Fablebook.Story,
     subject: &OperatorHost.Components.DispatchBoard.board/1,
     tier: :screen,
-    section: "Operator console",
+    viewports: [:tablet, :laptop, :fill],
+    platform: :desktop,
+    section: "Dispatcher console",
     state_classes: [
       :happy,
       :empty,
@@ -438,7 +445,7 @@ defmodule OperatorHost.Book.DispatchBoard do
   end
 
   @scenario title: "A failed shipment",
-            desc: "The row names what happened and offers Reassign and Try again in place.",
+            desc: "The row explains why delivery failed and offers Reassign.",
             persona: "persona-dispatcher",
             job: "job-dispatcher",
             group: "Board states",
@@ -455,13 +462,12 @@ defmodule OperatorHost.Book.DispatchBoard do
         note: %{
           kind: :failed,
           lead: "Nobody was at the dock.",
-          actions: ["Reassign", "Try again"]
+          actions: ["Reassign"]
         },
         citations: [
           citation("/cases/9"),
           citation("/copy/console-failed-note"),
-          citation("/copy/console-failed-reassign"),
-          citation("/copy/console-failed-retry")
+          citation("/copy/console-failed-reassign")
         ]
       }
     }
@@ -528,6 +534,8 @@ defmodule OperatorHost.Book.DispatchBoard do
     }
   end
 
+  defp window(start, finish), do: %{"start" => start, "end" => finish}
+
   defp citation(pointer) do
     %{
       path: @source_file,
@@ -554,8 +562,12 @@ defmodule OperatorHost.Book.DispatchBoard do
       id: "LGX-0417-DE",
       route: "Hamburg to Lyon",
       driver: "M. Keller",
-      window: "Today, 14:00 to 16:00 CET",
-      weight: "412 kg"
+      window:
+        Records.display_window(
+          window("2026-11-10T14:00:00+01:00", "2026-11-10T16:00:00+01:00"),
+          @sample_now
+        ),
+      weight: Records.display_weight(412)
     }
   end
 
@@ -566,8 +578,12 @@ defmodule OperatorHost.Book.DispatchBoard do
       id: "LGX-0421-DE",
       route: "Hamburg to Dijon",
       driver: "S. Brandt",
-      window: "Today, 15:00 to 17:00 CET",
-      weight: "1,280 kg"
+      window:
+        Records.display_window(
+          window("2026-11-10T15:00:00+01:00", "2026-11-10T17:00:00+01:00"),
+          @sample_now
+        ),
+      weight: Records.display_weight(1280)
     }
   end
 
@@ -578,8 +594,12 @@ defmodule OperatorHost.Book.DispatchBoard do
       id: "LGX-0398-FR",
       route: "Lyon to Basel",
       driver: "A. Moreau",
-      window: "Today, 13:00 to 15:00 CET",
-      weight: "96 kg"
+      window:
+        Records.display_window(
+          window("2026-11-10T13:00:00+01:00", "2026-11-10T15:00:00+01:00"),
+          @sample_now
+        ),
+      weight: Records.display_weight(96)
     }
   end
 
@@ -590,8 +610,12 @@ defmodule OperatorHost.Book.DispatchBoard do
       id: "LGX-0377-DE",
       route: "Bremen to Hamburg",
       driver: "S. Brandt",
-      window: "Today, 09:00 to 11:00 CET",
-      weight: "2,040 kg"
+      window:
+        Records.display_window(
+          window("2026-11-10T09:00:00+01:00", "2026-11-10T11:00:00+01:00"),
+          @sample_now
+        ),
+      weight: Records.display_weight(2040)
     }
   end
 
@@ -602,13 +626,21 @@ defmodule OperatorHost.Book.DispatchBoard do
       id: "LGX-0430-FR",
       route: "Strasbourg to Lyon",
       driver: "J. Weber",
-      window: "Tomorrow, 08:00 to 10:00 CET",
-      weight: "740 kg"
+      window:
+        Records.display_window(
+          window("2026-11-11T08:00:00+01:00", "2026-11-11T10:00:00+01:00"),
+          @sample_now
+        ),
+      weight: Records.display_weight(740)
     }
   end
 
   defp assigned_row do
     failed_row()
-    |> Map.merge(%{status: "Assigned", status_class: "lx-chip-neutral", driver: "Not provided"})
+    |> Map.merge(%{
+      status: "Assigned",
+      status_class: "lx-chip-neutral",
+      driver: "R. Lindqvist"
+    })
   end
 end

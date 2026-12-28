@@ -1,0 +1,1332 @@
+{
+  "$description": "Logistify brand tokens, version 1.0. Neutral names; map them to your own system. The export schema is not specified on the consuming side; these are a small DTCG subset (color, dimension, typography, duration, cubic bezier). Product-only values beyond those listed are not brand tokens.",
+  "color": {
+    "light": {
+      "paper": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9569,
+            0.9647,
+            0.9725
+          ],
+          "hex": "#F4F6F8"
+        },
+        "$description": "The default background: pages, the driver app and the portal. About 58% of a light screen."
+      },
+      "card": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#FFFFFF"
+        },
+        "$description": "Rows, cards and panels on Paper. About 24% of a light screen."
+      },
+      "ink": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1059,
+            0.1333,
+            0.1725
+          ],
+          "hex": "#1B222C"
+        },
+        "$description": "Text on light, and the logo on light. About 10% of a light screen."
+      },
+      "steel": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1765,
+            0.3098,
+            0.4863
+          ],
+          "hex": "#2D4F7C"
+        },
+        "$description": "Links, focus rings, selection and the main button on light. About 4% of a light screen."
+      },
+      "hairline": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7882,
+            0.8196,
+            0.8549
+          ],
+          "hex": "#C9D1DA"
+        },
+        "$description": "Dividing lines on light. About 4% of a light screen."
+      }
+    },
+    "dark": {
+      "night": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0549,
+            0.0706,
+            0.0902
+          ],
+          "hex": "#0E1217"
+        },
+        "$description": "The dark background: the console in a dim control room. About 60% of a dark screen."
+      },
+      "panel": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0902,
+            0.1137,
+            0.1451
+          ],
+          "hex": "#171D25"
+        },
+        "$description": "Rows, cards and panels on Night. About 24% of a dark screen."
+      },
+      "fog": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8353,
+            0.8588,
+            0.8902
+          ],
+          "hex": "#D5DBE3"
+        },
+        "$description": "Text on dark, and the logo on dark. About 8% of a dark screen."
+      },
+      "steel-light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5608,
+            0.7059,
+            0.9098
+          ],
+          "hex": "#8FB4E8"
+        },
+        "$description": "Links, focus rings, selection and the main button on dark. About 4% of a dark screen."
+      },
+      "night-line": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1647,
+            0.2,
+            0.2431
+          ],
+          "hex": "#2A333E"
+        },
+        "$description": "Dividing lines on dark. About 4% of a dark screen."
+      }
+    },
+    "signal": {
+      "signal": {
+        "light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9412,
+              0.3137,
+              0.1176
+            ],
+            "hex": "#F0501E"
+          },
+          "$description": "The orange unit in the logo and the one orange mark in a view. Artwork only: on Paper it is 3.3:1, enough for a shape and not for text. It never means a status."
+        },
+        "dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.4157,
+              0.2392
+            ],
+            "hex": "#FF6A3D"
+          },
+          "$description": "The orange unit in the logo and the one orange mark in a view. Artwork only: on Paper it is 3.3:1, enough for a shape and not for text. It never means a status."
+        }
+      },
+      "signal-deep": {
+        "light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7608,
+              0.2314,
+              0.0627
+            ],
+            "hex": "#C23B10"
+          },
+          "$description": "Large display text in the accent (24 px and up) on Paper and Card. On dark, the display accent is Signal itself."
+        },
+        "dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.4157,
+              0.2392
+            ],
+            "hex": "#FF6A3D"
+          },
+          "$description": "Large display text in the accent (24 px and up) on Paper and Card. On dark, the display accent is Signal itself."
+        }
+      }
+    },
+    "secondary": {
+      "slate": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3373,
+            0.3804,
+            0.4392
+          ],
+          "hex": "#566170"
+        },
+        "$description": "Secondary text on Paper and Card (5.8:1 and 6.3:1). For light themes."
+      },
+      "mist": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6039,
+            0.6471,
+            0.702
+          ],
+          "hex": "#9AA5B3"
+        },
+        "$description": "Secondary text on Night and Panel (7.5:1 and 6.8:1). For dark themes."
+      },
+      "control-edge": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4863,
+            0.5294,
+            0.5843
+          ],
+          "hex": "#7C8795"
+        },
+        "$description": "Input and button borders on light (3.65:1 on Card). For light themes."
+      },
+      "control-edge-night": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4314,
+            0.4824,
+            0.5451
+          ],
+          "hex": "#6E7B8B"
+        },
+        "$description": "Input and button borders on dark (3.9:1 on Panel). For dark themes."
+      }
+    },
+    "status": {
+      "delivered": {
+        "text-light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.102,
+              0.4353,
+              0.2863
+            ],
+            "hex": "#1A6F49"
+          },
+          "$description": "The recipient has the shipment and the stop is closed."
+        },
+        "chip-light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8627,
+              0.9373,
+              0.898
+            ],
+            "hex": "#DCEFE5"
+          },
+          "$description": "Chip behind the Delivered word on light."
+        },
+        "text-dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.298,
+              0.7882,
+              0.5608
+            ],
+            "hex": "#4CC98F"
+          },
+          "$description": "The recipient has the shipment and the stop is closed."
+        },
+        "chip-dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0706,
+              0.2118,
+              0.1569
+            ],
+            "hex": "#123628"
+          },
+          "$description": "Chip behind the Delivered word on dark."
+        }
+      },
+      "delayed": {
+        "text-light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5412,
+              0.3529,
+              0
+            ],
+            "hex": "#8A5A00"
+          },
+          "$description": "It will miss its delivery window. It is still moving."
+        },
+        "chip-light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9725,
+              0.9216,
+              0.7961
+            ],
+            "hex": "#F8EBCB"
+          },
+          "$description": "Chip behind the Delayed word on light."
+        },
+        "text-dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.949,
+              0.7216,
+              0.2941
+            ],
+            "hex": "#F2B84B"
+          },
+          "$description": "It will miss its delivery window. It is still moving."
+        },
+        "chip-dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2275,
+              0.1765,
+              0.0471
+            ],
+            "hex": "#3A2D0C"
+          },
+          "$description": "Chip behind the Delayed word on dark."
+        }
+      },
+      "failed": {
+        "text-light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6588,
+              0.1373,
+              0.1098
+            ],
+            "hex": "#A8231C"
+          },
+          "$description": "A delivery was tried and did not complete. Someone must decide what happens next."
+        },
+        "chip-light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9725,
+              0.8706,
+              0.8627
+            ],
+            "hex": "#F8DEDC"
+          },
+          "$description": "Chip behind the Failed word on light."
+        },
+        "text-dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.5412,
+              0.5098
+            ],
+            "hex": "#FF8A82"
+          },
+          "$description": "A delivery was tried and did not complete. Someone must decide what happens next."
+        },
+        "chip-dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2431,
+              0.1059,
+              0.098
+            ],
+            "hex": "#3E1B19"
+          },
+          "$description": "Chip behind the Failed word on dark."
+        }
+      },
+      "in-transit": {
+        "text-light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3373,
+              0.3804,
+              0.4392
+            ],
+            "hex": "#566170"
+          },
+          "$description": "The shipment is on a vehicle and on its way. Also used for Assigned and Pending, which carry no color of their own."
+        },
+        "chip-light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.902,
+              0.9176,
+              0.9373
+            ],
+            "hex": "#E6EAEF"
+          },
+          "$description": "Chip behind the In transit word on light."
+        },
+        "text-dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6039,
+              0.6471,
+              0.702
+            ],
+            "hex": "#9AA5B3"
+          },
+          "$description": "The shipment is on a vehicle and on its way. Also used for Assigned and Pending, which carry no color of their own."
+        },
+        "chip-dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1333,
+              0.1686,
+              0.2118
+            ],
+            "hex": "#222B36"
+          },
+          "$description": "Chip behind the In transit word on dark."
+        }
+      }
+    },
+    "contrast-pairs": {
+      "body": {
+        "light": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1059,
+                0.1333,
+                0.1725
+              ],
+              "hex": "#1B222C"
+            },
+            "$description": "Body text"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9569,
+                0.9647,
+                0.9725
+              ],
+              "hex": "#F4F6F8"
+            },
+            "$description": "Body text"
+          },
+          "contrast": 14.78
+        },
+        "dark": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8353,
+                0.8588,
+                0.8902
+              ],
+              "hex": "#D5DBE3"
+            },
+            "$description": "Body text"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0549,
+                0.0706,
+                0.0902
+              ],
+              "hex": "#0E1217"
+            },
+            "$description": "Body text"
+          },
+          "contrast": 13.49
+        }
+      },
+      "descriptor": {
+        "light": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3373,
+                0.3804,
+                0.4392
+              ],
+              "hex": "#566170"
+            },
+            "$description": "Descriptor and secondary text"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9569,
+                0.9647,
+                0.9725
+              ],
+              "hex": "#F4F6F8"
+            },
+            "$description": "Descriptor and secondary text"
+          },
+          "contrast": 5.8
+        },
+        "dark": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6039,
+                0.6471,
+                0.702
+              ],
+              "hex": "#9AA5B3"
+            },
+            "$description": "Descriptor and secondary text"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0549,
+                0.0706,
+                0.0902
+              ],
+              "hex": "#0E1217"
+            },
+            "$description": "Descriptor and secondary text"
+          },
+          "contrast": 7.52
+        }
+      },
+      "caption": {
+        "light": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3373,
+                0.3804,
+                0.4392
+              ],
+              "hex": "#566170"
+            },
+            "$description": "Caption and table metadata"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "hex": "#FFFFFF"
+            },
+            "$description": "Caption and table metadata"
+          },
+          "contrast": 6.29
+        },
+        "dark": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6039,
+                0.6471,
+                0.702
+              ],
+              "hex": "#9AA5B3"
+            },
+            "$description": "Caption and table metadata"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0902,
+                0.1137,
+                0.1451
+              ],
+              "hex": "#171D25"
+            },
+            "$description": "Caption and table metadata"
+          },
+          "contrast": 6.79
+        }
+      },
+      "application-copy": {
+        "light": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1059,
+                0.1333,
+                0.1725
+              ],
+              "hex": "#1B222C"
+            },
+            "$description": "Copy inside an application"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "hex": "#FFFFFF"
+            },
+            "$description": "Copy inside an application"
+          },
+          "contrast": 16.01
+        },
+        "dark": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8353,
+                0.8588,
+                0.8902
+              ],
+              "hex": "#D5DBE3"
+            },
+            "$description": "Copy inside an application"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0902,
+                0.1137,
+                0.1451
+              ],
+              "hex": "#171D25"
+            },
+            "$description": "Copy inside an application"
+          },
+          "contrast": 12.16
+        }
+      },
+      "hero": {
+        "light": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7608,
+                0.2314,
+                0.0627
+              ],
+              "hex": "#C23B10"
+            },
+            "$description": "Display accent"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9569,
+                0.9647,
+                0.9725
+              ],
+              "hex": "#F4F6F8"
+            },
+            "$description": "Display accent"
+          },
+          "contrast": 4.94
+        },
+        "dark": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.4157,
+                0.2392
+              ],
+              "hex": "#FF6A3D"
+            },
+            "$description": "Display accent"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0549,
+                0.0706,
+                0.0902
+              ],
+              "hex": "#0E1217"
+            },
+            "$description": "Display accent"
+          },
+          "contrast": 6.6
+        }
+      },
+      "link": {
+        "light": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1765,
+                0.3098,
+                0.4863
+              ],
+              "hex": "#2D4F7C"
+            },
+            "$description": "Link"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9569,
+                0.9647,
+                0.9725
+              ],
+              "hex": "#F4F6F8"
+            },
+            "$description": "Link"
+          },
+          "contrast": 7.69
+        },
+        "dark": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5608,
+                0.7059,
+                0.9098
+              ],
+              "hex": "#8FB4E8"
+            },
+            "$description": "Link"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0549,
+                0.0706,
+                0.0902
+              ],
+              "hex": "#0E1217"
+            },
+            "$description": "Link"
+          },
+          "contrast": 8.82
+        }
+      },
+      "focus": {
+        "light": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1765,
+                0.3098,
+                0.4863
+              ],
+              "hex": "#2D4F7C"
+            },
+            "$description": "Focus ring"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9569,
+                0.9647,
+                0.9725
+              ],
+              "hex": "#F4F6F8"
+            },
+            "$description": "Focus ring"
+          },
+          "contrast": 7.69
+        },
+        "dark": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5608,
+                0.7059,
+                0.9098
+              ],
+              "hex": "#8FB4E8"
+            },
+            "$description": "Focus ring"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0549,
+                0.0706,
+                0.0902
+              ],
+              "hex": "#0E1217"
+            },
+            "$description": "Focus ring"
+          },
+          "contrast": 8.82
+        }
+      },
+      "artwork": {
+        "light": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9412,
+                0.3137,
+                0.1176
+              ],
+              "hex": "#F0501E"
+            },
+            "$description": "Logo unit"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9569,
+                0.9647,
+                0.9725
+              ],
+              "hex": "#F4F6F8"
+            },
+            "$description": "Logo unit"
+          },
+          "contrast": 3.3
+        },
+        "dark": {
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.4157,
+                0.2392
+              ],
+              "hex": "#FF6A3D"
+            },
+            "$description": "Logo unit"
+          },
+          "ground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0549,
+                0.0706,
+                0.0902
+              ],
+              "hex": "#0E1217"
+            },
+            "$description": "Logo unit"
+          },
+          "contrast": 6.6
+        }
+      }
+    }
+  },
+  "font": {
+    "sans": {
+      "$type": "fontFamily",
+      "$value": [
+        "Archivo",
+        "-apple-system",
+        "Segoe UI",
+        "system-ui",
+        "sans-serif"
+      ],
+      "$description": "Regular (400), Medium (500) and SemiBold (600). Condensed to 88 percent width for dense tables. Display: Bold (700) at normal width for the typemark and headlines."
+    },
+    "mono": {
+      "$type": "fontFamily",
+      "$value": [
+        "Red Hat Mono",
+        "ui-monospace",
+        "SF Mono",
+        "Consolas",
+        "monospace"
+      ],
+      "$description": "Regular (400) and Medium (500)."
+    },
+    "width-condensed": {
+      "$type": "number",
+      "$value": 88,
+      "$description": "font-stretch percent for dense tables and long German or French labels."
+    }
+  },
+  "typography": {
+    "display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": [
+          "Archivo",
+          "system-ui",
+          "sans-serif"
+        ],
+        "fontSize": {
+          "value": 56,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": -0.01,
+          "unit": "em"
+        },
+        "lineHeight": 1.05
+      }
+    },
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": [
+          "Archivo",
+          "system-ui",
+          "sans-serif"
+        ],
+        "fontSize": {
+          "value": 28,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": -0.005,
+          "unit": "em"
+        },
+        "lineHeight": 1.2
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": [
+          "Archivo",
+          "system-ui",
+          "sans-serif"
+        ],
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        },
+        "lineHeight": 1.55
+      }
+    },
+    "dense-text": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": [
+          "Archivo",
+          "system-ui",
+          "sans-serif"
+        ],
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        },
+        "lineHeight": 1.4
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": [
+          "Archivo",
+          "system-ui",
+          "sans-serif"
+        ],
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.12,
+          "unit": "em"
+        },
+        "lineHeight": 1.2
+      }
+    },
+    "ids-and-codes": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": [
+          "Red Hat Mono",
+          "ui-monospace",
+          "monospace"
+        ],
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        },
+        "lineHeight": 1.5
+      }
+    }
+  },
+  "dimension": {
+    "space": {
+      "1": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
+      "2": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "3": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "4": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "5": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        }
+      },
+      "6": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "8": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "10": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        }
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        }
+      },
+      "20": {
+        "$type": "dimension",
+        "$value": {
+          "value": 80,
+          "unit": "px"
+        }
+      }
+    },
+    "radius": {
+      "console": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
+      "portal": {
+        "$type": "dimension",
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        }
+      },
+      "driver-app": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      }
+    },
+    "row-height": {
+      "console": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "portal": {
+        "$type": "dimension",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      },
+      "driver-app": {
+        "$type": "dimension",
+        "$value": {
+          "value": 56,
+          "unit": "px"
+        }
+      }
+    },
+    "text-min": {
+      "default": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "driver-app": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "motion": {
+    "$description": "Brand character reference, not a UI spec: the values the logo sting and the products’ named moves use.",
+    "logo-sting": {
+      "$type": "duration",
+      "$value": {
+        "value": 900,
+        "unit": "ms"
+      },
+      "$description": "From start to rest: the word fades in by 120 ms, the L’s stem closes 200 to 480 ms, the unit is set down 640 to 900 ms."
+    },
+    "stroke-start": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.3333,
+        0,
+        0.6667,
+        0.3333
+      ],
+      "$description": "The first 60 ms of each move: a quick start, constant acceleration."
+    },
+    "stroke-stop": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.3333,
+        0.6667,
+        0.6667,
+        1
+      ],
+      "$description": "The last 50 ms of each move: a quick stop, constant deceleration. Between start and stop the part moves at a steady speed."
+    },
+    "duration": {
+      "press": {
+        "$type": "duration",
+        "$value": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "$description": "A button or row responding to a tap or key."
+      },
+      "reveal": {
+        "$type": "duration",
+        "$value": {
+          "value": 150,
+          "unit": "ms"
+        },
+        "$description": "A panel, menu or message appearing or leaving: opacity only."
+      },
+      "move": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "$description": "A row inserting, a chip changing, the stop list advancing."
+      },
+      "bar": {
+        "$type": "duration",
+        "$value": {
+          "value": 250,
+          "unit": "ms"
+        },
+        "$description": "The bulk-action bar entering. Its exit is 150."
+      }
+    },
+    "easing": {
+      "enter": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.2,
+          0.7,
+          0.3,
+          1
+        ],
+        "$description": "Decelerates into place. For everything that appears or arrives."
+      },
+      "exit": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.4,
+          0,
+          1,
+          1
+        ],
+        "$description": "Accelerates away. For everything that leaves; always shorter than the way in."
+      }
+    }
+  }
+}

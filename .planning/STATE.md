@@ -4,19 +4,21 @@ milestone: v0.19
 milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
-status: planning
-stopped_at: Phase 30 complete, ready to plan Phase 31
-last_updated: "2026-12-22T20:11:13.123Z"
-last_activity: 2026-12-22
-last_activity_desc: Phase 30 complete, transitioned to Phase 31
-state_head: b6c935dd2ecd0764e0d8be5249f458a4882ad160
+status: verifying
+stopped_at: "Phase 31 canon confirmed on the owner's delegation, the Book copy and review-status presentation cleaned up, and the change set pushed for the hosted receipt before the squash merge."
+last_updated: "2026-12-28T15:50:00.000Z"
+last_activity: 2026-12-28
+last_activity_desc: Phase 31 canon confirmed and the Book review status, persona heading and Journey prose cleaned up
+state_head: 265486dac0c5b8d2e45d546378b6c48bbe9ae8a4
 progress:
-  total_phases: 5
+  total_phases: 8
   completed_phases: 4
-  total_plans: 17
-  completed_plans: 17
-  percent: 80
+  total_plans: 22
+  completed_plans: 22
+  percent: 63
 ---
+
+Total Phases: 5
 
 # Project State
 
@@ -25,14 +27,14 @@ progress:
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 30 — Driver app screens
+**Current focus:** Phase 31 — Recovery Journey and evidence
 
 ## Current Position
 
-Phase: 31 — Recovery Journey and evidence
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-22 — Phase 30 complete, transitioned to Phase 31
+Phase: 31 (Recovery Journey and evidence) — VERIFYING
+Plan: 5 of 5
+Status: Implementation complete; canon confirmed on the owner's delegation, hosted receipt pending
+Last activity: 2026-12-28 — Phase 31 canon confirmed, review status stated once per view, persona heading and Journey prose cleaned up
 
 ## Performance Metrics
 
@@ -66,8 +68,19 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 30 P01 | 4min | 3 tasks | 7 files |
 | Phase 30 P02 | 5min | 3 tasks | 6 files |
 | Phase 30 P03 | 12min | 3 tasks | 8 files |
+| Phase 31 P01 | 26min | 3 tasks | 12 files |
+| Phase 31 P02 | 28 | 4 tasks | 16 files |
+| Phase 31 P03 | 4min | 2 tasks | 9 files |
+| Phase 31 P04 | 17min | 2 tasks | 11 files |
+| Phase 31 P05 | 28min | 3 tasks | 2 files |
 
 ## Accumulated Context
+
+### Roadmap Evolution
+
+- Phase 32 added: Viewing toolbar: viewport presets, theme switch and stepping (INT-20261223-02).
+- Phase 33 added: Docs surface: domain language and jobs-to-be-done (INT-20261223-01, INT-20261223-04).
+- Phase 34 added: Coverage ratchets: screen states and avoided words (INT-20261222-02).
 
 ### Decisions
 
@@ -112,6 +125,24 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 30]: Assert the declared_component_input finding directly instead of the whole verdict, because the driver persona/job citations report :gap without authoritative records.
 - [Phase 30]: Regenerate recorded outputs (manifest, bundle golden) from their producers and pin the tools' own reported values; never hand-edit.
 - [Phase 30]: Keep the Foundations change narrow: the two driver cards cite ten Scenarios each (forty-four links total) with every pinned count unchanged.
+- [Phase 31]: Resolve journeys in Catalog.build_raw/2 beside build_coverage/2, reusing :canon_invalid and :broken_citation.
+- [Phase 31]: Carry key_lines on Canon.Entry so journey errors cite a real line instead of line 1.
+- [Phase 31]: Move the fixture journey to a tmp canon root owned by CanonFixtures.Book so the shared canon stays valid for every consumer.
+- [Phase 31]: Match step actions by exact accessible name after whitespace collapse, with a negative control.
+- [Phase 31]: Move the Story-route Journey assertions into their own host test file as a behavior-neutral first commit before any implementation edit.
+- [Phase 31]: Render the canon Journey detail, listing and overview from catalog.journeys and catalog.canon.entries only, with raw-id fallbacks for a missing job or persona title.
+- [Phase 31]: Make the sidebar Journeys group childless and canon-driven, hiding it when catalog.journeys is empty, and keep the .journey-link aria-current cue.
+- [Phase 31]: Rename the Book to Logistify on its existing line and regenerate the manifest under one Recorded-Output-Change trailer.
+- [Phase 31]: Copy the operator scheme and token file into the fixture so every declared role and all eight contrast pairs resolve without inventing new values.
+- [Phase 31]: Write each step's scenario reference from the compiled __fablebook_story__/0 id, not a name-derived guess.
+- [Phase 31]: Mirror the main router's Book routes in a test-only live_session that carries no preview data.
+- [Phase 31]: Delete journey_steps/1 with the preview map and keep the shipped FablebookJourneySteps hook asset and its content contract.
+- [Phase 31]: Rename the host session providers to OperatorHost.Book.Session and VanillaWeb.Book.Session, carrying only the Book, asset base and nonce keys.
+- [Phase 31]: Prove long-title wrapping and native fragment focus on the long-names canon Journey detail, and the independent sidebar scroll on the long-name catalog.
+- [Phase 31]: The e2e fonts check asserts Archivo and fonts.ready in every Journey frame and Red Hat Mono only on the board frames, because the driver screens declare Archivo only.
+- [Phase 31]: The eleven Logistify product canon entries are confirmed on the owner's delegation (INT-20261228-01); the visual review of the eleven routes stays not-run because the owner's machine crashed before it finished.
+- [Phase 31]: A settled review status is stated once per Book view with its kind's own noun; a per-entry chip is reserved for proposal, the one status that means not settled.
+- [Phase 31]: The persona card heading reads Scenarios, and GLOSSARY's Journey entry allows a Journey to span two personas' apps, starting with the persona who triggers it.
 
 ### Pending Todos
 
@@ -138,14 +169,16 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-22T15:49:19.747Z
-Stopped at: Phase 30 complete, ready to plan Phase 31
-Resume file: None
+Last session: 2026-12-28T15:50:00.000Z
+Stopped at: Phase 31 canon confirmed on the owner's delegation, the Book review status, persona heading and Journey prose cleaned up, and the change set pushed for the hosted receipt.
+Resume file: .planning/phases/31-recovery-journey-and-evidence/31-UAT.md
 
 ## Operator Next Steps
 
-- `/gsd-execute-phase 29` — execute the remaining Phase 29 plans (29-02 to 29-04)
+The primary checkout on `gsd/phase-31-recovery-journey-and-evidence` holds Phase 31 in PR #194. Phases 29 and 30 merged in #189 and #191; the dependency fix in #192. The owner delegated the canon confirmation and the remaining cleanup in INT-20261228-01: the eleven product entries are confirmed, the Journey step prose is neutralized, GLOSSARY allows a Journey across two personas' apps, the persona card heading reads Scenarios, and the Book states a settled review status once per view instead of chipping every entry. The owner's visual review of the eleven routes stays not-run and is never recorded as a pass. Merge #194 at its green exact head under standing authority, then run `/gsd-verify-work 31` to record EVID-02. Preserve the visual baseline stop, serialized test suites and preview restart after asset builds.
 
-### Blockers
+## Deferred Verification
 
-- Hosted phase-30 receipt blocked by external advisory EEF-CVE-2026-155471 (plug < 1.21.0); bumping plug changes a pinned exact-source (builder.ex) requiring an immutable-archive/source-normalization decision. Phase code is locally green; see 30-03-SUMMARY.md Hosted Receipt Blocker.
+| Phase | State | Resume |
+|-------|-------|--------|
+| 31 | verification_deferred_human (owner visual review not-run) | /gsd-verify-work 31 |

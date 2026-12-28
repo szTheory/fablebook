@@ -43,6 +43,33 @@ operator_mix() {
   )
 }
 
+# OTP rejects the GitHub release chain with bad_cert max_path_length_reached, so on
+# linux-x64 the pinned Tailwind binary is fetched with curl, which uses the system
+# trust store. Every other platform keeps the package's own download.
+prefetch_tailwind() {
+  local version bin_path url
+
+  version="$(run_mix run --no-start --no-compile -e 'IO.puts(Tailwind.configured_version())' | tail -1)"
+  bin_path="$(run_mix run --no-start --no-compile -e 'IO.puts(Tailwind.bin_path())' | tail -1)"
+
+  if [[ -z "$bin_path" || -x "$bin_path" ]]; then
+    return 0
+  fi
+
+  case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64)
+      url="https://github.com/tailwindlabs/tailwindcss/releases/download/v$version/tailwindcss-linux-x64"
+      ;;
+    *)
+      return 0
+      ;;
+  esac
+
+  mkdir -p -- "$(dirname -- "$bin_path")"
+  curl -fsSL --retry 3 --retry-delay 2 -o "$bin_path" "$url" || fail "tailwind download failed"
+  chmod 755 "$bin_path"
+}
+
 (
   cd -- "$host_dir/assets" || exit 1
   npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1
@@ -50,6 +77,7 @@ operator_mix() {
 
 run_mix deps.get --check-locked || fail "host dependency fetch failed"
 run_mix compile --warnings-as-errors || fail "host compile failed"
+prefetch_tailwind
 run_mix assets.setup || fail "asset tool setup failed"
 run_mix assets.build || fail "asset build failed"
 run_mix test --only browser --warnings-as-errors || fail "vanilla browser proofs failed"

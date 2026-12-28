@@ -1,9 +1,9 @@
 ---
 kind: rule
 id: known-source-differences
-status: proposal
+status: confirmed
 owner: "Fablebook"
-reviewed: "2026-12-21"
+reviewed: "2026-12-28"
 differences:
   - number: 1
     source: "Prose: 220px rail"
@@ -101,5 +101,9 @@ differences:
     source: "Source viewport 1440×900"
     contract: "Canvas width; narrow four-track table default"
     why: "The Canvas is always narrower than a desktop"
+  - number: 25
+    source: "The failed shipment offers Reassign and Try again."
+    contract: "The Dispatch board offers Reassign when nobody was at the dock."
+    why: "A new delivery attempt needs separate scheduling. Try again leaves the intended action unclear."
 ---
 Where this Book deliberately differs from the pinned source.

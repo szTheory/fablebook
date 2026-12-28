@@ -15,7 +15,6 @@ defmodule Fablebook.BookLive do
     socket =
       socket
       |> assign_defaults(book)
-      |> assign(:journey_previews, Map.get(session, "journey_previews", %{}))
       |> assign(:asset_base, asset_base)
       |> assign(:catalog_path, catalog_path(asset_base))
       |> assign(:csp_nonce_assign_key, nonce_key)
@@ -199,6 +198,7 @@ defmodule Fablebook.BookLive do
               catalog_membership: membership,
               book_info: catalog.book,
               stories: catalog.stories,
+              journeys: catalog.journeys,
               scenarios: scenario_entries(catalog),
               component_previews: %{}
             )
@@ -379,6 +379,14 @@ defmodule Fablebook.BookLive do
     end
   end
 
+  def handle_event("toggle_controls", _params, socket) do
+    {:noreply, assign(socket, :controls_open, not socket.assigns.controls_open)}
+  end
+
+  def handle_event("close_controls", _params, socket) do
+    {:noreply, assign(socket, :controls_open, false)}
+  end
+
   def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   defp accept_control_value(socket, control, control_name, name, value) do
@@ -480,6 +488,12 @@ defmodule Fablebook.BookLive do
       href={Fablebook.Assets.url(:css, @asset_base)}
       nonce={assigns[assigns.csp_nonce_assign_key]}
     />
+    <link
+      :if={@live_action != :canvas && @book_info && @book_info[:catalog_stylesheet]}
+      rel="stylesheet"
+      href={@book_info.catalog_stylesheet}
+      nonce={assigns[assigns.csp_nonce_assign_key]}
+    />
     <script
       :if={@asset_base}
       src={Fablebook.Assets.url(:js, @asset_base)}
@@ -487,7 +501,7 @@ defmodule Fablebook.BookLive do
     ></script>
 
     <main
-      :if={@live_action in [:catalog, :book, :journey, :screen]}
+      :if={@live_action in [:catalog, :book, :journey, :journey_detail, :screen]}
       class="ui-catalog"
       data-fablebook-root
       data-book={@book_info && @book_info.id}
@@ -530,67 +544,136 @@ defmodule Fablebook.BookLive do
           aria-labelledby="catalog-book-title"
         >
           <ul :if={@catalog && @catalog.canon} class="book-view-list">
-            <li>
-              <.link
-                patch={foundations_path(@book_info)}
-                class="book-view-link"
-                aria-current={if @book_view == "foundations", do: "page"}
-              >
-                Foundations
-              </.link>
+            <li class="nav-group">
+              <h2 class="group-label">
+                <.link
+                  patch={foundations_path(@book_info)}
+                  aria-current={if @book_view == "foundations", do: "page"}
+                >
+                  Foundations
+                </.link>
+              </h2>
+              <ul class="nav-group-items">
+                <li>
+                  <.link
+                    patch={foundations_path(@book_info)}
+                    aria-current={if @book_view == "foundations", do: "page"}
+                  >
+                    Design system
+                  </.link>
+                </li>
+                <li :for={{view, title} <- [
+                  {"personas", "Personas"},
+                  {"language", "Domain language"},
+                  {"jobs", "Jobs to be done"}
+                ]}>
+                  <.link
+                    patch={book_path(@book_info) <> "?view=" <> view}
+                    aria-current={if @book_view == view, do: "page"}
+                  >
+                    {title}
+                  </.link>
+                </li>
+              </ul>
+            </li>
+            <li
+              :if={@journeys != []}
+              id="journey-navigation"
+              class="nav-group journey-navigation"
+              phx-hook="FablebookJourneySteps"
+            >
+              <h2 id="journeys-heading" class="group-label">
+                <.link
+                  patch={journeys_path(@book_info)}
+                  aria-current={if @book_view == "journeys", do: "page"}
+                >
+                  Journeys
+                </.link>
+              </h2>
+              <ul class="nav-group-items journey-list">
+                <li :for={journey <- sorted_journeys(@journeys)}>
+                  <.link
+                    patch={journey_detail_path(@book_info, journey)}
+                    class="journey-link"
+                    aria-current={
+                      if @selected_journey && @selected_journey.id === journey.id, do: "page"
+                    }
+                  >
+                    {journey.title}
+                    <CatalogComponents.device_icons stories={journey_stories(journey, @catalog)} />
+                  </.link>
+                  <ul :if={journey.steps != []} class="journey-step-links">
+                    <li :for={step <- journey.steps}>
+                      <a
+                        class="journey-step-link"
+                        href={
+                          journey_detail_path(@book_info, journey) <>
+                            "#journey-step-#{step.number}"
+                        }
+                      >
+                        {step.title}
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
             </li>
           </ul>
-          <section class="journey-navigation" aria-labelledby="journeys-heading">
-            <h2 id="journeys-heading" class="catalog-collection-heading">
-              <.link patch={journeys_path(@book_info)} aria-current={if @book_view == "journeys", do: "page"}>
-                Journeys
-              </.link>
-            </h2>
-            <ul class="journey-list">
-              <li :for={story <- @stories}>
-                <.link
-                  patch={journey_path(@book_info, story)}
-                  class="journey-link"
-                  aria-current={
-                    if @journey_overview && @selected_story && @selected_story.id === story.id,
-                      do: "page"
-                  }
-                >
-                  {story.title}
-                </.link>
-                <ul
-                  :if={!@journey_previews[story.id] && story.scenario_groups != []}
-                  class="scenario-groups"
-                >
-                  <li :for={{group, entries} <- story.scenario_groups}>
-                    <h3 :if={group} class="scenario-group-heading">{group}</h3>
-                    <ul class="scenario-list">
-                      <li :for={entry <- entries}>
-                        <.link
-                          patch={book_path(@book_info, entry)}
-                          class="scenario-link"
-                          aria-current={
-                            if !@selected_screen && @selected_entry && @selected_entry.story_id === story.id &&
-                                 @selected_entry.id === entry.id,
-                              do: "page"
-                          }
-                        >
-                          {entry.title}
-                        </.link>
-                      </li>
-                    </ul>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-          </section>
           <CatalogComponents.components
             :if={@catalog}
             catalog={@catalog}
+            show_devices={true}
             previews={@component_previews}
-            current_component={@selected_screen && @selected_screen.id}
+            current_component={(@selected_screen && @selected_screen.id) || (@selected_story && @selected_story.id)}
             component_path={fn component -> component_path(@book_info, component) end}
           />
+          <div
+            id="catalog-appearance"
+            class="catalog-appearance"
+            phx-update="ignore"
+            phx-hook="FablebookTheme"
+          >
+            <p id="catalog-appearance-label" class="group-label">Appearance</p>
+            <div
+              class="appearance-options"
+              role="group"
+              aria-labelledby="catalog-appearance-label"
+            >
+              <button
+                type="button"
+                class="appearance-option"
+                data-theme-value="system"
+                aria-pressed="true"
+              >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path d="M2 3h12v8H2zM8 11v2m-3 0h6" />
+                </svg>
+                System
+              </button>
+              <button
+                type="button"
+                class="appearance-option"
+                data-theme-value="light"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path d="M11 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 1v1m0 12v1M1 8h1m12 0h1M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1" />
+                </svg>
+                Light
+              </button>
+              <button
+                type="button"
+                class="appearance-option"
+                data-theme-value="dark"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path d="M14 10A6 6 0 0 1 6 2a6.2 6.2 0 1 0 8 8Z" />
+                </svg>
+                Dark
+              </button>
+            </div>
+          </div>
         </nav>
       </aside>
 
@@ -599,82 +682,121 @@ defmodule Fablebook.BookLive do
 
         <section :if={@book_view} class="book-view">
           <header class="screen-heading">
-            <nav :if={@book_view == "journeys"} class="breadcrumbs" aria-label="Breadcrumb">
-              <ol>
-                <li>
-                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li><span aria-current="page">Journeys</span></li>
-              </ol>
-            </nav>
-            <nav :if={@book_view == "foundations"} class="breadcrumbs" aria-label="Breadcrumb">
-              <ol>
-                <li>
-                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li><span aria-current="page">Foundations</span></li>
-              </ol>
-            </nav>
             <h1 :if={@book_view == "journeys"} id="book-overview-journeys-heading">Journeys</h1>
             <h1 :if={@book_view == "overview"}>{@book_info.title}</h1>
-            <h1 :if={@book_view == "foundations"}>Foundations</h1>
+            <h1 :if={@book_view == "foundations"}>Design system</h1>
+            <h1 :if={@book_view == "language"}>Domain language</h1>
+            <h1 :if={@book_view == "personas"}>Personas</h1>
+            <h1 :if={@book_view == "jobs"}>Jobs to be done</h1>
             <p :if={@book_view == "overview"} class="book-description">{@book_info.description}</p>
-            <p :if={@book_view == "foundations"} class="book-description">
-              The canon this Book renders with: its tokens, terms, personas and jobs.
+            <p :if={@book_view == "journeys"} class="book-description">
+              A job shown end to end as an ordered set of Scenarios.
             </p>
           </header>
 
-          <div :if={@book_view in ["overview", "journeys"]} class="book-overview-collections">
-            <section class="book-overview-collection" aria-labelledby="book-overview-journeys-heading">
-              <h2 :if={@book_view == "overview"} id="book-overview-journeys-heading">Journeys</h2>
-              <p :if={@stories == []} class="book-overview-empty">No Journeys are listed for this Book.</p>
-              <ul :if={@stories != []} class="book-overview-journeys">
-                <li :for={story <- @stories}>
-                  <.link class="book-overview-journey" patch={journey_path(@book_info, story)}>
-                    {story.title}
-                  </.link>
-                  <span :if={@book_view == "overview" && !@journey_previews[story.id] && story.scenario_groups != []} class="book-overview-child-label">
-                    Scenarios
-                  </span>
-                  <ul :if={@book_view == "overview" && !@journey_previews[story.id] && story.scenario_groups != []} class="book-overview-scenarios">
-                    <li :for={{group, entries} <- story.scenario_groups}>
-                      <h3 :if={group} class="book-overview-scenario-group">{group}</h3>
-                      <ul>
-                        <li :for={entry <- entries}>
-                          <.link patch={book_path(@book_info, entry)}>{entry.title}</.link>
-                        </li>
-                      </ul>
-                    </li>
-                  </ul>
+          <p :if={@book_view == "journeys" && @journeys == []} class="book-overview-empty">
+            No Journeys are listed for this Book.
+          </p>
+
+          <ul :if={@book_view == "journeys" && @journeys != []} class="journey-entry-list">
+            <li :for={journey <- sorted_journeys(@journeys)}>
+              <article class="journey-entry-card">
+                <h2 class="journey-entry-title">
+                  <.link patch={journey_detail_path(@book_info, journey)}>{journey.title}</.link>
+                </h2>
+                <p class="journey-entry-description">{journey.body}</p>
+                <.journey_step_index catalog={@catalog} info={@book_info} journey={journey} />
+              </article>
+            </li>
+          </ul>
+
+          <div :if={@book_view == "overview"} class="book-overview-collections">
+            <section
+              class="book-overview-collection"
+              aria-labelledby="book-overview-journeys-heading"
+            >
+              <h2 id="book-overview-journeys-heading" class="group-label">Journeys</h2>
+              <p :if={@journeys == []} class="book-overview-empty">
+                No Journeys are listed for this Book.
+              </p>
+              <ul :if={@journeys != []} class="book-overview-journeys">
+                <li :for={journey <- sorted_journeys(@journeys)}>
+                  <article class="journey-entry-card">
+                    <h3 class="journey-entry-title">
+                      <.link
+                        class="book-overview-journey"
+                        patch={journey_detail_path(@book_info, journey)}
+                      >
+                        {journey.title}
+                      </.link>
+                    </h3>
+                    <p class="journey-entry-meta">{step_count(journey)}</p>
+                    <p class="journey-entry-description">{journey.body}</p>
+                  </article>
                 </li>
               </ul>
             </section>
 
             <CatalogComponents.overview
-              :if={@book_view == "overview" && @catalog}
+              :if={@catalog}
               catalog={@catalog}
               component_path={fn component -> component_path(@book_info, component) end}
             />
           </div>
 
           <CatalogComponents.Foundations.foundations
-            :if={@book_view == "foundations" && @catalog && @catalog.canon}
+            :if={@book_view in ["foundations", "personas", "language", "jobs"] && @catalog && @catalog.canon}
             catalog={@catalog}
             canon={@catalog.canon}
+            sections={foundation_sections(@book_view)}
             scenario_path={fn entry -> book_path(@book_info, entry) end}
+            persona_path={fn id -> persona_path(@book_info, id) end}
+            journey_path={fn journey, step -> journey_step_path(@book_info, journey, step) end}
           />
+        </section>
+
+        <section :if={@selected_journey} class="journey-view">
+          <header class="screen-heading">
+            <nav class="breadcrumbs" aria-label="Breadcrumb">
+              <ol>
+                <li>
+                  <.link patch={journeys_path(@book_info)}>Journeys</.link>
+                  <span aria-hidden="true">/</span>
+                </li>
+                <li><span aria-current="page">{@selected_journey.title}</span></li>
+              </ol>
+            </nav>
+            <h1>{@selected_journey.title}</h1>
+            <p class="screen-description">{@selected_journey.body}</p>
+          </header>
+
+          <section class="journey-steps" aria-labelledby="journey-steps-heading">
+            <h2 id="journey-steps-heading">Steps</h2>
+            <.journey_step_index catalog={@catalog} info={@book_info} journey={@selected_journey} />
+            <ul class="journey-step-list">
+              <li :for={step <- @selected_journey.steps} class="journey-step">
+                <.journey_step_header step={step} catalog={@catalog} info={@book_info} />
+                <iframe
+                  class={["journey-step-frame", phone_only?(@catalog, step) && "is-phone"]}
+                  data-journey-action={step.action}
+                  loading="lazy"
+                  title={step.scenario.title}
+                  src={
+                    canvas_src(
+                      Map.get(assigns, :canvas_signer),
+                      canvas_path(@book_info, step.scenario)
+                    )
+                  }
+                />
+              </li>
+            </ul>
+          </section>
         </section>
 
         <section :if={@journey_overview && @selected_story} class="journey-view">
           <header class="screen-heading">
             <nav class="breadcrumbs" aria-label="Breadcrumb">
               <ol>
-                <li>
-                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
                 <li>
                   <.link patch={journeys_path(@book_info)}>Journeys</.link>
                   <span aria-hidden="true">/</span>
@@ -683,27 +805,9 @@ defmodule Fablebook.BookLive do
               </ol>
             </nav>
             <h1>{@selected_story.title}</h1>
-            <p class="screen-description">
-              {if preview = @journey_previews[@selected_story.id],
-                do: preview.description,
-                else: "An ordered walkthrough is not available yet."}
-            </p>
           </header>
 
-          <.journey_steps
-            :if={@journey_previews[@selected_story.id]}
-            preview={@journey_previews[@selected_story.id]}
-            story={@selected_story}
-            selected={@selected_entry}
-            book={@book_info}
-            signer={Map.get(assigns, :canvas_signer)}
-          />
-
-          <section
-            :if={!@journey_previews[@selected_story.id]}
-            class="journey-scenarios"
-            aria-labelledby="journey-scenarios-heading"
-          >
+          <section class="journey-scenarios" aria-labelledby="journey-scenarios-heading">
             <h2 id="journey-scenarios-heading">Available states</h2>
             <div :if={@selected_story.scenarios == []} class="empty-journey">
               <h3>No Scenarios are declared for this Journey.</h3>
@@ -730,49 +834,135 @@ defmodule Fablebook.BookLive do
           <p>Explore this Book’s navigation, or add a Scenario to a Story.</p>
         </section>
 
-        <section :if={!@journey_overview && @selected_entry && @selected_story} class="screen-view">
+        <section
+          :if={!@journey_overview && @selected_entry && @selected_story}
+          id="screen-view"
+          phx-hook="FablebookStates"
+          class="screen-view"
+          phx-window-keydown="close_controls"
+          phx-key="Escape"
+        >
           <header class="screen-heading">
-            <nav class="breadcrumbs" aria-label="Breadcrumb">
-              <ol>
-                <li>
-                  <.link patch={book_overview_path(@book_info)}>{@book_info.title}</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li :if={@selected_screen}>
-                  <.link patch={book_overview_path(@book_info) <> "#book-overview-tier-screen"}>Screens</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li :if={@selected_screen}>
-                  <span aria-current="page">{CatalogComponents.component_label(@selected_screen)}</span>
-                </li>
-                <li :if={!@selected_screen}>
-                  <.link patch={journeys_path(@book_info)}>Journeys</.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li :if={!@selected_screen}>
-                  <.link patch={journey_path(@book_info, @selected_story)}>
-                    {@selected_story.title}
-                  </.link>
-                  <span aria-hidden="true">/</span>
-                </li>
-                <li :if={!@selected_screen}><span aria-current="page">{@selected_entry.title}</span></li>
-              </ol>
-            </nav>
+            <div class="screen-heading-row">
+              <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <ol>
+                  <li :if={@selected_screen}>
+                    <.link patch={book_overview_path(@book_info) <> "#book-overview-tier-screen"}>Screens</.link>
+                    <span aria-hidden="true">/</span>
+                  </li>
+                  <li :if={@selected_screen}>
+                    <h1 aria-current="page">{CatalogComponents.component_label(@selected_screen)}</h1>
+                  </li>
+                  <li :if={!@selected_screen}>
+                    <.link patch={journeys_path(@book_info)}>Journeys</.link>
+                    <span aria-hidden="true">/</span>
+                  </li>
+                  <li :if={!@selected_screen}>
+                    <.link patch={journey_path(@book_info, @selected_story)}>
+                      {@selected_story.title}
+                    </.link>
+                    <span aria-hidden="true">/</span>
+                  </li>
+                  <li :if={!@selected_screen}>
+                    <h1 aria-current="page">{@selected_entry.title}</h1>
+                  </li>
+                </ol>
+              </nav>
 
-            <h1>{if @selected_screen, do: CatalogComponents.component_label(@selected_screen), else: @selected_entry.title}</h1>
-            <p :if={!@selected_screen} class="screen-description">{@selected_entry.description}</p>
+              <div class="screen-toolbar-controls">
+                <div class="view-controls" role="group" aria-label="Viewport">
+                  <.link
+                    :for={{device, label, width} <- CatalogComponents.story_viewports(@selected_story)}
+                    patch={
+                      view_path(
+                        @current_uri,
+                        @scenario_view_state,
+                        @scenario_overrides,
+                        @scenario_controls,
+                        %{"vw" => width}
+                      )
+                    }
+                    class="view-control"
+                    aria-current={if viewport_current?(@scenario_view_state, width), do: "true"}
+                  >
+                    <CatalogComponents.viewport_icon device={device} />
+                    {label}
+                  </.link>
+                </div>
+
+                <div class="view-stepping" role="group" aria-label="Step through scenarios">
+                  <%= for {direction, arrow, entry} <- [
+                    {"previous", "←", previous_scenario(@selected_story, @selected_entry)},
+                    {"next", "→", next_scenario(@selected_story, @selected_entry)}
+                  ] do %>
+                    <.link
+                      :if={entry}
+                      patch={
+                        entry_path(
+                          @book_info,
+                          @selected_screen,
+                          entry,
+                          @scenario_view_state,
+                          @scenario_overrides,
+                          @scenario_controls
+                        )
+                      }
+                      class="view-step"
+                      data-scenario-step={direction}
+                      aria-label={"#{String.capitalize(direction)} scenario: #{entry.title}"}
+                    >
+                      {arrow}
+                    </.link>
+                    <button
+                      :if={!entry}
+                      type="button"
+                      disabled
+                      class="view-step"
+                      data-scenario-step={direction}
+                      aria-label={"#{String.capitalize(direction)} scenario"}
+                    >
+                      {arrow}
+                    </button>
+                  <% end %>
+                </div>
+
+                <button
+                  id="scenario-attrs-toggle"
+                  class="scenario-attrs-toggle"
+                  type="button"
+                  aria-controls="scenario-inspector"
+                  aria-expanded={to_string(@controls_open)}
+                  phx-click="toggle_controls"
+                >
+                  Controls
+                </button>
+              </div>
+            </div>
+
+            <p :if={!@selected_screen} class="screen-description">
+              {@selected_entry.description}
+            </p>
 
             <nav :if={@selected_screen} class="screen-states" aria-labelledby="screen-states-heading">
-              <h2 id="screen-states-heading">Screen states</h2>
-              <ul>
+              <h2 id="screen-states-heading" class="visually-hidden">Screen states</h2>
+              <ul data-scroll-strip>
                 <li :for={entry <- @selected_story.scenarios}>
                   <.link
-                    patch={scenario_path(@book_info, @selected_screen, entry)}
+                    patch={
+                      entry_path(
+                        @book_info,
+                        @selected_screen,
+                        entry,
+                        @scenario_view_state,
+                        @scenario_overrides,
+                        @scenario_controls
+                      )
+                    }
                     class="screen-state-option"
                     aria-current={if entry.id === @selected_entry.id, do: "page"}
                   >
                     <span class="screen-state-title">{entry.title}</span>
-                    <span>{entry.description}</span>
+                    <span class="visually-hidden">{entry.description}</span>
                   </.link>
                 </li>
               </ul>
@@ -780,13 +970,16 @@ defmodule Fablebook.BookLive do
 
             <nav
               :if={!@selected_screen}
+              id="scenario-navigation"
               class="scenario-navigation"
-              aria-label={"Scenarios in #{@selected_story.title}"}
+              aria-labelledby="scenario-navigation-heading"
             >
-              <h2 class="scenario-navigation-label">Scenarios</h2>
-              <ul>
-                <li :for={{group, entries} <- @selected_story.scenario_groups}>
-                  <h3 :if={group} class="scenario-option-group">{group}</h3>
+              <h2 id="scenario-navigation-heading" class="scenario-navigation-label visually-hidden">
+                Scenarios
+              </h2>
+              <ul data-scroll-strip>
+                <li :for={{group, entries} <- @selected_story.scenario_groups} class="scenario-group">
+                  <h3 :if={group} class="scenario-option-group visually-hidden">{group}</h3>
                   <ul>
                     <li :for={entry <- entries}>
                       <.link
@@ -801,9 +994,190 @@ defmodule Fablebook.BookLive do
                 </li>
               </ul>
             </nav>
+            <section
+              id="scenario-inspector"
+              class={"scenario-inspector" <> if(@controls_open, do: " is-open", else: "")}
+              aria-labelledby="scenario-attrs-heading"
+              data-scenario-inspector
+            >
+              <header class="scenario-inspector-header">
+                <h2 id="scenario-attrs-heading">Controls</h2>
+                <span :if={map_size(@scenario_overrides) > 0} class="scenario-edited">Edited</span>
+                <button
+                  :if={map_size(@scenario_overrides) > 0 || @scenario_state_error}
+                  class="scenario-restore"
+                  type="button"
+                  phx-click="restore_scenario"
+                >
+                  Restore scenario
+                </button>
+                <button
+                  class="scenario-inspector-close"
+                  type="button"
+                  phx-click="close_controls"
+                  aria-label="Close Controls"
+                >
+                  ×
+                </button>
+              </header>
+              <p :if={@scenario_state_error} class="scenario-state-error" role="alert">
+                {@scenario_state_error.message}
+              </p>
+              <div :if={@scenario_render_controls == []} class="scenario-attrs-empty">
+                <p class="scenario-attrs-empty-heading">This Scenario has no editable attrs.</p>
+                <p>Select a Scenario with declared attrs to edit them here.</p>
+              </div>
+              <form
+                :for={control <- @scenario_render_controls}
+                id={"scenario-control-#{control.name_string}"}
+                class="scenario-control-form"
+                phx-change="scenario_control"
+              >
+                <label for={"scenario-control-input-#{control.name_string}"}>{control.label}</label>
+                <input type="hidden" name="name" value={control.name_string} />
+                <input
+                  :if={control.type == :boolean}
+                  type="hidden"
+                  name="value"
+                  value="false"
+                />
+                <input
+                  :if={control.type == :boolean}
+                  id={"scenario-control-input-#{control.name_string}"}
+                  class="scenario-boolean-input"
+                  name="value"
+                  type="checkbox"
+                  value="true"
+                  checked={control.input_value == "true"}
+                  aria-invalid={if @scenario_errors[control.name_string], do: "true"}
+                  aria-describedby={
+                    if @scenario_errors[control.name_string],
+                      do: "scenario-control-error-#{control.name_string}"
+                  }
+                />
+                <select
+                  :if={control.type in [:select, :preset]}
+                  id={"scenario-control-input-#{control.name_string}"}
+                  name="value"
+                  value={control.input_value}
+                  aria-invalid={if @scenario_errors[control.name_string], do: "true"}
+                  aria-describedby={
+                    if @scenario_errors[control.name_string],
+                      do: "scenario-control-error-#{control.name_string}"
+                  }
+                >
+                  <option
+                    :if={@scenario_errors[control.name_string]}
+                    value={control.input_value}
+                    selected
+                  >
+                    Invalid value: {Map.get(@scenario_drafts, control.name_string, "")}
+                  </option>
+                  <option
+                    :for={option <- control.options}
+                    value={option.key}
+                    selected={option.key == control.input_value}
+                  >
+                    {option.label}
+                  </option>
+                </select>
+                <input
+                  :if={control.type in [:string, :integer, :float]}
+                  id={"scenario-control-input-#{control.name_string}"}
+                  name="value"
+                  type="text"
+                  inputmode={input_mode(control.type)}
+                  value={control.input_value}
+                  phx-debounce="120"
+                  phx-blur="scenario_control_blur"
+                  aria-invalid={if @scenario_errors[control.name_string], do: "true"}
+                  aria-describedby={
+                    if @scenario_errors[control.name_string],
+                      do: "scenario-control-error-#{control.name_string}"
+                  }
+                />
+                <p
+                  id={"scenario-control-error-#{control.name_string}"}
+                  class="scenario-control-error"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  {if error = @scenario_errors[control.name_string], do: error.message}
+                </p>
+              </form>
+              <section class="scenario-copy-panel" aria-label="Draft Scenario copy">
+                <button
+                  id="scenario-copy-action"
+                  class="scenario-copy-action"
+                  type="button"
+                  phx-click="copy_scenario"
+                  phx-hook="FablebookCopyScenario"
+                  data-copy-source={@scenario_copy_source}
+                  disabled={
+                    !is_binary(@scenario_copy_source) || map_size(@scenario_errors) > 0 ||
+                      !is_nil(@scenario_copy_pending)
+                  }
+                  aria-busy={if(is_nil(@scenario_copy_pending), do: "false", else: "true")}
+                  aria-describedby={
+                    if map_size(@scenario_errors) > 0, do: "scenario-copy-hint"
+                  }
+                >
+                  Copy as scenario
+                </button>
+                <p
+                  :if={map_size(@scenario_errors) > 0}
+                  id="scenario-copy-hint"
+                  class="scenario-copy-hint"
+                >
+                  Correct the invalid attr before copying the Scenario.
+                </p>
+                <p :if={@scenario_copy_status == :copied} class="scenario-copy-success" role="status">
+                  Copied
+                </p>
+                <div
+                  :if={@scenario_copy_status == :failed}
+                  class="scenario-copy-failure"
+                  aria-labelledby="scenario-copy-source-heading"
+                >
+                  <p role="alert">
+                    Could not copy the Scenario text. Select and copy it from the displayed code.
+                  </p>
+                  <h3 id="scenario-copy-source-heading">Scenario source</h3>
+                  <pre
+                    class="scenario-copy-source"
+                    role="region"
+                    aria-labelledby="scenario-copy-source-heading"
+                    tabindex="0"
+                  ><code>{@scenario_copy_failure_source}</code></pre>
+                </div>
+              </section>
+
+              <section class="scenario-shortcuts" aria-labelledby="scenario-shortcuts-heading">
+                <h3 id="scenario-shortcuts-heading">Keyboard</h3>
+                <dl>
+                  <div>
+                    <dt><kbd>?</kbd></dt>
+                    <dd>Open or close Controls</dd>
+                  </div>
+                  <div>
+                    <dt><kbd>←</kbd><kbd>→</kbd></dt>
+                    <dd>Previous or next state</dd>
+                  </div>
+                  <div>
+                    <dt><kbd>Esc</kbd></dt>
+                    <dd>Close Controls</dd>
+                  </div>
+                </dl>
+              </section>
+            </section>
+
           </header>
 
-          <section class="canvas-shell" aria-label={"Preview: #{@selected_entry.title}"}>
+          <section
+            class="canvas-shell"
+            data-viewport={viewport_value(@scenario_view_state)}
+            aria-label={"Preview: #{@selected_entry.title}"}
+          >
             <p
               id="canvas-status"
               class="visually-hidden"
@@ -817,6 +1191,7 @@ defmodule Fablebook.BookLive do
               id="book-canvas"
               data-canvas-frame
               data-screen={@selected_entry.id}
+              data-viewport={viewport_value(@scenario_view_state)}
               title={"#{@book_info.title} — #{@selected_entry.title}"}
               src={
                 canvas_src(
@@ -842,166 +1217,6 @@ defmodule Fablebook.BookLive do
             </ol>
           </section>
 
-          <button
-            id="scenario-attrs-toggle"
-            class="scenario-attrs-toggle"
-            type="button"
-            aria-controls="scenario-inspector"
-            aria-expanded="false"
-            hidden
-          >
-            Attrs
-          </button>
-          <section
-            id="scenario-inspector"
-            class="scenario-inspector"
-            aria-labelledby="scenario-attrs-heading"
-            data-scenario-inspector
-          >
-            <header class="scenario-inspector-header">
-              <h2 id="scenario-attrs-heading">Attrs</h2>
-              <span :if={map_size(@scenario_overrides) > 0} class="scenario-edited">Edited</span>
-              <button
-                :if={map_size(@scenario_overrides) > 0 || @scenario_state_error}
-                class="scenario-restore"
-                type="button"
-                phx-click="restore_scenario"
-              >
-                Restore scenario
-              </button>
-            </header>
-            <p :if={@scenario_state_error} class="scenario-state-error" role="alert">
-              {@scenario_state_error.message}
-            </p>
-            <div :if={@scenario_render_controls == []} class="scenario-attrs-empty">
-              <p class="scenario-attrs-empty-heading">This Scenario has no editable attrs.</p>
-              <p>Select a Scenario with declared attrs to edit them here.</p>
-            </div>
-            <form
-              :for={control <- @scenario_render_controls}
-              id={"scenario-control-#{control.name_string}"}
-              class="scenario-control-form"
-              phx-change="scenario_control"
-            >
-              <label for={"scenario-control-input-#{control.name_string}"}>{control.label}</label>
-              <input type="hidden" name="name" value={control.name_string} />
-              <input
-                :if={control.type == :boolean}
-                type="hidden"
-                name="value"
-                value="false"
-              />
-              <input
-                :if={control.type == :boolean}
-                id={"scenario-control-input-#{control.name_string}"}
-                class="scenario-boolean-input"
-                name="value"
-                type="checkbox"
-                value="true"
-                checked={control.input_value == "true"}
-                aria-invalid={if @scenario_errors[control.name_string], do: "true"}
-                aria-describedby={
-                  if @scenario_errors[control.name_string],
-                    do: "scenario-control-error-#{control.name_string}"
-                }
-              />
-              <select
-                :if={control.type in [:select, :preset]}
-                id={"scenario-control-input-#{control.name_string}"}
-                name="value"
-                value={control.input_value}
-                aria-invalid={if @scenario_errors[control.name_string], do: "true"}
-                aria-describedby={
-                  if @scenario_errors[control.name_string],
-                    do: "scenario-control-error-#{control.name_string}"
-                }
-              >
-                <option
-                  :if={@scenario_errors[control.name_string]}
-                  value={control.input_value}
-                  selected
-                >
-                  Invalid value: {Map.get(@scenario_drafts, control.name_string, "")}
-                </option>
-                <option
-                  :for={option <- control.options}
-                  value={option.key}
-                  selected={option.key == control.input_value}
-                >
-                  {option.label}
-                </option>
-              </select>
-              <input
-                :if={control.type in [:string, :integer, :float]}
-                id={"scenario-control-input-#{control.name_string}"}
-                name="value"
-                type="text"
-                inputmode={input_mode(control.type)}
-                value={control.input_value}
-                phx-debounce="120"
-                phx-blur="scenario_control_blur"
-                aria-invalid={if @scenario_errors[control.name_string], do: "true"}
-                aria-describedby={
-                  if @scenario_errors[control.name_string],
-                    do: "scenario-control-error-#{control.name_string}"
-                }
-              />
-              <p
-                id={"scenario-control-error-#{control.name_string}"}
-                class="scenario-control-error"
-                aria-live="polite"
-                aria-atomic="true"
-              >
-                {if error = @scenario_errors[control.name_string], do: error.message}
-              </p>
-            </form>
-            <section class="scenario-copy-panel" aria-label="Draft Scenario copy">
-              <button
-                id="scenario-copy-action"
-                class="scenario-copy-action"
-                type="button"
-                phx-click="copy_scenario"
-                phx-hook="FablebookCopyScenario"
-                data-copy-source={@scenario_copy_source}
-                disabled={
-                  !is_binary(@scenario_copy_source) || map_size(@scenario_errors) > 0 ||
-                    !is_nil(@scenario_copy_pending)
-                }
-                aria-busy={if(is_nil(@scenario_copy_pending), do: "false", else: "true")}
-                aria-describedby={
-                  if map_size(@scenario_errors) > 0, do: "scenario-copy-hint"
-                }
-              >
-                Copy as scenario
-              </button>
-              <p
-                :if={map_size(@scenario_errors) > 0}
-                id="scenario-copy-hint"
-                class="scenario-copy-hint"
-              >
-                Correct the invalid attr before copying the Scenario.
-              </p>
-              <p :if={@scenario_copy_status == :copied} class="scenario-copy-success" role="status">
-                Copied
-              </p>
-              <div
-                :if={@scenario_copy_status == :failed}
-                class="scenario-copy-failure"
-                aria-labelledby="scenario-copy-source-heading"
-              >
-                <p role="alert">
-                  Could not copy the Scenario text. Select and copy it from the displayed code.
-                </p>
-                <h3 id="scenario-copy-source-heading">Scenario source</h3>
-                <pre
-                  class="scenario-copy-source"
-                  role="region"
-                  aria-labelledby="scenario-copy-source-heading"
-                  tabindex="0"
-                ><code>{@scenario_copy_failure_source}</code></pre>
-              </div>
-            </section>
-          </section>
         </section>
 
         <section :if={is_nil(@book_info) && !@unavailable} class="empty-state">
@@ -1065,62 +1280,6 @@ defmodule Fablebook.BookLive do
     """
   end
 
-  attr :preview, :map, required: true
-  attr :story, :map, required: true
-  attr :selected, :map, default: nil
-  attr :book, :map, required: true
-  attr :signer, :map, default: nil
-
-  defp journey_steps(assigns) do
-    entries = Map.new(assigns.story.scenarios, &{&1.id, &1})
-
-    steps =
-      assigns.preview.steps
-      |> Enum.with_index(1)
-      |> Enum.map(fn {step, number} ->
-        {"journey-step-#{number}", step, entries[Map.get(step, :scenario_id)]}
-      end)
-
-    selected_step =
-      Enum.find_value(steps, fn {id, _step, entry} ->
-        if entry && assigns.selected && entry.id === assigns.selected.id, do: id
-      end)
-
-    assigns = assign(assigns, steps: steps, selected_step: selected_step)
-
-    ~H"""
-    <section
-      id="journey-steps"
-      class="journey-steps"
-      aria-labelledby="journey-steps-heading"
-      data-selected-step={@selected_step}
-      phx-hook="FablebookJourneySteps"
-    >
-      <h2 id="journey-steps-heading">Steps</h2>
-      <ol class="journey-step-index">
-        <li :for={{id, step, _entry} <- @steps}>
-          <a href={"##{id}"}>{step.title}</a>
-        </li>
-      </ol>
-
-      <ol class="journey-step-list">
-        <li :for={{{id, step, entry}, number} <- Enum.with_index(@steps, 1)} id={id}>
-          <h3 tabindex="-1">{number}. {step.title}</h3>
-          <p>{step.description}</p>
-          <iframe
-            :if={entry}
-            class="journey-step-frame"
-            loading="lazy"
-            title={entry.title}
-            src={canvas_src(@signer, canvas_path(@book, entry))}
-          />
-          <p :if={!entry} class="journey-step-gap">Screen preview not available.</p>
-        </li>
-      </ol>
-    </section>
-    """
-  end
-
   defp assign_defaults(socket, book_module) do
     socket
     |> assign(
@@ -1129,10 +1288,11 @@ defmodule Fablebook.BookLive do
       catalog: nil,
       catalog_membership: nil,
       stories: [],
+      journeys: [],
       scenarios: [],
-      journey_previews: %{},
       selected_entry: nil,
       selected_story: nil,
+      selected_journey: nil,
       selected_screen: nil,
       book_view: nil,
       book_view_pending_patch: nil,
@@ -1148,6 +1308,7 @@ defmodule Fablebook.BookLive do
       scenario_controls: [],
       scenario_render_controls: [],
       scenario_view_state: %{},
+      controls_open: false,
       scenario_overrides: %{},
       scenario_drafts: %{},
       scenario_errors: %{},
@@ -1180,6 +1341,7 @@ defmodule Fablebook.BookLive do
         catalog_membership: membership,
         book_info: catalog.book,
         stories: catalog.stories,
+        journeys: catalog.journeys,
         scenarios: scenario_entries(catalog)
       )
     else
@@ -1195,13 +1357,14 @@ defmodule Fablebook.BookLive do
   end
 
   defp assign_current_route(socket, params, uri) do
-    socket = assign(socket, :selected_screen, nil)
+    socket = socket |> assign(:selected_screen, nil) |> assign(:selected_journey, nil)
 
     case socket.assigns.live_action do
       :screen -> assign_screen(params, uri, socket)
       :catalog -> assign_catalog(params, uri, socket)
       :book -> assign_book(params, uri, socket)
       :journey -> assign_journey(params, uri, socket)
+      :journey_detail -> assign_journey_detail(params, uri, socket)
       :canvas -> assign_canvas(params, uri, socket)
       _ -> unavailable_socket(socket)
     end
@@ -1260,10 +1423,13 @@ defmodule Fablebook.BookLive do
   end
 
   defp assign_book_selection(%{"view" => view}, uri, socket, catalog, info)
-       when view in ["overview", "journeys"] do
-    if canonical_book_view_uri?(uri, info, view),
-      do: assign_book_view(socket, catalog, info, view),
-      else: unavailable_socket(socket)
+       when view in ["overview", "journeys", "language", "people", "personas", "jobs"] do
+    if canonical_book_view_uri?(uri, info, view) do
+      view = if view == "people", do: "personas", else: view
+      assign_book_view(socket, catalog, info, view)
+    else
+      unavailable_socket(socket)
+    end
   end
 
   defp assign_book_selection(params, uri, socket, catalog, info) do
@@ -1305,7 +1471,11 @@ defmodule Fablebook.BookLive do
   end
 
   defp book_view_title(info, "journeys"), do: "#{info.title} — Journeys"
-  defp book_view_title(info, "foundations"), do: "#{info.title} — Foundations"
+  defp book_view_title(info, "foundations"), do: "#{info.title} — Design system"
+  defp book_view_title(info, "language"), do: "#{info.title} — Domain language"
+  defp book_view_title(info, "personas"), do: "#{info.title} — Personas"
+  defp book_view_title(info, "jobs"), do: "#{info.title} — Jobs to be done"
+
   defp book_view_title(info, _view), do: info.title
 
   defp assign_journey(%{"book_id" => book_id, "story_id" => story_id} = params, uri, socket) do
@@ -1322,23 +1492,40 @@ defmodule Fablebook.BookLive do
 
   defp assign_journey(_params, _uri, socket), do: unavailable_socket(socket)
 
+  defp assign_journey_detail(%{"book_id" => book_id, "journey_id" => journey_id}, uri, socket) do
+    with %{book: _book} = catalog when not is_nil(catalog) <- socket.assigns.catalog,
+         {:ok, info} <- Fablebook.Catalog.resolve_book(catalog, book_id),
+         journey when not is_nil(journey) <- Enum.find(catalog.journeys, &(&1.id === journey_id)),
+         true <- canonical_journey_detail_uri?(uri, info, journey) do
+      assign(socket,
+        catalog: catalog,
+        book_info: info,
+        stories: catalog.stories,
+        journeys: catalog.journeys,
+        scenarios: scenario_entries(catalog),
+        selected_entry: nil,
+        selected_story: nil,
+        selected_journey: journey,
+        book_view: nil,
+        journey_overview: false,
+        unavailable: false,
+        empty_book: false,
+        page_title: "#{info.title} — #{journey.title}"
+      )
+    else
+      _ -> unavailable_socket(socket)
+    end
+  end
+
+  defp assign_journey_detail(_params, _uri, socket), do: unavailable_socket(socket)
+
   defp assign_journey_selection(socket, catalog, info, story, nil),
     do: assign_journey_overview(socket, catalog, info, story)
 
   defp assign_journey_selection(socket, catalog, info, story, scenario_id) do
     case select_entry(story.scenarios, scenario_id) do
       nil -> unavailable_socket(socket)
-      entry -> assign_journey_entry(socket, catalog, info, story, entry)
-    end
-  end
-
-  defp assign_journey_entry(socket, catalog, info, story, entry) do
-    if Map.has_key?(socket.assigns.journey_previews, story.id) do
-      socket
-      |> assign_journey_overview(catalog, info, story)
-      |> assign(:selected_entry, entry)
-    else
-      assign_workbench(socket, catalog, info, entry)
+      entry -> assign_workbench(socket, catalog, info, entry)
     end
   end
 
@@ -1533,12 +1720,141 @@ defmodule Fablebook.BookLive do
 
   defp foundations_path(info), do: "#{book_path(info)}?view=foundations"
 
+  defp foundation_sections("foundations"), do: [:tokens, :contrast]
+  defp foundation_sections("language"), do: [:glossary]
+  defp foundation_sections("personas"), do: [:personas]
+  defp foundation_sections("jobs"), do: [:jobs]
+
   defp book_path(info, entry) do
     "#{journey_path(info, %{id: entry.story_id})}?scenario=#{URI.encode_www_form(entry.id)}"
   end
 
   defp journey_path(info, story) do
     "#{book_path(info)}/journey/#{URI.encode_www_form(story.id)}"
+  end
+
+  defp journey_detail_path(info, journey) do
+    "#{book_path(info)}/journeys/#{URI.encode_www_form(journey.id)}"
+  end
+
+  defp journey_step_path(info, journey, nil), do: journey_detail_path(info, journey)
+
+  defp journey_step_path(info, journey, step),
+    do: journey_detail_path(info, journey) <> "#journey-step-#{step}"
+
+  defp sorted_journeys(journeys), do: Enum.sort_by(journeys, &{&1.title || "", &1.id})
+
+  defp step_count(%{steps: steps}) do
+    count = length(steps)
+    "#{count} step" <> if(count == 1, do: "", else: "s")
+  end
+
+  defp persona_path(info, id) do
+    book_path(info) <> "?view=personas#canon-" <> URI.encode_www_form(id)
+  end
+
+  defp step_personas(step) do
+    for %{kind: :persona, id: id} <- step.scenario.citations, do: id
+  end
+
+  defp journey_step_header(assigns) do
+    ~H"""
+    <header class="journey-step-details">
+      <div>
+        <h3 id={"journey-step-#{@step.number}"} tabindex="-1" data-outcome={@step.outcome && @step.outcome.tone}>
+          <a class="journey-step-anchor" href={"#journey-step-#{@step.number}"}>
+            <.journey_step_markers step={@step} />
+            <span class="journey-step-hash" aria-hidden="true">#</span>
+          </a>
+        </h3>
+        <p :if={@step.description} class="journey-step-description">{@step.description}</p>
+      </div>
+      <.journey_persona
+        :for={id <- step_personas(@step)}
+        stories={journey_stories(%{steps: [@step]}, @catalog)}
+        catalog={@catalog}
+        info={@info}
+        id={id}
+      />
+    </header>
+    """
+  end
+
+  defp journey_step_markers(assigns) do
+    ~H"""
+    <svg :if={@step.outcome} class="journey-step-symbol" viewBox="0 0 16 16" aria-hidden="true">
+      <path :if={@step.outcome.tone == "success"} d="M4 8l3 3 5-6" />
+      <path :if={@step.outcome.tone == "error"} d="M5 5l6 6m0-6-6 6" />
+      <path :if={@step.outcome.tone == "warning"} d="M8 4v5m0 3h.01" />
+    </svg>
+    <span class="journey-step-title">{@step.title}</span>
+    <span :if={@step.outcome} class="journey-step-outcome">{@step.outcome.label}</span>
+    """
+  end
+
+  defp journey_step_index(assigns) do
+    ~H"""
+    <ul class="journey-step-index">
+      <li :for={steps <- Enum.chunk_by(@journey.steps, &step_personas/1)}>
+        <span class="journey-step-actors">
+          <.journey_persona
+            :for={id <- step_personas(hd(steps))}
+            stories={journey_stories(%{steps: steps}, @catalog)}
+            catalog={@catalog}
+            info={@info}
+            id={id}
+            linked={false}
+          />
+        </span>
+        <ul class="journey-step-group">
+          <li :for={step <- steps}>
+            <a href={journey_step_path(@info, @journey, step.number)} data-outcome={step.outcome && step.outcome.tone}>
+              <.journey_step_markers step={step} />
+            </a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    """
+  end
+
+  attr :catalog, :map, required: true
+  attr :info, :map, required: true
+  attr :id, :string, required: true
+  attr :linked, :boolean, default: true
+  attr :stories, :list, required: true
+
+  defp journey_persona(assigns) do
+    persona =
+      Enum.find(assigns.catalog.canon.entries, &(&1.kind == "persona" and &1.id == assigns.id))
+
+    book = assigns.catalog.book
+    illustrations = Map.get(book, :persona_illustrations, %{})
+
+    role =
+      Enum.find_value(Map.get(book, :term_personas, %{}), fn {term, id} ->
+        if id == assigns.id, do: String.replace(term, "-", " ") |> String.capitalize()
+      end)
+
+    assigns =
+      assign(assigns, persona: persona, role: role, illustration: illustrations[assigns.id])
+
+    ~H"""
+    <a :if={@persona && @linked} class="journey-persona" href={persona_path(@info, @id)}>
+      <.journey_persona_label persona={@persona} role={@role} illustration={@illustration} stories={@stories} />
+    </a>
+    <span :if={@persona && !@linked} class="journey-persona">
+      <.journey_persona_label persona={@persona} role={@role} illustration={@illustration} stories={@stories} />
+    </span>
+    """
+  end
+
+  defp journey_persona_label(assigns) do
+    ~H"""
+    <span :if={@illustration} class="job-avatar">{@illustration.(%{})}</span>
+    <span class="journey-persona-name">{@role || @persona.data["who"] || @persona.id}</span>
+    <CatalogComponents.device_icons stories={@stories} />
+    """
   end
 
   defp component_path(info, %{tier: :screen, story: %{scenarios: [_ | _]}} = screen),
@@ -1573,6 +1889,69 @@ defmodule Fablebook.BookLive do
     end
   end
 
+  defp view_path(nil, _view, _overrides, _controls, _changes), do: "#"
+
+  defp view_path(uri, view, overrides, controls, changes) do
+    case URLState.patch_state(uri, Map.merge(view, changes), overrides, controls) do
+      {:ok, path} -> path
+      {:error, _error} -> uri
+    end
+  end
+
+  defp entry_path(info, screen, entry, view, overrides, controls) do
+    base = if screen, do: scenario_path(info, screen, entry), else: book_path(info, entry)
+
+    case URLState.patch_state(base, view, overrides, controls) do
+      {:ok, path} -> path
+      {:error, _error} -> base
+    end
+  end
+
+  defp phone_only?(catalog, step) do
+    story = Enum.find(catalog.stories, &(&1.id == step.scenario.story_id))
+    story && match?([{:phone, _, _}], CatalogComponents.story_viewports(story))
+  end
+
+  defp journey_stories(journey, catalog) do
+    ids = for %{scenario: %{story_id: id}} <- journey.steps, do: id
+    Enum.filter(Map.get(catalog || %{}, :stories, []), &(&1.id in ids))
+  end
+
+  defp clamp_view_state(view, story) do
+    widths = Enum.map(CatalogComponents.story_viewports(story), &elem(&1, 2))
+    [width | _rest] = widths
+
+    if Map.get(view, "vw", "fill") in widths, do: view, else: Map.put(view, "vw", width)
+  end
+
+  defp viewport_current?(view, width), do: Map.get(view, "vw", "fill") == width
+
+  defp viewport_value(view) do
+    case Map.get(view, "vw", "fill") do
+      "390" -> "phone"
+      "834" -> "tablet"
+      "1280" -> "laptop"
+      _ -> "fill"
+    end
+  end
+
+  defp previous_scenario(story, entry) do
+    {previous, _next} = scenario_neighbors(story, entry)
+    previous
+  end
+
+  defp next_scenario(story, entry) do
+    {_previous, next} = scenario_neighbors(story, entry)
+    next
+  end
+
+  defp scenario_neighbors(story, entry) do
+    scenarios = story.scenarios
+    index = Enum.find_index(scenarios, &(&1.id == entry.id)) || 0
+    previous = if index > 0, do: Enum.at(scenarios, index - 1)
+    {previous, Enum.at(scenarios, index + 1)}
+  end
+
   defp canonical_book_uri?(uri, info, entry, scenario_query?) do
     parsed = URI.parse(uri)
 
@@ -1601,6 +1980,11 @@ defmodule Fablebook.BookLive do
     parsed.path === journey_path(info, story) and canonical_query?(parsed.query, expected_query)
   end
 
+  defp canonical_journey_detail_uri?(uri, info, journey) do
+    parsed = URI.parse(uri)
+    parsed.path === journey_detail_path(info, journey) and canonical_query?(parsed.query, nil)
+  end
+
   defp canonical_canvas_uri?(uri, info, entry) do
     parsed = URI.parse(uri)
     parsed.path === canvas_path(info, entry) and canonical_query?(parsed.query, nil)
@@ -1622,6 +2006,7 @@ defmodule Fablebook.BookLive do
       scenario_controls: [],
       scenario_render_controls: [],
       scenario_view_state: %{},
+      controls_open: false,
       scenario_overrides: %{},
       scenario_drafts: %{},
       scenario_errors: %{},
@@ -1651,6 +2036,8 @@ defmodule Fablebook.BookLive do
 
     case {view_state_result, overrides_result} do
       {{:ok, %{view: view_state}}, {:ok, overrides}} ->
+        view_state = clamp_view_state(view_state, socket.assigns.selected_story)
+
         assign(socket,
           scenario_result: apply_overrides(socket.assigns.scenario_base_result, overrides),
           scenario_view_state: view_state,
@@ -1669,6 +2056,8 @@ defmodule Fablebook.BookLive do
         )
 
       {{:ok, %{view: view_state}}, {:error, %Error{} = error}} ->
+        view_state = clamp_view_state(view_state, socket.assigns.selected_story)
+
         assign(socket,
           scenario_result: socket.assigns.scenario_base_result,
           scenario_view_state: view_state,

@@ -1,4 +1,9 @@
 defmodule OperatorHost.Book.DriverApp do
+  alias OperatorHost.Records
+
+  @sample_now "2026-11-10T14:20:00+01:00"
+  @stop_window %{"start" => "2026-11-10T14:00:00+01:00", "end" => "2026-11-10T16:00:00+01:00"}
+
   @moduledoc """
   The driver app's three screens as one Story with ten Scenarios.
 
@@ -24,11 +29,12 @@ defmodule OperatorHost.Book.DriverApp do
   8. The source's driver illustration is drawn at 60 percent; the contract uses the stated
      density values, not the drawing's scale.
   9. The hand-over picture names M. Keller as signing for 3 pallets and 412 kg, while the records
-     make M. Dupont the recipient and M. Keller the driver with 6 pallets; the screen names no
-     recipient or driver and keeps the source summary verbatim.
+     make M. Dupont the recipient and M. Keller the driver with 6 pallets. The screen names the
+     records' recipient, M. Dupont, and keeps the source summary verbatim.
   10. The dense-table picture uses `Zustellfenster überschritten` for a failure the records call
       `Nobody was there`; the German phrase stays a layout sample and the failed-reason screen
-      uses the four declared reasons.
+      uses the four declared reasons. The failed-reason screen names the stop and offers the
+      declared `Back` copy as the way out of a mis-tap.
   11. The base shipment record is `Failed` while the completed case declares `Delivered`; the
       screen depicts the flow outcome and cites its case rather than rewriting the record.
   12. The steel link color is links only; the driver screens contain no links, so Steel appears
@@ -37,13 +43,15 @@ defmodule OperatorHost.Book.DriverApp do
       never used for text, because Secondary falls below the source's floor on both grounds.
   14. The source's every-state page illustrates fragments, not full screens; the stop screen's
       shell is reused across states and cited by the next-stop Scenario.
-  15. The Book title stays `Logistify operator console` while the Book now contains a Driver app
-      Section; renaming it would ripple through the sidebar, Foundations copy and pinned tests.
-  16. The driver column carries no illustrative-notice footer; that footer is required only for
-      the two `dispatcher_recovery` canvases.
-  17. The contract's Id role (16 px Red Hat Mono, never wrapped) is declared for ids, but no
-      pinned driver case renders one, so no Scenario exercises it and the driver screens show no
-      id; the face stays available for ids when a case declares one.
+  15. The Book is titled `Logistify` and holds both the Dispatcher console and Driver app Sections;
+      the sidebar, Foundations copy and pinned tests state that title.
+  16. No screen carries an illustrative-notice footer; the owner removed the demo-name notice
+      from the rendered UI, and the provenance record keeps it.
+  17. The contract's Id role (16 px Red Hat Mono, never wrapped) is declared for ids; the
+      next-stop, hand-over and failed-reason screens carry the shipment id in that role.
+  18. The source names no map. The screens fill their empty top area with a decorative map panel
+      drawn only from Ink, Panel and Hairline tokens. It carries no streets, labels, pins or
+      data and is `aria-hidden`, so it is artwork, never information.
 
   The hand-over summary is `3 pallets, 412 kg.` even though the shipment has 6 pallets and the
   stop hands over 3; the copy is the source's declared string.
@@ -53,6 +61,8 @@ defmodule OperatorHost.Book.DriverApp do
     subject: &OperatorHost.Components.StopScreen.stop/1,
     tier: :screen,
     section: "Driver app",
+    viewports: [:phone],
+    platform: :mobile,
     state_classes: [
       :happy,
       :one,
@@ -93,7 +103,12 @@ defmodule OperatorHost.Book.DriverApp do
         case_id: "case-driver-next-stop",
         label: "Next stop 7 of 12",
         address: "Rue de la Gare 4, Lyon",
+        recipient: "M. Dupont",
+        window: Records.display_window(@stop_window, @sample_now),
         instruction: [%{text: "Hand over 3 pallets.", lang: nil}],
+        load: "3 of 6 pallets",
+        weight: Records.display_weight(412),
+        shipment: "LGX-0417-DE",
         lane: [:next, :upcoming, :upcoming, :upcoming, :upcoming],
         primary: %{label: "Complete stop"},
         secondary: %{label: "Report a problem"},
@@ -105,6 +120,7 @@ defmodule OperatorHost.Book.DriverApp do
           citation("/copy/driver-complete"),
           citation("/copy/driver-report"),
           citation("/stops/2"),
+          citation("/recipients/0"),
           citation("/shipments/0")
         ]
       }
@@ -318,6 +334,10 @@ defmodule OperatorHost.Book.DriverApp do
         case_id: "case-driver-hand-over",
         title: "Recipient signs",
         summary: "3 pallets, 412 kg.",
+        recipient: "M. Dupont",
+        address: "Rue de la Gare 4, Lyon",
+        load: "3 of 6 pallets",
+        shipment: "LGX-0417-DE",
         primary: %{label: "Confirm delivery"},
         secondary: %{label: "Back"},
         citations: [
@@ -326,7 +346,8 @@ defmodule OperatorHost.Book.DriverApp do
           citation("/copy/driver-sign-summary"),
           citation("/copy/driver-confirm"),
           citation("/copy/driver-back"),
-          citation("/stops/2")
+          citation("/stops/2"),
+          citation("/recipients/0")
         ]
       }
     }
@@ -348,6 +369,10 @@ defmodule OperatorHost.Book.DriverApp do
         case_id: "case-driver-failed-stop",
         title: "What happened?",
         reasons: ["Nobody was there", "Refused", "Address not found", "Something else"],
+        address: "Rue de la Gare 4, Lyon",
+        recipient: "M. Dupont",
+        shipment: "LGX-0417-DE",
+        secondary: %{label: "Back"},
         citations: [
           citation("/cases/24"),
           citation("/copy/driver-failed-title"),
@@ -355,7 +380,9 @@ defmodule OperatorHost.Book.DriverApp do
           citation("/copy/driver-failed-2"),
           citation("/copy/driver-failed-3"),
           citation("/copy/driver-failed-4"),
-          citation("/stops/2")
+          citation("/copy/driver-back"),
+          citation("/stops/2"),
+          citation("/recipients/0")
         ]
       }
     }

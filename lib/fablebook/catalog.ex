@@ -5,6 +5,10 @@ defmodule Fablebook.Catalog do
   The result is assembled on demand and contains only compiled module and
   function references declared by the Book. Request strings are resolved by
   exact comparison and are never converted to atoms or modules.
+
+  The `journeys` field holds the Book canon's journeys resolved against the
+  built Scenarios; a Book without canon, or a canon without a journey, holds an
+  empty list.
   """
 
   alias Fablebook.{Canon, ComponentInfo, Error, Rules, Telemetry}
@@ -37,11 +41,32 @@ defmodule Fablebook.Catalog do
           waiver: map() | nil,
           section: String.t() | nil,
           state_classes: [atom()] | nil,
+          viewports: [atom()] | nil,
+          platform: atom() | nil,
           source: %{file: String.t(), line: pos_integer()} | nil,
           scenarios: [scenario()],
           scenario_groups: [{String.t() | nil, [scenario()]}]
         }
   @type page :: %{id: String.t(), title: String.t()}
+
+  @type journey_step :: %{
+          number: pos_integer(),
+          title: String.t() | nil,
+          description: String.t() | nil,
+          action: String.t() | nil,
+          outcome: %{label: String.t(), tone: String.t()} | nil,
+          scenario: scenario() | nil
+        }
+
+  @type journey :: %{
+          id: String.t(),
+          title: String.t() | nil,
+          body: binary(),
+          status: String.t(),
+          job_id: String.t() | nil,
+          provenance_ids: [String.t()],
+          steps: [journey_step()]
+        }
 
   @type component :: %{
           id: String.t(),
@@ -91,10 +116,14 @@ defmodule Fablebook.Catalog do
           stories: [story()],
           components: [component()],
           canon: Canon.t() | nil,
-          coverage: coverage()
+          coverage: coverage(),
+          journeys: [journey()]
         }
 
   @tiers [:primitive, :pattern, :area, :screen]
+
+  @journey_invalid "Canon journey is invalid"
+  @journey_broken "A Journey cites a record absent from the Book canon"
 
   @doc "Builds the in-memory catalog from a fixed, compiled Book module without emitting telemetry."
   @spec build(module()) :: {:ok, catalog()} | {:error, Error.t()}
@@ -160,6 +189,7 @@ defmodule Fablebook.Catalog do
          {:ok, stories} <- build_stories(modules, book),
          :ok <- ensure_unique_ids(stories),
          {:ok, coverage} <- build_coverage(stories, canon),
+         {:ok, journeys} <- resolve_journeys(canon, stories),
          {:ok, components} <- build_components(book.components, stories, reader) do
       {:ok,
        %{
@@ -168,7 +198,8 @@ defmodule Fablebook.Catalog do
          stories: stories,
          components: components,
          canon: canon,
-         coverage: coverage
+         coverage: coverage,
+         journeys: journeys
        }}
     else
       false -> {:error, :invalid_attrs}
@@ -399,8 +430,31 @@ defmodule Fablebook.Catalog do
     modules = Map.get(metadata, :story_modules, [])
     otp_app = Map.get(metadata, :otp_app)
     namespace = Map.get(metadata, :namespace)
+    stylesheet = Map.get(metadata, :catalog_stylesheet)
+    illustrations = Map.get(metadata, :persona_illustrations, %{})
+    tasks = Map.get(metadata, :persona_tasks, %{})
+    term_icons = Map.get(metadata, :term_icons, %{})
+    term_personas = Map.get(metadata, :term_personas, %{})
+    job_icons = Map.get(metadata, :job_icons, %{})
+    term_groups = Map.get(metadata, :term_groups, [])
 
-    with :ok <- validate_story_source(modules, otp_app, namespace, module),
+    with true <- valid_catalog_stylesheet?(stylesheet),
+         true <- valid_persona_tasks?(tasks),
+         true <- is_list(term_groups),
+         true <-
+           Enum.all?(term_groups, fn
+             {title, ids} when is_binary(title) and is_list(ids) -> Enum.all?(ids, &is_binary/1)
+             _ -> false
+           end),
+         true <- valid_string_map?(term_personas),
+         true <- valid_string_map?(term_icons),
+         true <- valid_string_map?(job_icons),
+         true <- is_map(illustrations),
+         true <-
+           Enum.all?(illustrations, fn {id, render} ->
+             is_binary(id) and is_function(render, 1)
+           end),
+         :ok <- validate_story_source(modules, otp_app, namespace, module),
          {:ok, pages} <- normalize_pages(Map.get(metadata, :pages, [])),
          {:ok, components} <-
            normalize_component_declarations(Map.get(metadata, :components, [])),
@@ -415,6 +469,13 @@ defmodule Fablebook.Catalog do
          module: module,
          otp_app: otp_app,
          namespace: namespace,
+         catalog_stylesheet: stylesheet,
+         persona_illustrations: illustrations,
+         persona_tasks: tasks,
+         term_icons: term_icons,
+         term_personas: term_personas,
+         job_icons: job_icons,
+         term_groups: term_groups,
          story_modules: modules,
          discovery?: modules == :discover,
          pages: pages,
@@ -430,6 +491,37 @@ defmodule Fablebook.Catalog do
   end
 
   defp normalize_book(_metadata, _module), do: {:error, :invalid_attrs}
+
+  defp valid_string_map?(entries) do
+    is_map(entries) and
+      Enum.all?(entries, fn {id, value} -> is_binary(id) and is_binary(value) end)
+  end
+
+  defp valid_persona_tasks?(tasks) when is_map(tasks) do
+    Enum.all?(tasks, fn
+      {id, entries} when is_binary(id) and is_list(entries) ->
+        Enum.all?(entries, fn
+          {label, story, scenario, icon} when is_binary(icon) or is_nil(icon) ->
+            Enum.all?([label, story, scenario], &(is_binary(&1) and &1 != ""))
+
+          _ ->
+            false
+        end)
+
+      _ ->
+        false
+    end)
+  end
+
+  defp valid_persona_tasks?(_), do: false
+
+  defp valid_catalog_stylesheet?(nil), do: true
+
+  defp valid_catalog_stylesheet?(path) when is_binary(path) do
+    Regex.match?(~r{\A/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.css\z}, path)
+  end
+
+  defp valid_catalog_stylesheet?(_), do: false
 
   defp normalize_canon(nil), do: {:ok, nil}
 
@@ -871,6 +963,8 @@ defmodule Fablebook.Catalog do
          waiver: Map.get(metadata, :waiver),
          section: Map.get(metadata, :section),
          state_classes: Map.get(metadata, :state_classes),
+         viewports: Map.get(metadata, :viewports),
+         platform: Map.get(metadata, :platform),
          source: Map.get(metadata, :source),
          scenarios: entries,
          scenario_groups: group_scenarios(entries)
@@ -1025,6 +1119,414 @@ defmodule Fablebook.Catalog do
       nil -> {:ok, coverage(stories, canon)}
       %{error: %Error{} = error} -> {:error, error}
     end
+  end
+
+  defp resolve_journeys(nil, _stories), do: {:ok, []}
+
+  defp resolve_journeys(%Canon{entries: entries} = canon, stories) do
+    scenarios = index_scenarios(stories)
+    personas = canon_entries(canon, "persona")
+    jobs = canon_entries(canon, "job")
+
+    entries
+    |> Enum.filter(&(&1.kind == "journey"))
+    |> Enum.reduce_while({:ok, []}, fn entry, {:ok, acc} ->
+      case resolve_journey(entry, scenarios, personas, jobs) do
+        {:ok, journey} -> {:cont, {:ok, [journey | acc]}}
+        {:error, %Error{} = error} -> {:halt, {:error, error}}
+      end
+    end)
+    |> case do
+      {:ok, journeys} -> {:ok, Enum.sort_by(journeys, & &1.id)}
+      error -> error
+    end
+  end
+
+  defp index_scenarios(stories) do
+    for story <- stories, scenario <- story.scenarios, into: %{} do
+      {{scenario.story_id, scenario.id}, scenario}
+    end
+  end
+
+  defp resolve_journey(entry, scenarios, personas, jobs) do
+    with {:ok, title} <- journey_title(entry),
+         {:ok, job_id} <- journey_job(entry, jobs),
+         {:ok, provenance_ids} <- journey_provenance(entry, personas),
+         {:ok, steps} <- journey_steps(entry, scenarios) do
+      {:ok,
+       %{
+         id: entry.id,
+         title: title,
+         body: entry.body,
+         status: entry.status,
+         job_id: job_id,
+         provenance_ids: provenance_ids,
+         steps: steps
+       }}
+    end
+  end
+
+  defp journey_title(entry) do
+    case Map.get(entry.data, "title") do
+      title when is_binary(title) and title != "" ->
+        {:ok, title}
+
+      title ->
+        {:error,
+         journey_error(
+           :canon_invalid,
+           entry,
+           "title",
+           title,
+           "Write a nonempty title for the Journey."
+         )}
+    end
+  end
+
+  defp journey_job(entry, jobs) do
+    case Map.fetch(entry.data, "job") do
+      :error ->
+        {:error,
+         journey_error(:canon_invalid, entry, "job", nil, "Add the job this Journey serves.")}
+
+      {:ok, job} when is_binary(job) and job != "" ->
+        if Map.has_key?(jobs, job),
+          do: {:ok, job},
+          else:
+            {:error,
+             journey_broken(entry, "job", job, "Cite a job that exists in the Book canon.")}
+
+      {:ok, job} ->
+        {:error,
+         journey_error(:canon_invalid, entry, "job", job, "Write job as a nonempty string.")}
+    end
+  end
+
+  defp journey_provenance(entry, personas) do
+    case Map.fetch(entry.data, "provenance") do
+      :error ->
+        {:error,
+         journey_error(
+           :canon_invalid,
+           entry,
+           "provenance",
+           nil,
+           "Add the persona that starts this Journey."
+         )}
+
+      {:ok, []} ->
+        {:error,
+         journey_error(
+           :canon_invalid,
+           entry,
+           "provenance",
+           [],
+           "Name at least one persona in provenance."
+         )}
+
+      {:ok, provenance} when is_list(provenance) ->
+        provenance_ids(entry, provenance, personas)
+
+      {:ok, provenance} ->
+        {:error,
+         journey_error(
+           :canon_invalid,
+           entry,
+           "provenance",
+           provenance,
+           "Write provenance as a list of persona ids."
+         )}
+    end
+  end
+
+  defp provenance_ids(entry, provenance, personas) do
+    if Enum.all?(provenance, &is_binary/1),
+      do: provenance_against_canon(entry, provenance, personas),
+      else:
+        {:error,
+         journey_error(
+           :canon_invalid,
+           entry,
+           "provenance",
+           provenance,
+           "Write provenance as a list of persona ids."
+         )}
+  end
+
+  defp provenance_against_canon(entry, provenance, personas) do
+    case Enum.reject(provenance, &Map.has_key?(personas, &1)) do
+      [] ->
+        {:ok, provenance}
+
+      missing ->
+        {:error,
+         journey_broken(
+           entry,
+           "provenance",
+           missing,
+           "Cite a persona that exists in the Book canon."
+         )}
+    end
+  end
+
+  defp journey_steps(entry, scenarios) do
+    case Map.fetch(entry.data, "steps") do
+      :error ->
+        {:error,
+         journey_error(
+           :canon_invalid,
+           entry,
+           "steps",
+           nil,
+           "Add the ordered steps of this Journey."
+         )}
+
+      {:ok, steps} when is_list(steps) and steps != [] ->
+        resolve_steps(entry, steps, scenarios)
+
+      {:ok, steps} ->
+        {:error, journey_error(:canon_invalid, entry, "steps", steps, "Add at least one step.")}
+    end
+  end
+
+  defp resolve_steps(entry, steps, scenarios) do
+    steps
+    |> Enum.with_index(1)
+    |> Enum.reduce_while({:ok, [], MapSet.new()}, fn {step, number}, {:ok, acc, seen} ->
+      case resolve_step(entry, step, number, scenarios, seen) do
+        {:ok, resolved, key} -> {:cont, {:ok, [resolved | acc], MapSet.put(seen, key)}}
+        {:error, %Error{} = error} -> {:halt, {:error, error}}
+      end
+    end)
+    |> case do
+      {:ok, resolved, _seen} ->
+        steps = Enum.reverse(resolved)
+
+        case List.last(steps) do
+          %{action: action} = last when is_binary(action) ->
+            {:error,
+             step_error(
+               :canon_invalid,
+               entry,
+               last.number,
+               last.title,
+               "action",
+               action,
+               "The final step is terminal; remove its action."
+             )}
+
+          _ ->
+            {:ok, steps}
+        end
+
+      error ->
+        error
+    end
+  end
+
+  defp resolve_step(entry, step, number, scenarios, seen) when is_map(step) do
+    title = Map.get(step, "title")
+
+    with {:ok, title} <- step_title(entry, number, title),
+         {:ok, description} <- step_optional_string(entry, step, number, title, "description"),
+         {:ok, action} <- step_optional_string(entry, step, number, title, "action"),
+         {:ok, outcome} <- step_outcome(entry, step, number, title),
+         {:ok, reference} <- step_reference(entry, step, number, title),
+         {:ok, scenario} <- step_scenario(entry, reference, number, title, scenarios) do
+      key = {scenario.story_id, scenario.id}
+
+      if MapSet.member?(seen, key) do
+        {:error,
+         step_error(
+           :canon_invalid,
+           entry,
+           number,
+           title,
+           "scenario",
+           reference,
+           "Each step must reference a different Scenario."
+         )}
+      else
+        {:ok, step_map(number, title, description, action, outcome, scenario), key}
+      end
+    end
+  end
+
+  defp resolve_step(entry, _step, number, _scenarios, _seen) do
+    {:error,
+     step_error(
+       :canon_invalid,
+       entry,
+       number,
+       nil,
+       "steps",
+       nil,
+       "Write each step as a map with a title and a scenario."
+     )}
+  end
+
+  defp step_title(_entry, _number, title) when is_binary(title) and title != "", do: {:ok, title}
+
+  defp step_title(entry, number, title) do
+    {:error,
+     step_error(
+       :canon_invalid,
+       entry,
+       number,
+       title,
+       "title",
+       title,
+       "Give the step a nonempty title."
+     )}
+  end
+
+  defp step_reference(entry, step, number, title) do
+    case Map.fetch(step, "scenario") do
+      :error ->
+        {:error,
+         step_error(
+           :canon_invalid,
+           entry,
+           number,
+           title,
+           "scenario",
+           nil,
+           "Add the Scenario this step shows as <story_id>/<scenario_id>."
+         )}
+
+      {:ok, reference} when is_binary(reference) and reference != "" ->
+        {:ok, reference}
+
+      {:ok, reference} ->
+        {:error,
+         step_error(
+           :canon_invalid,
+           entry,
+           number,
+           title,
+           "scenario",
+           reference,
+           "Write the Scenario reference as <story_id>/<scenario_id>."
+         )}
+    end
+  end
+
+  defp step_scenario(entry, reference, number, title, scenarios) do
+    case Map.fetch(scenarios, split_reference(reference)) do
+      {:ok, scenario} -> {:ok, scenario}
+      :error -> {:error, step_broken(entry, number, title, reference)}
+    end
+  end
+
+  defp step_map(number, title, description, action, outcome, scenario) do
+    %{
+      number: number,
+      title: title,
+      description: description,
+      action: action,
+      outcome: outcome,
+      scenario: scenario
+    }
+  end
+
+  defp step_outcome(entry, step, number, title) do
+    case {step["outcome"], step["outcome_tone"]} do
+      {nil, nil} ->
+        {:ok, nil}
+
+      {label, tone}
+      when is_binary(label) and label != "" and tone in ~w(error warning success) ->
+        {:ok, %{label: label, tone: tone}}
+
+      value ->
+        {:error,
+         step_error(
+           :canon_invalid,
+           entry,
+           number,
+           title,
+           "outcome",
+           value,
+           "Use an outcome label and an outcome_tone of error, warning or success."
+         )}
+    end
+  end
+
+  defp step_optional_string(entry, step, number, title, key) do
+    case Map.get(step, key) do
+      nil ->
+        {:ok, nil}
+
+      value when is_binary(value) and value != "" ->
+        {:ok, value}
+
+      value ->
+        {:error,
+         step_error(
+           :canon_invalid,
+           entry,
+           number,
+           title,
+           key,
+           value,
+           "Use a non-empty string or omit the key."
+         )}
+    end
+  end
+
+  defp split_reference(reference) when is_binary(reference) do
+    case String.split(reference, "/") do
+      [_single] -> nil
+      parts -> {parts |> Enum.drop(-1) |> Enum.join("/"), List.last(parts)}
+    end
+  end
+
+  defp journey_error(type, entry, key, value, fix) do
+    Error.new(type, @journey_invalid, %{
+      journey_id: entry.id,
+      key: key,
+      value: value,
+      file: entry.file,
+      line: Map.get(entry.key_lines, key, 1),
+      fix: fix
+    })
+  end
+
+  defp journey_broken(entry, key, value, fix) do
+    Error.new(:broken_citation, @journey_broken, %{
+      journey_id: entry.id,
+      key: key,
+      value: value,
+      file: entry.file,
+      line: Map.get(entry.key_lines, key, 1),
+      fix: fix
+    })
+  end
+
+  defp step_error(type, entry, number, title, key, value, fix) do
+    Error.new(type, @journey_invalid, %{
+      journey_id: entry.id,
+      step: %{number: number, title: title},
+      key: key,
+      value: value,
+      file: entry.file,
+      line: Map.get(entry.key_lines, "steps", 1),
+      fix: fix
+    })
+  end
+
+  defp step_broken(entry, number, title, reference) do
+    Error.new(:broken_citation, @journey_broken, %{
+      journey_id: entry.id,
+      step: %{number: number, title: title},
+      key: "scenario",
+      value: reference,
+      reference: reference,
+      file: entry.file,
+      line: Map.get(entry.key_lines, "steps", 1),
+      fix:
+        "Point the step at an existing Scenario as <story_id>/<scenario_id>, or add that Scenario."
+    })
   end
 
   defp sort_findings(findings) do

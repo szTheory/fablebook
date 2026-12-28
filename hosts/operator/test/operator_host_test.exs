@@ -30,8 +30,10 @@ defmodule OperatorHost.OperatorBookTest do
       facts: [
         {"Shipment", "LGX-0417-DE"},
         {"Route", "Hamburg to Lyon"},
-        {"Driver before reassignment", "M. Keller"},
-        {"Failure reported", "2026-11-10 14:20 +01:00"}
+        {"Driver", "M. Keller"},
+        {"Window", "Today, 14:00 to 16:00 CET"},
+        {"Weight", "412 kg"},
+        {"Status since", "Today, 14:20 CET"}
       ],
       actions: ["Reassign", "Try again"],
       pointers: [
@@ -51,24 +53,24 @@ defmodule OperatorHost.OperatorBookTest do
         {"LGX-0417-DE", "/shipments/0"},
         {"Hamburg to Lyon", "/shipments/0"},
         {"M. Keller", "/drivers/0"},
-        {"2026-11-10 14:20 +01:00", "/events/2"},
+        {"Today, 14:00 to 16:00 CET", "/shipments/0"},
+        {"412 kg", "/shipments/0"},
+        {"Today, 14:20 CET", "/events/2"},
         {"Reassign", "/copy/console-failed-reassign"},
         {"Try again", "/copy/console-failed-retry"}
       ]
     },
     "bulk_reassignment" => %{
       title: "Twelve shipments reassigned",
-      description: "The dispatcher sees the bulk reassignment result and the source gaps.",
-      status: "Illustrative result",
-      summary: "The source flow reports 12 shipments reassigned after the bulk Reassign action.",
+      description: "The dispatcher sees the bulk reassignment result.",
+      status: "Assigned",
+      summary: "12 shipments reassigned.",
       facts: [
-        {"Bulk count", "12 selected"},
-        {"Result", "12 shipments reassigned"},
-        {"Shipment IDs listed in the bulk case", "LGX-0417-DE, LGX-0398-FR"},
-        {"Other shipment identifiers", "Not provided in source"},
-        {"Replacement driver", "Not provided in source"}
+        {"Action", "Reassign"},
+        {"Selected", "12 selected"},
+        {"Shipments", "LGX-0417-DE, LGX-0398-FR"}
       ],
-      actions: ["Reassign"],
+      actions: [],
       pointers: [
         "/flows/1",
         "/cases/7",
@@ -78,15 +80,12 @@ defmodule OperatorHost.OperatorBookTest do
       ],
       text: [
         {"Twelve shipments reassigned", "/cases/8"},
-        {"The source flow reports 12 shipments reassigned after the bulk Reassign action.",
-         "/flows/1"},
+        {"12 shipments reassigned.", "/cases/8"},
+        {"Assigned", "/flows/1"},
+        {"Reassign", "/copy/console-bulk-reassign"},
         {"12 selected", "/copy/console-bulk-count"},
-        {"12 shipments reassigned", "/cases/8"},
         {"LGX-0417-DE", "/cases/7"},
-        {"LGX-0398-FR", "/cases/7"},
-        {"Not provided in source", "/cases/7"},
-        {"Not provided in source", "/cases/8"},
-        {"Reassign", "/copy/console-bulk-reassign"}
+        {"LGX-0398-FR", "/cases/7"}
       ]
     }
   }
@@ -95,7 +94,7 @@ defmodule OperatorHost.OperatorBookTest do
     conn = get(build_conn(), @root)
     body = html_response(conn, 200)
 
-    assert body =~ ~r{<a[^>]*id="catalog-book-title"[^>]*>\s*Logistify operator console\s*</a>}
+    assert body =~ ~r{<a[^>]*id="catalog-book-title"[^>]*>\s*Logistify\s*</a>}
     refute body =~ ">Books</h2>"
     refute body =~ ~s(class="catalog-brand")
     assert body =~ "Dispatch board"
@@ -105,10 +104,10 @@ defmodule OperatorHost.OperatorBookTest do
     assert body =~ ~s(<nav id="catalog-navigation")
     assert body =~ "aria-current=\"page\""
     assert body =~ "aria-label=\"Breadcrumb\""
-    assert body =~ "aria-label=\"Scenarios in Dispatch board\""
+    assert body =~ ~s(aria-labelledby="scenario-navigation-heading")
     assert body =~ "Journeys"
     refute body =~ ">Story</span>"
-    assert length(Regex.scan(~r/href="#{Regex.escape(@book_path)}\?view=overview"/, body)) == 2
+    assert length(Regex.scan(~r/href="#{Regex.escape(@book_path)}\?view=overview"/, body)) == 1
 
     assert body =~
              "href=\"#{@root}/book/operator/journey/dispatch_board?scenario=dispatch_board\""
@@ -126,17 +125,17 @@ defmodule OperatorHost.OperatorBookTest do
     assert body =~ ~s(data-prefix="Fablebook — ")
 
     assert Regex.match?(
-             ~r{<title[^>]*>\s*Fablebook — Logistify operator console\s*</title>},
+             ~r{<title[^>]*>\s*Fablebook — Logistify\s*</title>},
              body
            )
 
-    assert body =~ "<h1>Logistify operator console</h1>"
+    assert body =~ "<h1>Logistify</h1>"
     assert body =~ "Journeys"
     assert body =~ ">Screens</h2>"
     refute body =~ ">Areas</h2>"
     refute body =~ ">Patterns</h2>"
     refute body =~ ">Primitives</h2>"
-    assert body =~ "href=\"#{@book_path}/journey/dispatcher_recovery\""
+    assert body =~ "href=\"#{@book_path}/journeys/dispatcher-recovery\""
     refute body =~ "data-canvas-frame"
   end
 
@@ -164,13 +163,16 @@ defmodule OperatorHost.OperatorBookTest do
     body = get(build_conn(), "#{@book_path}?view=journeys") |> html_response(200)
 
     assert body =~ ~s(<h1 id="book-overview-journeys-heading">Journeys</h1>)
-    assert body =~ "Fablebook — Logistify operator console — Journeys"
+    assert body =~ "Fablebook — Logistify — Journeys"
 
     [collection] =
-      Regex.run(~r{<ul class="book-overview-journeys">(.*?)</ul>}s, body, capture: :all_but_first)
+      Regex.run(~r{<ul class="journey-entry-list">(.*?)</ul>}s, body, capture: :all_but_first)
 
-    assert collection =~ ~s(href="#{@book_path}/journey/dispatcher_recovery")
+    assert collection =~ ~s(href="#{@book_path}/journeys/dispatcher-recovery")
     assert collection =~ "Dispatcher recovery"
+    assert collection =~ "Check the next stop"
+    refute collection =~ "5 steps"
+    refute collection =~ "Job: Run the dispatch day"
     refute collection =~ "A failed shipment"
     refute body =~ ~s(class="book-component-overview")
     refute body =~ "data-canvas-frame"
@@ -185,11 +187,7 @@ defmodule OperatorHost.OperatorBookTest do
     assert body =~ "LGX-0417-DE"
     assert body =~ "Hamburg to Lyon"
     assert body =~ "Nobody was at the dock."
-
-    assert body =~
-             "The Logistify name is a fictional demo name and is not cleared for real-world use."
-
-    assert body =~ "Records and actions are illustrative; no live dispatch or external changes."
+    refute body =~ "fictional demo name"
     refute body =~ "records/logistify/logistify-records.json"
     refute body =~ "JSON Pointer"
     refute body =~ "https://github.com/szTheory/logistify-brand/blob/#{@commit}/"
@@ -198,14 +196,14 @@ defmodule OperatorHost.OperatorBookTest do
     assert get_resp_header(conn, "content-security-policy") != []
 
     assert Regex.match?(
-             ~r{<title[^>]*>\s*Fablebook — Logistify operator console — A failed shipment\s*</title>},
+             ~r{<title[^>]*>\s*Fablebook — Logistify — A failed shipment\s*</title>},
              body
            )
 
     refute Regex.match?(~r{<title[^>]*>\s*[^<]*— Fablebook\s*</title>}, body)
   end
 
-  test "both fixed Scenarios put the exact illustrative notice in a footer landmark" do
+  test "both fixed Scenarios render without the demo-name notice footer" do
     for scenario_id <- ["failed_shipment", "bulk_reassignment"] do
       body =
         get(
@@ -214,7 +212,8 @@ defmodule OperatorHost.OperatorBookTest do
         )
         |> html_response(200)
 
-      assert_canvas_notice_footer(body)
+      refute body =~ "fictional demo name"
+      refute body =~ ~s(class="illustrative-notice")
     end
   end
 
@@ -224,26 +223,34 @@ defmodule OperatorHost.OperatorBookTest do
     declared_colors = ["#f6f4ef", "#ffffff", "#17181c", "#d9d6ce", "#b42318"]
 
     contrast_boundaries = [
-      {".book-link[aria-current=\"page\"]", "border-color", ".book-link[aria-current=\"page\"]",
-       "background"},
-      {".journey-link[aria-current=\"page\"]", "border-color",
-       ".journey-link[aria-current=\"page\"]", "background"},
-      {".scenario-link[aria-current=\"page\"]", "border-color",
-       ".scenario-link[aria-current=\"page\"]", "background"},
-      {".scenario-option[aria-current=\"page\"]", "border-color",
-       ".scenario-option[aria-current=\"page\"]", "background"},
       {".component-fallback select", "border", ".component-fallback select", "background"}
     ]
 
     for {selector, border_property, background_selector, background_property} <-
           contrast_boundaries do
-      border_color = css_declaration(css, selector, border_property) |> css_hex_color()
+      border_color = css_declaration(css, selector, border_property) |> css_hex_color(css)
 
       background_color =
-        css_declaration(css, background_selector, background_property) |> css_hex_color()
+        css_declaration(css, background_selector, background_property) |> css_hex_color(css)
 
       assert border_color in declared_colors
       assert contrast_ratio(border_color, background_color) >= 3
+    end
+
+    active_markers = [
+      ".journey-link[aria-current=\"page\"]::before",
+      ".scenario-link[aria-current=\"page\"]::before",
+      ".component-entry > a.component-name[aria-current=\"page\"]::before"
+    ]
+
+    sidebar_background =
+      css_declaration(css, ".catalog-sidebar", "background") |> css_hex_color(css)
+
+    for selector <- active_markers do
+      marker_color = css_declaration(css, selector, "background") |> css_hex_color(css)
+
+      assert marker_color in declared_colors
+      assert contrast_ratio(marker_color, sidebar_background) >= 3
     end
 
     quiet_boundaries = [
@@ -257,32 +264,31 @@ defmodule OperatorHost.OperatorBookTest do
     ]
 
     for {selector, border_property} <- quiet_boundaries do
-      border_color = css_declaration(css, selector, border_property) |> css_hex_color()
+      border_color = css_declaration(css, selector, border_property) |> css_hex_color(css)
 
       assert border_color == "#d9d6ce"
     end
 
-    focus_color = css_declaration(host_css, "a:focus-visible", "outline") |> css_hex_color()
+    focus_color =
+      css_declaration(host_css, "a:focus-visible", "outline") |> css_hex_color(host_css)
+
     focus_backgrounds = [".catalog-sidebar", ".catalog-main"]
 
     assert css_declaration(host_css, "a:focus-visible", "outline-offset") == "4px"
 
     for selector <- focus_backgrounds do
-      background_color = css_declaration(css, selector, "background") |> css_hex_color()
+      background_color = css_declaration(css, selector, "background") |> css_hex_color(css)
       assert contrast_ratio(focus_color, background_color) >= 3
     end
 
     assert css_declaration(css, ".catalog-brand", "min-height") == "44px"
     assert css_declaration(css, ".catalog-navigation-toggle", "min-height") == "44px"
     assert css_declaration(css, ".catalog-navigation-toggle", "display") == "none"
-    assert css_declaration(css, ".scenario-option", "min-height") == "44px"
+    assert css_declaration(css, ".scenario-option", "min-height") == "28px"
     assert css_declaration(css, ".journey-scenario-title", "text-decoration") == "underline"
-    assert css_declaration(css, ".catalog-collection-heading", "font-size") == "14px"
-    assert css_declaration(css, ".catalog-collection-heading", "line-height") == "1.4"
-    assert css_declaration(css, ".component-tier h2", "font-size") == "14px"
-    assert css_declaration(css, ".component-tier h2", "line-height") == "1.4"
-    assert css_declaration(css, ".scenario-navigation-label", "font-size") == "16px"
-    assert css_declaration(css, ".scenario-navigation-label", "line-height") == "1.4"
+    assert css_declaration(css, ".group-label", "font-size") == "13px"
+    assert css_declaration(css, ".group-label", "line-height") == "1.4"
+    assert css_declaration(css, ".component-tier + .component-tier", "margin-top") == "24px"
 
     catalog_css =
       css
@@ -307,10 +313,9 @@ defmodule OperatorHost.OperatorBookTest do
     for selector <- [
           ".scenario-group-heading",
           ".journey-scenario-description",
-          ".scenario-navigation-label",
           "#canvas-status"
         ] do
-      muted_color = css_declaration(css, selector, "color") |> css_hex_color()
+      muted_color = css_declaration(css, selector, "color") |> css_hex_color(css)
       assert muted_color in declared_colors
     end
 
@@ -343,16 +348,16 @@ defmodule OperatorHost.OperatorBookTest do
 
     assert "minmax(0, 1fr)" in css_declarations(css, ".ui-catalog", "grid-template-columns")
     assert "wrap" in css_declarations(css, ".breadcrumbs ol", "flex-wrap")
-    assert "wrap" in css_declarations(css, ".scenario-navigation ul", "flex-wrap")
-    assert "anywhere" in css_declarations(css, ".scenario-option", "overflow-wrap")
+    assert "nowrap" in css_declarations(css, ".scenario-navigation > ul", "flex-wrap")
+    assert "nowrap" in css_declarations(css, ".scenario-option", "white-space")
 
     for selector <- [".catalog-sidebar", ".catalog-main", ".canvas-shell"] do
       assert "0" in css_declarations(css, selector, "min-width")
     end
 
     assert "8px 16px 16px" in css_declarations(css, ".catalog-main", "padding")
-    assert "4px" in css_declarations(css, ".canvas-shell", "padding")
-    assert "4px" in css_declarations(css, ".scenario-option", "padding")
+    assert "0" in css_declarations(css, ".canvas-shell", "padding")
+    assert "4px 12px" in css_declarations(css, ".scenario-option", "padding")
   end
 
   test "the Canvas status stays accessible without a visible label or loading line" do
@@ -397,7 +402,7 @@ defmodule OperatorHost.OperatorBookTest do
     scenario = %{
       id: "empty_source",
       title: "No source rows",
-      status: "Illustrative",
+      status: "Pending",
       summary: nil,
       facts: [],
       action: [],
@@ -421,13 +426,13 @@ defmodule OperatorHost.OperatorBookTest do
       |> Phoenix.HTML.Safe.to_iodata()
       |> IO.iodata_to_binary()
 
-    assert html =~ "No source-backed details are available for this screen."
+    assert html =~ "No details to show yet."
     refute html =~ "records/logistify/logistify-records.json"
     refute html =~ "JSON Pointer"
     assert [citation] = scenario.citations
     assert citation.path == "records/logistify/logistify-records.json"
     assert citation.section == "Empty source fixture"
-    refute html =~ "aria-label=\"Illustrative actions\""
+    refute html =~ "Illustrative"
   end
 
   test "scenario fact collections preserve zero, one, and many long rows" do
@@ -452,7 +457,7 @@ defmodule OperatorHost.OperatorBookTest do
             scenario_result: %{
               id: "row-counts",
               title: "A source-grounded screen",
-              status: "Illustrative",
+              status: "Pending",
               summary: nil,
               facts: facts,
               action: []
@@ -463,14 +468,15 @@ defmodule OperatorHost.OperatorBookTest do
           |> Phoenix.HTML.Safe.to_iodata()
           |> IO.iodata_to_binary()
 
-        assert html =~ "<dl class=\"record-facts\">"
         assert length(Regex.scan(~r/<dt>/, html)) == length(facts)
         assert length(Regex.scan(~r/<dd>/, html)) == length(facts)
 
         if facts == [] do
-          assert html =~ "No source-backed details are available for this screen."
+          refute html =~ "<dl class=\"record-facts\">"
+          assert html =~ "No details to show yet."
         else
-          refute html =~ "No source-backed details are available for this screen."
+          assert html =~ "<dl class=\"record-facts\">"
+          refute html =~ "No details to show yet."
         end
 
         html
@@ -485,37 +491,105 @@ defmodule OperatorHost.OperatorBookTest do
     assert css =~ ~r/\.record-facts dd\s*\{[^}]*overflow-wrap:\s*anywhere/s
   end
 
-  test "the Journey shows ordered steps and only embeds its authored Screen states" do
+  test "the Story-route Journey lists its authored Screen states and renders no steps" do
     route = "#{@book_path}/journey/dispatcher_recovery"
     body = get(build_conn(), route) |> html_response(200)
 
     assert body =~ ~s(class="journey-view")
     assert body =~ "<h1>Dispatcher recovery</h1>"
-    assert body =~ ~s(<h2 id="journey-steps-heading">Steps</h2>)
-    assert length(Regex.scan(~r{id="journey-step-[1-5]"}, body)) == 5
-    assert length(Regex.scan(~r{class="journey-step-frame"}, body)) == 2
-    assert length(Regex.scan(~r{Screen preview not available\.}, body)) == 3
+    assert body =~ ~s(<h2 id="journey-scenarios-heading">Available states</h2>)
+    assert length(Regex.scan(~r{class="journey-scenario-card"}, body)) == 2
 
-    assert body =~
-             ~r{Report a problem at the stop.*Tell dispatch the stop failed.*Find the failed shipment.*Reassign the selected shipments.*Check the reassignment result}s
-
-    assert body =~ ~s(src="#{@root}/canvas/operator/dispatcher_recovery/failed_shipment")
-    assert body =~ ~s(src="#{@root}/canvas/operator/dispatcher_recovery/bulk_reassignment")
-    assert body =~ ~s(href="#journey-step-3")
+    assert body =~ ~s(href="#{@book_path}/journey/dispatcher_recovery?scenario=failed_shipment")
+    assert body =~ ~s(href="#{@book_path}/journey/dispatcher_recovery?scenario=bulk_reassignment")
+    refute body =~ ~r{id="journey-step-}
+    refute body =~ ~r{class="journey-step-frame"}
+    refute body =~ "Screen preview not available."
     refute body =~ ~s(class="screen-states")
   end
 
-  test "main surfaces stay white and selected sidebar items keep the bookmark marker" do
+  test "the chrome ships a dark theme that keeps ink legible on its surface" do
     css = File.read!(@shipped_css)
 
-    assert css =~ ~r/\.catalog-main\s*\{[^}]*background:\s*#fff;/s
-    assert css =~ ~r/\.canvas-document\s*\{[^}]*background:\s*#fff;/s
-    assert css =~ ~r{\.journey-link\[aria-current="page"\]::before}
-    assert css =~ ~r{\.scenario-link\[aria-current="page"\]::before}
-    assert css =~ ~r{clip-path:\s*polygon\(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%\)}
+    [_, dark] =
+      Regex.run(~r/html\[data-fablebook-theme="dark"\] \.ui-catalog \{(.*?)\n\}/s, css)
+
+    assert css =~ ~r/@media \(prefers-color-scheme: dark\)/
+    assert dark =~ "color-scheme: dark;"
+
+    ink = Regex.run(~r/--fb-ink:\s*(#[0-9a-f]{6});/, dark) |> List.last()
+    surface = Regex.run(~r/--fb-surface:\s*(#[0-9a-f]{6});/, dark) |> List.last()
+    line = Regex.run(~r/--fb-line:\s*(#[0-9a-f]{6});/, dark) |> List.last()
+
+    assert contrast_ratio(ink, surface) >= 4.5
+    assert contrast_ratio(line, surface) >= 1.5
   end
 
-  test "a linked Journey step keeps the full walkthrough and its parent breadcrumbs" do
+  test "a dark system preference never overrides an explicit Light choice" do
+    css = File.read!(@shipped_css)
+
+    [_, fallback] =
+      Regex.run(~r/@media \(prefers-color-scheme: dark\) \{(.*?)\n\}/s, css)
+
+    [_, selectors] = Regex.run(~r/\A(.*?)\{/s, fallback)
+
+    selectors =
+      selectors
+      |> String.split(",")
+      |> Enum.map(&String.trim/1)
+      |> Enum.reject(&(&1 == ""))
+
+    assert selectors != []
+
+    for selector <- selectors do
+      assert selector =~ ~s|html:not([data-fablebook-theme="light"])|,
+             "the dark fallback must stand down when Light is chosen, got: #{selector}"
+    end
+  end
+
+  test "the chrome keyboard opens Controls and the theme picker persists" do
+    js = File.read!(Path.expand("../../../priv/static/fablebook.js", __DIR__))
+
+    assert js =~ "FablebookTheme"
+    assert js =~ ~s|document.getElementById("scenario-attrs-toggle")|
+    assert js =~ ~s(document.documentElement.dataset.fablebookTheme)
+    assert js =~ "localStorage.setItem(themeKey"
+  end
+
+  test "the appearance picker carries its scheme into the Canvas and the demo apps" do
+    js = File.read!(Path.expand("../../../priv/static/fablebook.js", __DIR__))
+    css = File.read!(@shipped_css)
+    host_css = File.read!(@app_css)
+
+    assert js =~ "contentDocument"
+    assert js =~ ~s(frame.contentDocument)
+    assert css =~ ~r/html\[data-fablebook-theme="dark"\] \.canvas-document/
+    assert host_css =~ ~r/html\[data-fablebook-theme="dark"\] \.lx-board/
+    assert host_css =~ ~r/html\[data-fablebook-theme="dark"\] \.lx-driver-screen/
+    assert host_css =~ ~r/html\[data-fablebook-theme="light"\] \.lx-board/
+  end
+
+  test "the canvas shows the app surface edge to edge inside a hairline frame" do
+    css = File.read!(@shipped_css)
+
+    assert css =~ ~r/\.catalog-main\s*\{[^}]*background:\s*var\(--fb-surface\);/s
+    assert css =~ ~r/\.canvas-document\s*\{[^}]*background:\s*#fff;/s
+    assert css =~ ~r/\.canvas-shell\s*\{[^}]*padding:\s*0;/s
+    assert css =~ ~r/\.canvas-shell\s*\{[^}]*overflow:\s*hidden;/s
+    assert css =~ ~r{\.journey-link\[aria-current="page"\]::before}
+    assert css =~ ~r{\.scenario-link\[aria-current="page"\]::before}
+
+    [_, marker] =
+      Regex.run(
+        ~r/\.journey-link\[aria-current="page"\]::before,[^{]*\{([^}]*)\}/s,
+        css
+      )
+
+    assert marker =~ "width: 2px;"
+    assert marker =~ "background: var(--fb-ink);"
+  end
+
+  test "a Story-route Scenario keeps the parent breadcrumbs and opens its Canvas" do
     body =
       get(
         build_conn(),
@@ -528,22 +602,14 @@ defmodule OperatorHost.OperatorBookTest do
         capture: :all_but_first
       )
 
-    assert Regex.match?(
-             ~r{<a[^>]*href="#{Regex.escape(@book_path)}\?view=overview"[^>]*>\s*Logistify operator console\s*</a>},
-             breadcrumbs
-           )
+    refute breadcrumbs =~ "Logistify"
 
     assert breadcrumbs =~
              ~r{<a[^>]*href="#{Regex.escape(@book_path)}\?view=journeys"[^>]*>Journeys</a>}
 
-    assert breadcrumbs =~ "aria-current=\"page\">Dispatcher recovery</span>"
-    assert body =~ ~s(data-selected-step="journey-step-5")
-    assert body =~ ~s(id="journey-step-1")
-    assert body =~ ~s(id="journey-step-5")
-
-    assert body =~ ~s(src="#{@root}/canvas/operator/dispatcher_recovery/failed_shipment")
+    assert breadcrumbs =~ "aria-current=\"page\">Twelve shipments reassigned</h1>"
+    assert body =~ ">Twelve shipments reassigned</h1>"
     assert body =~ ~s(src="#{@root}/canvas/operator/dispatcher_recovery/bulk_reassignment")
-
     refute body =~ ">Story</span>"
 
     book_body =
@@ -579,16 +645,16 @@ defmodule OperatorHost.OperatorBookTest do
     end
   end
 
-  test "the bulk Scenario shows only sourced IDs and labels the source gaps" do
+  test "the bulk Scenario shows the reassignment result without source-gap rows" do
     path = "/admin/dev/fablebook/canvas/operator/dispatcher_recovery/bulk_reassignment"
     body = get(build_conn(), path) |> html_response(200)
 
     assert body =~ "12 selected"
-    assert body =~ "12 shipments reassigned"
+    assert body =~ "12 shipments reassigned."
     assert body =~ "LGX-0417-DE, LGX-0398-FR"
-    assert body =~ "Other shipment identifiers"
-    assert body =~ "Replacement driver"
-    assert body =~ "Not provided in source"
+    assert body =~ ~s(data-tone="neutral")
+    refute body =~ "Not provided in source"
+    refute body =~ "Illustrative"
   end
 
   test "displayed Scenario facts stay pinned without exposing raw source pointers" do
@@ -631,7 +697,7 @@ defmodule OperatorHost.OperatorBookTest do
       assert body =~ expected.summary
       refute body =~ "records/logistify/logistify-records.json"
       refute body =~ "JSON Pointer"
-      assert book_body =~ ~s(title="#{expected.title}")
+      assert book_body =~ ~s(title="Logistify — #{expected.title}")
       assert book_body =~ ~s(src="#{scenario_path(scenario_id)}")
 
       actual_pointers =
@@ -733,26 +799,6 @@ defmodule OperatorHost.OperatorBookTest do
     assert selected_socket.assigns.selected_story.id == "second_journey"
     assert selected_socket.assigns.selected_entry.story_id == "second_journey"
 
-    html =
-      selected_socket.assigns
-      |> Fablebook.BookLive.render()
-      |> Phoenix.HTML.Safe.to_iodata()
-      |> IO.iodata_to_binary()
-
-    first_path =
-      "#{@root}/book/multi_journey_fixture/journey/first_journey?scenario=default"
-
-    second_path =
-      "#{@root}/book/multi_journey_fixture/journey/second_journey?scenario=default"
-
-    assert html =~ "href=\"#{first_path}\""
-    assert html =~ "href=\"#{second_path}\""
-
-    scenario_links = Regex.scan(~r/<a\b[^>]*class=\"scenario-link\"[^>]*>/, html)
-    assert length(scenario_links) == 2
-    assert Enum.count(scenario_links, &String.contains?(hd(&1), "aria-current=\"page\"")) == 1
-    assert Enum.any?(scenario_links, &String.contains?(hd(&1), second_path))
-
     ambiguous_socket = Phoenix.Component.assign(socket, :live_action, :book)
 
     {:noreply, ambiguous_socket} =
@@ -824,7 +870,22 @@ defmodule OperatorHost.OperatorBookTest do
   end
 
   defp source_value_matches_display?(text, "/events/2", %{"at" => timestamp}, _records) do
-    display_timestamp(timestamp) == text
+    display_instant(timestamp, timestamp) == text
+  end
+
+  defp source_value_matches_display?(
+         "Today, 14:00 to 16:00 CET",
+         "/shipments/0",
+         shipment,
+         records
+       ) do
+    event = resolve_pointer(records, "/events/2")
+
+    display_window(shipment["window"], event["at"]) == "Today, 14:00 to 16:00 CET"
+  end
+
+  defp source_value_matches_display?("412 kg", "/shipments/0", shipment, _records) do
+    display_weight(shipment["weightKg"]) == "412 kg"
   end
 
   defp source_value_matches_display?(
@@ -841,43 +902,19 @@ defmodule OperatorHost.OperatorBookTest do
       String.contains?(completed_case["description"], "#{count} shipments reassigned")
   end
 
-  defp source_value_matches_display?(text, "/flows/1", %{"steps" => steps}, _records) do
-    reassignment = Enum.find(steps, &(&1["order"] == 4))
-    completed = Enum.find(steps, &(&1["order"] == 5))
-    count = get_in(reassignment, ["outcome", "reassignedCount"])
-    action = get_in(reassignment, ["action", "label"])
-    result_copy = get_in(completed, ["expected"])
-
-    text ==
-      "The source flow reports #{count} shipments reassigned after the bulk #{action} action." and
-      is_binary(result_copy) and String.contains?(result_copy, "#{count} shipments reassigned")
-  end
-
   defp source_value_matches_display?(
-         "Not provided in source",
-         "/cases/7",
-         %{"records" => %{"shipmentIds" => shipment_ids}},
-         records
-       ) do
-    flow = resolve_pointer(records, "/flows/1")
-    reassign_step = Enum.find(flow["steps"], &(&1["order"] == 3))
-    selected_count = get_in(reassign_step, ["outcome", "selectedCount"])
-
-    selected_count == 12 and length(shipment_ids) == 2
-  end
-
-  defp source_value_matches_display?(
-         "Not provided in source",
+         "12 shipments reassigned.",
          "/cases/8",
          completed_case,
-         records
+         _records
        ) do
-    flow = resolve_pointer(records, "/flows/1")
-    completed_step = Enum.find(flow["steps"], &(&1["order"] == 5))
+    String.contains?(completed_case["description"], "12 shipments reassigned.")
+  end
 
-    source_value_contains?(completed_step["expected"], "new driver") and
-      not Map.has_key?(completed_case, "driverId") and
-      not Map.has_key?(completed_case, "replacementDriver")
+  defp source_value_matches_display?("Assigned", "/flows/1", %{"steps" => steps}, _records) do
+    reassignment = Enum.find(steps, &(&1["order"] == 4))
+
+    get_in(reassignment, ["outcome", "shipmentStatus"]) == "Assigned"
   end
 
   defp source_value_matches_display?(text, _pointer, source_value, _records) do
@@ -895,37 +932,40 @@ defmodule OperatorHost.OperatorBookTest do
 
   defp source_value_contains?(_value, _text), do: false
 
-  defp display_timestamp(timestamp) do
-    case Regex.run(
-           ~r/\A(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}([+-]\d{2}:\d{2})\z/,
-           timestamp
-         ) do
-      [_, date, time, offset] -> "#{date} #{time} #{offset}"
-      _ -> nil
+  defp display_window(%{"start" => start, "end" => finish}, reference) do
+    with {:ok, start} <- parse_instant(start),
+         {:ok, finish} <- parse_instant(finish),
+         {:ok, reference} <- parse_instant(reference) do
+      "#{day_label(start.date, reference.date)}, #{start.time} to #{finish.time} CET"
     end
   end
 
-  defp assert_canvas_notice_footer(body) do
-    footer_pattern =
-      ~r/<footer\b(?=[^>]*\brole="contentinfo")(?=[^>]*\bclass="illustrative-notice")[^>]*>(.*?)<\/footer>/s
+  defp display_instant(instant, reference) do
+    with {:ok, instant} <- parse_instant(instant),
+         {:ok, reference} <- parse_instant(reference) do
+      "#{day_label(instant.date, reference.date)}, #{instant.time} CET"
+    end
+  end
 
-    assert length(Regex.scan(footer_pattern, body)) == 1
-    assert [_, footer_content] = Regex.run(footer_pattern, body)
+  defp display_weight(kilograms) do
+    thousands =
+      kilograms
+      |> Integer.to_string()
+      |> String.reverse()
+      |> String.replace(~r/(\d{3})(?=\d)/, "\\1,")
+      |> String.reverse()
 
-    footer_text =
-      footer_content
-      |> String.replace(~r/<[^>]+>/, "")
-      |> String.replace(~r/\s+/, " ")
-      |> String.trim()
+    "#{thousands} kg"
+  end
 
-    assert footer_text ==
-             "The Logistify name is a fictional demo name and is not cleared for real-world use. " <>
-               "Records and actions are illustrative; no live dispatch or external changes."
+  defp day_label(date, date), do: "Today"
+  defp day_label(_date, _reference), do: nil
 
-    {main_end, _} = :binary.match(body, "</main>")
-    {footer_start, _} = :binary.match(body, "<footer")
-    assert footer_start > main_end
-    assert body =~ "data-canvas-document"
+  defp parse_instant(instant) do
+    case Regex.run(~r/\A(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}\+01:00\z/, instant) do
+      [_, date, time] -> {:ok, %{date: date, time: time}}
+      _ -> :error
+    end
   end
 
   defp css_declarations(css, selector, property) do
@@ -946,8 +986,11 @@ defmodule OperatorHost.OperatorBookTest do
     css_declarations(css, selector, property) |> List.first()
   end
 
-  defp css_hex_color(value) do
-    [color] = Regex.run(~r/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/i, value)
+  defp css_hex_color(value, css) do
+    [color] =
+      value
+      |> resolve_css_variable(css)
+      |> then(&Regex.run(~r/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/i, &1))
 
     case String.downcase(color) do
       <<"#", red::binary-size(1), green::binary-size(1), blue::binary-size(1)>> ->
@@ -955,6 +998,19 @@ defmodule OperatorHost.OperatorBookTest do
 
       full_color ->
         full_color
+    end
+  end
+
+  defp resolve_css_variable(value, css) do
+    case Regex.run(~r/var\(\s*(--[a-z-]+)\s*\)/, value) do
+      [_, name] ->
+        [_, definition] =
+          Regex.run(~r/#{Regex.escape(name)}\s*:\s*([^;]+);/, css)
+
+        definition
+
+      nil ->
+        value
     end
   end
 

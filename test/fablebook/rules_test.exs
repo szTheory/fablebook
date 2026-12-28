@@ -15,7 +15,7 @@ defmodule Fablebook.RulesTest.Subject do
     Process.put(:rules_subject_invoked, true)
 
     ~H"""
-    <section aria-label="Lorem ipsum attribute">
+    <section aria-label="Rules fixture section">
       <script>const note = "Lorem ipsum hidden";</script>
       <style>.copy::after { content: "Lorem ipsum hidden"; }</style>
       <span hidden>Lorem ipsum hidden</span>
@@ -34,6 +34,8 @@ defmodule Fablebook.RulesTest.Subject do
       <p :if={@title == "visible_bracket_block"} style="--copy: [x; display:none;]">Lorem ipsum</p>
       <p :if={@title == "visible_brace_block"} style="--copy: {x; display:none;}">Lorem ipsum</p>
       <p :if={@title == "visible_mismatched_block"} style="--copy: [x); display:none;]">Lorem ipsum</p>
+      <p :if={@title == "attribute_copy"} aria-label="Illustrative actions">Reassign</p>
+      <p :if={@title == "scaffolding_copy"}>Not provided in source</p>
       <h1 data-tone={@tone}>{@title}</h1>
       <div :for={choice <- @choice}>{render_slot(choice)}</div>
     </section>
@@ -140,6 +142,13 @@ defmodule Fablebook.RulesTest.Book.Story do
   @scenario title: "Visible copy with mismatched block closer",
             desc: "A mismatched closer does not end a CSS block."
   def visible_mismatched_block, do: data(%{title: "visible_mismatched_block", tone: "calm"})
+
+  @scenario title: "Scaffolding copy in a label", desc: "Accessible names carry copy too."
+  def attribute_copy, do: data(%{title: "attribute_copy", tone: "calm"})
+
+  @scenario title: "Scaffolding copy in visible text",
+            desc: "Internal notes are not product copy."
+  def scaffolding_copy, do: data(%{title: "scaffolding_copy", tone: "calm"})
 
   @scenario title: "No visible placeholder", desc: "Hidden and authored values stay distinct."
   def clear_copy, do: data(%{title: "Clean visible copy", tone: "calm"})
@@ -259,6 +268,8 @@ defmodule Fablebook.RulesTest do
            )
 
     for id <- [
+          "attribute_copy",
+          "scaffolding_copy",
           "encoded_decimal",
           "encoded_hex",
           "encoded_nbsp",
