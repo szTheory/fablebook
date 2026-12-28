@@ -879,19 +879,21 @@ defmodule OperatorHost.CatalogUITest do
       assert jobs =~ ~r/view=jobs"[^>]*aria-current="page"/
     end
 
-    test "uniform provenance statuses are stated once, not on every entry" do
+    test "the review status is stated once per view, not chipped on every entry" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
       html = render_foundations(catalog)
 
       [_, after_glossary] = String.split(html, ~s(id="foundations-glossary"), parts: 2)
       [glossary, _] = String.split(after_glossary, ~s(id="foundations-personas"), parts: 2)
 
+      assert length(Regex.scan(~r/foundations-provenance/, html)) == 1
+      assert html =~ "12 terms taken from the source · 2 terms confirmed · 2 personas confirmed · 2 jobs confirmed"
       refute glossary =~ "foundations-status"
       refute card_slice(html, "canon-persona-dispatcher") =~ "foundations-status"
       refute card_slice(html, "canon-job-driver") =~ "foundations-status"
     end
 
-    test "personas show common tasks and jobs list flows without scenario dumps" do
+    test "personas show scenarios and jobs list flows without scenario dumps" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
       html = render_foundations(catalog)
 
@@ -906,7 +908,7 @@ defmodule OperatorHost.CatalogUITest do
         assert card =~ ~s(viewBox="0 0 100 100")
         refute card =~ "Appears in"
         refute card =~ "foundations-card-meta"
-        assert card =~ "<h3>Common tasks</h3>"
+        assert card =~ "<h3>Scenarios</h3>"
         assert length(Regex.scan(~r/class="term-icon"/, card)) == 3
         assert length(Regex.scan(~r/<a [^>]*href=/, card)) == 3
       end
@@ -962,17 +964,23 @@ defmodule OperatorHost.CatalogUITest do
 
     end
 
-    test "only a confirmed entry carries a status badge" do
+    test "only a proposed entry carries a status chip" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
 
       refute render_foundations(catalog) =~ "foundations-status"
 
-      confirmed = %{
+      proposed = %{
         catalog.canon
-        | entries: Enum.map(catalog.canon.entries, &%{&1 | status: "confirmed"})
+        | entries:
+            Enum.map(catalog.canon.entries, fn
+              %{id: "driver"} = entry -> %{entry | status: "proposal"}
+              entry -> entry
+            end)
       }
 
-      assert render_foundations(catalog, confirmed) =~ ~s(data-status="confirmed")
+      html = render_foundations(catalog, proposed)
+      assert length(Regex.scan(~r/data-status="proposal"/, html)) == 1
+      assert html =~ "12 terms taken from the source · 1 term confirmed · 1 term proposed · 2 personas confirmed · 2 jobs confirmed"
     end
 
     test "each section renders its documented empty sentence when its kind is absent" do

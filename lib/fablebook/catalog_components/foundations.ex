@@ -58,6 +58,17 @@ defmodule Fablebook.CatalogComponents.Foundations do
     "typography.ids-and-codes" => "LGX-0417-DE"
   }
 
+  @section_entries %{
+    glossary: {"term", "term", "terms"},
+    personas: {"persona", "persona", "personas"},
+    jobs: {"job", "job", "jobs"}
+  }
+  @review_labels %{
+    "confirmed" => "confirmed",
+    "assumed" => "taken from the source",
+    "proposal" => "proposed"
+  }
+
   attr :catalog, :map, required: true
   attr :canon, :map, required: true
   attr :scenario_path, :any, required: true
@@ -86,9 +97,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
       |> assign(:job_cards, jobs)
       |> assign(:contrast_rows, contrast_rows(canon))
       |> assign(:provenance, canon.provenance)
+      |> assign(:review_line, review_line(canon, assigns.sections))
 
     ~H"""
     <div class="foundations">
+      <p :if={@review_line} class="foundations-note foundations-provenance">{@review_line}</p>
       <section
         :if={:tokens in @sections}
         class="foundations-section"
@@ -184,7 +197,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
                   <.line_icon path={row.icon} />
                   <span class="foundations-glossary-word">{row.term}</span>
                 <% end %>
-                <.status_badge :if={row.status == "confirmed"} status={row.status} />
+                <.status_badge :if={row.status == "proposal"} status={row.status} />
               </dt>
               <dd class="foundations-glossary-body">
                 <p
@@ -223,13 +236,13 @@ defmodule Fablebook.CatalogComponents.Foundations do
               <div>
                 <div class="foundations-card-header">
                   <h2 class="foundations-card-title">{card.title}</h2>
-                  <.status_badge :if={card.entry.status == "confirmed"} status={card.entry.status} />
+                  <.status_badge :if={card.entry.status == "proposal"} status={card.entry.status} />
                 </div>
                 <p :for={paragraph <- card.paragraphs} class="foundations-card-body">
                   {paragraph}
                 </p>
                 <div :if={card.tasks != []} class="persona-tasks">
-                  <h3>Common tasks</h3>
+                  <h3>Scenarios</h3>
                   <ul>
                     <li :for={{label, scenario, icon} <- card.tasks}>
                       <.line_icon path={icon} />
@@ -326,6 +339,30 @@ defmodule Fablebook.CatalogComponents.Foundations do
     canon.entries
     |> Enum.filter(&(&1.kind == kind))
     |> Enum.sort_by(& &1.id)
+  end
+
+  defp review_line(canon, sections) do
+    sections
+    |> Enum.flat_map(fn section ->
+      case Map.get(@section_entries, section) do
+        {kind, one, many} -> review_phrases(canon, kind, one, many)
+        nil -> []
+      end
+    end)
+    |> case do
+      [] -> nil
+      phrases -> Enum.join(phrases, " · ")
+    end
+  end
+
+  defp review_phrases(canon, kind, one, many) do
+    canon.entries
+    |> Enum.filter(&(&1.kind == kind))
+    |> Enum.frequencies_by(& &1.status)
+    |> Enum.sort_by(fn {status, count} -> {-count, status} end)
+    |> Enum.map(fn {status, count} ->
+      "#{count} #{if count == 1, do: one, else: many} #{Map.get(@review_labels, status, status)}"
+    end)
   end
 
   defp color_tokens(tokens) do
@@ -519,7 +556,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
           <.line_icon path={@card.icon} />
           {@card.title}
         </h2>
-        <.status_badge :if={@card.entry.status == "confirmed"} status={@card.entry.status} />
+        <.status_badge :if={@card.entry.status == "proposal"} status={@card.entry.status} />
         <ul :if={@card.personas != []} class="job-personas">
           <li :for={persona <- @card.personas}>
             <a href={@persona_path && @persona_path.(persona.entry.id)}>

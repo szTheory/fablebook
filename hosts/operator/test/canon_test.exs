@@ -71,7 +71,7 @@ defmodule OperatorHost.CanonTest do
     for {kind, id} <- @required do
       entry = Enum.find(canon.entries, &(&1.kind == kind and &1.id == id))
       assert entry, "missing #{kind}/#{id}"
-      assert entry.status in ["assumed", "proposal"]
+      assert entry.status in ["confirmed", "assumed"]
       assert is_binary(entry.owner) and String.trim(entry.owner) != ""
       assert %Date{} = entry.reviewed
       assert is_binary(entry.body) and String.trim(entry.body) != ""
@@ -330,7 +330,7 @@ defmodule OperatorHost.CanonTest do
       Enum.find(canon.entries, &(&1.kind == "rule" and &1.id == "known-source-differences"))
 
     assert rule
-    assert rule.status == "proposal"
+    assert rule.status == "confirmed"
 
     assert String.trim(rule.body) ==
              "Where this Book deliberately differs from the pinned source."
