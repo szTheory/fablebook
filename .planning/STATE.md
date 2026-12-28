@@ -5,11 +5,11 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: verifying
-stopped_at: "Phase 31 canon confirmed on the owner's delegation, the Book copy and review-status presentation cleaned up, and the change set pushed for the hosted receipt before the squash merge."
+stopped_at: "Phase 31 merged to main as 000772a from the green head e3998ec; the next step is /gsd-verify-work 31 to record EVID-02."
 last_updated: "2026-12-28T15:50:00.000Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 31 canon confirmed and the Book review status, persona heading and Journey prose cleaned up
-state_head: 265486dac0c5b8d2e45d546378b6c48bbe9ae8a4
+state_head: 000772a60f3b5601a0f0d02e044890a00f2cceab
 progress:
   total_phases: 8
   completed_phases: 4
@@ -33,7 +33,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 
 Phase: 31 (Recovery Journey and evidence) — VERIFYING
 Plan: 5 of 5
-Status: Implementation complete; canon confirmed on the owner's delegation, hosted receipt pending
+Status: Implementation complete and merged; `/gsd-verify-work 31` records EVID-02
 Last activity: 2026-12-28 — Phase 31 canon confirmed, review status stated once per view, persona heading and Journey prose cleaned up
 
 ## Performance Metrics
@@ -170,12 +170,12 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 ## Session Continuity
 
 Last session: 2026-12-28T15:50:00.000Z
-Stopped at: Phase 31 canon confirmed on the owner's delegation, the Book review status, persona heading and Journey prose cleaned up, and the change set pushed for the hosted receipt.
+Stopped at: Phase 31 merged to main as 000772a from the green head e3998ec; EVID-02 recording is the next step.
 Resume file: .planning/phases/31-recovery-journey-and-evidence/31-UAT.md
 
 ## Operator Next Steps
 
-The primary checkout on `gsd/phase-31-recovery-journey-and-evidence` holds Phase 31 in PR #194. Phases 29 and 30 merged in #189 and #191; the dependency fix in #192. The owner delegated the canon confirmation and the remaining cleanup in INT-20261228-01: the eleven product entries are confirmed, the Journey step prose is neutralized, GLOSSARY allows a Journey across two personas' apps, the persona card heading reads Scenarios, and the Book states a settled review status once per view instead of chipping every entry. The owner's visual review of the eleven routes stays not-run and is never recorded as a pass. Merge #194 at its green exact head under standing authority, then run `/gsd-verify-work 31` to record EVID-02. Preserve the visual baseline stop, serialized test suites and preview restart after asset builds.
+The primary checkout on `gsd/phase-31-recovery-journey-and-evidence` holds Phase 31 in PR #194. Phases 29 and 30 merged in #189 and #191; the dependency fix in #192. The owner delegated the canon confirmation and the remaining cleanup in INT-20261228-01: the eleven product entries are confirmed, the Journey step prose is neutralized, GLOSSARY allows a Journey across two personas' apps, the persona card heading reads Scenarios, and the Book states a settled review status once per view instead of chipping every entry. The owner's visual review of the eleven routes stays not-run and is never recorded as a pass. #194 merged to `main` as `000772a` from the green exact head `e3998ec` (run 52385615748). The e2e lane now fetches the pinned Tailwind CLI with curl because OTP rejects GitHub's release chain; that also cleared the four-day red `e2e` on `main`. Run `/gsd-verify-work 31` to record EVID-02. Preserve the visual baseline stop, serialized test suites and preview restart after asset builds.
 
 ## Deferred Verification
 

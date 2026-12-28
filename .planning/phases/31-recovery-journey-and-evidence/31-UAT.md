@@ -4,7 +4,8 @@ plan: 05
 requirement: [EVID-01, EVID-02]
 status: recorded
 created: "2026-12-22"
-exact_head: dc1ff8a15a74a700cc22e6bff9cbb9393ba1a0eb
+exact_head: e3998ec015e17936965058ae1e04052cb3a08eae
+merged_as: 000772a60f3b5601a0f0d02e044890a00f2cceab
 hosted_e2e: pass
 owner_review: delegated
 visual_baseline: none
@@ -29,6 +30,20 @@ perform the owner's judgment.
 | `e2e` job | https://github.com/szTheory/fablebook/actions/runs/51705482974/job/159836908729 |
 | `e2e` duration | 173 s (2m53s, 01:57:16 to 02:00:09 UTC on December 25) |
 | `ci-gate` | `success` at the same head |
+
+### Final receipt, 2026-12-28
+
+| Field | Value |
+|-------|-------|
+| Exact head SHA | `e3998ec015e17936965058ae1e04052cb3a08eae` (canon confirmed, review status stated once, Tailwind fetch fix) |
+| `ci` run | https://github.com/szTheory/fablebook/actions/runs/52385615748 |
+| `ci` conclusion | `success`; every job green, `nightly` and `ci-health` skipped as configured |
+| `e2e` job | https://github.com/szTheory/fablebook/actions/runs/52385615748/job/162036943308 |
+| `e2e` duration | 137 s (2m17s) |
+| `ci-gate` | `success` at the same head |
+| Merged | squash merge `000772a60f3b5601a0f0d02e044890a00f2cceab` into `main` at 2026-12-28T21:15:03Z, pinned to the reviewed head |
+
+Two earlier runs at `17e1a0a` failed only in `e2e`, on the Tailwind CLI download described below.
 
 The operator `e2e` leg now runs 17 browser tests (it was 7 before this plan) and the vanilla
 leg runs 11; both are green in the hosted job.
