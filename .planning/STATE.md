@@ -5,10 +5,10 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: verifying
-stopped_at: "Preview restarted on 127.0.0.1:4055 from hosts/operator and all eleven review routes verified 200; owner visual review and the eleven canon decisions still pending."
-last_updated: "2026-12-28T19:49:58.222Z"
-last_activity: 2026-12-24
-last_activity_desc: Phase 31 Journey links, action highlights and the failed shipment decision ready for owner review
+stopped_at: "Phase 31 canon confirmed on the owner's delegation, the Book copy and review-status presentation cleaned up, and the change set pushed for the hosted receipt before the squash merge."
+last_updated: "2026-12-28T15:50:00.000Z"
+last_activity: 2026-12-28
+last_activity_desc: Phase 31 canon confirmed and the Book review status, persona heading and Journey prose cleaned up
 state_head: 265486dac0c5b8d2e45d546378b6c48bbe9ae8a4
 progress:
   total_phases: 8
@@ -33,8 +33,8 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 
 Phase: 31 (Recovery Journey and evidence) — VERIFYING
 Plan: 5 of 5
-Status: Implementation complete, owner review pending
-Last activity: 2026-12-24 — Phase 31 Journey links, action highlights and the failed shipment decision ready for owner review
+Status: Implementation complete; canon confirmed on the owner's delegation, hosted receipt pending
+Last activity: 2026-12-28 — Phase 31 canon confirmed, review status stated once per view, persona heading and Journey prose cleaned up
 
 ## Performance Metrics
 
@@ -140,7 +140,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 31]: Rename the host session providers to OperatorHost.Book.Session and VanillaWeb.Book.Session, carrying only the Book, asset base and nonce keys.
 - [Phase 31]: Prove long-title wrapping and native fragment focus on the long-names canon Journey detail, and the independent sidebar scroll on the long-name catalog.
 - [Phase 31]: The e2e fonts check asserts Archivo and fonts.ready in every Journey frame and Red Hat Mono only on the board frames, because the driver screens declare Archivo only.
-- [Phase 31]: The owner visual review and the eleven assumed/proposal confirmations are recorded as not-run in 31-UAT.md; the record prepares the artifacts but does not perform the owner's judgment.
+- [Phase 31]: The eleven Logistify product canon entries are confirmed on the owner's delegation (INT-20261228-01); the visual review of the eleven routes stays not-run because the owner's machine crashed before it finished.
+- [Phase 31]: A settled review status is stated once per Book view with its kind's own noun; a per-entry chip is reserved for proposal, the one status that means not settled.
+- [Phase 31]: The persona card heading reads Scenarios, and GLOSSARY's Journey entry allows a Journey to span two personas' apps, starting with the persona who triggers it.
 
 ### Pending Todos
 
@@ -167,16 +169,16 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-28T19:49:55.156Z
-Stopped at: Preview restarted on 127.0.0.1:4055 and the eleven review routes verified; owner review and canon decisions pending.
+Last session: 2026-12-28T15:50:00.000Z
+Stopped at: Phase 31 canon confirmed on the owner's delegation, the Book review status, persona heading and Journey prose cleaned up, and the change set pushed for the hosted receipt.
 Resume file: .planning/phases/31-recovery-journey-and-evidence/31-UAT.md
 
 ## Operator Next Steps
 
-The primary checkout on `gsd/phase-31-recovery-journey-and-evidence` holds the local pause record. Phases 29 and 30 merged in #189 and #191. The dependency fix merged in #192. Phase 31 has five completed plans and the branded catalog, linked Journey participants, visible job flows and Journey links, action highlights and the failed shipment decision and simplified breadcrumbs in PR #194. The owner reviews the current screens and decides which of the eleven entries to confirm or retain as proposals. Codex then checks the green PR head, merges under standing authority and runs `$gsd-verify-work 31` to record EVID-02. Preserve the visual baseline stop, serialized test suites and preview restart after asset builds. German window copy remains open.
+The primary checkout on `gsd/phase-31-recovery-journey-and-evidence` holds Phase 31 in PR #194. Phases 29 and 30 merged in #189 and #191; the dependency fix in #192. The owner delegated the canon confirmation and the remaining cleanup in INT-20261228-01: the eleven product entries are confirmed, the Journey step prose is neutralized, GLOSSARY allows a Journey across two personas' apps, the persona card heading reads Scenarios, and the Book states a settled review status once per view instead of chipping every entry. The owner's visual review of the eleven routes stays not-run and is never recorded as a pass. Merge #194 at its green exact head under standing authority, then run `/gsd-verify-work 31` to record EVID-02. Preserve the visual baseline stop, serialized test suites and preview restart after asset builds.
 
 ## Deferred Verification
 
 | Phase | State | Resume |
 |-------|-------|--------|
-| 31 | verification_deferred_human | /gsd-verify-work 31 |
+| 31 | verification_deferred_human (owner visual review not-run) | /gsd-verify-work 31 |

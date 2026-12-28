@@ -2,11 +2,11 @@
 phase: 31-recovery-journey-and-evidence
 plan: 05
 requirement: [EVID-01, EVID-02]
-status: pending-owner-review
+status: recorded
 created: "2026-12-22"
 exact_head: dc1ff8a15a74a700cc22e6bff9cbb9393ba1a0eb
 hosted_e2e: pass
-owner_review: not-run
+owner_review: delegated
 visual_baseline: none
 ---
 
@@ -91,6 +91,45 @@ The two intermediate runs for the participant row and action highlights passed t
 The outcome marker run queued for 26 seconds while the superseded run stopped. Floor partition 3 took 249 seconds including 127 seconds of tests. Browser checks took 71 seconds of the 169-second job. These timings show no repeatable workflow improvement.
 
 The corrected manifest run queued for 24 seconds while the previous run stopped. Floor partition 3 took 298 seconds including 170 seconds of tests, compared with 249 seconds and 127 seconds in the outcome marker run. The browser checks took 73 seconds of the 173-second job. The two partitions that caught the stale manifest passed. No repeatable workflow improvement is established.
+
+## Owner decision (EVID-02), 2026-12-28
+
+The owner accepted every recommendation of the review round and delegated the remaining cleanup
+(INT-20261228-01). The eleven entries are `confirmed`. The status records the owner's delegation,
+not a personal read of each entry, and the visual review of the eleven routes stays `not-run`: the
+owner's machine crashed before it finished, so it is never recorded as a pass.
+
+| Decision | Outcome |
+|----------|---------|
+| Eleven `proposal` entries | `confirmed`, `reviewed: "2026-12-28"` |
+| Journey step 3 prose | neutralized: "…and chooses Reassign." — no gendered pronoun |
+| German and French long-label strings | kept as `lang`-tagged layout evidence; the question is closed |
+| A Journey across two jobs | GLOSSARY amended: a Journey may span two personas' apps and starts with the persona who triggers it |
+| Persona card heading | "Scenarios" (was "Common tasks", a word GLOSSARY avoids for Job) |
+| Review status in the Book | stated once per view; a per-entry chip is reserved for `proposal` |
+
+### What confirmation changed in the Book
+
+| View | Statement now rendered once |
+|------|------------------------------|
+| Domain language | `12 terms taken from the source · 2 terms confirmed` |
+| Personas | `2 personas confirmed` |
+| Jobs to be done | `2 jobs confirmed` |
+| Design system | none; the view holds tokens and contrast, not canon entries |
+
+No per-entry chip renders for a settled status, so the confirmation adds no chip anywhere. A chip
+appears only when an entry is a `proposal`, which is the one status that means "not settled". This
+keeps INT-20261223-07's rule and the test that guards it.
+
+### Verification of this change set
+
+| Check | Result |
+|-------|--------|
+| `bin/pre_push` | pass (167 tests; format, warnings-as-errors compile, Credo strict, xref, canon 19/19) |
+| `bin/verify_operator_host` | 141/142 pass; `catalog_reload_test` "duplicate owners" hit its 60 s timeout at load average 139 with unrelated beam processes on the machine, not a code failure; the hosted run is the receipt |
+| `mix test test/catalog_ui_test.exs` | pass (31 tests) |
+| `mix test test/canon_test.exs` | pass (21 tests) |
+| Preview | restarted from `hosts/operator`; the three statements and the "Scenarios" heading verified over HTTP |
 
 ## Automated evidence (local, earlier revision)
 
@@ -181,34 +220,31 @@ Actual findings only. Empty rows are not invented.
 | The shared `test/fixtures/canon` journey resolved only for one Book | `mix ci` `:broken_citation` after 31-01 | Journey moved to a per-Book tmp canon root in `CanonFixtures.Book` |
 | The driver frames declare Archivo only; they do not load Red Hat Mono | This plan's `e2e` fonts check | Mono is asserted on the board frames that declare it; Archivo and `fonts.ready` on every frame |
 
-## `assumed` / `proposal` confirmation prompt
+## Canon confirmation record
 
-Eleven canon entries are `proposal` and await the owner's confirmation or a decision to leave
-them. Confirmation is recorded in the canon entry status or an intent source; it is never
-invented in the UI.
+The eleven entries were `proposal` until 2026-12-28. Each is now `confirmed` with
+`reviewed: "2026-12-28"`, on the owner's delegation recorded in INT-20261228-01.
 
-| Entry | Current status |
-|-------|----------------|
-| `product/glossary/dispatcher.md` | proposal |
-| `product/glossary/driver.md` | proposal |
-| `product/sections/operator-console.md` | proposal |
-| `product/sections/driver-app.md` | proposal |
-| `product/personas/persona-dispatcher.md` | proposal |
-| `product/personas/persona-driver.md` | proposal |
-| `product/jobs/job-dispatcher.md` | proposal |
-| `product/jobs/job-driver.md` | proposal |
-| `product/journeys/dispatcher-recovery.md` | proposal |
-| `product/rules/orange-not-status.md` | proposal |
-| `product/rules/known-source-differences.md` | proposal |
-
-**Owner action:** confirm or leave each entry. Review status is recorded in canon and this review record.
+| Entry | Status |
+|-------|--------|
+| `product/glossary/dispatcher.md` | confirmed |
+| `product/glossary/driver.md` | confirmed |
+| `product/sections/operator-console.md` | confirmed |
+| `product/sections/driver-app.md` | confirmed |
+| `product/personas/persona-dispatcher.md` | confirmed |
+| `product/personas/persona-driver.md` | confirmed |
+| `product/jobs/job-dispatcher.md` | confirmed |
+| `product/jobs/job-driver.md` | confirmed |
+| `product/journeys/dispatcher-recovery.md` | confirmed |
+| `product/rules/orange-not-status.md` | confirmed |
+| `product/rules/known-source-differences.md` | confirmed |
 
 ## Not-run ledger
 
 | Check | Status | Reason | Follow-up owner |
 |-------|--------|--------|-----------------|
-| Owner visual review of the eleven routes and viewports | not-run | Irreducible judgment; the automated structural and browser checks already pass | Owner |
-| Owner confirmation of the eleven `assumed`/`proposal` canon entries | not-run | Owner authority (ADR 0012 keeps agent-written entries proposal until a person confirms) | Owner |
+| Owner visual review of the eleven routes and viewports | not-run | The owner's machine crashed after the preview link was given and before the review finished | Owner, at the next check-in |
+| Owner confirmation of the eleven canon entries | delegated | The owner delegated the confirmation and the remaining cleanup in INT-20261228-01; the canon status and the intent source carry the delegation | None |
 | Visual baseline acceptance | not-run | Phase 31 records no baseline and auto-accepts nothing | Not applicable in this phase |
 
 ## `.scenario-link` disposition (from 31-02)
