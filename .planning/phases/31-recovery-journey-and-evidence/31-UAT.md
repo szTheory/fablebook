@@ -131,6 +131,15 @@ keeps INT-20261223-07's rule and the test that guards it.
 | `mix test test/canon_test.exs` | pass (21 tests) |
 | Preview | restarted from `hosts/operator`; the three statements and the "Scenarios" heading verified over HTTP |
 
+### Hosted e2e infrastructure fix
+
+`ci` on `main` (`467d9f5`) has failed its `e2e` job on every scheduled run since 2026-12-25 03:23 UTC
+with `{:bad_cert, :max_path_length_reached}` while downloading the pinned Tailwind CLI from GitHub's
+release page; the 01:57 UTC run that day passed. The fault is in OTP's TLS validation of GitHub's
+certificate chain, not in this code. `bin/verify_e2e` now fetches the pinned binary with curl on
+linux-x64, which validates the chain through the system trust store, and leaves every other platform
+on the package's own download. The gate and the tests it runs are unchanged.
+
 ## Automated evidence (local, earlier revision)
 
 | Check | Result |
