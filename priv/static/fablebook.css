@@ -1553,8 +1553,8 @@ a.journey-persona:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 10px;
-  margin: 10px 0 0;
+  gap: 8px;
+  margin: 8px 0 0;
   font-size: 13px;
   line-height: 1.4;
 }
@@ -1623,7 +1623,7 @@ a.journey-persona:hover {
 }
 
 .persona-tasks h3 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   color: var(--fb-muted);
   font-size: 13px;
   font-weight: 600;
