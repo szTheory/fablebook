@@ -153,6 +153,9 @@ defmodule Fablebook.RulesTest.Book.Story do
   @scenario title: "No visible placeholder", desc: "Hidden and authored values stay distinct."
   def clear_copy, do: data(%{title: "Clean visible copy", tone: "calm"})
 
+  @scenario title: "Oversize copy", desc: "Markup past the evidence limit."
+  def oversize_copy, do: data(%{title: String.duplicate("a ", 150_000), tone: "calm"})
+
   @scenario title: "Unavailable copy", desc: "A Scenario crash is an evidence gap."
   def crashing, do: raise("private scenario failure")
 
@@ -490,6 +493,190 @@ defmodule Fablebook.RulesTest do
              crashed.findings,
              &(&1.status == :gap and match?(%Error{type: :render_failed}, &1.error))
            )
+  end
+
+  describe "avoided word matching" do
+    test "counts the word and its regular plural on whole words only" do
+      assert Rules.copy_count("<p>Orders and packages</p>", "order") == 1
+      assert Rules.copy_count("<p>Orders and packages</p>", "package") == 1
+      assert Rules.copy_count("<p>Boxes, boxs</p>", "box") == 1
+      assert Rules.copy_count("<p>Hues</p>", "HU") == 0
+      assert Rules.copy_count("<p>HUs and one HU</p>", "HU") == 2
+      assert Rules.copy_count("<p>Border</p>", "order") == 0
+      assert Rules.copy_count("<p>Drop-off</p>", "drop") == 1
+    end
+
+    test "counts a phrase split by a newline or an inline tag" do
+      assert Rules.copy_count("<p>dispatch\n    order</p>", "dispatch order") == 1
+      assert Rules.copy_count("<p>dispatch <strong>order</strong></p>", "dispatch order") == 1
+    end
+
+    test "does not glue adjacent elements into one word" do
+      markup = "<span>Stop</span><span>run</span>"
+
+      assert Rules.copy_count(markup, "stoprun") == 0
+      assert Rules.copy_count(markup, "run") == 1
+    end
+
+    test "matches a phrase formed across two elements, which a Waiver is meant to cover" do
+      markup = "<h2>Dispatch</h2><p>Order 1</p>"
+
+      assert Rules.copy_count(markup, "dispatch order") == 1
+    end
+
+    test "counts readable attributes and no machine values" do
+      for name <- ~w(aria-label title placeholder alt value) do
+        assert Rules.copy_count(~s(<input #{name}="Order">), "order") == 1, name
+        assert Rules.copy_count(~s(<input #{name}='Order'>), "order") == 1, name
+      end
+
+      for name <- ~w(data-value phx-value-id data-title xlink:title class) do
+        assert Rules.copy_count(~s(<p #{name}="order"></p>), "order") == 0, name
+      end
+
+      assert Rules.copy_count(~s(<p>value="order"</p>), "order") == 1
+    end
+
+    test "ignores hidden inputs, script, style and comments but not hidden text" do
+      for markup <- [
+            ~s(<input type="hidden" name="_csrf_token" value="order">),
+            ~s(<input value="order" type=hidden>),
+            ~s(<script>const order = 1</script>),
+            ~s(<style>.order { }</style>),
+            ~s(<!-- order -->)
+          ] do
+        assert Rules.copy_count(markup, "order") == 0, markup
+      end
+
+      assert Rules.copy_count(~s(<input type="text" data-type="hidden" value="order">), "order") ==
+               1
+
+      assert Rules.copy_count(~s(<p hidden>order</p>), "order") == 1
+    end
+
+    test "decodes character references and composes accents before matching" do
+      assert Rules.copy_count("<p>dispatch&nbsp;order</p>", "dispatch order") == 1
+      assert Rules.copy_count("<p>dispatch&#32;&#x6F;rder</p>", "dispatch order") == 1
+      assert Rules.copy_count("<p>&quot;order&quot; &lt;order&gt;</p>", "order") == 2
+      assert Rules.copy_count("<p>R&amp;D</p>", "R&D") == 1
+      assert Rules.copy_count("<p>&amp;lt;order</p>", "lt") == 1
+
+      decomposed = :unicode.characters_to_nfd_binary("Zurück")
+
+      assert Rules.copy_count("<p>#{decomposed}</p>", "zurück") == 1
+    end
+
+    test "treats a canon word as text, never as a pattern" do
+      assert Rules.copy_count("<p>a.b</p>", "a.b") == 1
+      assert Rules.copy_count("<p>axb</p>", "a.b") == 0
+    end
+  end
+
+  describe "avoided_word findings" do
+    test "names the word, the term and the count, and fails" do
+      result = evaluate_words("clear_copy", [term("shipment", ["visible"])])
+
+      assert result.verdict == :fail
+
+      assert %{status: :fail, issue: :avoided_word_gained, message: message} =
+               finding(result, "avoided_word")
+
+      assert message =~ ~s(Avoided word "visible" \(term shipment\): found 1, known 0.)
+      refute message =~ "Clean"
+    end
+
+    test "an exception of one term does not release the word for another term" do
+      terms = [
+        term("shipment", ["visible"], avoid_exceptions: ["visible"]),
+        term("pallet", ["Visible"])
+      ]
+
+      assert [%{word: "Visible", terms: ["pallet"]}] = Rules.avoided_words(%{entries: terms})
+      assert evaluate_words("clear_copy", terms).verdict == :fail
+    end
+
+    test "a word declared by several terms is matched once and names each" do
+      terms = [term("shipment", ["visible"]), term("pallet", ["Visible"])]
+
+      assert [%{terms: ["pallet", "shipment"]}] = Rules.avoided_words(%{entries: terms})
+
+      assert %{message: message} = finding(evaluate_words("clear_copy", terms), "avoided_word")
+      assert message =~ "terms pallet, shipment"
+      assert message =~ "found 1"
+    end
+
+    test "a Book without canon or without avoided words gets no finding" do
+      assert Rules.avoided_words(nil) == []
+      assert Rules.avoided_words(%{entries: [term("shipment", nil)]}) == []
+
+      refute finding(evaluate_words("clear_copy", []), "avoided_word")
+    end
+
+    test "a blank or non-string avoid item is a gap that names the term" do
+      for item <- ["", "  ", 5, true] do
+        result = evaluate_words("clear_copy", [term("shipment", [item])])
+
+        assert result.verdict == :gap, inspect(item)
+
+        assert %{status: :gap, issue: :invalid_avoid_word, message: message} =
+                 finding(result, "avoided_word")
+
+        assert message =~ "term shipment"
+      end
+    end
+
+    test "markup past the evidence limit is a gap" do
+      result = evaluate_words("oversize_copy", [term("shipment", ["order"])])
+
+      assert result.verdict == :gap
+
+      assert %{status: :gap, issue: :copy_evidence_too_large} = finding(result, "avoided_word")
+    end
+
+    test "a word declared only by Proposal terms warns and does not fail" do
+      proposed = term("shipment", ["visible"], status: "proposal")
+      result = evaluate_words("clear_copy", [proposed])
+
+      assert result.verdict == :pass
+
+      assert %{status: :warning, severity: :warning, issue: :avoided_word_proposed} =
+               finding(result, "avoided_word")
+
+      confirmed = term("pallet", ["visible"])
+      assert evaluate_words("clear_copy", [proposed, confirmed]).verdict == :fail
+    end
+
+    test "a Story or Scenario Waiver waives the word, and only for its own target" do
+      terms = [term("shipment", ["visible"])]
+
+      for scope <- [{:story, "story"}, {:scenario, "story", "clear_copy"}] do
+        waiver = %{rule_id: "avoided_word", scope: scope, reason: "Quoted carrier message."}
+        result = evaluate_words("clear_copy", terms, %{waivers: [waiver]})
+
+        assert result.verdict == :pass, inspect(scope)
+        assert result.waiver_count == 1
+        assert %{status: :waived, waiver: ^waiver} = finding(result, "avoided_word")
+      end
+
+      other = %{rule_id: "avoided_word", scope: {:scenario, "story", "valid"}, reason: "Other."}
+
+      assert evaluate_words("clear_copy", terms, %{waivers: [other]}).verdict == :fail
+    end
+  end
+
+  defp term(id, avoid, options \\ []) do
+    data = %{"avoid" => avoid, "avoid_exceptions" => options[:avoid_exceptions]}
+    %{kind: "term", id: id, status: Keyword.get(options, :status, "assumed"), data: data}
+  end
+
+  defp evaluate_words(id, terms, options \\ %{}) do
+    words = Rules.avoided_words(%{entries: terms})
+
+    evaluate(
+      scenario(id),
+      %{},
+      Map.merge(%{authoritative_records: @authorities, avoided_words: words}, options)
+    )
   end
 
   defp scenario(id) do

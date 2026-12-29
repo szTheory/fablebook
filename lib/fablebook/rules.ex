@@ -43,6 +43,8 @@ defmodule Fablebook.Rules do
     ~r/\bdummy\b/i
   ]
   @copy_attributes ~r/\b(?:aria-label|title|alt|placeholder|value)\s*=\s*(?:"([^"]*)"|'([^']*)')/iu
+  @readable_attributes ~r/(?<![\w:-])(?:aria-label|title|alt|placeholder|value)\s*=\s*(?:"([^"]*)"|'([^']*)')/iu
+  @hidden_inputs ~r/<input\b(?=(?:[^>"']|"[^"]*"|'[^']*')*?\stype\s*=\s*["']?hidden\b)(?:[^>"']|"[^"]*"|'[^']*')*>/iu
 
   @doc "Evaluates the bounded Scenario rules against compiled declarations and explicit local evidence."
   @spec evaluate(map(), map(), map()) :: map()
@@ -74,18 +76,21 @@ defmodule Fablebook.Rules do
     entries
     |> Enum.filter(&(&1.kind == "term"))
     |> Enum.flat_map(&term_avoided_words/1)
-    |> Enum.group_by(fn {word, _term} -> normalize_copy(word) end)
-    |> Enum.map(fn {_normalized, declarations} ->
+    |> Enum.group_by(fn {word, _term} -> word_key(word) end)
+    |> Enum.map(fn {key, declarations} ->
       {words, terms} = Enum.unzip(declarations)
 
       %{
-        word: Enum.min(words),
+        word: key && words |> Enum.map(&String.trim/1) |> Enum.min(),
         terms: terms |> Enum.map(& &1.id) |> Enum.uniq() |> Enum.sort(),
         enforced?: Enum.any?(terms, &(&1.status != "proposal"))
       }
     end)
     |> Enum.sort_by(& &1.word)
   end
+
+  @doc false
+  def copy_count(markup, word), do: markup |> copy_segments() |> count_word(word_key(word))
 
   @doc "Resolves compiled citation IDs only against caller-supplied local authoritative records."
   @spec resolve_citations(list(), map()) :: map()
@@ -427,44 +432,102 @@ defmodule Fablebook.Rules do
 
   defp word_findings(_markup, []), do: []
 
-  defp word_findings(markup, avoided_words) do
-    text = normalize_copy(Regex.replace(@tag_token, markup, " "))
+  defp word_findings(markup, _avoided_words) when byte_size(markup) > @max_markup_bytes,
+    do: [finding(@rule_avoided_word, :gap, :copy_evidence_too_large)]
 
-    case Enum.flat_map(avoided_words, &word_finding(&1, count_word(text, &1.word))) do
+  defp word_findings(markup, avoided_words) do
+    segments = copy_segments(markup)
+
+    case Enum.flat_map(avoided_words, &word_finding(&1, segments)) do
       [] -> [finding(@rule_avoided_word, :pass)]
       findings -> findings
     end
   end
 
-  defp word_finding(_item, 0), do: []
+  defp word_finding(%{word: nil, terms: terms}, _segments) do
+    message =
+      "The avoid list of #{term_label(terms)} has a blank or non-text item, which was not " <>
+        "checked. Write each item as a word or phrase"
 
-  defp word_finding(item, found) do
+    [word_finding_with(:gap, :invalid_avoid_word, message)]
+  end
+
+  defp word_finding(item, segments) do
+    case count_word(segments, word_key(item.word)) do
+      0 -> []
+      found -> [gained_word_finding(item, found)]
+    end
+  end
+
+  defp gained_word_finding(%{enforced?: true} = item, found) do
     message =
       "#{word_label(item)}: found #{found}, known 0. Use the term's wording, or record " <>
         "an exemption in the waivers: option as a Waiver for avoided_word on this Story or Scenario"
 
-    [
-      @rule_avoided_word
-      |> finding(:fail, :avoided_word_gained)
-      |> Map.put(:message, message)
-    ]
+    word_finding_with(:fail, :avoided_word_gained, message)
   end
 
-  defp word_label(%{word: word, terms: [term]}),
-    do: "Avoided word #{inspect(word)} (term #{term})"
+  defp gained_word_finding(item, found) do
+    message =
+      "#{word_label(item)}: found #{found}. Only Proposal terms declare it, so this is advice"
+
+    word_finding_with(:warning, :avoided_word_proposed, message)
+  end
+
+  defp word_finding_with(status, issue, message),
+    do: @rule_avoided_word |> finding(status, issue) |> Map.put(:message, message)
 
   defp word_label(%{word: word, terms: terms}),
-    do: "Avoided word #{inspect(word)} (terms #{Enum.join(terms, ", ")})"
+    do: "Avoided word #{inspect(word)} (#{term_label(terms)})"
+
+  defp term_label([term]), do: "term #{term}"
+  defp term_label(terms), do: "terms #{Enum.join(terms, ", ")}"
 
   defp term_avoided_words(term) do
     excepted =
-      term.data |> Map.get("avoid_exceptions") |> List.wrap() |> Enum.map(&normalize_copy/1)
+      term.data |> Map.get("avoid_exceptions") |> List.wrap() |> Enum.map(&word_key/1)
 
     term.data
     |> Map.get("avoid")
     |> List.wrap()
-    |> Enum.reject(&(normalize_copy(&1) in excepted))
+    |> Enum.reject(fn word -> word_key(word) != nil and word_key(word) in excepted end)
     |> Enum.map(&{&1, term})
+  end
+
+  defp word_key(word) when is_binary(word) do
+    case word |> normalize_copy() |> String.trim() do
+      "" -> nil
+      key -> key
+    end
+  end
+
+  defp word_key(_word), do: nil
+
+  defp copy_segments(markup) do
+    cleaned =
+      markup
+      |> then(&Regex.replace(@hidden_blocks, &1, " "))
+      |> then(&Regex.replace(@comments, &1, " "))
+      |> then(&Regex.replace(@hidden_inputs, &1, " "))
+
+    attributes =
+      for [tag] <- Regex.scan(@tag_token, cleaned),
+          values <- Regex.scan(@readable_attributes, tag, capture: :all_but_first),
+          do: Enum.find(values, "", &(&1 != ""))
+
+    Enum.map(
+      [Regex.replace(@tag_token, cleaned, " ") | attributes],
+      &(&1 |> decode_copy() |> normalize_copy())
+    )
+  end
+
+  defp decode_copy(copy) do
+    copy
+    |> decode_character_references()
+    |> String.replace("&lt;", "<")
+    |> String.replace("&gt;", ">")
+    |> String.replace("&quot;", "\"")
+    |> String.replace("&amp;", "&")
   end
 
   defp normalize_copy(copy) do
@@ -474,11 +537,16 @@ defmodule Fablebook.Rules do
     |> then(&Regex.replace(@unicode_spaces, &1, " "))
   end
 
-  defp count_word(copy, word) do
-    pattern =
-      "(?<![\\p{L}\\p{N}])#{Regex.escape(normalize_copy(word))}(?![\\p{L}\\p{N}])"
+  defp count_word(segments, word) do
+    suffix = if String.ends_with?(word, ~w(s x z ch sh)), do: "(?:es)?", else: "s?"
 
-    pattern |> Regex.compile!("u") |> Regex.scan(copy) |> length()
+    pattern =
+      Regex.compile!(
+        "(?<![\\p{L}\\p{N}])#{Regex.escape(word)}#{suffix}(?![\\p{L}\\p{N}])",
+        "u"
+      )
+
+    segments |> Enum.map(&length(Regex.scan(pattern, &1))) |> Enum.sum()
   end
 
   defp placeholder_status(markup) when byte_size(markup) <= @max_markup_bytes do
@@ -884,6 +952,7 @@ defmodule Fablebook.Rules do
   end
 
   defp severity(:fail), do: :error
+  defp severity(:warning), do: :warning
   defp severity(:gap), do: :unavailable
   defp severity(_status), do: :none
 
