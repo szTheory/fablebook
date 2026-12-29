@@ -1631,11 +1631,6 @@ a.journey-persona:hover {
   white-space: nowrap;
 }
 
-.foundations-status[data-status="confirmed"] {
-  border-color: var(--fb-ink);
-  color: var(--fb-ink);
-}
-
 .foundations-card-grid {
   max-width: 760px;
   margin: 0;
