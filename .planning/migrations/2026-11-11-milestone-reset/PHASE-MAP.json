@@ -626,6 +626,16 @@
       "depends_on": [
         "logistify-showcase:33"
       ]
+    },
+    {
+      "milestone_key": "logistify-showcase",
+      "milestone_name": "Logistify Showcase and Design Canon",
+      "phase": 35,
+      "name": "Design system as a brand book",
+      "status": "future-pending",
+      "depends_on": [
+        "logistify-showcase:31"
+      ]
     }
   ],
   "created_for_milestone": "v0.2",
