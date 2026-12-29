@@ -45,7 +45,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 - [ ] **Phase 31: Recovery Journey and evidence** - Make the recovery Journey a first-class entry with zero gaps, prove the showcase in a browser, and put it to the owner
 - [ ] **Phase 32: Viewing toolbar: viewport presets, theme switch and stepping**
 - [ ] **Phase 33: Docs surface: domain language and jobs-to-be-done**
-- [ ] **Phase 34: Coverage ratchets: screen states and avoided words**
+- [x] **Phase 34: Coverage ratchets: screen states and avoided words** (completed 2026-12-29)
 - [x] **Phase 35: Design system as a brand book** (completed 2026-12-29)
 
 | Phase | Plans Complete | Status | Completed |
@@ -57,7 +57,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 | 31. Recovery Journey and evidence | 5/5 | In Progress | - |
 | 32. Viewing toolbar: viewport presets, theme switch and stepping | 0/0 | Not started | - |
 | 33. Docs surface: domain language and jobs-to-be-done | 0/0 | Not started | - |
-| 34. Coverage ratchets: screen states and avoided words | 3/3 | In Progress | - |
+| 34. Coverage ratchets: screen states and avoided words | 3/3 | Complete    | 2026-12-29 |
 | 35. Design system as a brand book | 5/5 | Complete    | 2026-12-29 |
 
 <details>
@@ -269,7 +269,7 @@ Plans:
 **Goal:** Make the Storybook quality manual's two coverage ratchets executable: every Screen declares loading, failure, empty and a phone width or a reasoned waiver; and rendered copy cannot gain a glossary `avoid` word, with today's hits baselined so the list can only shrink.
 **Depends on**: Phase 31
 **Requirements**: INT-20261222-02
-**Plans:** 3/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 

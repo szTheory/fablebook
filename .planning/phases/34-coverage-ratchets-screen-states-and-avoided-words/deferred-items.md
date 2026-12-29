@@ -21,3 +21,8 @@
   status: open
   **What:** the bundle-task redaction property, one tier-sweep acceptance test, one tier-sweep exclusions test and the operator host's disposable-project reload test compile or read many beams. None is touched by this phase. All four pass with a longer limit, and the hosted run is their receipt at the normal one. No limit was changed.
   **Measured:** 2026-12-29 at a5a06390 with load averages of 75 to 130 from other projects on 18 cores.
+
+## From 34-VERIFICATION.md (2026-12-29)
+
+- The avoided-word scan does not read `data-confirm` or `phx-disable-with`, or `label` on `option`/`optgroup`; a numeric soft hyphen still splits a word.
+- A Waiver for a state class the Screen does not require never goes stale, though the `generate_tests` doc says an unneeded Waiver fails.

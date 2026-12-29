@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 milestone: v0.19
 milestone_name: Logistify Showcase and Design Canon
-current_phase: 34
-current_phase_name: "Coverage ratchets: screen states and avoided words"
+current_phase: 31
+current_phase_name: Recovery Journey and evidence
 status: verifying
-stopped_at: Completed 34-03-PLAN.md
-last_updated: "2026-12-29T21:54:35.450Z"
+stopped_at: Phase 34 complete, ready to verify Phase 31
+last_updated: "2026-12-29T23:07:04.024Z"
 last_activity: 2026-12-29
-last_activity_desc: Phase 34 execution started
-state_head: a5a06390ef35d5bceaa077b6a258176808598503
+last_activity_desc: Phase 34 complete, transitioned to Phase 31
+state_head: 6cb184a2e2466b3c0884ef89d56c9f237832aa65
 progress:
   total_phases: 9
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 30
   completed_plans: 30
   percent: 78
@@ -31,10 +31,10 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 
 ## Current Position
 
-Phase: 34 (Coverage ratchets: screen states and avoided words) — EXECUTING
-Plan: 3 of 3
+Phase: 31 — Recovery Journey and evidence
+Plan: 5
 Status: Phase complete — ready for verification
-Last activity: 2026-12-29 — Phase 34 execution started
+Last activity: 2026-12-29 — Phase 34 complete, transitioned to Phase 31
 
 ## Performance Metrics
 
@@ -197,7 +197,7 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 ## Session Continuity
 
 Last session: 2026-12-29T21:54:34.273Z
-Stopped at: Completed 34-03-PLAN.md
+Stopped at: Phase 34 complete, ready to verify Phase 31
 Resume file: None
 
 ## Operator Next Steps
