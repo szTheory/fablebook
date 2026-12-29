@@ -499,7 +499,7 @@ defmodule Fablebook.Rules do
   end
 
   defp mismatched_word_finding(%{enforced?: enforced?} = item, found, known) do
-    status = if enforced?, do: :fail, else: :warning
+    status = if enforced? or found < known, do: :fail, else: :warning
 
     issue =
       cond do

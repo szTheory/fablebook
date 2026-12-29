@@ -699,14 +699,23 @@ defmodule Fablebook.RulesTest do
       assert %{status: :warning, issue: :known_finding_stale} = finding(result, "avoided_word")
     end
 
-    test "a Proposal-only word turns any mismatch into a warning" do
-      terms = [term("shipment", ["visible"], status: "proposal")]
+    test "a Proposal-only word holds its known finding to the count" do
+      terms = [term("shipment", ["visible", "absent"], status: "proposal")]
 
-      for {count, issue} <- [{2, :known_finding_stale}, {1, :known_finding}] do
-        result = evaluate_words("clear_copy", terms, %{known_findings: [known("visible", count)]})
+      result = evaluate_words("clear_copy", terms, %{known_findings: [known("visible", 1)]})
 
-        assert result.verdict == :pass
-        assert %{status: :warning, issue: ^issue} = finding(result, "avoided_word")
+      assert result.verdict == :pass
+      assert %{status: :warning, issue: :known_finding} = finding(result, "avoided_word")
+
+      for stale <- [known("visible", 2), known("absent", 1)] do
+        result = evaluate_words("clear_copy", terms, %{known_findings: [stale]})
+
+        assert result.verdict == :fail, inspect(stale)
+
+        assert Enum.any?(
+                 result.findings,
+                 &match?(%{status: :fail, issue: :known_finding_stale}, &1)
+               )
       end
     end
 

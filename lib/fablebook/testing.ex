@@ -132,8 +132,8 @@ defmodule Fablebook.Testing do
   A Book with a `canon:` also gets the `avoided_word` rule. Rendered copy, with
   `aria-label`, `title`, `placeholder`, `alt` and `value`, must not contain a word
   that a canon term lists under `avoid`, unless the same term lists it under
-  `avoid_exceptions`. A regular plural counts. A word that only Proposal terms
-  list is a warning.
+  `avoid_exceptions`. A regular plural counts. A new hit of a word that only
+  Proposal terms list is a warning.
 
   Options are literal data:
 
@@ -142,9 +142,10 @@ defmodule Fablebook.Testing do
     * `:known_findings` - avoided-word known findings, each
       `%{story: "...", scenario: "...", word: "...", count: 1, reason: "..."}`,
       where `word` is the canon word. Each Scenario must match its entries
-      exactly: more hits fail, and fewer hits fail until the count is lowered or
-      the entry is removed. A match is reported as a warning. Nothing writes this
-      list. A Scenario under an `avoided_word` Waiver takes no entry.
+      exactly: more hits fail (a warning for a Proposal-only word), and fewer
+      hits fail until the count is lowered or the entry is removed. A match is
+      reported as a warning. Nothing writes this list. A Scenario under an
+      `avoided_word` Waiver takes no entry.
     * `:policy` - `:strict` (the default) or `:draft`
     * `:authoritative_records` - the records citations resolve against
     * `:source_root` - the absolute root that test source paths are relative to
