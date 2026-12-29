@@ -3,7 +3,7 @@ status: partial
 phase: 35-design-system-as-a-brand-book
 source: [35-01-SUMMARY.md, 35-02-SUMMARY.md, 35-03-SUMMARY.md, 35-04-SUMMARY.md, 35-05-SUMMARY.md]
 started: 2026-12-29T13:31:01Z
-updated: 2026-12-29T13:56:30Z
+updated: 2026-12-29T15:30:00Z
 ---
 
 # Phase 35 owner review and evidence record
@@ -29,7 +29,7 @@ awaiting: owner review
 | Route | `/admin/dev/fablebook/book/operator?view=foundations` |
 | URL | http://127.0.0.1:4060/admin/dev/fablebook/book/operator?view=foundations |
 | Process id | 33002 |
-| Serving | the code of commit `9b735ed`, unchanged since |
+| Serving | the code of commit `9b735ed`. It does not show the review fixes (`35-REVIEW-FIX.md`); restart it before test 13. |
 
 Use this URL, not the preview on port 4055. That one was started before the phase, does not
 reload library code and was left as it is.
@@ -133,6 +133,13 @@ why_human: Visual and product judgment. Structure, counts, shares, overflow, fra
 source: human
 result: [pending]
 
+### 14. Focus ring on a plate with no control
+expected: A plate with no control in the tab order shows the focus ring and is in view when Tab stops on it; a click draws no ring.
+command: browser (added in the review fix pass; the ring tests failed before the fix)
+commit: 19dc859
+source: automated
+result: pass
+
 ## Adversarial pass
 
 Screenshots were taken at 320, 768 and 1280px, each in light and dark, 900px tall. They stay
@@ -145,7 +152,7 @@ outside the repository and no visual baseline was accepted.
 | Are band percentages legible in both schemes and hidden on narrow screens? | Yes. Legible at 768 and 1280, hidden at 320. |
 | Do the band's 4px corners clip? | Yes. No `clipPath` was needed. |
 | Do the white and night segments stay visible? | Yes, held by the hairline border and their neighbours. |
-| Is the keyboard order sane? | Sidebar, Appearance, then the plates in page order, and back again with Shift+Tab. A control inside a plate did not scroll into view; fixed in `9b735ed`. Four plates still take a Tab stop that cannot be seen (note 2). |
+| Is the keyboard order sane? | Sidebar, Appearance, then the plates in page order, and back again with Shift+Tab. A control inside a plate did not scroll into view; fixed in `9b735ed`. Four plates took a Tab stop that could not be seen; fixed in `19dc859`. |
 | Does long provenance wrap? | Yes, up to two lines at 320 and 768, never cut. |
 | Do plate frames scroll internally with nothing lost? | Yes. Nothing scrolls at 768 or 1280. At 320 the dispatch board scrolls 68px and the loading board 23px, with the last button reachable, and both phone plates hide 4px of empty edge. |
 | Is any element wider than the page? | No, at any width or scheme. |
@@ -159,7 +166,7 @@ outside the repository and no visual baseline was accepted.
    and 520px) was settled by precedence of INT-20261223-11, not by your answer; change it here if
    you see it differently.
 2. **Keyboard.** A plate with no control in the tab order (hand-over, empty board, loading board,
-   What happened?) still takes a Tab stop with no focus ring. See `deferred-items.md`.
+   What happened?) is still a Tab stop, and now shows the focus ring.
 3. **Loading board.** Below a 900px board each skeleton row draws a second square under the
    checkbox column. It is a missing class in the host's Scenario, left unchanged. See
    `deferred-items.md`.
@@ -210,6 +217,19 @@ used instead.
 | `e2e` | Native macOS browser, not the Playwright container. |
 | `nightly`, `ci-health` | Schedule and dispatch only; skipped on pull requests. |
 
+## Review fix gates
+
+Run on commit `fc983ef`, natively on macOS with Elixir 1.20.4 and OTP 29.
+
+| Command | Result |
+|---------|--------|
+| `bin/pre_push` | pass |
+| `mix test --warnings-as-errors` | pass: 1528 passed (34 properties, 1494 tests), 16 excluded |
+| `bin/verify_e2e` | pass: vanilla 11, operator 28 |
+| `bin/verify_operator_host`, from the temporary worktree `fablebook-35-reload` with a copy of `.cache/brand_sources`; worktree removed | pass: 69 and 150 passed, production verification passed |
+| `bin/verify_vanilla_host` | pass: 55 passed, 11 excluded |
+| `mix dialyzer` | pass: 0 errors |
+
 ## Not-run ledger
 
 | Check | State | Reason |
@@ -221,8 +241,8 @@ used instead.
 
 ## Summary
 
-total: 13
-passed: 12
+total: 14
+passed: 13
 issues: 0
 pending: 1
 skipped: 0
