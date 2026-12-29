@@ -23,7 +23,7 @@ Redesign the Design system view (`?view=foundations`) as a brand book a person r
 - The branch is red before any Phase 35 code (see 35-RESEARCH.md, Baseline State). The first plan restores green without weakening any gate.
 
 ### Decided autonomously
-- [Theme] Q: "Do plates marked dark in the UI-SPEC force dark?" → Selected: "No, plates follow Appearance (INT-20261223-11 supersedes the table)" — a caption and test change.
+- **D-01:** [Theme] Q: "Do plates marked dark in the UI-SPEC force dark?" → Selected: "No, plates follow Appearance (INT-20261223-11 supersedes the table)" — a caption and test change.
 - [Canvas] Q: "Token URL or plain Canvas path for plates?" → Selected: "Plain canvas_path/2, so lazy-loaded plates cannot expire" — one helper call, if the plain path is valid per ADR 0004 and existing tests.
 - [Gamut] Q: "How to keep band text undistorted?" → Selected: "Nested SVG" — markup only.
 - [Planning] Q: "Any open grey area beyond the UI contract?" → Selected: "No" — the contract resolved all 72 considerations.

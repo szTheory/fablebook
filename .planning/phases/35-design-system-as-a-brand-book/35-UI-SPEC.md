@@ -410,6 +410,9 @@ carries the meaning.
 The look book is a list of **real Scenarios**, each rendered in the existing Canvas iframe. A plate
 is never an invented mockup. Each plate states its provenance.
 
+The scheme words `(light)` and `(dark)` in the Viewport column are superseded by 35-CONTEXT.md D-01
+(INT-20261223-11): plates follow Appearance. The frame size (fill or phone) still applies.
+
 | # | Configuration title | Scenario reference | Story | Component | Viewport |
 |---|---------------------|--------------------|-------|-----------|----------|
 | 1 | `Status chips and rows` | `dispatch_board` | `dispatch_board` | `OperatorHost.Components.DispatchBoard` | fill (light) |
