@@ -36,6 +36,11 @@ defmodule Fablebook.RulesTest.Subject do
       <p :if={@title == "visible_mismatched_block"} style="--copy: [x); display:none;]">Lorem ipsum</p>
       <p :if={@title == "attribute_copy"} aria-label="Illustrative actions">Reassign</p>
       <p :if={@title == "scaffolding_copy"}>Not provided in source</p>
+      <div :if={@title == "commented_script"}>
+        <!-- the hook <script> lives in app.js -->
+        <p>Lorem ipsum</p>
+        <script>window.x = 1</script>
+      </div>
       <h1 data-tone={@tone}>{@title}</h1>
       <div :for={choice <- @choice}>{render_slot(choice)}</div>
     </section>
@@ -149,6 +154,9 @@ defmodule Fablebook.RulesTest.Book.Story do
   @scenario title: "Scaffolding copy in visible text",
             desc: "Internal notes are not product copy."
   def scaffolding_copy, do: data(%{title: "scaffolding_copy", tone: "calm"})
+
+  @scenario title: "Copy after a commented tag", desc: "A comment that names a tag hides nothing."
+  def commented_script, do: data(%{title: "commented_script", tone: "calm"})
 
   @scenario title: "No visible placeholder", desc: "Hidden and authored values stay distinct."
   def clear_copy, do: data(%{title: "Clean visible copy", tone: "calm"})
@@ -273,6 +281,7 @@ defmodule Fablebook.RulesTest do
     for id <- [
           "attribute_copy",
           "scaffolding_copy",
+          "commented_script",
           "encoded_decimal",
           "encoded_hex",
           "encoded_nbsp",
@@ -552,6 +561,17 @@ defmodule Fablebook.RulesTest do
                1
 
       assert Rules.copy_count(~s(<p hidden>order</p>), "order") == 1
+    end
+
+    test "reads the copy that follows a comment, script or value naming the other" do
+      for markup <- [
+            ~s(<!-- the hook <script> lives in app.js --><p>order</p><script>window.x = 1</script>),
+            ~s(<!-- <style> --><p>order</p><style>p { }</style>),
+            ~s(<script>const opener = "<!--"</script><p>order</p><!-- end -->),
+            ~s(<p title="<!--">order</p><!-- end -->)
+          ] do
+        assert Rules.copy_count(markup, "order") == 1, markup
+      end
     end
 
     test "decodes character references and composes accents before matching" do

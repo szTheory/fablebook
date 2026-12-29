@@ -19,8 +19,7 @@ defmodule Fablebook.Rules do
   ]
   @known_options [:authoritative_records, :avoided_words, :known_findings, :policy, :waivers]
   @max_markup_bytes 262_144
-  @hidden_blocks ~r/<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>.*?<\/\1\s*>/isu
-  @comments ~r/<!--.*?-->/s
+  @unread_or_tag ~r/(<!--.*?-->|<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>.*?<\/\2\s*>)|<[a-z](?:[^>"']|"[^"]*"|'[^']*')*>/isu
   @tag_token ~r/<(?:[^>"']|"[^"]*"|'[^']*')*>/s
   @opening_tag ~r/^<\s*([a-z][a-z0-9:-]*)\b(.*?)(\/?)\s*>$/isu
   @closing_tag ~r/^<\/\s*([a-z][a-z0-9:-]*)\s*>$/iu
@@ -559,8 +558,7 @@ defmodule Fablebook.Rules do
   defp copy_segments(markup) do
     cleaned =
       markup
-      |> then(&Regex.replace(@hidden_blocks, &1, " "))
-      |> then(&Regex.replace(@comments, &1, " "))
+      |> drop_unread()
       |> then(&Regex.replace(@hidden_inputs, &1, " "))
 
     attributes =
@@ -572,6 +570,12 @@ defmodule Fablebook.Rules do
       [Regex.replace(@tag_token, cleaned, " ") | attributes],
       &(&1 |> decode_copy() |> normalize_copy())
     )
+  end
+
+  defp drop_unread(markup) do
+    Regex.replace(@unread_or_tag, markup, fn match, unread ->
+      if unread == "", do: match, else: " "
+    end)
   end
 
   defp decode_copy(copy) do
@@ -603,10 +607,7 @@ defmodule Fablebook.Rules do
   end
 
   defp placeholder_status(markup) when byte_size(markup) <= @max_markup_bytes do
-    cleaned =
-      markup
-      |> then(&Regex.replace(@hidden_blocks, &1, " "))
-      |> then(&Regex.replace(@comments, &1, " "))
+    cleaned = drop_unread(markup)
 
     visible_text =
       cleaned
@@ -632,10 +633,7 @@ defmodule Fablebook.Rules do
   end
 
   defp visible_text(markup) do
-    markup =
-      markup
-      |> then(&Regex.replace(@hidden_blocks, &1, " "))
-      |> then(&Regex.replace(@comments, &1, " "))
+    markup = drop_unread(markup)
 
     {offset, visible_parts, stack} =
       Enum.reduce(Regex.scan(@tag_token, markup, return: :index), {0, [], []}, fn [
