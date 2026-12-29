@@ -242,6 +242,8 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 
 ### Phase 32: Viewing toolbar: viewport presets, theme switch and stepping
 
+**Reconciled 2026-12-29:** delivered during Phase 31 (PR #194): viewport presets, theme switch with browser proof, and stepping. The one residual, a browser assertion for arrow-key stepping, moves into Phase 34. No separate plans, so no proof-only phase.
+
 **Goal:** Give the Book a top-level viewing toolbar over the existing URL view state: viewport presets (phone 390, tablet 834, laptop 1280), a light/dark/system switch, and left/right stepping through the current Story's Scenarios.
 **Depends on**: Phase 31
 **Requirements**: INT-20261223-02, INT-20261222-02
@@ -251,6 +253,8 @@ Plans:
 - [ ] TBD (run /gsd-plan-phase 32 to break down)
 
 ### Phase 33: Docs surface: domain language and jobs-to-be-done
+
+**Reconciled 2026-12-29:** the separate Docs group is superseded by INT-20261223-06, and the glossary and jobs pages shipped inside Foundations in Phase 31. Only the JSON source-of-truth point stays open (OPEN-QUESTIONS Q49). Not planned until answered.
 
 **Goal:** Render the canon's user-facing glossary and the Journeys / jobs-to-be-done under a top-level Docs header in the sidebar, from a machine-readable JSON source of truth, for humans and LLM context. Docs sits above User flows, Screens, Areas, Patterns and Primitives.
 **Depends on**: Phase 32
@@ -263,7 +267,7 @@ Plans:
 ### Phase 34: Coverage ratchets: screen states and avoided words
 
 **Goal:** Make the Storybook quality manual's two coverage ratchets executable: every Screen declares loading, failure, empty and a phone width or a reasoned waiver; and rendered copy cannot gain a glossary `avoid` word, with today's hits baselined so the list can only shrink.
-**Depends on**: Phase 33
+**Depends on**: Phase 31
 **Requirements**: INT-20261222-02
 **Plans:** 0 plans
 
