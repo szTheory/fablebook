@@ -55,6 +55,12 @@ defmodule Fablebook.TestingRatchetsTest.Book.Notice do
 
   @scenario title: "Dirty", desc: "The notice uses an avoided word."
   def dirty, do: %{attrs: %{text: "Your order is waiting at the dock."}}
+
+  @scenario title: "Twice", desc: "The notice uses an avoided word twice."
+  def twice, do: %{attrs: %{text: "Your order joins the other orders."}}
+
+  @scenario title: "Thrice", desc: "The notice uses an avoided word three times."
+  def thrice, do: %{attrs: %{text: "Order by order, every order waits."}}
 end
 
 defmodule Fablebook.TestingRatchetsTest.Cases do
@@ -64,13 +70,31 @@ defmodule Fablebook.TestingRatchetsTest.Cases do
   Fablebook.Testing.generate_tests(Fablebook.TestingRatchetsTest.Book)
 end
 
+defmodule Fablebook.TestingRatchetsTest.KnownCases do
+  use ExUnit.Case, register: false
+  require Fablebook.Testing
+
+  Fablebook.Testing.generate_tests(Fablebook.TestingRatchetsTest.Book,
+    known_findings: [
+      %{story: "notice", scenario: "twice", word: "Order", count: 2, reason: "Carrier quote."},
+      %{story: "notice", scenario: "thrice", word: "order", count: 2, reason: "Carrier quote."},
+      %{story: "notice", scenario: "dirty", word: "order", count: 2, reason: "Carrier quote."},
+      %{story: "notice", scenario: "clean", word: "order", count: 1, reason: "Carrier quote."}
+    ]
+  )
+end
+
 defmodule Fablebook.TestingRatchetsTest do
   use ExUnit.Case, async: true
+
+  require Fablebook.Testing
 
   import ExUnit.CaptureIO
 
   alias Fablebook.Testing
-  alias Fablebook.TestingRatchetsTest.{Book, Cases}
+  alias Fablebook.TestingRatchetsTest.{Book, Cases, KnownCases}
+
+  @entry %{story: "notice", scenario: "dirty", word: "order", count: 1, reason: "Carrier quote."}
 
   describe "a canon word in rendered copy" do
     test "fails the generated Scenario test, naming the word, the term and the count" do
@@ -96,6 +120,113 @@ defmodule Fablebook.TestingRatchetsTest do
 
       assert result.verdict == :fail
     end
+  end
+
+  describe "known findings" do
+    test "an exact match passes with a warning that prints the reason" do
+      output = capture_io(fn -> run(KnownCases, "twice") end)
+
+      assert output =~ "avoided_word [warning]"
+      assert output =~ ~s(found 2, known 2. Reason: Carrier quote.)
+    end
+
+    test "more hits than known fail" do
+      message = failure(KnownCases, "thrice")
+
+      assert message =~ ~s(found 3, known 2.)
+      assert message =~ "in place of its known_findings: entry"
+      refute message =~ "every order waits"
+    end
+
+    test "fewer hits than known fail and name the count to lower it to" do
+      assert failure(KnownCases, "dirty") =~
+               "found 1, known 2. Lower the count of its known_findings: entry to 1"
+    end
+
+    test "no hits fail and say to remove the entry" do
+      assert failure(KnownCases, "clean") =~
+               "found 0, known 1. Remove its known_findings: entry"
+    end
+
+    test "an entry for a word no term avoids is stale" do
+      entry = %{word: "dock", count: 1, reason: "Carrier quote."}
+      result = Testing.check_scenario({Book, "notice", "clean"}, %{known_findings: [entry]})
+
+      assert result.verdict == :fail
+
+      assert [%{status: :fail, issue: :known_finding_stale, message: message}] =
+               word_findings(result)
+
+      assert message =~ ~s("dock" is in known_findings: but no canon term avoids it)
+    end
+
+    test "a well-formed list compiles beside Waivers for other rules and Scenarios" do
+      waivers = [
+        %{rule_id: "avoided_word", scope: {:scenario, "notice", "twice"}, reason: "Quote."},
+        %{rule_id: "visible_placeholder_copy", scope: {:story, "notice"}, reason: "Quote."}
+      ]
+
+      assert {:__block__, _, [_ | _]} = expand(known_findings: [@entry], waivers: waivers)
+    end
+
+    test "a malformed, repeated or unknown entry does not compile" do
+      for {problem, known_findings} <- [
+            {"must be a list", %{}},
+            {"exactly the keys", [Map.delete(@entry, :reason)]},
+            {"exactly the keys", [Map.put(@entry, :extra, "x")]},
+            {"exactly the keys", ["order"]},
+            {"nonblank", [%{@entry | story: " "}]},
+            {"nonblank", [%{@entry | scenario: ""}]},
+            {"nonblank", [%{@entry | word: " "}]},
+            {"nonblank", [%{@entry | reason: ""}]},
+            {"positive integer", [%{@entry | count: 0}]},
+            {"positive integer", [%{@entry | count: -1}]},
+            {"positive integer", [%{@entry | count: "1"}]},
+            {"positive integer", [%{@entry | count: 1.0}]},
+            {"repeats", [@entry, %{@entry | word: "ORDER", count: 2}]},
+            {"no compiled Scenario", [%{@entry | scenario: "gone"}]},
+            {"no compiled Scenario", [%{@entry | story: "gone"}]}
+          ] do
+        assert_raise CompileError, ~r/#{problem}/, fn ->
+          expand(known_findings: known_findings)
+        end
+      end
+    end
+
+    test "an entry under an avoided_word Waiver does not compile, whatever the scope" do
+      for scope <- [{:story, "notice"}, {:scenario, "notice", "dirty"}] do
+        waiver = %{rule_id: "avoided_word", scope: scope, reason: "Quote."}
+
+        assert_raise CompileError, ~r/Waiver would hide/, fn ->
+          expand(known_findings: [@entry], waivers: [waiver])
+        end
+      end
+    end
+
+    test "the word list comes from the canon, not from an option" do
+      assert_raise CompileError, ~r/avoided_words: is not an option/, fn ->
+        expand(avoided_words: [])
+      end
+    end
+  end
+
+  defp expand(options) do
+    Macro.expand_once(
+      quote do
+        Fablebook.Testing.generate_tests(
+          Fablebook.TestingRatchetsTest.Book,
+          unquote(Macro.escape(options))
+        )
+      end,
+      __ENV__
+    )
+  end
+
+  defp failure(cases, scenario_id) do
+    {error, _output} =
+      with_io(fn -> assert_raise ExUnit.AssertionError, fn -> run(cases, scenario_id) end end)
+
+    error.message
   end
 
   defp run(cases, scenario_id) do

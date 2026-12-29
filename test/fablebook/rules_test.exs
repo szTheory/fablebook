@@ -662,7 +662,44 @@ defmodule Fablebook.RulesTest do
 
       assert evaluate_words("clear_copy", terms, %{waivers: [other]}).verdict == :fail
     end
+
+    test "known entries are checked even when no term avoids anything" do
+      result = evaluate_words("clear_copy", [], %{known_findings: [known("visible", 1)]})
+
+      assert result.verdict == :fail
+      assert %{issue: :known_finding_stale} = finding(result, "avoided_word")
+    end
+
+    test "Draft turns a stale known finding into a warning" do
+      options = %{policy: :draft, known_findings: [known("visible", 2)]}
+      result = evaluate_words("clear_copy", [term("shipment", ["visible"])], options)
+
+      assert result.verdict == :pass
+
+      assert %{status: :warning, issue: :known_finding_stale} = finding(result, "avoided_word")
+    end
+
+    test "a Proposal-only word turns any mismatch into a warning" do
+      terms = [term("shipment", ["visible"], status: "proposal")]
+
+      for {count, issue} <- [{2, :known_finding_stale}, {1, :known_finding}] do
+        result = evaluate_words("clear_copy", terms, %{known_findings: [known("visible", count)]})
+
+        assert result.verdict == :pass
+        assert %{status: :warning, issue: ^issue} = finding(result, "avoided_word")
+      end
+    end
+
+    test "a known entry cannot turn an unrun check into a pass" do
+      options = %{known_findings: [known("order", 1)]}
+      result = evaluate_words("oversize_copy", [], options)
+
+      assert result.verdict == :gap
+      assert %{issue: :copy_evidence_too_large} = finding(result, "avoided_word")
+    end
   end
+
+  defp known(word, count), do: %{word: word, count: count, reason: "Known in this fixture."}
 
   defp term(id, avoid, options \\ []) do
     data = %{"avoid" => avoid, "avoid_exceptions" => options[:avoid_exceptions]}

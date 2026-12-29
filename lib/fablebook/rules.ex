@@ -17,7 +17,7 @@ defmodule Fablebook.Rules do
     @rule_visible_placeholder_copy,
     @rule_avoided_word
   ]
-  @known_options [:authoritative_records, :avoided_words, :policy, :waivers]
+  @known_options [:authoritative_records, :avoided_words, :known_findings, :policy, :waivers]
   @max_markup_bytes 262_144
   @hidden_blocks ~r/<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>.*?<\/\1\s*>/isu
   @comments ~r/<!--.*?-->/s
@@ -91,6 +91,16 @@ defmodule Fablebook.Rules do
 
   @doc false
   def copy_count(markup, word), do: markup |> copy_segments() |> count_word(word_key(word))
+
+  @doc false
+  def word_key(word) when is_binary(word) do
+    case word |> normalize_copy() |> String.trim() do
+      "" -> nil
+      key -> key
+    end
+  end
+
+  def word_key(_word), do: nil
 
   @doc "Resolves compiled citation IDs only against caller-supplied local authoritative records."
   @spec resolve_citations(list(), map()) :: map()
@@ -170,7 +180,7 @@ defmodule Fablebook.Rules do
                 finding(@rule_required_situation, :pass),
                 input_finding | citation_result.findings
               ],
-              Map.get(options, :avoided_words, [])
+              options
             )
         end
     end
@@ -395,11 +405,11 @@ defmodule Fablebook.Rules do
   defp operator_subject?(%{subject: %{module: Render, function: :operator_content}}), do: true
   defp operator_subject?(_entry), do: false
 
-  defp render_and_check(prepared, findings, avoided_words) do
+  defp render_and_check(prepared, findings, options) do
     case Render.render_prepared(prepared) do
       {:ok, %Rendered{} = rendered} ->
         markup = rendered |> Safe.to_iodata() |> IO.iodata_to_binary()
-        copy_findings = [placeholder_finding(markup) | word_findings(markup, avoided_words)]
+        copy_findings = [placeholder_finding(markup) | word_findings(markup, options)]
         result(findings ++ copy_findings, markup)
 
       {:error, %Error{} = error} ->
@@ -430,21 +440,42 @@ defmodule Fablebook.Rules do
     end
   end
 
-  defp word_findings(_markup, []), do: []
+  defp word_findings(markup, options) do
+    words = Map.get(options, :avoided_words, [])
 
-  defp word_findings(markup, _avoided_words) when byte_size(markup) > @max_markup_bytes,
-    do: [finding(@rule_avoided_word, :gap, :copy_evidence_too_large)]
+    case compared_words(words, Map.get(options, :known_findings, [])) do
+      [] ->
+        []
 
-  defp word_findings(markup, avoided_words) do
-    segments = copy_segments(markup)
+      _compared when byte_size(markup) > @max_markup_bytes ->
+        [finding(@rule_avoided_word, :gap, :copy_evidence_too_large)]
 
-    case Enum.flat_map(avoided_words, &word_finding(&1, segments)) do
-      [] -> [finding(@rule_avoided_word, :pass)]
-      findings -> findings
+      compared ->
+        segments = copy_segments(markup)
+
+        case Enum.flat_map(compared, &word_finding(&1, segments)) do
+          [] -> [finding(@rule_avoided_word, :pass)]
+          findings -> findings
+        end
     end
   end
 
-  defp word_finding(%{word: nil, terms: terms}, _segments) do
+  defp compared_words(avoided_words, known_findings) do
+    known = Map.new(known_findings, &{word_key(&1.word), &1})
+    declared = Enum.map(avoided_words, &{&1, Map.get(known, word_key(&1.word))})
+
+    undeclared =
+      known
+      |> Map.drop(Enum.map(avoided_words, &word_key(&1.word)))
+      |> Enum.sort()
+      |> Enum.map(fn {_key, entry} ->
+        {%{word: entry.word, terms: [], enforced?: true}, entry}
+      end)
+
+    declared ++ undeclared
+  end
+
+  defp word_finding({%{word: nil, terms: terms}, _entry}, _segments) do
     message =
       "The avoid list of #{term_label(terms)} has a blank or non-text item, which was not " <>
         "checked. Write each item as a word or phrase"
@@ -452,26 +483,57 @@ defmodule Fablebook.Rules do
     [word_finding_with(:gap, :invalid_avoid_word, message)]
   end
 
-  defp word_finding(item, segments) do
-    case count_word(segments, word_key(item.word)) do
-      0 -> []
-      found -> [gained_word_finding(item, found)]
+  defp word_finding({item, entry}, segments) do
+    found = if item.terms == [], do: 0, else: count_word(segments, word_key(item.word))
+    known = if entry, do: entry.count, else: 0
+
+    cond do
+      found != known -> [mismatched_word_finding(item, found, known)]
+      found == 0 -> []
+      true -> [known_word_finding(item, found, entry.reason)]
     end
   end
 
-  defp gained_word_finding(%{enforced?: true} = item, found) do
-    message =
-      "#{word_label(item)}: found #{found}, known 0. Use the term's wording, or record " <>
-        "an exemption in the waivers: option as a Waiver for avoided_word on this Story or Scenario"
-
-    word_finding_with(:fail, :avoided_word_gained, message)
+  defp known_word_finding(item, found, reason) do
+    message = "#{word_label(item)}: found #{found}, known #{found}. Reason: #{reason}"
+    word_finding_with(:warning, :known_finding, message)
   end
 
-  defp gained_word_finding(item, found) do
-    message =
-      "#{word_label(item)}: found #{found}. Only Proposal terms declare it, so this is advice"
+  defp mismatched_word_finding(%{enforced?: enforced?} = item, found, known) do
+    status = if enforced?, do: :fail, else: :warning
 
-    word_finding_with(:warning, :avoided_word_proposed, message)
+    issue =
+      cond do
+        found < known -> :known_finding_stale
+        enforced? -> :avoided_word_gained
+        true -> :avoided_word_proposed
+      end
+
+    word_finding_with(status, issue, mismatch_message(item, found, known))
+  end
+
+  defp mismatch_message(%{terms: []} = item, _found, _known),
+    do:
+      "#{inspect(item.word)} is in known_findings: but no canon term avoids it. " <>
+        "Write the canon word or remove the entry"
+
+  defp mismatch_message(item, 0, known),
+    do: "#{word_label(item)}: found 0, known #{known}. Remove its known_findings: entry"
+
+  defp mismatch_message(item, found, known) when found < known,
+    do:
+      "#{word_label(item)}: found #{found}, known #{known}. " <>
+        "Lower the count of its known_findings: entry to #{found}"
+
+  defp mismatch_message(%{enforced?: false} = item, found, known),
+    do:
+      "#{word_label(item)}: found #{found}, known #{known}. " <>
+        "Only Proposal terms declare it, so this is advice"
+
+  defp mismatch_message(item, found, known) do
+    "#{word_label(item)}: found #{found}, known #{known}. Use the term's wording, or record " <>
+      "an exemption in the waivers: option as a Waiver for avoided_word on this Story or Scenario" <>
+      if(known > 0, do: ", in place of its known_findings: entry", else: "")
   end
 
   defp word_finding_with(status, issue, message),
@@ -493,15 +555,6 @@ defmodule Fablebook.Rules do
     |> Enum.reject(fn word -> word_key(word) != nil and word_key(word) in excepted end)
     |> Enum.map(&{&1, term})
   end
-
-  defp word_key(word) when is_binary(word) do
-    case word |> normalize_copy() |> String.trim() do
-      "" -> nil
-      key -> key
-    end
-  end
-
-  defp word_key(_word), do: nil
 
   defp copy_segments(markup) do
     cleaned =

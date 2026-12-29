@@ -9,6 +9,7 @@ defmodule Fablebook.Testing do
   alias Fablebook.{Catalog, Error, Manifest, Rules}
 
   @manifest_assertion_options [:root, :output_dir]
+  @known_finding_keys [:count, :reason, :scenario, :story, :word]
 
   @doc "Returns sorted Scenario descriptors with project-relative declaration sources."
   @spec scenario_cases(module(), keyword()) :: {:ok, [map()]} | {:error, Error.t()}
@@ -119,16 +120,44 @@ defmodule Fablebook.Testing do
   def assert_manifest_current(_book_module, _options),
     do: {:error, invalid_manifest_assertion_options()}
 
-  @doc "Registers one ExUnit test for every compiled Scenario in a Book."
+  @doc """
+  Registers one ExUnit test for every compiled Scenario in a Book.
+
+  A Book with a `canon:` also gets the `avoided_word` rule. Rendered copy, with
+  `aria-label`, `title`, `placeholder`, `alt` and `value`, must not contain a word
+  that a canon term lists under `avoid`, unless the same term lists it under
+  `avoid_exceptions`. A regular plural counts. A word that only Proposal terms
+  list is a warning.
+
+  Options are literal data:
+
+    * `:waivers` - Waivers scoped to a Story or Scenario, such as
+      `%{rule_id: "avoided_word", scope: {:story, "dispatch_board"}, reason: "..."}`
+    * `:known_findings` - avoided-word known findings, each
+      `%{story: "...", scenario: "...", word: "...", count: 1, reason: "..."}`,
+      where `word` is the canon word. Each Scenario must match its entries
+      exactly: more hits fail, and fewer hits fail until the count is lowered or
+      the entry is removed. A match is reported as a warning. Nothing writes this
+      list. A Scenario under an `avoided_word` Waiver takes no entry.
+    * `:policy` - `:strict` (the default) or `:draft`
+    * `:authoritative_records` - the records citations resolve against
+    * `:source_root` - the absolute root that test source paths are relative to
+  """
   defmacro generate_tests(book_ast, options_ast \\ []) do
     book_module = Macro.expand(book_ast, __CALLER__)
-    options = literal_options!(options_ast, __CALLER__)
+
+    {known_findings, options} =
+      options_ast |> literal_options!(__CALLER__) |> Keyword.pop(:known_findings, [])
 
     unless is_atom(book_module) do
       raise CompileError,
         file: __CALLER__.file,
         line: __CALLER__.line,
         description: "generate_tests/2 requires a compiled Book module"
+    end
+
+    if Keyword.has_key?(options, :avoided_words) do
+      option_error!(__CALLER__, "avoided_words: is not an option; the words come from the canon")
     end
 
     case scenario_cases(book_module, Keyword.take(options, [:source_root])) do
@@ -140,6 +169,8 @@ defmodule Fablebook.Testing do
 
       {:ok, cases} ->
         runtime_options = options |> Keyword.delete(:source_root) |> Map.new()
+        waivers = Keyword.get(options, :waivers, [])
+        known = known_findings!(known_findings, waivers, cases, __CALLER__)
 
         tests =
           Enum.map(cases, fn scenario ->
@@ -160,6 +191,8 @@ defmodule Fablebook.Testing do
             test_name =
               "Scenario #{scenario.book_id}/#{scenario.story_id}/#{scenario.scenario_id}"
 
+            scenario_options = scenario_options(runtime_options, known, scenario)
+
             quote do
               @tag unquote(Macro.escape(tags))
 
@@ -168,7 +201,7 @@ defmodule Fablebook.Testing do
                   Fablebook.Testing.check_scenario(
                     {unquote(book_module), unquote(scenario.story_id),
                      unquote(scenario.scenario_id)},
-                    unquote(Macro.escape(runtime_options))
+                    unquote(Macro.escape(scenario_options))
                   )
 
                 Fablebook.Testing.report_scenario_result(result)
@@ -266,6 +299,84 @@ defmodule Fablebook.Testing do
       line: caller.line,
       description:
         "generate_tests/2 options must use literal data; runtime expressions are not evaluated"
+  end
+
+  defp scenario_options(options, known, scenario) do
+    case Map.fetch(known, {scenario.story_id, scenario.scenario_id}) do
+      {:ok, entries} -> Map.put(options, :known_findings, entries)
+      :error -> options
+    end
+  end
+
+  defp known_findings!(entries, waivers, cases, caller) when is_list(entries) do
+    Enum.each(entries, &known_finding!(&1, waivers, cases, caller))
+    identities = Enum.map(entries, &{&1.story, &1.scenario, Rules.word_key(&1.word)})
+
+    case identities -- Enum.uniq(identities) do
+      [] ->
+        Enum.group_by(entries, &{&1.story, &1.scenario})
+
+      [repeated | _] ->
+        option_error!(
+          caller,
+          "known_findings: repeats the Story, Scenario and word #{inspect(repeated)}"
+        )
+    end
+  end
+
+  defp known_findings!(_entries, _waivers, _cases, caller),
+    do: option_error!(caller, "known_findings: must be a list of entries")
+
+  defp known_finding!(entry, waivers, cases, caller) do
+    unless is_map(entry) and Enum.sort(Map.keys(entry)) == @known_finding_keys do
+      option_error!(
+        caller,
+        "a known_findings: entry has exactly the keys story, scenario, word, count and " <>
+          "reason, got: #{inspect(entry)}"
+      )
+    end
+
+    %{story: story, scenario: scenario, word: word, count: count, reason: reason} = entry
+
+    unless Enum.all?([story, scenario, word, reason], &nonblank?/1) and is_integer(count) and
+             count > 0 do
+      option_error!(
+        caller,
+        "a known_findings: entry needs nonblank story, scenario, word and reason strings " <>
+          "and a positive integer count, got: #{inspect(entry)}"
+      )
+    end
+
+    unless Enum.any?(cases, &(&1.story_id == story and &1.scenario_id == scenario)) do
+      option_error!(caller, "known_findings: names no compiled Scenario: #{story}/#{scenario}")
+    end
+
+    if word_waived?(waivers, story, scenario) do
+      option_error!(
+        caller,
+        "known_findings: has an entry for #{story}/#{scenario}, where an avoided_word " <>
+          "Waiver would hide it; keep one of the two"
+      )
+    end
+  end
+
+  defp nonblank?(value), do: is_binary(value) and String.trim(value) != ""
+
+  defp word_waived?(waivers, story, scenario) when is_list(waivers) do
+    Enum.any?(waivers, fn
+      %{rule_id: "avoided_word", scope: {:story, ^story}} -> true
+      %{rule_id: "avoided_word", scope: {:scenario, ^story, ^scenario}} -> true
+      _ -> false
+    end)
+  end
+
+  defp word_waived?(_waivers, _story, _scenario), do: false
+
+  defp option_error!(caller, description) do
+    raise CompileError,
+      file: caller.file,
+      line: caller.line,
+      description: "generate_tests/2: #{description}"
   end
 
   defp scenario_identity(entry) do
