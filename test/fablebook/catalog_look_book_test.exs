@@ -54,7 +54,9 @@ defmodule Fablebook.CatalogLookBookTest do
           %{type_samples: []},
           %{type_samples: %{"typography.body" => 1}}
         ] do
-      assert {:error, %Error{type: :invalid_attrs}} = build(wrong),
+      [option] = Map.keys(wrong)
+
+      assert {:error, %Error{type: :invalid_attrs, details: %{option: ^option}}} = build(wrong),
              "#{inspect(wrong)} should be refused"
     end
   end
@@ -77,8 +79,11 @@ defmodule Fablebook.CatalogLookBookTest do
     ]
 
     for option <- wrong do
-      assert {:error, %Error{type: :invalid_attrs}} = build(%{look_book: option}),
+      assert {:error, %Error{type: :invalid_attrs, message: message}} =
+               build(%{look_book: option}),
              "#{inspect(option)} should be refused"
+
+      assert message =~ "look_book:"
     end
   end
 end

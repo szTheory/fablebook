@@ -443,9 +443,24 @@ defmodule Fablebook.Catalog do
 
     with true <- valid_catalog_stylesheet?(stylesheet),
          true <- valid_persona_tasks?(tasks),
-         true <- valid_look_book?(look_book),
-         true <- is_nil(signal_note) or (is_binary(signal_note) and signal_note != ""),
-         true <- valid_string_map?(type_samples),
+         :ok <-
+           book_option(
+             valid_look_book?(look_book),
+             :look_book,
+             "a list of {title, story_id, scenario_id, component_module} tuples"
+           ),
+         :ok <-
+           book_option(
+             is_nil(signal_note) or (is_binary(signal_note) and signal_note != ""),
+             :signal_note,
+             "a non-empty sentence"
+           ),
+         :ok <-
+           book_option(
+             valid_string_map?(type_samples),
+             :type_samples,
+             "a map of token paths to sample strings"
+           ),
          true <- is_list(term_groups),
          true <-
            Enum.all?(term_groups, fn
@@ -500,6 +515,16 @@ defmodule Fablebook.Catalog do
   end
 
   defp normalize_book(_metadata, _module), do: {:error, :invalid_attrs}
+
+  defp book_option(true, _option, _shape), do: :ok
+
+  defp book_option(false, option, shape) do
+    {:error,
+     Error.new(:invalid_attrs, "The Book option #{option}: is invalid; declare #{shape}", %{
+       kind: :book,
+       option: option
+     })}
+  end
 
   defp valid_string_map?(entries) do
     is_map(entries) and
