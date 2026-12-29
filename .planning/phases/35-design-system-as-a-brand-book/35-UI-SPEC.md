@@ -594,6 +594,11 @@ unrun is `not-run`, never `pass`.
     Canvas marks its frame with `data-fablebook-focus`; the chrome draws the 2px Ink ring from it
     and scrolls the frame into view. The page itself gains no binding, and a click draws no ring.
     The Book view Canvas draws the ring inside the frame, where its shell does not clip it.
+13. **Contrast states the loader rules out are kept (review 35, WR-09).** `Canon.load/1` rejects a
+    missing pair, a missing ratio and a ratio below its minimum, so `Not stated`, `Below minimum`,
+    a dropped row and the empty sentence cannot occur from a loaded canon today. They stay as this
+    contract states them, for a non-strict load under ADR 0024 waivers; removing them is a contract
+    change.
 
 ---
 
