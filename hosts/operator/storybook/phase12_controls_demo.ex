@@ -63,6 +63,8 @@ end
 defmodule OperatorHost.Book.ScenarioEmptyControlsComponent do
   use Phoenix.Component
 
+  attr(:note, :string, default: nil)
+
   def render(assigns) do
     ~H"""
     <p id="empty-controls-demo">A compiled Scenario with no editable attrs.</p>

@@ -5,6 +5,26 @@ defmodule OperatorHost.BundleGeneratedCases do
   Fablebook.Testing.generate_tests(OperatorHost.Book)
 end
 
+defmodule OperatorHost.RatchetCases do
+  use ExUnit.Case, async: false
+  require Fablebook.Testing
+
+  @moduletag :ratchet
+
+  Fablebook.Testing.generate_tests(OperatorHost.Book,
+    authoritative_records: %{
+      persona: %{
+        "persona-dispatcher" => %{id: "persona-dispatcher"},
+        "persona-driver" => %{id: "persona-driver"}
+      },
+      job: %{
+        "job-dispatcher" => %{id: "job-dispatcher"},
+        "job-driver" => %{id: "job-driver"}
+      }
+    }
+  )
+end
+
 defmodule OperatorHost.BundleTest do
   use ExUnit.Case, async: false
   import Phoenix.ConnTest
@@ -37,6 +57,36 @@ defmodule OperatorHost.BundleTest do
     "/copy/console-failed-reassign",
     "/copy/console-failed-retry"
   ]
+  @screen_stories ~w(dispatch_board dispatcher_recovery driver_app scenario_controls scenario_empty_controls)
+  @ratchet_records %{
+    persona: %{
+      "persona-dispatcher" => %{id: "persona-dispatcher"},
+      "persona-driver" => %{id: "persona-driver"}
+    },
+    job: %{
+      "job-dispatcher" => %{id: "job-dispatcher"},
+      "job-driver" => %{id: "job-driver"}
+    }
+  }
+
+  test "the ratchet cases cover every operator Scenario and Screen and scan for real words" do
+    {scenarios, screens} =
+      Enum.split_with(OperatorHost.RatchetCases.__ex_unit__().tests, & &1.tags[:scenario_id])
+
+    assert screens |> Enum.map(& &1.tags.story_id) |> Enum.sort() == @screen_stories
+    assert length(scenarios) == 24
+
+    {:ok, catalog} = Catalog.build(OperatorHost.Book)
+    assert "consignee" in Enum.map(Fablebook.Rules.avoided_words(catalog.canon), & &1.word)
+
+    for %{tags: tags} <- scenarios do
+      selection = {OperatorHost.Book, tags.story_id, tags.scenario_id}
+      result = Testing.check_scenario(selection, %{authoritative_records: @ratchet_records})
+
+      assert [%{status: :pass}] = Enum.filter(result.findings, &(&1.rule_id == "avoided_word")),
+             "#{tags.story_id}/#{tags.scenario_id} was not scanned for avoided words"
+    end
+  end
 
   @tag :bundle_contract
   test "the bundle Contract matches the required Phoenix component declaration" do
