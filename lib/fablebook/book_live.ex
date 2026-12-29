@@ -602,19 +602,6 @@ defmodule Fablebook.BookLive do
                     {journey.title}
                     <CatalogComponents.device_icons stories={journey_stories(journey, @catalog)} />
                   </.link>
-                  <ul :if={journey.steps != []} class="journey-step-links">
-                    <li :for={step <- journey.steps}>
-                      <a
-                        class="journey-step-link"
-                        href={
-                          journey_detail_path(@book_info, journey) <>
-                            "#journey-step-#{step.number}"
-                        }
-                      >
-                        {step.title}
-                      </a>
-                    </li>
-                  </ul>
                 </li>
               </ul>
             </li>
@@ -752,6 +739,7 @@ defmodule Fablebook.BookLive do
             scenario_path={fn entry -> book_path(@book_info, entry) end}
             persona_path={fn id -> persona_path(@book_info, id) end}
             journey_path={fn journey, step -> journey_step_path(@book_info, journey, step) end}
+            plate_src={fn entry -> canvas_path(@book_info, entry) end}
           />
         </section>
 
@@ -1720,7 +1708,7 @@ defmodule Fablebook.BookLive do
 
   defp foundations_path(info), do: "#{book_path(info)}?view=foundations"
 
-  defp foundation_sections("foundations"), do: [:tokens, :contrast]
+  defp foundation_sections("foundations"), do: [:palette, :type, :scale, :lookbook, :contrast]
   defp foundation_sections("language"), do: [:glossary]
   defp foundation_sections("personas"), do: [:personas]
   defp foundation_sections("jobs"), do: [:jobs]

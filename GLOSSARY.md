@@ -112,6 +112,14 @@ _Avoid_: review mode
 The Fablebook UI catalog view that hides everything except the Canvas.
 _Avoid_: focus mode, zen mode
 
+**Look book**:
+The part of the Design system view that shows the design system in use: the plates a Book declares, in its order.
+_Avoid_: gallery, showcase
+
+**Plate**:
+One entry in a look book: a titled Canvas of one Scenario, captioned with the Scenario title, its Section and the component.
+_Avoid_: tile
+
 **Container**:
 Markup a story or Book wraps around every scenario it renders.
 _Avoid_: decorator, layout

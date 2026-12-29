@@ -5,17 +5,17 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: verifying
-stopped_at: "Phase 31 merged to main as 000772a from the green head e3998ec; the next step is /gsd-verify-work 31 to record EVID-02."
-last_updated: "2026-12-28T15:50:00.000Z"
-last_activity: 2026-12-28
-last_activity_desc: Phase 31 canon confirmed and the Book review status, persona heading and Journey prose cleaned up
-state_head: 000772a60f3b5601a0f0d02e044890a00f2cceab
+stopped_at: Phase 35 complete, ready to verify Phase 31
+last_updated: "2026-12-29T17:45:30.351Z"
+last_activity: 2026-12-29
+last_activity_desc: Phase 35 complete, transitioned to Phase 31
+state_head: 5e5941e6440f238fba395a145ae52ee6b9356e8d
 progress:
-  total_phases: 8
-  completed_phases: 4
-  total_plans: 22
-  completed_plans: 22
-  percent: 63
+  total_phases: 9
+  completed_phases: 5
+  total_plans: 27
+  completed_plans: 27
+  percent: 67
 ---
 
 Total Phases: 5
@@ -27,14 +27,14 @@ Total Phases: 5
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 31 — Recovery Journey and evidence
+**Current focus:** Phase 35 — Design system as a brand book
 
 ## Current Position
 
-Phase: 31 (Recovery Journey and evidence) — VERIFYING
-Plan: 5 of 5
-Status: Implementation complete and merged; `/gsd-verify-work 31` records EVID-02
-Last activity: 2026-12-28 — Phase 31 canon confirmed, review status stated once per view, persona heading and Journey prose cleaned up
+Phase: 31 — Recovery Journey and evidence
+Plan: 5
+Status: Phase complete — ready for verification
+Last activity: 2026-12-29 — Phase 35 complete, transitioned to Phase 31
 
 ## Performance Metrics
 
@@ -73,6 +73,11 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 31 P03 | 4min | 2 tasks | 9 files |
 | Phase 31 P04 | 17min | 2 tasks | 11 files |
 | Phase 31 P05 | 28min | 3 tasks | 2 files |
+| Phase 35 P01 | 13 min | 3 tasks | 7 files |
+| Phase 35 P02 | 25min | 3 tasks | 11 files |
+| Phase 35 P03 | 21min | 4 tasks | 11 files |
+| Phase 35 P04 | 18min | 3 tasks | 7 files |
+| Phase 35 P05 | 26min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -143,6 +148,18 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 31]: The eleven Logistify product canon entries are confirmed on the owner's delegation (INT-20261228-01); the visual review of the eleven routes stays not-run because the owner's machine crashed before it finished.
 - [Phase 31]: A settled review status is stated once per Book view with its kind's own noun; a per-entry chip is reserved for proposal, the one status that means not settled.
 - [Phase 31]: The persona card heading reads Scenarios, and GLOSSARY's Journey entry allows a Journey to span two personas' apps, starting with the persona who triggers it.
+- [Phase 35]: 35-01: operator host lane run from a temporary worktree needs a copy of .cache/brand_sources; CI restores it with bin/fetch_brand_sources.
+- [Phase 35]: Look book plate frames use the plain Canvas path with no fbt token, so a late-scrolled frame cannot hold an expired URL.
+- [Phase 35]: A plate is phone-framed when its Story supports only the phone viewport; the look_book entry stays four fields.
+- [Phase 35]: Plate heights stay at the UI-SPEC values; the content they cut off is OPEN-QUESTIONS Q51 for the 35-05 review.
+- [Phase 35]: A color's role in the palette is its own description; inherited group or file descriptions are never printed as a role
+- [Phase 35]: Look book plate frames are 408px and 520px; Q51 resolved by precedence of INT-20261223-11, not by a new owner answer
+- [Phase 35]: Bar widths and corner radii are written as the canon's own values with units, so a rem value is not read as pixels.
+- [Phase 35]: Scale tokens are selected by path and declared type, so a token of another type under the same path is left out.
+- [Phase 35]: When the motion demo's two tokens are not both declared, the declared one joins the quiet line.
+- [Phase 35]: A contrast row states its minimum once, and its ratio and mark per scheme.
+- [Phase 35]: The Canvas hook scrolls its frame into view only for keyboard focus, so a mouse click never moves the page.
+- [Phase 35]: Plate frames with no tabbable control keep their unseen Tab stop until the owner chooses how to show it (deferred-items.md).
 
 ### Pending Todos
 
@@ -169,9 +186,9 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-28T15:50:00.000Z
-Stopped at: Phase 31 merged to main as 000772a from the green head e3998ec; EVID-02 recording is the next step.
-Resume file: .planning/phases/31-recovery-journey-and-evidence/31-UAT.md
+Last session: 2026-12-29T13:57:23.306Z
+Stopped at: Phase 35 complete, ready to verify Phase 31
+Resume file: None
 
 ## Operator Next Steps
 

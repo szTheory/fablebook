@@ -916,48 +916,6 @@ html[data-fablebook-theme="dark"]
   color: var(--fb-muted);
 }
 
-.journey-step-links {
-  display: grid;
-  gap: 4px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.journey-step-link {
-  display: flex;
-  min-height: 28px;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: 6px;
-  color: var(--fb-muted);
-  font-size: 13px;
-  line-height: 1.4;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.journey-step-link:hover {
-  background: var(--fb-surface);
-  color: var(--fb-ink);
-}
-
-.journey-step-link[aria-current="location"] {
-  position: relative;
-  background: var(--fb-surface);
-  color: var(--fb-ink);
-  font-weight: 600;
-}
-
-.journey-step-link[aria-current="location"]::before {
-  position: absolute;
-  inset: 4px auto 4px -4px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--fb-ink);
-  content: "";
-}
-
 .journey-step-list {
   display: grid;
   gap: 24px;
@@ -1497,62 +1455,186 @@ a.journey-persona:hover {
   margin-top: 32px;
 }
 
-.foundations-color-group {
-  margin: 0 0 24px;
+.foundations-gamut {
+  margin: 0 0 16px;
 }
 
-.foundations-color-group:last-child {
-  margin-bottom: 0;
-}
-
-.foundations-group-label {
-  margin: 0 0 12px;
-  color: var(--fb-ink);
-  font-size: 16px;
+.foundations-gamut-label {
+  margin: 0 0 4px;
+  color: var(--fb-muted);
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
 }
 
-.foundations-swatch-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
-  gap: 16px;
+.foundations-gamut-band {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--fb-line);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.foundations-gamut-inside,
+.foundations-callout {
+  font-size: 13px;
+}
+
+.foundations-gamut-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.foundations-gamut-share {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.foundations-gamut-callouts {
+  display: block;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.foundations-callout {
+  fill: var(--fb-ink);
+}
+
+.foundations-callout path {
+  fill: none;
+  stroke: var(--fb-muted);
+}
+
+.foundations-callout .foundations-gamut-hex {
+  fill: var(--fb-muted);
+}
+
+.foundations-share {
+  margin: 0;
+  color: var(--fb-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.foundations-supporting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.foundations-swatch {
+.foundations-supporting li {
   display: grid;
-  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
   min-width: 0;
 }
 
-.foundations-swatch-color {
-  display: block;
-  width: 100%;
-  height: 80px;
-  border: 1px solid var(--fb-line);
-  border-radius: 8px;
+.foundations-supporting + .foundations-supporting {
+  margin-top: 16px;
 }
 
-.foundations-color-name,
+.foundations-dot {
+  display: block;
+  grid-row: span 2;
+}
+
+.foundations-dot circle {
+  stroke: var(--fb-line);
+}
+
+.foundations-field-name,
 .foundations-type-name {
+  margin: 0;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-.foundations-token-value {
-  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+.foundations-status-strip {
+  display: grid;
+  gap: 8px;
+}
+
+.foundations-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.foundations-status-row .foundations-gamut-label {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.foundations-chip {
+  display: block;
+}
+
+.foundations-chip text {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.foundations-tokens {
+  margin-top: 24px;
+  color: var(--fb-muted);
   font-size: 13px;
   line-height: 1.4;
+}
+
+.foundations-tokens summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.foundations-tokens summary::before {
+  content: "+";
+  font-size: 16px;
+}
+
+.foundations-tokens[open] summary::before {
+  content: "\2212";
+}
+
+.foundations-tokens dl {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--fb-line);
+}
+
+.foundations-tokens dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--fb-line);
   overflow-wrap: anywhere;
 }
 
-.foundations-token-value {
-  color: var(--fb-muted);
+.foundations-tokens dt {
+  min-width: min(100%, 260px);
+  color: var(--fb-ink);
+}
+
+.foundations-tokens dd {
+  margin: 0;
+}
+
+.foundations-token-hex {
+  min-width: 64px;
+  font-variant-numeric: tabular-nums;
 }
 
 .foundations-note {
@@ -1575,35 +1657,31 @@ a.journey-persona:hover {
 
 .foundations-type-list {
   display: grid;
-  margin: 0;
+  gap: 28px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .foundations-type-row {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  padding: 12px 0;
-  border-top: 1px solid var(--fb-line);
-}
-
-.foundations-type-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.4;
+  gap: 8px 32px;
 }
 
 .foundations-type-specimen {
   display: block;
   width: 100%;
-  height: 64px;
   fill: var(--fb-ink);
+}
+
+.foundations-type-meta {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .foundations-type-values {
@@ -1624,6 +1702,64 @@ a.journey-persona:hover {
   line-height: 1.5;
 }
 
+.foundations-intro {
+  max-width: 65ch;
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.foundations-lookbook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundations-plate {
+  margin: 0;
+  background: var(--fb-surface);
+}
+
+.foundations-plate-frame {
+  display: block;
+  width: 100%;
+  height: 408px;
+  border: 1px solid var(--fb-line);
+  border-radius: 4px;
+}
+
+.foundations-plate-frame.is-phone {
+  max-width: 390px;
+  height: 520px;
+  margin-inline: auto;
+}
+
+.foundations-plate-caption {
+  margin-top: 16px;
+}
+
+.foundations-plate-title,
+.foundations-plate-provenance {
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.foundations-plate-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.foundations-plate-provenance {
+  color: var(--fb-muted);
+  font-size: 13px;
+}
+
 .foundations-status {
   display: inline-block;
   padding: 4px 8px;
@@ -1634,11 +1770,6 @@ a.journey-persona:hover {
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
-}
-
-.foundations-status[data-status="confirmed"] {
-  border-color: var(--fb-ink);
-  color: var(--fb-ink);
 }
 
 .foundations-card-grid {
@@ -1675,7 +1806,7 @@ a.journey-persona:hover {
 }
 
 .persona-tasks h3 {
-  margin: 0 0 4px;
+  margin: 0 0 8px;
   color: var(--fb-muted);
   font-size: 13px;
   font-weight: 600;
@@ -1733,10 +1864,6 @@ a.journey-persona:hover {
   margin-bottom: 12px;
 }
 
-.foundations-card[data-kind="job"] .foundations-card-title {
-  font-size: 20px;
-}
-
 .job-personas {
   display: flex;
   flex-wrap: wrap;
@@ -1768,15 +1895,17 @@ a.journey-persona:hover {
 
 .foundations-card-title {
   margin: 0;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .foundations-card-body {
+  max-width: 60ch;
   margin: 0 0 16px;
-  font-size: 16px;
+  color: var(--fb-muted);
+  font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -1826,40 +1955,123 @@ a.journey-persona:hover {
   font-size: 13px;
 }
 
-.foundations-role-list {
-  display: grid;
-  gap: 0;
+.foundations-space-bars,
+.foundations-corners {
+  display: flex;
+  flex-wrap: wrap;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.foundations-role-row {
+.foundations-space-bars {
+  row-gap: 16px;
+}
+
+.foundations-space-bar {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.foundations-corners {
+  gap: 16px 24px;
+}
+
+.foundations-corner {
   display: grid;
-  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
-  gap: 4px 24px;
-  align-items: baseline;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--fb-line);
+  grid-template-columns: auto auto;
+  justify-content: start;
+  column-gap: 4px;
+  min-width: 72px;
 }
 
-.foundations-role-row dt {
-  font-size: 14px;
-  font-weight: 600;
+.foundations-corner svg {
+  grid-column: 1 / -1;
 }
 
-.foundations-role-row dd {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+.foundations-space-bar svg,
+.foundations-corner svg {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--fb-muted);
+}
+
+.foundations-space-bar svg {
+  max-width: 100%;
+}
+
+.foundations-space-bar line {
+  stroke: var(--fb-line);
+}
+
+.foundations-space-bar p,
+.foundations-corner p,
+.foundations-space-rest {
   margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.foundations-role-row dd span {
   color: var(--fb-muted);
   font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.foundations-space-rest {
+  margin-top: 16px;
+}
+
+.foundations-scale-role {
+  padding: 0 4px;
+  border: 1px solid var(--fb-line);
+  border-radius: 4px;
+}
+
+.foundations-motion {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.foundations-motion-block {
+  width: 96px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--fb-muted);
+}
+
+.foundations-motion-caption,
+.foundations-motion-others {
+  margin: 8px 0 0;
+  color: var(--fb-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.foundations-motion-still {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-catalog .foundations-motion-block[data-playing] {
+    animation: foundations-appear 2000ms 2;
+  }
+}
+
+/* The move ends at 10% of the 2000ms loop; the hold after it is presentation only.
+   Two loops stay under the 5 seconds past which motion needs a pause control. */
+@keyframes foundations-appear {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  10%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .foundations-glossary-list {
@@ -1950,8 +2162,6 @@ a.journey-persona:hover {
   margin-top: 8px;
 }
 
-
-
 @media (min-width: 768px) {
   .foundations-glossary-body {
     margin: 0;
@@ -1964,9 +2174,28 @@ a.journey-persona:hover {
   }
 }
 
+.foundations-contrast-head,
+.foundations-contrast-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  column-gap: 16px;
+}
+
+.foundations-contrast-head {
+  margin: 0 0 4px;
+  color: var(--fb-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.foundations-contrast-head-minimum {
+  display: none;
+}
+
 .foundations-contrast-list {
   display: grid;
-  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1974,60 +2203,39 @@ a.journey-persona:hover {
 }
 
 .foundations-contrast-row {
-  display: grid;
-  gap: 12px;
-  padding: 16px 0;
+  row-gap: 8px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--fb-line);
-}
-
-.foundations-contrast-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 16px;
 }
 
 .foundations-contrast-pair {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
-}
-
-.foundations-contrast-minimum {
-  margin: 0;
-  color: var(--fb-muted);
-  font-size: 13px;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .foundations-contrast-samples {
-  display: grid;
-  gap: 16px;
-}
-
-@media (min-width: 768px) {
-  .foundations-contrast-samples {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  display: contents;
 }
 
 .foundations-contrast-sample-row {
   display: flex;
-  flex-wrap: wrap;
+  grid-row: 2;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+  min-width: 0;
 }
 
 .foundations-contrast-sample {
   display: block;
-  width: 96px;
-  height: 64px;
+  width: 48px;
+  height: 32px;
   flex: none;
+  overflow: hidden;
   border: 1px solid var(--fb-line);
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 .foundations-contrast-sample text {
@@ -2038,7 +2246,8 @@ a.journey-persona:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  min-width: 0;
+  gap: 0 8px;
   margin: 0;
   font-size: 13px;
   line-height: 1.4;
@@ -2046,8 +2255,67 @@ a.journey-persona:hover {
   overflow-wrap: anywhere;
 }
 
-.foundations-contrast-scheme {
+.foundations-contrast-mark {
   font-weight: 600;
+}
+
+/* Said once by the column heading or the intro, and still read out row by row. */
+.foundations-contrast-scheme,
+.foundations-contrast-values[data-mark="Pass"] .foundations-contrast-mark {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.foundations-contrast-minimum {
+  grid-row: 1;
+  grid-column: 2;
+  margin: 0;
+  color: var(--fb-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .foundations-contrast-head,
+  .foundations-contrast-row {
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  }
+
+  .foundations-contrast-head > :first-child {
+    grid-column: 2;
+  }
+
+  .foundations-contrast-head-minimum,
+  .foundations-contrast-head > :first-child {
+    display: block;
+  }
+
+  .foundations-contrast-sample-row,
+  .foundations-contrast-minimum {
+    grid-row: 1;
+  }
+
+  .foundations-contrast-pair {
+    grid-row: 1;
+  }
+
+  .foundations-contrast-minimum {
+    grid-column: 4;
+  }
+
+  .foundations-contrast-minimum .foundations-minimum-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .foundations-notice {
@@ -2426,6 +2694,18 @@ a.journey-persona:hover {
   max-width: 1280px;
 }
 
+/* The Canvas hook sets this when the frame is the tab stop, which no selector here can see. */
+.ui-catalog iframe[data-fablebook-focus] {
+  outline: 2px solid var(--fb-ink);
+  outline-offset: 4px;
+  scroll-margin: 8px;
+}
+
+/* The Canvas shell clips, so this ring sits inside the frame. */
+.ui-catalog #book-canvas[data-fablebook-focus] {
+  outline-offset: -2px;
+}
+
 .canvas-document {
   position: fixed;
   inset: 0;
@@ -2445,6 +2725,10 @@ html[data-fablebook-theme="dark"] .canvas-document {
 }
 
 @media (max-width: 767px) {
+  .foundations-type-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .ui-catalog {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -2597,12 +2881,6 @@ html[data-fablebook-theme="dark"] .canvas-document {
 
 }
 
-@media (max-width: 1023px) {
-  .foundations-type-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ui-catalog *,
   .ui-catalog *::before,
@@ -2614,5 +2892,13 @@ html[data-fablebook-theme="dark"] .canvas-document {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  .ui-catalog .foundations-motion-live {
+    display: none;
+  }
+
+  .ui-catalog .foundations-motion-still {
+    display: inline;
   }
 }

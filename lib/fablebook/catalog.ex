@@ -433,6 +433,9 @@ defmodule Fablebook.Catalog do
     stylesheet = Map.get(metadata, :catalog_stylesheet)
     illustrations = Map.get(metadata, :persona_illustrations, %{})
     tasks = Map.get(metadata, :persona_tasks, %{})
+    look_book = Map.get(metadata, :look_book, [])
+    signal_note = Map.get(metadata, :signal_note)
+    type_samples = Map.get(metadata, :type_samples, %{})
     term_icons = Map.get(metadata, :term_icons, %{})
     term_personas = Map.get(metadata, :term_personas, %{})
     job_icons = Map.get(metadata, :job_icons, %{})
@@ -440,6 +443,24 @@ defmodule Fablebook.Catalog do
 
     with true <- valid_catalog_stylesheet?(stylesheet),
          true <- valid_persona_tasks?(tasks),
+         :ok <-
+           book_option(
+             valid_look_book?(look_book),
+             :look_book,
+             "a list of {title, story_id, scenario_id, component_module} tuples"
+           ),
+         :ok <-
+           book_option(
+             is_nil(signal_note) or (is_binary(signal_note) and signal_note != ""),
+             :signal_note,
+             "a non-empty sentence"
+           ),
+         :ok <-
+           book_option(
+             valid_string_map?(type_samples),
+             :type_samples,
+             "a map of token paths to sample strings"
+           ),
          true <- is_list(term_groups),
          true <-
            Enum.all?(term_groups, fn
@@ -472,6 +493,9 @@ defmodule Fablebook.Catalog do
          catalog_stylesheet: stylesheet,
          persona_illustrations: illustrations,
          persona_tasks: tasks,
+         look_book: look_book,
+         signal_note: signal_note,
+         type_samples: type_samples,
          term_icons: term_icons,
          term_personas: term_personas,
          job_icons: job_icons,
@@ -491,6 +515,16 @@ defmodule Fablebook.Catalog do
   end
 
   defp normalize_book(_metadata, _module), do: {:error, :invalid_attrs}
+
+  defp book_option(true, _option, _shape), do: :ok
+
+  defp book_option(false, option, shape) do
+    {:error,
+     Error.new(:invalid_attrs, "The Book option #{option}: is invalid; declare #{shape}", %{
+       kind: :book,
+       option: option
+     })}
+  end
 
   defp valid_string_map?(entries) do
     is_map(entries) and
@@ -514,6 +548,19 @@ defmodule Fablebook.Catalog do
   end
 
   defp valid_persona_tasks?(_), do: false
+
+  defp valid_look_book?(plates) when is_list(plates) do
+    Enum.all?(plates, fn
+      {title, story, scenario, component}
+      when is_atom(component) and not is_nil(component) and not is_boolean(component) ->
+        Enum.all?([title, story, scenario], &(is_binary(&1) and &1 != ""))
+
+      _ ->
+        false
+    end)
+  end
+
+  defp valid_look_book?(_), do: false
 
   defp valid_catalog_stylesheet?(nil), do: true
 

@@ -46,6 +46,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 - [ ] **Phase 32: Viewing toolbar: viewport presets, theme switch and stepping**
 - [ ] **Phase 33: Docs surface: domain language and jobs-to-be-done**
 - [ ] **Phase 34: Coverage ratchets: screen states and avoided words**
+- [x] **Phase 35: Design system as a brand book** (completed 2026-12-29)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -57,6 +58,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 | 32. Viewing toolbar: viewport presets, theme switch and stepping | 0/0 | Not started | - |
 | 33. Docs surface: domain language and jobs-to-be-done | 0/0 | Not started | - |
 | 34. Coverage ratchets: screen states and avoided words | 0/0 | Not started | - |
+| 35. Design system as a brand book | 5/5 | Complete    | 2026-12-29 |
 
 <details>
 <summary>✅ v0.18 Chrome Asset Delivery (Phases 25 and 26) — SHIPPED 2026-12-20</summary>
@@ -240,6 +242,8 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 
 ### Phase 32: Viewing toolbar: viewport presets, theme switch and stepping
 
+**Reconciled 2026-12-29:** delivered during Phase 31 (PR #194): viewport presets, theme switch with browser proof, and stepping. The one residual, a browser assertion for arrow-key stepping, moves into Phase 34. No separate plans, so no proof-only phase.
+
 **Goal:** Give the Book a top-level viewing toolbar over the existing URL view state: viewport presets (phone 390, tablet 834, laptop 1280), a light/dark/system switch, and left/right stepping through the current Story's Scenarios.
 **Depends on**: Phase 31
 **Requirements**: INT-20261223-02, INT-20261222-02
@@ -249,6 +253,8 @@ Plans:
 - [ ] TBD (run /gsd-plan-phase 32 to break down)
 
 ### Phase 33: Docs surface: domain language and jobs-to-be-done
+
+**Reconciled 2026-12-29:** the separate Docs group is superseded by INT-20261223-06, and the glossary and jobs pages shipped inside Foundations in Phase 31. Only the JSON source-of-truth point stays open (OPEN-QUESTIONS Q49). Not planned until answered.
 
 **Goal:** Render the canon's user-facing glossary and the Journeys / jobs-to-be-done under a top-level Docs header in the sidebar, from a machine-readable JSON source of truth, for humans and LLM context. Docs sits above User flows, Screens, Areas, Patterns and Primitives.
 **Depends on**: Phase 32
@@ -261,9 +267,33 @@ Plans:
 ### Phase 34: Coverage ratchets: screen states and avoided words
 
 **Goal:** Make the Storybook quality manual's two coverage ratchets executable: every Screen declares loading, failure, empty and a phone width or a reasoned waiver; and rendered copy cannot gain a glossary `avoid` word, with today's hits baselined so the list can only shrink.
-**Depends on**: Phase 33
+**Depends on**: Phase 31
 **Requirements**: INT-20261222-02
 **Plans:** 0 plans
 
 Plans:
 - [ ] TBD (run /gsd-plan-phase 34 to break down)
+
+### Phase 35: Design system as a brand book
+
+**Goal:** Present the Design system view as a brand book a person reads, not a token dump a programmer looks up: the palette as a gamut with the proportion each colour carries, type specimens leading their labels, spacing, corners and motion as physical scales, and a look book of common UI configurations built from the Book's real components, with token names and values as quiet captions.
+**Depends on**: Phase 31
+**Requirements**: INT-20261228-05
+**Plans:** 5/5 plans complete
+
+Plans:
+
+**Wave 1**
+- [x] 35-01-PLAN.md — Green baseline: register Phase 35, bring stale host tests up to recorded owner direction, fix the chrome spacing
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 35-02-PLAN.md — Look book tracer then all five plates: the `look_book:` Book option and real Scenario Canvas frames
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 35-03-PLAN.md — Palette gamut with canon shares, supporting fields, status strip, and the section order
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [x] 35-04-PLAN.md — Spacing bars, corner chips, motion demo with reduced motion, compact contrast strip
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [x] 35-05-PLAN.md — Width and Appearance proofs, owner review record, full gates and the one green PR

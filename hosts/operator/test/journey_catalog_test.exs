@@ -18,8 +18,12 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert journey_html =~ ~s(<h2 id="journey-scenarios-heading">Available states</h2>)
     refute journey_html =~ ~s(id="journey-step-)
     refute journey_html =~ "Screen preview not available."
-    assert Enum.count(LazyHTML.query(LazyHTML.from_document(render(view)), ".journey-navigation .journey-step-links li")) == 5
-    assert has_element?(view, ~s{.journey-navigation a.journey-step-link[href$="#journey-step-1"]})
+    sidebar = LazyHTML.query(LazyHTML.from_document(journey_html), ".journey-navigation")
+
+    assert Enum.empty?(LazyHTML.query(sidebar, ".journey-step-link"))
+    assert Enum.empty?(LazyHTML.query(sidebar, ".journey-step-links"))
+    assert [journey_href] = LazyHTML.attribute(LazyHTML.query(sidebar, ".journey-link"), "href")
+    assert String.ends_with?(journey_href, "/journeys/dispatcher-recovery")
 
     for scenario_id <- ["failed_shipment", "bulk_reassignment"] do
       assert journey_html =~
@@ -90,10 +94,12 @@ defmodule OperatorHost.JourneyCatalogTest do
     assert LazyHTML.attribute(LazyHTML.query(headings, "a"), "href") ==
              Enum.map(1..5, &"#journey-step-#{&1}")
 
-    sidebar =
-      LazyHTML.query(doc, ".journey-step-link") |> Enum.map(&String.trim(LazyHTML.text(&1)))
+    index_titles =
+      LazyHTML.query(doc, ".journey-step-index .journey-step-title")
+      |> Enum.map(&String.trim(LazyHTML.text(&1)))
 
-    assert sidebar == Enum.map(LazyHTML.query(headings, ".journey-step-title"), &LazyHTML.text/1)
+    assert index_titles ==
+             Enum.map(LazyHTML.query(headings, ".journey-step-title"), &LazyHTML.text/1)
 
     personas = get(build_conn(), "#{@book_path}?view=personas") |> html_response(200)
     tasks = LazyHTML.from_document(personas) |> LazyHTML.query(".persona-tasks a")
@@ -104,7 +110,7 @@ defmodule OperatorHost.JourneyCatalogTest do
         {URI.decode_query(URI.parse(href).query)["scenario"], String.trim(LazyHTML.text(task))}
       end)
 
-    assert Enum.take(sidebar, 4) ==
+    assert Enum.take(index_titles, 4) ==
              Enum.map(
                ~w(driver_next_stop driver_failed_stop board_failed_shipment board_bulk_selected),
                &Map.fetch!(labels, &1)

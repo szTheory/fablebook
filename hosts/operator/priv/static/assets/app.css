@@ -140,7 +140,7 @@ h2 {
   --preview-border: #343d49;
 
   width: min(100%, 960px);
-  min-height: calc(100vh - 32px);
+  min-height: calc(100vh - 2px);
   margin: 0 auto;
   padding: clamp(20px, 4vw, 40px);
   border: 1px solid var(--preview-border);
@@ -251,7 +251,7 @@ h2 {
 
 @media (max-width: 767px) {
   .operator-preview {
-    min-height: calc(100vh - 16px);
+    min-height: calc(100vh - 2px);
     padding: 20px 16px;
   }
 
@@ -317,7 +317,7 @@ html[data-fablebook-theme="dark"] .lx-driver-screen {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 32px);
+  min-height: calc(100vh - 2px);
   padding: var(--lx-space-4);
   gap: var(--lx-space-4);
 }

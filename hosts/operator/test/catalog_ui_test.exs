@@ -744,28 +744,122 @@ defmodule OperatorHost.CatalogUITest do
   end
 
   describe "Foundations view" do
-    test "the route renders the Tokens section from the catalog canon" do
+    test "the route renders the palette from the catalog canon" do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
       assert html =~ ~s(<h1>Design system</h1>)
       assert html =~ "Logistify — Design system"
       refute html =~ "The tokens and contrast pairs this Book renders with."
 
-      for label <- ["Light", "Dark", "Secondary", "Signal", "Status"] do
-        assert html =~ ~s(<h3 class="foundations-group-label">#{label}</h3>)
-      end
+      assert captures(html, ~r/class="foundations-gamut" data-scheme="([^"]+)"/) ==
+               ["light", "dark"]
 
+      assert captures(html, ~r/<li>[^<,]+, (\d+)%, #[0-9A-F]{6}<\/li>/) ==
+               ~w(58 24 10 4 4 60 24 8 4 4)
+
+      assert captures(html, ~r/class="foundations-gamut-share"[^>]*>\s*(\d+)%\s*<\/text>/) ==
+               ~w(58 24 60 24)
+
+      refute html =~ "foundations-gamut-legend"
+      refute html =~ "About 58% of a light screen"
+
+      tokens = captures(html, ~r/data-token="([^"]+)"/)
+      assert length(tokens) == 34
+      assert Enum.uniq(tokens) == tokens
+
+      assert subheadings(html) == ["Supporting colors", "Status", "Spacing", "Corners", "Motion"]
+
+      assert captures(html, ~r/<svg class="foundations-chip"[^>]*aria-label="([^"]+)"/) ==
+               for(
+                 scheme <- ["light", "dark"],
+                 status <- ["Delivered", "Delayed", "Failed", "In transit"],
+                 do: "#{status}, #{scheme}"
+               )
+
+      assert html =~ "#F0501E light · #FF6A3D dark"
+      assert html =~ "<dt>color.status.delivered.text-light</dt>"
       assert html =~ "Orange is artwork, never a status."
-      assert length(Regex.scan(~r/class="foundations-swatch"/, html)) == 34
       assert length(Regex.scan(~r/class="foundations-type-specimen"/, html)) == 6
       assert html =~ "Archivo for text; Red Hat Mono for codes."
 
-      for role <- ["Space 1", "Space 2", "Space 3", "Space 4", "Console corners", "Button press", "Entrance"] do
-        assert html =~ "<dt>#{role}</dt>"
-      end
+      assert item_texts(html, "foundations-space-bar") ==
+               ["Space 1 4px", "Space 2 8px", "Space 3 12px", "Space 4 16px"]
+
+      assert captures(html, ~r/<rect width="([^"]+)" height="24" fill="currentColor"/) ==
+               ~w(4px 8px 12px 16px)
+
+      assert captures(html, ~r/<p class="foundations-space-rest">\s*([^<]+?)\s*<\/p>/) ==
+               ["20px · 24px · 32px · 40px · 48px · 64px · 80px"]
+
+      assert item_texts(html, "foundations-corner") ==
+               ["Console 4px", "Portal 6px", "Driver app 8px"]
+
+      assert captures(html, ~r/<rect width="64" height="64" rx="([^"]+)"/) == ~w(4px 6px 8px)
+
+      assert length(Regex.scan(~r/class="foundations-motion-block"/, html)) == 1
+      assert html =~ ~s(<div class="foundations-motion" aria-hidden="true">)
+
+      assert captures(html, ~r/<span class="foundations-motion-live">\s*([^<]+?)\s*<\/span>/) ==
+               ["200 ms · cubic-bezier(0.2, 0.7, 0.3, 1) — appears and arrives"]
+
+      assert html =~
+               ~s(<span class="foundations-motion-still">Reduced motion: shown at rest.</span>)
+
+      assert captures(html, ~r/<p class="foundations-motion-others">\s*([^<]+?)\s*<\/p>/) ==
+               ["Press 100 ms · Reveal 150 ms · Bar 250 ms · Exit cubic-bezier(0.4, 0, 1, 1)"]
 
       refute html =~ "book-overview-collections"
       refute html =~ ~s(id="book-overview-journeys-heading")
+    end
+
+    test "an absent color family is omitted" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      without = fn prefixes ->
+        tokens =
+          Map.reject(catalog.canon.tokens, fn {path, _} -> String.starts_with?(path, prefixes) end)
+
+        render_foundations(catalog, %{catalog.canon | tokens: tokens})
+      end
+
+      no_status = without.(["color.status."])
+      refute no_status =~ "foundations-status-strip"
+      refute no_status =~ ~r/<h3 class="foundations-subheading">\s*Status/
+      assert no_status =~ "Supporting colors"
+
+      no_supporting = without.(["color.secondary.", "color.signal."])
+      refute no_supporting =~ "Supporting colors"
+      refute no_supporting =~ "foundations-supporting"
+      refute no_supporting =~ "Orange is artwork, never a status."
+      assert no_supporting =~ "foundations-status-strip"
+    end
+
+    test "a scale group renders only when the canon declares its tokens" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      without = fn prefix ->
+        tokens =
+          Map.reject(catalog.canon.tokens, fn {path, _} -> String.starts_with?(path, prefix) end)
+
+        render_foundations(catalog, %{
+          catalog.canon
+          | tokens: tokens,
+            scheme: %{catalog.canon.scheme | schemes: %{"light" => %{}, "dark" => %{}}}
+        })
+      end
+
+      no_corners = without.("dimension.radius.")
+      assert "Spacing" in subheadings(no_corners)
+      refute "Corners" in subheadings(no_corners)
+      assert item_texts(no_corners, "foundations-space-bar") == []
+
+      assert no_corners =~
+               "4px · 8px · 12px · 16px · 20px · 24px · 32px · 40px · 48px · 64px · 80px"
+
+      no_spacing = without.("dimension.space.")
+      refute "Spacing" in subheadings(no_spacing)
+      assert "Corners" in subheadings(no_spacing)
+      refute no_spacing =~ "foundations-scale-role"
     end
 
     test "the sidebar link appears only with a canon and marks the current view" do
@@ -785,7 +879,7 @@ defmodule OperatorHost.CatalogUITest do
 
       refute html =~ ~r/\bstyle\s*=/
       refute html =~ ~r/\sphx-/
-      assert html =~ "foundations-swatch"
+      assert html =~ "foundations-gamut-band"
     end
 
     test "the chrome stylesheets carry no Signal hex" do
@@ -805,16 +899,29 @@ defmodule OperatorHost.CatalogUITest do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
       order = [
-        "foundations-tokens",
+        "foundations-palette",
         "foundations-type",
+        "foundations-scale",
+        "foundations-lookbook",
         "foundations-contrast"
       ]
 
-      positions = Enum.map(order, &index(html, ~s(id="#{&1}")))
+      positions =
+        Enum.map(order, &index(html, ~s(id="#{&1}"))) ++
+          [index(html, ~s(class="foundations-notice"))]
+
       assert positions == Enum.sort(positions)
 
+      rows = captures(html, ~r/<li class="foundations-type-row">(.*?)<\/li>/s)
+      assert length(rows) == 6
+
+      for row <- rows do
+        assert index(row, "foundations-type-specimen") < index(row, "foundations-type-name")
+      end
+
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
-      assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
+      assert length(item_texts(html, "foundations-space-bar")) == 4
+      assert length(item_texts(html, "foundations-corner")) == 3
 
       refute html =~ "Where this Book deliberately differs from the pinned source."
       assert html =~ "4.5:1"
@@ -827,6 +934,120 @@ defmodule OperatorHost.CatalogUITest do
       refute html =~ "The tokens and contrast pairs this Book renders with."
       refute html =~ ~s(id="foundations-personas")
       refute html =~ ~s(id="foundations-jobs")
+    end
+
+    test "each contrast row states its ratio and a text mark for both schemes" do
+      html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
+
+      assert html =~ "Every declared pair passes its minimum contrast."
+      assert contrast_marks(html) == List.duplicate("Pass", 16)
+
+      assert length(
+               captures(html, ~r/<span class="foundations-contrast-ratio">\s*(\d+\.\d\d:1)\s*</)
+             ) == 16
+
+      assert captures(html, ~r/class="foundations-minimum-word">Minimum<\/span>\s*([\d.]+:1)/) ==
+               ~w(4.5:1 4.5:1 4.5:1 4.5:1 3:1 4.5:1 3:1 3:1)
+
+      samples = ~r/<svg class="foundations-contrast-sample" width="48" height="32"/
+      assert length(Regex.scan(samples, html)) == 16
+    end
+
+    test "a pair below its minimum or without a stated ratio keeps its row" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      contrast =
+        catalog.canon.contrast
+        |> update_in(["body", "light"], &%{&1 | stated: 4.0, ratio: 4.0})
+        |> update_in(["link", "dark"], &Map.delete(&1, :stated))
+
+      html = render_foundations(catalog, %{catalog.canon | contrast: contrast})
+
+      assert length(contrast_pairs(html)) == 8
+      assert contrast_marks(contrast_row(html, "Body")) == ["Below minimum", "Pass"]
+      assert contrast_row(html, "Body") =~ "4.00:1"
+      assert contrast_marks(contrast_row(html, "Link")) == ["Pass", "Not stated"]
+      assert length(Regex.scan(~r/class="foundations-contrast-ratio"/, html)) == 15
+    end
+
+    test "a pair the canon does not report drops only its row" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      contrast = Map.delete(catalog.canon.contrast, "hero")
+      html = render_foundations(catalog, %{catalog.canon | contrast: contrast})
+
+      assert contrast_pairs(html) ==
+               ["Body", "Descriptor", "Caption", "Application copy", "Link", "Focus", "Artwork"]
+    end
+
+    test "the look book frames five Scenarios in declaration order on plain Canvas paths" do
+      canvas = "#{@root}/canvas/operator"
+      phone = "foundations-plate-frame is-phone"
+      fill = "foundations-plate-frame"
+
+      frames = [
+        {fill, "The dispatch board", "#{canvas}/dispatch_board/dispatch_board"},
+        {phone, "The hand-over", "#{canvas}/driver_app/driver_hand_over"},
+        {fill, "Empty board", "#{canvas}/dispatch_board/board_empty"},
+        {fill, "Loading board", "#{canvas}/dispatch_board/board_loading"},
+        {phone, "What happened?", "#{canvas}/driver_app/driver_failed_stop"}
+      ]
+
+      html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
+      assert plate_frames(html) == frames
+
+      assert plate_captions(html) == [
+               {"Status chips and rows",
+                "The dispatch board · Dispatcher console · OperatorHost.Components.DispatchBoard"},
+               {"Primary and secondary actions",
+                "The hand-over · Driver app · OperatorHost.Components.HandOver"},
+               {"Empty state",
+                "Empty board · Dispatcher console · OperatorHost.Components.DispatchBoard"},
+               {"Loading",
+                "Loading board · Dispatcher console · OperatorHost.Components.DispatchBoard"},
+               {"Reason choices",
+                "What happened? · Driver app · OperatorHost.Components.FailedReason"}
+             ]
+
+      {:ok, view, _html} = live(build_conn(), "#{@book_path}?view=foundations")
+      assert plate_frames(render(view)) == frames
+
+      for {_, _, src} <- frames do
+        assert get(build_conn(), src) |> html_response(200) =~ ~s(id="canvas-screen")
+      end
+    end
+
+    test "a plate whose Scenario is absent is omitted and the rest render" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      plates = [
+        {"Gone", "dispatch_board", "board_gone", OperatorHost.Components.DispatchBoard},
+        {"Empty state", "dispatch_board", "board_empty", OperatorHost.Components.DispatchBoard},
+        {"Wrong Story", "driver_app", "board_empty", OperatorHost.Components.DispatchBoard}
+      ]
+
+      html = render_foundations(put_in(catalog.book.look_book, plates))
+
+      assert [{_, "Empty board", "/canvas/dispatch_board/board_empty"}] = plate_frames(html)
+      assert [{"Empty state", _}] = plate_captions(html)
+      refute html =~ "No Scenarios are available for the look book."
+    end
+
+    test "a look book with no resolvable plate shows the empty sentence and no frame" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      gone = {"Gone", "dispatch_board", "board_gone", OperatorHost.Components.DispatchBoard}
+
+      for book <- [
+            %{catalog.book | look_book: [gone]},
+            %{catalog.book | look_book: []},
+            Map.delete(catalog.book, :look_book)
+          ] do
+        html = render_foundations(%{catalog | book: book})
+
+        assert html =~ "No Scenarios are available for the look book."
+        refute html =~ "Each plate is a real Scenario"
+        assert plate_frames(html) == []
+        refute html =~ ~s(class="foundations-lookbook")
+      end
     end
 
     test "Foundations pages show their own content and keep the sidebar order" do
@@ -846,7 +1067,7 @@ defmodule OperatorHost.CatalogUITest do
       end
       assert language =~ "Delivery outcomes"
       assert language =~ "Its dispatchers use the Dispatcher console"
-      refute language =~ ~s(id="foundations-tokens")
+      refute language =~ ~s(id="foundations-palette")
       refute language =~ ~s(id="foundations-personas")
 
       for view <- ["people", "personas"] do
@@ -887,7 +1108,10 @@ defmodule OperatorHost.CatalogUITest do
       [glossary, _] = String.split(after_glossary, ~s(id="foundations-personas"), parts: 2)
 
       assert length(Regex.scan(~r/foundations-provenance/, html)) == 1
-      assert html =~ "12 terms taken from the source · 2 terms confirmed · 2 personas confirmed · 2 jobs confirmed"
+
+      assert html =~
+               ~s(<p class="foundations-note foundations-provenance">12 terms taken from the source</p>)
+
       refute glossary =~ "foundations-status"
       refute card_slice(html, "canon-persona-dispatcher") =~ "foundations-status"
       refute card_slice(html, "canon-job-driver") =~ "foundations-status"
@@ -935,7 +1159,6 @@ defmodule OperatorHost.CatalogUITest do
       assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2
       assert length(Regex.scan(~r/data-kind="job"/, html)) == 2
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
-      assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
     end
 
     test "rows render in a deterministic order" do
@@ -967,7 +1190,7 @@ defmodule OperatorHost.CatalogUITest do
     test "only a proposed entry carries a status chip" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
 
-      refute render_foundations(catalog) =~ "foundations-status"
+      refute render_foundations(catalog) =~ ~s(class="foundations-status")
 
       proposed = %{
         catalog.canon
@@ -980,7 +1203,8 @@ defmodule OperatorHost.CatalogUITest do
 
       html = render_foundations(catalog, proposed)
       assert length(Regex.scan(~r/data-status="proposal"/, html)) == 1
-      assert html =~ "12 terms taken from the source · 1 term confirmed · 1 term proposed · 2 personas confirmed · 2 jobs confirmed"
+      assert html =~
+               ~s(<p class="foundations-note foundations-provenance">12 terms taken from the source · 1 term proposed</p>)
     end
 
     test "each section renders its documented empty sentence when its kind is absent" do
@@ -1012,7 +1236,7 @@ defmodule OperatorHost.CatalogUITest do
         | tokens:
             Map.new(
               Enum.reject(canon.tokens, fn {_path, token} ->
-                token.type in ["color", "typography"]
+                token.type in ["color", "typography", "dimension", "duration", "cubicBezier"]
               end)
             ),
           scheme: %{canon.scheme | schemes: %{"light" => %{}, "dark" => %{}}}
@@ -1020,8 +1244,10 @@ defmodule OperatorHost.CatalogUITest do
 
       tokens_empty = render_foundations(catalog, tokenless)
       assert tokens_empty =~ "No color tokens are declared in this canon."
+      refute tokens_empty =~ "foundations-gamut"
       assert tokens_empty =~ "No type tokens are declared in this canon."
-      assert tokens_empty =~ "No spacing, radius or motion roles are declared in this canon."
+      assert tokens_empty =~ "No spacing, corners or motion roles are declared in this canon."
+      assert subheadings(tokens_empty) == []
     end
 
     test "a persona whose job entry is missing renders no job group for it" do
@@ -1125,8 +1351,34 @@ defmodule OperatorHost.CatalogUITest do
       catalog: catalog,
       canon: canon || catalog.canon,
       info: catalog.book,
-      scenario_path: fn entry -> "/scenario/#{entry.id}" end
+      scenario_path: fn entry -> "/scenario/#{entry.id}" end,
+      plate_src: fn entry -> "/canvas/#{entry.story_id}/#{entry.id}" end
     )
+  end
+
+  defp plate_frames(html) do
+    ~r/<iframe class="(foundations-plate-frame[^"]*)" loading="lazy" title="([^"]*)" src="([^"]*)"/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> Enum.map(fn [class, title, src] -> {String.trim(class), title, src} end)
+  end
+
+  defp plate_captions(html) do
+    ~r/<p class="foundations-plate-title">([^<]*)<\/p>\s*<p class="foundations-plate-provenance">([^<]*)<\/p>/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> Enum.map(&List.to_tuple/1)
+  end
+
+  defp captures(html, pattern) do
+    pattern |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
+  end
+
+  defp subheadings(html),
+    do: captures(html, ~r/<h3 class="foundations-subheading">\s*([^<]+?)\s*<\/h3>/)
+
+  defp item_texts(html, class) do
+    for [item] <- Regex.scan(~r/<li class="#{class}">(.*?)<\/li>/s, html, capture: :all_but_first) do
+      item |> String.replace(~r/<[^>]+>/, " ") |> String.split() |> Enum.join(" ")
+    end
   end
 
   defp without_kind(entries, kind), do: Enum.reject(entries, &(&1.kind == kind))
@@ -1150,9 +1402,16 @@ defmodule OperatorHost.CatalogUITest do
   end
 
   defp contrast_pairs(html) do
-    ~r/<h3 class="foundations-contrast-pair">([^<]+)<\/h3>/
-    |> Regex.scan(html, capture: :all_but_first)
-    |> List.flatten()
+    captures(html, ~r/<p class="foundations-contrast-pair">([^<]+)<\/p>/)
+  end
+
+  defp contrast_marks(html),
+    do: captures(html, ~r/<span class="foundations-contrast-mark">([^<]+)<\/span>/)
+
+  defp contrast_row(html, pair) do
+    [_before, row] = String.split(html, ~s(<p class="foundations-contrast-pair">#{pair}</p>))
+    [row, _after] = String.split(row, "</li>", parts: 2)
+    row
   end
 
   defp render_components(catalog, previews \\ %{}) do

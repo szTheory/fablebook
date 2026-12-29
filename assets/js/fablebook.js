@@ -18,6 +18,28 @@
 
   const destination = (url) => url.pathname + url.search;
 
+  // Room for a focus ring above and below a control.
+  const ringRoom = 8;
+
+  // Scrolls the parent page until a control inside a Canvas frame is on screen.
+  const revealInParent = (frame, control) => {
+    const page = window.parent;
+    const outside = () => {
+      const box = control.getBoundingClientRect();
+      const top = frame.getBoundingClientRect().top + frame.clientTop + box.top;
+      return { above: top - ringRoom, below: top + box.height + ringRoom - page.innerHeight };
+    };
+
+    let { above, below } = outside();
+    if (above >= 0 && below <= 0) return;
+
+    frame.scrollIntoView({ block: "nearest" });
+    // A frame taller than the page can still leave the control outside it.
+    ({ above, below } = outside());
+    if (above < 0) page.scrollBy(0, above);
+    else if (below > 0) page.scrollBy(0, Math.min(above, below));
+  };
+
   const FablebookCanvas = {
     mounted() {
       const intercept = (event) => {
@@ -74,14 +96,57 @@
         }
       };
 
+      // A text field matches :focus-visible on a click too, and a click must not move the page.
+      this.pointerUsed = () => {
+        this.byPointer = true;
+      };
+      this.keyboardUsed = () => {
+        this.byPointer = false;
+      };
+
+      // With no control focused the frame itself is the tab stop, and no selector in the parent page
+      // matches a frame whose document has focus. The chrome draws its ring from this attribute.
+      this.markFrame = () => {
+        const frame = window.frameElement;
+        if (!frame) return;
+
+        // The body and the Canvas's own scroller both hold the screen; a control never does.
+        const active = document.activeElement;
+        const onFrame =
+          !this.byPointer && document.hasFocus() && (!active || active.contains(this.el));
+        frame.toggleAttribute("data-fablebook-focus", onFrame);
+        if (onFrame) frame.scrollIntoView({ block: "nearest" });
+      };
+      // The window takes focus before a control inside it does, so look once both have happened.
+      this.windowFocused = () => setTimeout(this.markFrame);
+      this.windowBlurred = () => {
+        this.byPointer = false;
+        window.frameElement?.removeAttribute("data-fablebook-focus");
+      };
+
+      // The Canvas document is fixed, so the browser never scrolls the parent page to keyboard focus inside it.
+      this.reveal = (event) => {
+        const frame = window.frameElement;
+        if (!frame || this.byPointer || !event.target.matches(":focus-visible")) return;
+        revealInParent(frame, event.target);
+      };
+
       this.intercept = intercept;
       this.statusRequest = statusRequest;
+      this.el.addEventListener("focusin", this.reveal);
+      document.addEventListener("pointerdown", this.pointerUsed, true);
+      document.addEventListener("keydown", this.keyboardUsed, true);
+      document.addEventListener("focusin", this.markFrame);
+      window.addEventListener("focus", this.windowFocused);
+      window.addEventListener("blur", this.windowBlurred);
       this.el.addEventListener("click", intercept, true);
       this.el.addEventListener("submit", intercept, true);
       window.addEventListener("message", statusRequest);
 
       this.paintGround();
       this.markJourneyAction();
+      // Focus can reach the frame before the socket connects.
+      this.markFrame();
       announceCanvasState("ready", this.el.dataset.screen);
     },
     updated() {
@@ -116,6 +181,13 @@
       }
     },
     destroyed() {
+      this.el.removeEventListener("focusin", this.reveal);
+      document.removeEventListener("pointerdown", this.pointerUsed, true);
+      document.removeEventListener("keydown", this.keyboardUsed, true);
+      document.removeEventListener("focusin", this.markFrame);
+      window.removeEventListener("focus", this.windowFocused);
+      window.removeEventListener("blur", this.windowBlurred);
+      window.frameElement?.removeAttribute("data-fablebook-focus");
       this.el.removeEventListener("click", this.intercept, true);
       this.el.removeEventListener("submit", this.intercept, true);
       window.removeEventListener("message", this.statusRequest);
@@ -127,11 +199,6 @@
       this.selectStep = (hash = window.location.hash) => {
         for (const link of document.querySelectorAll(".journey-step-index a")) {
           if (link.hash === hash) link.setAttribute("aria-current", "step");
-          else link.removeAttribute("aria-current");
-        }
-        for (const link of this.el.querySelectorAll(".journey-step-link")) {
-          const current = sameDocument(link) && link.hash === hash;
-          if (current) link.setAttribute("aria-current", "location");
           else link.removeAttribute("aria-current");
         }
       };

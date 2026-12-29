@@ -3,40 +3,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   use Phoenix.Component
 
-  @color_groups [
-    {"color.light.", "Light"},
-    {"color.dark.", "Dark"},
-    {"color.secondary.", "Secondary"},
-    {"color.signal.", "Signal"},
-    {"color.status.", "Status"}
-  ]
+  import Fablebook.CatalogComponents.Foundations.Format
 
-  @color_order [
-    "color.light.paper",
-    "color.light.card",
-    "color.light.ink",
-    "color.light.steel",
-    "color.light.hairline",
-    "color.dark.night",
-    "color.dark.panel",
-    "color.dark.fog",
-    "color.dark.steel-light",
-    "color.dark.night-line",
-    "color.secondary.slate",
-    "color.secondary.mist",
-    "color.secondary.control-edge",
-    "color.secondary.control-edge-night"
-  ]
-
-  @role_order [
-    {"space-1", "space"},
-    {"space-2", "space"},
-    {"space-3", "space"},
-    {"space-4", "space"},
-    {"console", "radius"},
-    {"press", "motion"},
-    {"enter", "motion"}
-  ]
+  alias Fablebook.CatalogComponents.Foundations.LookBook
+  alias Fablebook.CatalogComponents.Foundations.Palette
+  alias Fablebook.CatalogComponents.Foundations.Scale
 
   @contrast_order [
     "body",
@@ -49,22 +20,12 @@ defmodule Fablebook.CatalogComponents.Foundations do
     "artwork"
   ]
 
-  @specimen_samples %{
-    "typography.display" => "Logistify",
-    "typography.heading" => "Dispatch board",
-    "typography.body" => "One consignment, one id.",
-    "typography.dense-text" => "LGX-0417-DE · Today",
-    "typography.label" => "STATUS",
-    "typography.ids-and-codes" => "LGX-0417-DE"
-  }
-
   @section_entries %{
     glossary: {"term", "term", "terms"},
     personas: {"persona", "persona", "personas"},
     jobs: {"job", "job", "jobs"}
   }
   @review_labels %{
-    "confirmed" => "confirmed",
     "assumed" => "taken from the source",
     "proposal" => "proposed"
   }
@@ -74,8 +35,10 @@ defmodule Fablebook.CatalogComponents.Foundations do
   attr :scenario_path, :any, required: true
   attr :persona_path, :any, default: nil
   attr :journey_path, :any, default: nil
+  attr :plate_src, :any, required: true
 
-  attr :sections, :list, default: [:tokens, :glossary, :personas, :jobs, :contrast]
+  attr :sections, :list,
+    default: [:palette, :type, :scale, :lookbook, :contrast, :glossary, :personas, :jobs]
 
   def foundations(assigns) do
     canon = assigns.canon
@@ -88,10 +51,9 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
     assigns =
       assigns
-      |> assign(:color_groups, color_groups(canon.tokens))
-      |> assign(:specimens, specimens(canon.tokens))
+      |> assign(:specimens, specimens(canon.tokens, Map.get(book, :type_samples, %{})))
+      |> assign(:signal_note, Map.get(book, :signal_note))
       |> assign(:font_line, font_line(canon.tokens))
-      |> assign(:role_rows, role_rows(canon.scheme))
       |> assign(:glossary, glossary_groups(canon, book, personas))
       |> assign(:persona_cards, personas)
       |> assign(:job_cards, jobs)
@@ -103,43 +65,33 @@ defmodule Fablebook.CatalogComponents.Foundations do
     <div class="foundations">
       <p :if={@review_line} class="foundations-note foundations-provenance">{@review_line}</p>
       <section
-        :if={:tokens in @sections}
+        :if={:palette in @sections}
         class="foundations-section"
-        aria-labelledby="foundations-tokens"
+        aria-labelledby="foundations-palette"
       >
-        <h2 id="foundations-tokens">Color</h2>
-        <p :if={@color_groups == []} class="foundations-empty">
-          No color tokens are declared in this canon.
-        </p>
-        <div :for={{label, tokens, prefix} <- @color_groups} class="foundations-color-group">
-          <h3 class="foundations-group-label">{label}</h3>
-          <ul class="foundations-swatch-grid">
-            <li :for={token <- tokens} class="foundations-swatch">
-              <svg class="foundations-swatch-color" aria-hidden="true">
-                <rect width="100%" height="100%" rx="8" fill={color_hex(token)} />
-              </svg>
-              <span class="foundations-color-name">{color_name(token.path, prefix)}</span>
-              <code class="foundations-token-value">{color_hex(token)}</code>
-            </li>
-          </ul>
-          <p :if={label == "Signal"} class="foundations-note">Orange is artwork, never a status.</p>
-        </div>
+        <Palette.palette canon={@canon} signal_note={@signal_note} />
+      </section>
 
-        <h2 id="foundations-type" class="foundations-subheading">Typography</h2>
+      <section
+        :if={:type in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-type"
+      >
+        <h2 id="foundations-type">Typography</h2>
         <p :if={@specimens == []} class="foundations-empty">
           No type tokens are declared in this canon.
         </p>
-        <p :if={@specimens != []} class="foundations-font-line">{@font_line}</p>
+        <p :if={@font_line != ""} class="foundations-font-line">{@font_line}</p>
         <ul :if={@specimens != []} class="foundations-type-list">
           <li :for={specimen <- @specimens} class="foundations-type-row">
-            <p class="foundations-type-meta">
-              <span class="foundations-type-name">{specimen.key}</span>
-              <span class="foundations-type-values">{specimen.values}</span>
-            </p>
-            <svg class="foundations-type-specimen" aria-hidden="true">
+            <svg
+              class="foundations-type-specimen"
+              height={specimen.height}
+              aria-hidden="true"
+            >
               <text
                 x="0"
-                y="48"
+                y={specimen.baseline}
                 font-family={specimen.family}
                 font-size={specimen.size}
                 font-weight={specimen.weight}
@@ -148,25 +100,24 @@ defmodule Fablebook.CatalogComponents.Foundations do
                 {specimen.sample}
               </text>
             </svg>
+            <p class="foundations-type-meta">
+              <span class="foundations-type-name">{specimen.key}</span>
+              <span class="foundations-type-values">{specimen.values}</span>
+            </p>
           </li>
         </ul>
-
-        <h2 class="foundations-subheading">Spacing, corners and motion</h2>
-        <p :if={@role_rows == []} class="foundations-empty">
-          No spacing, radius or motion roles are declared in this canon.
-        </p>
-        <dl :if={@role_rows != []} class="foundations-role-list">
-          <div :for={row <- @role_rows} class="foundations-role-row">
-            <dt>{row.label}</dt>
-            <dd>
-              <svg :if={row.size} viewBox="0 0 32 24" width="32" height="24" aria-hidden="true">
-                <rect x="0" y="0" width={row.size} height="24" rx={row.radius} fill="currentColor" />
-              </svg>
-              <span>{row.value}</span>
-            </dd>
-          </div>
-        </dl>
       </section>
+
+      <section
+        :if={:scale in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-scale"
+      >
+        <h2 id="foundations-scale">Spacing, corners and motion</h2>
+        <Scale.scale canon={@canon} />
+      </section>
+
+      <LookBook.look_book :if={:lookbook in @sections} catalog={@catalog} plate_src={@plate_src} />
 
       <section
         :if={:glossary in @sections}
@@ -280,39 +231,52 @@ defmodule Fablebook.CatalogComponents.Foundations do
         class="foundations-section"
         aria-labelledby="foundations-contrast"
       >
-        <h2 id="foundations-contrast">Contrast pairs</h2>
+        <h2 id="foundations-contrast">Contrast</h2>
         <p :if={@contrast_rows == []} class="foundations-empty">
           No contrast pairs are declared in this canon.
         </p>
-        <div :if={@contrast_rows != []}>
-          <ul class="foundations-contrast-list">
-            <li :for={row <- @contrast_rows} class="foundations-contrast-row">
-              <div class="foundations-contrast-header">
-                <h3 class="foundations-contrast-pair">{humanize(row.pair)}</h3>
-                <p class="foundations-contrast-minimum">Minimum {row.minimum}</p>
+        <p :if={@contrast_rows != []} class="foundations-intro">{contrast_intro(@contrast_rows)}</p>
+        <p :if={@contrast_rows != []} class="foundations-contrast-head" aria-hidden="true">
+          <span>Light</span>
+          <span>Dark</span>
+          <span class="foundations-contrast-head-minimum">Minimum</span>
+        </p>
+        <ul :if={@contrast_rows != []} class="foundations-contrast-list">
+          <li :for={row <- @contrast_rows} class="foundations-contrast-row">
+            <p class="foundations-contrast-pair">{humanize(row.pair)}</p>
+            <div class="foundations-contrast-samples">
+              <div
+                :for={{scheme, sample} <- [{"Light", row.light}, {"Dark", row.dark}]}
+                class="foundations-contrast-sample-row"
+              >
+                <svg class="foundations-contrast-sample" width="48" height="32" aria-hidden="true">
+                  <rect width="100%" height="100%" fill={sample.ground} />
+                  <text
+                    x="50%"
+                    y="50%"
+                    text-anchor="middle"
+                    dominant-baseline="central"
+                    font-size="16"
+                    fill={sample.text}
+                  >
+                    Aa
+                  </text>
+                </svg>
+                <p class="foundations-contrast-values" data-mark={sample.mark}>
+                  <span class="foundations-contrast-scheme">{scheme}</span>
+                  <span :if={sample.stated} class="foundations-contrast-ratio">{sample.stated}</span>
+                  <span class="foundations-contrast-mark">{sample.mark}</span>
+                </p>
               </div>
-              <div class="foundations-contrast-samples">
-                <div
-                  :for={{scheme, sample} <- [{"Light", row.light}, {"Dark", row.dark}]}
-                  class="foundations-contrast-sample-row"
-                >
-                  <svg class="foundations-contrast-sample" aria-hidden="true">
-                    <rect width="100%" height="100%" rx="8" fill={sample.ground} />
-                    <text x="16" y="38" font-size="20" fill={sample.text}>Aa</text>
-                  </svg>
-                  <p class="foundations-contrast-values">
-                    <span class="foundations-contrast-scheme">{scheme}</span>
-                    <span>{sample.stated}</span>
-                  </p>
-                  <.status_badge :if={sample.status != "pass"} status={sample.status} />
-                </div>
-              </div>
-            </li>
-          </ul>
-        </div>
+            </div>
+            <p :if={row.minimum} class="foundations-contrast-minimum">
+              <span class="foundations-minimum-word">Minimum</span> {row.minimum}
+            </p>
+          </li>
+        </ul>
       </section>
 
-      <p :for={notice <- @provenance["notices"]} :if={:tokens in @sections} class="foundations-notice">{notice}</p>
+      <p :for={notice <- @provenance["notices"]} :if={:palette in @sections} class="foundations-notice">{notice}</p>
     </div>
     """
   end
@@ -357,7 +321,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   defp review_phrases(canon, kind, one, many) do
     canon.entries
-    |> Enum.filter(&(&1.kind == kind))
+    |> Enum.filter(&(&1.kind == kind and &1.status != "confirmed"))
     |> Enum.frequencies_by(& &1.status)
     |> Enum.sort_by(fn {status, count} -> {-count, status} end)
     |> Enum.map(fn {status, count} ->
@@ -365,44 +329,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
     end)
   end
 
-  defp color_tokens(tokens) do
-    tokens
-    |> Map.values()
-    |> Enum.filter(&(&1.type == "color"))
-    |> Enum.reject(&String.starts_with?(&1.path, "color.contrast-pairs."))
-    |> Enum.sort_by(fn token ->
-      {Enum.find_index(@color_order, &(&1 == token.path)), token.path}
-    end)
-  end
-
-  defp color_groups(tokens) do
-    colors = color_tokens(tokens)
-
-    Enum.flat_map(@color_groups, fn {prefix, label} ->
-      entries = Enum.filter(colors, &String.starts_with?(&1.path, prefix))
-      if entries == [], do: [], else: [{label, entries, prefix}]
-    end)
-  end
-
-  defp color_name(path, prefix) do
-    path
-    |> String.replace_prefix(prefix, "")
-    |> String.replace(".", " · ")
-    |> humanize()
-  end
-
-  defp color_hex(%{value: %{hex: hex}}), do: hex
-  defp color_hex(%{resolved: %{hex: hex}}), do: hex
-  defp color_hex(_token), do: "#000000"
-
-  defp color_hex_at(tokens, path) do
-    case Map.fetch(tokens, path) do
-      {:ok, token} -> color_hex(token)
-      :error -> "#000000"
-    end
-  end
-
-  defp specimens(tokens) do
+  defp specimens(tokens, samples) do
     tokens
     |> Map.values()
     |> Enum.filter(&(&1.type == "typography"))
@@ -410,27 +337,43 @@ defmodule Fablebook.CatalogComponents.Foundations do
       order = ~w(display heading body dense-text label ids-and-codes)
       {Enum.find_index(order, &("typography." <> &1 == token.path)), token.path}
     end)
-    |> Enum.map(&specimen/1)
+    |> Enum.map(&specimen(&1, samples))
   end
 
-  defp specimen(token) do
+  defp specimen(token, samples) do
     value = typography_value(token)
     family = family_string(value["fontFamily"])
     size = dimension(value["fontSize"])
-    weight = format_number(value["fontWeight"])
+    weight = number(value["fontWeight"])
     tracking = tracking(value["letterSpacing"])
+    {height, baseline} = specimen_box(value["fontSize"])
+    key = token.path |> String.replace_prefix("typography.", "") |> humanize()
 
     %{
       path: token.path,
-      key: token.path |> String.replace_prefix("typography.", "") |> humanize(),
+      key: key,
       family: family,
       size: size,
       weight: weight,
       tracking: tracking,
-      sample: Map.get(@specimen_samples, token.path, token.path),
-      values: "#{size} · #{weight_name(weight)}"
+      sample: Map.get(samples, token.path, key),
+      values: "#{size} · #{weight_name(weight)}",
+      height: height,
+      baseline: baseline
     }
   end
+
+  # A rem specimen is boxed in rem, so it still fits when the reader enlarges the root font.
+  defp specimen_box(%{"value" => rems, "unit" => "rem"}) when is_number(rems),
+    do: {"#{Float.round(rems * 1.3, 3)}rem", "#{Float.round(rems * 0.92, 3)}rem"}
+
+  defp specimen_box(size) do
+    pixels = font_pixels(size)
+    {round(pixels * 1.3), Float.round(pixels * 0.92, 1)}
+  end
+
+  defp font_pixels(%{"value" => pixels, "unit" => "px"}) when is_number(pixels), do: pixels
+  defp font_pixels(_value), do: 16
 
   defp typography_value(%{value: value}) when is_map(value), do: value
   defp typography_value(%{resolved: value}) when is_map(value), do: value
@@ -440,9 +383,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
   defp family_string(family) when is_list(family), do: Enum.join(family, ", ")
   defp family_string(_family), do: ""
 
-  defp dimension(%{"value" => value, "unit" => unit}), do: "#{format_number(value)}#{unit}"
-  defp dimension(_value), do: ""
-
   defp weight_name("400"), do: "Regular"
   defp weight_name("600"), do: "Semibold"
   defp weight_name("700"), do: "Bold"
@@ -451,10 +391,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
   defp tracking(%{"value" => 0}), do: "0"
   defp tracking(nil), do: "0"
   defp tracking(value), do: dimension(value)
-
-  defp format_number(value) when is_integer(value), do: Integer.to_string(value)
-  defp format_number(value) when is_float(value), do: Float.to_string(value)
-  defp format_number(value), do: to_string(value)
 
   defp font_line(tokens) do
     case {font_family(tokens, "font.sans"), font_family(tokens, "font.mono")} do
@@ -470,35 +406,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
       {:ok, token} -> token.value |> family_string() |> String.split(",") |> hd() |> String.trim()
       :error -> ""
     end
-  end
-
-  defp role_rows(%{schemes: schemes}) do
-    light = Map.get(schemes, "light", %{})
-
-    Enum.flat_map(@role_order, fn {role, group} ->
-      case get_in(light, [group, role]) do
-        %{value: value} -> [role_row(role, group, value)]
-        _ -> []
-      end
-    end)
-  end
-
-  defp role_rows(_scheme), do: []
-
-  defp role_row(role, "space", value) do
-    %{label: humanize(role), value: dimension(value), size: value["value"], radius: 0}
-  end
-
-  defp role_row(_role, "radius", value) do
-    %{label: "Console corners", value: dimension(value), size: 24, radius: value["value"]}
-  end
-
-  defp role_row("press", "motion", value) do
-    %{label: "Button press", value: dimension(value), size: nil, radius: nil}
-  end
-
-  defp role_row("enter", "motion", _value) do
-    %{label: "Entrance", value: "Slows to a stop", size: nil, radius: nil}
   end
 
   defp glossary_groups(canon, book, personas) do
@@ -585,8 +492,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
     </article>
     """
   end
-
-  defp humanize(id), do: id |> String.replace("-", " ") |> String.capitalize()
 
   defp paragraphs(body) do
     body
@@ -694,22 +599,25 @@ defmodule Fablebook.CatalogComponents.Foundations do
   end
 
   defp contrast_rows(canon) do
-    if map_size(canon.contrast) == 0 do
-      []
-    else
-      Enum.map(@contrast_order, fn pair ->
-        light = get_in(canon.contrast, [pair, "light"]) || %{}
-        dark = get_in(canon.contrast, [pair, "dark"]) || %{}
-        minimum = Map.get(light, :minimum)
+    for pair <- @contrast_order, schemes = canon.contrast[pair] do
+      light = Map.get(schemes, "light", %{})
+      dark = Map.get(schemes, "dark", %{})
+      minimum = light[:minimum] || dark[:minimum]
 
-        %{
-          pair: pair,
-          minimum: minimum_label(minimum),
-          light: contrast_sample(canon.tokens, pair, "light", light, minimum),
-          dark: contrast_sample(canon.tokens, pair, "dark", dark, minimum)
-        }
-      end)
+      %{
+        pair: pair,
+        minimum: minimum_label(minimum),
+        light: contrast_sample(canon.tokens, pair, "light", light, minimum),
+        dark: contrast_sample(canon.tokens, pair, "dark", dark, minimum)
+      }
     end
+  end
+
+  # One sentence says what every row passing would otherwise repeat.
+  defp contrast_intro(rows) do
+    if Enum.all?(rows, &(&1.light.mark == "Pass" and &1.dark.mark == "Pass")),
+      do: "Every declared pair passes its minimum contrast.",
+      else: "Every declared pair, with its stated ratio and result."
   end
 
   defp contrast_sample(tokens, pair, scheme, entry, minimum) do
@@ -719,27 +627,24 @@ defmodule Fablebook.CatalogComponents.Foundations do
       text: color_hex_at(tokens, "color.contrast-pairs.#{pair}.#{scheme}.text"),
       ground: color_hex_at(tokens, "color.contrast-pairs.#{pair}.#{scheme}.ground"),
       stated: stated_label(stated),
-      status: contrast_status(stated, minimum)
+      mark: contrast_mark(stated && Map.get(entry, :ratio, stated), minimum)
     }
   end
 
-  defp contrast_status(stated, minimum)
-       when is_number(stated) and is_number(minimum) and stated >= minimum,
-       do: "pass"
+  # The computed ratio decides, as in Fablebook.Canon.Contrast; the stated one is rounded.
+  defp contrast_mark(ratio, minimum) when is_number(ratio) and is_number(minimum),
+    do: if(ratio + 1.0e-9 >= minimum, do: "Pass", else: "Below minimum")
 
-  defp contrast_status(stated, minimum) when is_number(stated) and is_number(minimum),
-    do: "below minimum"
-
-  defp contrast_status(_stated, _minimum), do: "not stated"
+  defp contrast_mark(_ratio, _minimum), do: "Not stated"
 
   defp stated_label(value) when is_float(value),
     do: :erlang.float_to_binary(value, decimals: 2) <> ":1"
 
   defp stated_label(value) when is_integer(value), do: "#{value}.00:1"
-  defp stated_label(_value), do: ""
+  defp stated_label(_value), do: nil
 
   defp minimum_label(4.5), do: "4.5:1"
   defp minimum_label(3.0), do: "3:1"
   defp minimum_label(value) when is_number(value), do: "#{value}:1"
-  defp minimum_label(_value), do: ""
+  defp minimum_label(_value), do: nil
 end
