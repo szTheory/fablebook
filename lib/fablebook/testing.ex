@@ -160,14 +160,22 @@ defmodule Fablebook.Testing do
       option_error!(__CALLER__, "avoided_words: is not an option; the words come from the canon")
     end
 
-    case scenario_cases(book_module, Keyword.take(options, [:source_root])) do
-      {:ok, []} ->
+    source_options = Keyword.take(options, [:source_root])
+
+    suite =
+      with {:ok, cases} <- scenario_cases(book_module, source_options),
+           {:ok, screens} <- screen_cases(book_module, source_options) do
+        {:ok, cases, screens}
+      end
+
+    case suite do
+      {:ok, [], _screens} ->
         raise CompileError,
           file: __CALLER__.file,
           line: __CALLER__.line,
           description: "generate_tests/2 cannot register an empty Scenario suite"
 
-      {:ok, cases} ->
+      {:ok, cases, screens} ->
         runtime_options = options |> Keyword.delete(:source_root) |> Map.new()
         waivers = Keyword.get(options, :waivers, [])
         known = known_findings!(known_findings, waivers, cases, __CALLER__)
@@ -212,8 +220,10 @@ defmodule Fablebook.Testing do
             end
           end)
 
+        screen_tests = Enum.map(screens, &screen_test(book_module, &1))
+
         quote do
-          (unquote_splicing(tests))
+          (unquote_splicing(tests ++ screen_tests))
         end
 
       {:error, %Error{} = error} ->
@@ -222,6 +232,27 @@ defmodule Fablebook.Testing do
           line: __CALLER__.line,
           description: "generate_tests/2 could not resolve Scenario evidence: #{error.message}"
     end
+  end
+
+  @doc false
+  def check_screen(book_module, story_id) do
+    with {:ok, catalog} <- Catalog.build(book_module),
+         %{} = story <- Enum.find(catalog.stories, &(&1.id == story_id and &1.tier == :screen)) do
+      case screen_problems(Catalog.screen_report(story)) do
+        [] ->
+          :ok
+
+        problems ->
+          header = "Screen #{catalog.book.id}/#{story_id} did not pass"
+          {:error, Enum.join([header | problems], "\n")}
+      end
+    else
+      _ -> unchecked_screen(story_id)
+    end
+  rescue
+    _ -> unchecked_screen(story_id)
+  catch
+    _kind, _reason -> unchecked_screen(story_id)
   end
 
   @doc "Mounts a compiled Scenario through the caller test module LiveView endpoint."
@@ -260,6 +291,75 @@ defmodule Fablebook.Testing do
 
   def __scenario_session__(_selection),
     do: {:error, unavailable_scenario(nil, nil)}
+
+  defp screen_cases(book_module, options) do
+    source_root = Keyword.get(options, :source_root, File.cwd!())
+
+    with {:ok, catalog} <- Catalog.build(book_module) do
+      catalog.stories
+      |> Enum.filter(&(&1.tier == :screen))
+      |> Enum.reduce_while({:ok, []}, fn story, {:ok, screens} ->
+        case Catalog.relative_source(story, source_root) do
+          {:ok, source} ->
+            screen = %{book_id: catalog.book.id, story_id: story.id, source: source}
+            {:cont, {:ok, [screen | screens]}}
+
+          {:error, %Error{} = error} ->
+            {:halt, {:error, error}}
+        end
+      end)
+    end
+  end
+
+  defp screen_test(book_module, screen) do
+    tags = [
+      book_id: screen.book_id,
+      story_id: screen.story_id,
+      source_file: screen.source.file,
+      source_line: screen.source.line
+    ]
+
+    quote do
+      @tag unquote(Macro.escape(tags))
+
+      test unquote("Screen #{screen.book_id}/#{screen.story_id}") do
+        case Fablebook.Testing.check_screen(unquote(book_module), unquote(screen.story_id)) do
+          :ok -> :ok
+          {:error, message} -> flunk(message)
+        end
+      end
+    end
+  end
+
+  defp screen_problems(%{missing: missing, stale: stale, phone?: phone?, phone_waived?: waived?}) do
+    [
+      if(missing != [],
+        do:
+          "- Missing states: #{Enum.join(missing, ", ")}. Add a Scenario with state: for each, " <>
+            "or waive it on the Story with waiver: %{reason: \"...\", states: #{inspect(missing)}}"
+      ),
+      if(stale != [],
+        do:
+          "- Stale Waiver: a Scenario now covers #{Enum.join(stale, ", ")}. Remove it from the " <>
+            "Story's waiver: states, and remove waiver: when none are left"
+      ),
+      if(not phone? and not waived?,
+        do:
+          "- Missing phone width. Add :phone to viewports:, or waive it on the Story with " <>
+            "phone_waiver: %{reason: \"...\"}"
+      ),
+      if(phone? and waived?,
+        do: "- Stale phone_waiver: the Story supports phone width. Remove phone_waiver:"
+      )
+    ]
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp unchecked_screen(story_id) do
+    {:error,
+     "Screen #{story_id} could not be checked: the Book did not build, or it has no Screen " <>
+       "Story with this ID"}
+  end
 
   defp literal_options!(ast, caller) do
     options = literal_ast!(ast, caller)

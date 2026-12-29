@@ -84,6 +84,78 @@ defmodule Fablebook.TestingRatchetsTest.KnownCases do
   )
 end
 
+defmodule Fablebook.TestingRatchetsTest.ScreenBook do
+  @moduledoc false
+
+  def __fablebook_book__ do
+    %{
+      id: "screen_fixture",
+      title: "Screen fixture",
+      description: "Screen and Pattern Stories for the Screen state ratchet.",
+      path: "/admin/dev/fablebook",
+      story_modules: [
+        Fablebook.TestingRatchetsTest.ScreenBook.Gapped,
+        Fablebook.TestingRatchetsTest.ScreenBook.Waived,
+        Fablebook.TestingRatchetsTest.ScreenBook.Bare,
+        Fablebook.TestingRatchetsTest.ScreenBook.Panel
+      ]
+    }
+  end
+end
+
+defmodule Fablebook.TestingRatchetsTest.ScreenBook.Gapped do
+  @moduledoc false
+
+  alias Fablebook.TestingRatchetsTest.Subject
+
+  use Fablebook.Story, subject: &Subject.render/1, tier: :screen, viewports: [:laptop]
+
+  @scenario title: "Happy", desc: "The board shows the day's shipment.", state: :happy
+  def happy, do: %{attrs: %{text: "Shipment LGX-0417 is waiting at the dock."}}
+end
+
+defmodule Fablebook.TestingRatchetsTest.ScreenBook.Waived do
+  @moduledoc false
+
+  alias Fablebook.TestingRatchetsTest.Subject
+
+  use Fablebook.Story,
+    subject: &Subject.render/1,
+    tier: :screen,
+    viewports: [:laptop],
+    waiver: %{reason: "A read-only board.", states: [:loading, :error, :empty]},
+    phone_waiver: %{reason: "A desktop surface."}
+
+  @scenario title: "Happy", desc: "The board shows the day's shipment.", state: :happy
+  def happy, do: %{attrs: %{text: "Shipment LGX-0417 is waiting at the dock."}}
+end
+
+defmodule Fablebook.TestingRatchetsTest.ScreenBook.Bare do
+  @moduledoc false
+
+  alias Fablebook.TestingRatchetsTest.Subject
+
+  use Fablebook.Story, subject: &Subject.render/1, tier: :screen
+end
+
+defmodule Fablebook.TestingRatchetsTest.ScreenBook.Panel do
+  @moduledoc false
+
+  alias Fablebook.TestingRatchetsTest.Subject
+
+  use Fablebook.Story, subject: &Subject.render/1, tier: :pattern, viewports: [:laptop]
+
+  @scenario title: "Happy", desc: "The panel shows the day's shipment.", state: :happy
+  def happy, do: %{attrs: %{text: "Shipment LGX-0417 is waiting at the dock."}}
+end
+
+defmodule Fablebook.TestingRatchetsTest.ScreenCases do
+  use ExUnit.Case, register: false
+  require Fablebook.Testing
+
+  Fablebook.Testing.generate_tests(Fablebook.TestingRatchetsTest.ScreenBook, policy: :draft)
+end
+
 defmodule Fablebook.TestingRatchetsTest do
   use ExUnit.Case, async: true
 
@@ -92,7 +164,7 @@ defmodule Fablebook.TestingRatchetsTest do
   import ExUnit.CaptureIO
 
   alias Fablebook.Testing
-  alias Fablebook.TestingRatchetsTest.{Book, Cases, KnownCases}
+  alias Fablebook.TestingRatchetsTest.{Book, Cases, KnownCases, ScreenBook, ScreenCases, Subject}
 
   @entry %{story: "notice", scenario: "dirty", word: "order", count: 1, reason: "Carrier quote."}
 
@@ -208,6 +280,62 @@ defmodule Fablebook.TestingRatchetsTest do
         expand(avoided_words: [])
       end
     end
+  end
+
+  describe "the Screen state ratchet" do
+    test "a Screen with a gap fails, naming each missing state and phone width" do
+      %{message: message} = assert_raise ExUnit.AssertionError, fn -> run_screen("gapped") end
+
+      assert message =~ "Screen screen_fixture/gapped"
+      assert message =~ "Missing states: empty, loading, error."
+      assert message =~ "state:"
+      assert message =~ ~s(waiver: %{reason: "...", states: [:empty, :loading, :error]})
+      assert message =~ "Missing phone width."
+      assert message =~ "phone_waiver: %{reason:"
+    end
+
+    test "Waivers for the states and for phone width pass the same Screen" do
+      assert run_screen("waived") == :ok
+    end
+
+    test "a Screen with no Scenarios is still checked, and absent viewports count as phone" do
+      %{message: message} = assert_raise ExUnit.AssertionError, fn -> run_screen("bare") end
+
+      assert message =~ "Missing states: empty, loading, error."
+      refute message =~ "phone"
+    end
+
+    test "only Screen Stories get a Screen test, sourced from the Story declaration" do
+      screens = screen_tests()
+
+      assert screens |> Enum.map(&{&1.tags.book_id, &1.tags.story_id}) |> Enum.sort() == [
+               {"screen_fixture", "bare"},
+               {"screen_fixture", "gapped"},
+               {"screen_fixture", "waived"}
+             ]
+
+      for test <- screens do
+        assert Atom.to_string(test.name) == "test Screen screen_fixture/#{test.tags.story_id}"
+        assert test.tags.source_file == "test/fablebook/testing_ratchets_test.exs"
+        assert test.tags.source_line > 0
+      end
+    end
+
+    test "an unreadable Book or a Story that is no Screen is a failure, never a pass" do
+      for {book, story_id} <- [{ScreenBook, "gone"}, {ScreenBook, "panel"}, {Subject, "gapped"}] do
+        assert {:error, message} = Testing.check_screen(book, story_id)
+        assert message =~ "Screen #{story_id} could not be checked"
+      end
+    end
+  end
+
+  defp screen_tests do
+    Enum.reject(ScreenCases.__ex_unit__().tests, &Map.has_key?(&1.tags, :scenario_id))
+  end
+
+  defp run_screen(story_id) do
+    [generated] = Enum.filter(screen_tests(), &(&1.tags.story_id == story_id))
+    apply(ScreenCases, generated.name, [%{}])
   end
 
   defp expand(options) do

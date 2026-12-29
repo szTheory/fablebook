@@ -17,6 +17,7 @@ defmodule Fablebook.Story do
     :tier,
     :controls,
     :waiver,
+    :phone_waiver,
     :section,
     :state_classes,
     :viewports,
@@ -212,6 +213,7 @@ defmodule Fablebook.Story do
     subject = normalize_subject!(subject_ast, env)
     controls = option_literal!(options, :controls, env)
     waiver = option_literal!(options, :waiver, env)
+    phone_waiver = option_literal!(options, :phone_waiver, env)
     section = option_literal!(options, :section, env)
     state_classes = option_literal!(options, :state_classes, env)
     viewports = option_literal!(options, :viewports, env)
@@ -229,6 +231,7 @@ defmodule Fablebook.Story do
       tier: tier,
       controls: controls,
       waiver: waiver,
+      phone_waiver: phone_waiver,
       section: section,
       state_classes: state_classes,
       viewports: viewports,

@@ -582,7 +582,7 @@ defmodule OperatorHost.BundleTest do
   defp generated_failed_shipment_test do
     [generated] =
       OperatorHost.BundleGeneratedCases.__ex_unit__().tests
-      |> Enum.filter(&(&1.tags.scenario_id == "failed_shipment"))
+      |> Enum.filter(&(&1.tags[:scenario_id] == "failed_shipment"))
 
     generated
   end
