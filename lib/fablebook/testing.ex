@@ -42,6 +42,8 @@ defmodule Fablebook.Testing do
   @doc """
   Evaluates one compiled Scenario through the shared Phase 11 rule boundary.
 
+  Only the `{book_module, story_id, scenario_id}` form reads the Book's canon and so
+  runs `avoided_word`. A `:pass` for a Scenario map says nothing about avoided words.
   A known finding that names another `:story` or `:scenario` is ignored.
   """
   @spec check_scenario(map() | {module(), String.t(), String.t()}, map()) :: map()
