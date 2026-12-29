@@ -39,6 +39,7 @@ defmodule Fablebook.Catalog do
           tier: atom(),
           controls: map() | keyword() | nil,
           waiver: map() | nil,
+          phone_waiver: map() | nil,
           section: String.t() | nil,
           state_classes: [atom()] | nil,
           viewports: [atom()] | nil,
@@ -121,6 +122,7 @@ defmodule Fablebook.Catalog do
         }
 
   @tiers [:primitive, :pattern, :area, :screen]
+  @screen_states [:loading, :error, :empty]
 
   @journey_invalid "Canon journey is invalid"
   @journey_broken "A Journey cites a record absent from the Book canon"
@@ -1008,6 +1010,7 @@ defmodule Fablebook.Catalog do
          tier: tier,
          controls: Map.get(metadata, :controls),
          waiver: Map.get(metadata, :waiver),
+         phone_waiver: Map.get(metadata, :phone_waiver),
          section: Map.get(metadata, :section),
          state_classes: Map.get(metadata, :state_classes),
          viewports: Map.get(metadata, :viewports),
@@ -1747,6 +1750,21 @@ defmodule Fablebook.Catalog do
     |> Map.keys()
     |> Enum.reject(&MapSet.member?(cited, &1))
     |> Enum.sort()
+  end
+
+  @doc false
+  def screen_report(%{tier: :screen} = story) do
+    covered = story_covered_states(story)
+    waived = story_waived_states(story)
+    required = Enum.uniq(@screen_states ++ story_state_classes(story))
+
+    %{
+      missing: sort_states((required -- covered) -- waived),
+      stale: waived |> Enum.filter(&(&1 in covered)) |> sort_states(),
+      waived: sort_states(waived -- covered),
+      phone?: :phone in (Map.get(story, :viewports) || Fablebook.Story.viewports()),
+      phone_waived?: is_map(Map.get(story, :phone_waiver))
+    }
   end
 
   defp section_coverage(stories) do

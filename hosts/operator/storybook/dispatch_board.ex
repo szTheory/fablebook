@@ -246,6 +246,9 @@ defmodule OperatorHost.Book.DispatchBoard do
       reason:
         "The pinned source declares no one-row console case; the boundary case is the nearest single-row evidence and is already distinct.",
       states: [:one]
+    },
+    phone_waiver: %{
+      reason: "The dispatcher console is a desktop surface; the driver app is the phone surface."
     }
 
   @source_commit "6189eb2f013496644ece948f287d69a6695c1156"

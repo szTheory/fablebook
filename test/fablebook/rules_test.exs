@@ -36,6 +36,11 @@ defmodule Fablebook.RulesTest.Subject do
       <p :if={@title == "visible_mismatched_block"} style="--copy: [x); display:none;]">Lorem ipsum</p>
       <p :if={@title == "attribute_copy"} aria-label="Illustrative actions">Reassign</p>
       <p :if={@title == "scaffolding_copy"}>Not provided in source</p>
+      <div :if={@title == "commented_script"}>
+        <!-- the hook <script> lives in app.js -->
+        <p>Lorem ipsum</p>
+        <script>window.x = 1</script>
+      </div>
       <h1 data-tone={@tone}>{@title}</h1>
       <div :for={choice <- @choice}>{render_slot(choice)}</div>
     </section>
@@ -150,8 +155,14 @@ defmodule Fablebook.RulesTest.Book.Story do
             desc: "Internal notes are not product copy."
   def scaffolding_copy, do: data(%{title: "scaffolding_copy", tone: "calm"})
 
+  @scenario title: "Copy after a commented tag", desc: "A comment that names a tag hides nothing."
+  def commented_script, do: data(%{title: "commented_script", tone: "calm"})
+
   @scenario title: "No visible placeholder", desc: "Hidden and authored values stay distinct."
   def clear_copy, do: data(%{title: "Clean visible copy", tone: "calm"})
+
+  @scenario title: "Oversize copy", desc: "Markup past the evidence limit."
+  def oversize_copy, do: data(%{title: String.duplicate("a ", 150_000), tone: "calm"})
 
   @scenario title: "Unavailable copy", desc: "A Scenario crash is an evidence gap."
   def crashing, do: raise("private scenario failure")
@@ -270,6 +281,7 @@ defmodule Fablebook.RulesTest do
     for id <- [
           "attribute_copy",
           "scaffolding_copy",
+          "commented_script",
           "encoded_decimal",
           "encoded_hex",
           "encoded_nbsp",
@@ -490,6 +502,300 @@ defmodule Fablebook.RulesTest do
              crashed.findings,
              &(&1.status == :gap and match?(%Error{type: :render_failed}, &1.error))
            )
+  end
+
+  describe "avoided word matching" do
+    test "counts the word and its regular plural on whole words only" do
+      assert Rules.copy_count("<p>Orders and packages</p>", "order") == 1
+      assert Rules.copy_count("<p>Orders and packages</p>", "package") == 1
+      assert Rules.copy_count("<p>Boxes, boxs</p>", "box") == 1
+      assert Rules.copy_count("<p>Hues</p>", "HU") == 0
+      assert Rules.copy_count("<p>HUs and one HU</p>", "HU") == 2
+      assert Rules.copy_count("<p>Border</p>", "order") == 0
+      assert Rules.copy_count("<p>Drop-off</p>", "drop") == 1
+    end
+
+    test "counts a phrase split by a newline or an inline tag" do
+      assert Rules.copy_count("<p>dispatch\n    order</p>", "dispatch order") == 1
+      assert Rules.copy_count("<p>dispatch <strong>order</strong></p>", "dispatch order") == 1
+    end
+
+    test "does not glue adjacent elements into one word" do
+      markup = "<span>Stop</span><span>run</span>"
+
+      assert Rules.copy_count(markup, "stoprun") == 0
+      assert Rules.copy_count(markup, "run") == 1
+    end
+
+    test "matches a phrase formed across two elements, which a Waiver is meant to cover" do
+      markup = "<h2>Dispatch</h2><p>Order 1</p>"
+
+      assert Rules.copy_count(markup, "dispatch order") == 1
+    end
+
+    test "counts readable attributes and no machine values" do
+      for name <- ~w(aria-label title placeholder alt value) do
+        assert Rules.copy_count(~s(<input #{name}="Order">), "order") == 1, name
+        assert Rules.copy_count(~s(<input #{name}='Order'>), "order") == 1, name
+      end
+
+      for name <- ~w(data-value phx-value-id data-title xlink:title class) do
+        assert Rules.copy_count(~s(<p #{name}="order"></p>), "order") == 0, name
+      end
+
+      assert Rules.copy_count(~s(<p>value="order"</p>), "order") == 1
+    end
+
+    test "counts value only where the element shows it" do
+      for markup <- [
+            ~s(<select><option value="order">Shipper</option></select>),
+            ~s(<select><option value="order_asc">Newest</option></select>),
+            ~s(<button value="order">Assign</button>),
+            ~s(<input type="checkbox" value="order">),
+            ~s(<input value="order" type='radio'>),
+            ~s(<input type=password value="order">),
+            ~s(<input type="range" value="order">),
+            ~s(<li value="order">First</li>),
+            ~s(<input-chip value="order"></input-chip>)
+          ] do
+        assert Rules.copy_count(markup, "order") == 0, markup
+      end
+
+      for markup <- [
+            ~s(<input type="text" value="Order">),
+            ~s(<input type="submit" value="Order">),
+            ~s(<input data-type="radio" value="Order">),
+            ~s(<datalist id="kinds"><option value="Order"></option></datalist>),
+            ~s(<button title="Order" value="assign">Go</button>),
+            ~s(<input type="radio" aria-label="Order" value="assign">)
+          ] do
+        assert Rules.copy_count(markup, "order") == 1, markup
+      end
+    end
+
+    test "ignores hidden inputs, script, style and comments but not hidden text" do
+      for markup <- [
+            ~s(<input type="hidden" name="_csrf_token" value="order">),
+            ~s(<input value="order" type=hidden>),
+            ~s(<script>const order = 1</script>),
+            ~s(<style>.order { }</style>),
+            ~s(<!-- order -->)
+          ] do
+        assert Rules.copy_count(markup, "order") == 0, markup
+      end
+
+      assert Rules.copy_count(~s(<input type="text" data-type="hidden" value="order">), "order") ==
+               1
+
+      assert Rules.copy_count(~s(<p hidden>order</p>), "order") == 1
+    end
+
+    test "reads the copy that follows a comment, script or value naming the other" do
+      for markup <- [
+            ~s(<!-- the hook <script> lives in app.js --><p>order</p><script>window.x = 1</script>),
+            ~s(<!-- <style> --><p>order</p><style>p { }</style>),
+            ~s(<script>const opener = "<!--"</script><p>order</p><!-- end -->),
+            ~s(<p title="<!--">order</p><!-- end -->)
+          ] do
+        assert Rules.copy_count(markup, "order") == 1, markup
+      end
+    end
+
+    test "decodes character references and composes accents before matching" do
+      assert Rules.copy_count("<p>dispatch&nbsp;order</p>", "dispatch order") == 1
+      assert Rules.copy_count("<p>dispatch&#32;&#x6F;rder</p>", "dispatch order") == 1
+      assert Rules.copy_count("<p>&quot;order&quot; &lt;order&gt;</p>", "order") == 2
+      assert Rules.copy_count("<p>R&amp;D</p>", "R&D") == 1
+      assert Rules.copy_count("<p>&amp;lt;order</p>", "lt") == 1
+
+      decomposed = :unicode.characters_to_nfd_binary("Zurück")
+
+      assert Rules.copy_count("<p>#{decomposed}</p>", "zurück") == 1
+    end
+
+    test "matches no word inside a named character reference" do
+      for {markup, word} <- [
+            {"<button>&times;</button>", "times"},
+            {"<p>&copy; 2026</p>", "copy"},
+            {"<p>&lsaquo; Back</p>", "lsaquo"},
+            {~s(<p title="&hellip;">Wait</p>), "hellip"},
+            {"<p>&uml;</p>", "uml"}
+          ] do
+        assert Rules.copy_count(markup, word) == 0, markup
+      end
+    end
+
+    test "reads a named letter as the letter, so the word around it is matched" do
+      for {markup, word} <- [
+            {"<p>Zur&uuml;ck</p>", "zurück"},
+            {"<p>&Uuml;bergabe</p>", "übergabe"},
+            {"<p>Caf&eacute;</p>", "café"},
+            {~s(<input value="Fran&ccedil;ais">), "français"},
+            {"<p>Stra&szlig;e</p>", "straße"},
+            {"<p>S&oslash;n</p>", "søn"},
+            {"<p>Con&shy;signee</p>", "consignee"}
+          ] do
+        assert Rules.copy_count(markup, word) == 1, markup
+      end
+    end
+
+    test "treats a canon word as text, never as a pattern" do
+      assert Rules.copy_count("<p>a.b</p>", "a.b") == 1
+      assert Rules.copy_count("<p>axb</p>", "a.b") == 0
+    end
+  end
+
+  describe "avoided_word findings" do
+    test "names the word, the term and the count, and fails" do
+      result = evaluate_words("clear_copy", [term("shipment", ["visible"])])
+
+      assert result.verdict == :fail
+
+      assert %{status: :fail, issue: :avoided_word_gained, message: message} =
+               finding(result, "avoided_word")
+
+      assert message =~ ~s(Avoided word "visible" \(term shipment\): found 1, known 0.)
+      refute message =~ "Clean"
+    end
+
+    test "an exception of one term does not release the word for another term" do
+      terms = [
+        term("shipment", ["visible"], avoid_exceptions: ["visible"]),
+        term("pallet", ["Visible"])
+      ]
+
+      assert [%{word: "Visible", terms: ["pallet"]}] = Rules.avoided_words(%{entries: terms})
+      assert evaluate_words("clear_copy", terms).verdict == :fail
+    end
+
+    test "a word declared by several terms is matched once and names each" do
+      terms = [term("shipment", ["visible"]), term("pallet", ["Visible"])]
+
+      assert [%{terms: ["pallet", "shipment"]}] = Rules.avoided_words(%{entries: terms})
+
+      assert %{message: message} = finding(evaluate_words("clear_copy", terms), "avoided_word")
+      assert message =~ "terms pallet, shipment"
+      assert message =~ "found 1"
+    end
+
+    test "a Book without canon or without avoided words gets no finding" do
+      assert Rules.avoided_words(nil) == []
+      assert Rules.avoided_words(%{entries: [term("shipment", nil)]}) == []
+
+      refute finding(evaluate_words("clear_copy", []), "avoided_word")
+    end
+
+    test "a blank or non-string avoid item is a gap that names the term" do
+      for item <- ["", "  ", 5, true] do
+        result = evaluate_words("clear_copy", [term("shipment", [item])])
+
+        assert result.verdict == :gap, inspect(item)
+
+        assert %{status: :gap, issue: :invalid_avoid_word, message: message} =
+                 finding(result, "avoided_word")
+
+        assert message =~ "term shipment"
+      end
+    end
+
+    test "markup past the evidence limit is a gap" do
+      result = evaluate_words("oversize_copy", [term("shipment", ["order"])])
+
+      assert result.verdict == :gap
+
+      assert %{status: :gap, issue: :copy_evidence_too_large} = finding(result, "avoided_word")
+    end
+
+    test "a word declared only by Proposal terms warns and does not fail" do
+      proposed = term("shipment", ["visible"], status: "proposal")
+      result = evaluate_words("clear_copy", [proposed])
+
+      assert result.verdict == :pass
+
+      assert %{status: :warning, severity: :warning, issue: :avoided_word_proposed} =
+               finding(result, "avoided_word")
+
+      confirmed = term("pallet", ["visible"])
+      assert evaluate_words("clear_copy", [proposed, confirmed]).verdict == :fail
+    end
+
+    test "a Story or Scenario Waiver waives the word, and only for its own target" do
+      terms = [term("shipment", ["visible"])]
+
+      for scope <- [{:story, "story"}, {:scenario, "story", "clear_copy"}] do
+        waiver = %{rule_id: "avoided_word", scope: scope, reason: "Quoted carrier message."}
+        result = evaluate_words("clear_copy", terms, %{waivers: [waiver]})
+
+        assert result.verdict == :pass, inspect(scope)
+        assert result.waiver_count == 1
+        assert %{status: :waived, waiver: ^waiver} = finding(result, "avoided_word")
+      end
+
+      other = %{rule_id: "avoided_word", scope: {:scenario, "story", "valid"}, reason: "Other."}
+
+      assert evaluate_words("clear_copy", terms, %{waivers: [other]}).verdict == :fail
+    end
+
+    test "known entries are checked even when no term avoids anything" do
+      result = evaluate_words("clear_copy", [], %{known_findings: [known("visible", 1)]})
+
+      assert result.verdict == :fail
+      assert %{issue: :known_finding_stale} = finding(result, "avoided_word")
+    end
+
+    test "Draft turns a stale known finding into a warning" do
+      options = %{policy: :draft, known_findings: [known("visible", 2)]}
+      result = evaluate_words("clear_copy", [term("shipment", ["visible"])], options)
+
+      assert result.verdict == :pass
+
+      assert %{status: :warning, issue: :known_finding_stale} = finding(result, "avoided_word")
+    end
+
+    test "a Proposal-only word holds its known finding to the count" do
+      terms = [term("shipment", ["visible", "absent"], status: "proposal")]
+
+      result = evaluate_words("clear_copy", terms, %{known_findings: [known("visible", 1)]})
+
+      assert result.verdict == :pass
+      assert %{status: :warning, issue: :known_finding} = finding(result, "avoided_word")
+
+      for stale <- [known("visible", 2), known("absent", 1)] do
+        result = evaluate_words("clear_copy", terms, %{known_findings: [stale]})
+
+        assert result.verdict == :fail, inspect(stale)
+
+        assert Enum.any?(
+                 result.findings,
+                 &match?(%{status: :fail, issue: :known_finding_stale}, &1)
+               )
+      end
+    end
+
+    test "a known entry cannot turn an unrun check into a pass" do
+      options = %{known_findings: [known("order", 1)]}
+      result = evaluate_words("oversize_copy", [], options)
+
+      assert result.verdict == :gap
+      assert %{issue: :copy_evidence_too_large} = finding(result, "avoided_word")
+    end
+  end
+
+  defp known(word, count), do: %{word: word, count: count, reason: "Known in this fixture."}
+
+  defp term(id, avoid, options \\ []) do
+    data = %{"avoid" => avoid, "avoid_exceptions" => options[:avoid_exceptions]}
+    %{kind: "term", id: id, status: Keyword.get(options, :status, "assumed"), data: data}
+  end
+
+  defp evaluate_words(id, terms, options \\ %{}) do
+    words = Rules.avoided_words(%{entries: terms})
+
+    evaluate(
+      scenario(id),
+      %{},
+      Map.merge(%{authoritative_records: @authorities, avoided_words: words}, options)
+    )
   end
 
   defp scenario(id) do

@@ -5,17 +5,17 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 31
 current_phase_name: Recovery Journey and evidence
 status: verifying
-stopped_at: Phase 35 complete, ready to verify Phase 31
-last_updated: "2026-12-29T17:45:30.351Z"
+stopped_at: Phase 34 complete, ready to verify Phase 31
+last_updated: "2026-12-29T23:07:04.024Z"
 last_activity: 2026-12-29
-last_activity_desc: Phase 35 complete, transitioned to Phase 31
-state_head: 5e5941e6440f238fba395a145ae52ee6b9356e8d
+last_activity_desc: Phase 34 complete, transitioned to Phase 31
+state_head: 6cb184a2e2466b3c0884ef89d56c9f237832aa65
 progress:
   total_phases: 9
-  completed_phases: 5
-  total_plans: 27
-  completed_plans: 27
-  percent: 67
+  completed_phases: 6
+  total_plans: 30
+  completed_plans: 30
+  percent: 78
 ---
 
 Total Phases: 5
@@ -27,14 +27,14 @@ Total Phases: 5
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 35 — Design system as a brand book
+**Current focus:** Phase 34 — Coverage ratchets: screen states and avoided words
 
 ## Current Position
 
 Phase: 31 — Recovery Journey and evidence
 Plan: 5
 Status: Phase complete — ready for verification
-Last activity: 2026-12-29 — Phase 35 complete, transitioned to Phase 31
+Last activity: 2026-12-29 — Phase 34 complete, transitioned to Phase 31
 
 ## Performance Metrics
 
@@ -78,6 +78,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 35 P03 | 21min | 4 tasks | 11 files |
 | Phase 35 P04 | 18min | 3 tasks | 7 files |
 | Phase 35 P05 | 26min | 3 tasks | 5 files |
+| Phase 34 P01 | 36min | 3 tasks | 4 files |
+| Phase 34 P02 | 17min | 2 tasks | 7 files |
+| Phase 34 P03 | 135min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -160,6 +163,13 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 35]: A contrast row states its minimum once, and its ratio and mark per scheme.
 - [Phase 35]: The Canvas hook scrolls its frame into view only for keyboard focus, so a mouse click never moves the page.
 - [Phase 35]: Plate frames with no tabbable control keep their unseen Tab stop until the owner chooses how to show it (deferred-items.md).
+- [Phase 34]: Both coverage ratchets run inside generate_tests; 34-01 adds the waivable avoided_word rule and known_findings:, with words from the Book canon per term.
+- [Phase 34]: A word only Proposal terms list warns; a blank or non-text avoid item and oversize markup are gaps, never a pass.
+- [Phase 34]: phone_waiver is accepted only on a :screen Story (34-02)
+- [Phase 34]: Every Screen Story gets the generated state test, including one with no Scenarios, and policy: :draft does not soften it (34-02)
+- [Phase 34]: verify_operator_host excludes the ratchet tag from its first run and then runs only that tag, so an unregistered module fails CI without running the cases twice
+- [Phase 34]: The empty controls fixture declares one attr so its Scenario renders and is scanned; the library rule is unchanged
+- [Phase 34]: The operator host passes no known_findings: no Scenario has a hit
 
 ### Pending Todos
 
@@ -186,8 +196,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-29T13:57:23.306Z
-Stopped at: Phase 35 complete, ready to verify Phase 31
+Last session: 2026-12-29T21:54:34.273Z
+Stopped at: Phase 34 complete, ready to verify Phase 31
 Resume file: None
 
 ## Operator Next Steps

@@ -41,7 +41,7 @@
     {
       "number": "34",
       "name": "Coverage ratchets: screen states and avoided words",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "35",
@@ -52,7 +52,7 @@
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step (verify)",
-    "reason": "Phase 5 of 9 · 67% · ready to verify"
+    "reason": "Phase 5 of 9 · 78% · ready to verify"
   },
-  "updated_at": "2026-12-29T17:45:30.364Z"
+  "updated_at": "2026-12-29T23:07:04.079Z"
 }

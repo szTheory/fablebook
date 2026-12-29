@@ -53,7 +53,15 @@ defmodule OperatorHost.Book.DispatcherRecovery do
     platform: :desktop,
     controls: %{summary: %{label: "Summary", type: :text}},
     section: "Dispatcher console",
-    state_classes: [:happy, :error]
+    state_classes: [:happy, :error],
+    waiver: %{
+      reason:
+        "The recovery panel opens on an already loaded shipment; the dispatch board carries loading and empty.",
+      states: [:loading, :empty]
+    },
+    phone_waiver: %{
+      reason: "The dispatcher console is a desktop surface; the driver app is the phone surface."
+    }
 
   @source_commit "6189eb2f013496644ece948f287d69a6695c1156"
   @source_file "records/logistify/logistify-records.json"

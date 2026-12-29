@@ -8,6 +8,26 @@ defmodule Fablebook.Story do
   load or evaluate source at runtime. The host's dev/test Mix project registers
   `:fablebook` after `:elixir` and `:app` to check Book-wide subject ownership
   before a successful compilation can refresh an open catalog.
+
+  ## What a Screen shows
+
+  A `tier: :screen` Story needs a Scenario for `:loading`, `:error`, `:empty`
+  and each class it lists in `state_classes`. It also supports phone width, with
+  `:phone` in `viewports:` or with no `viewports:` at all. `:failed` does not
+  count as `:error`. The test that `Fablebook.Testing.generate_tests/2` registers
+  for the Story fails on a gap.
+
+  Where a Screen cannot show one of these, a Waiver on the Story records why.
+  `waiver:` covers state classes and `phone_waiver:` covers phone width:
+
+      use Fablebook.Story,
+        subject: &MyAppWeb.Screens.shipment/1,
+        tier: :screen,
+        viewports: [:laptop],
+        waiver: %{reason: "Opens on a loaded shipment.", states: [:loading, :empty]},
+        phone_waiver: %{reason: "A desktop console."}
+
+  A Waiver for a class or width the Screen does cover fails the same test.
   """
 
   @tiers [:primitive, :pattern, :area, :screen]
@@ -17,6 +37,7 @@ defmodule Fablebook.Story do
     :tier,
     :controls,
     :waiver,
+    :phone_waiver,
     :section,
     :state_classes,
     :viewports,
@@ -212,6 +233,7 @@ defmodule Fablebook.Story do
     subject = normalize_subject!(subject_ast, env)
     controls = option_literal!(options, :controls, env)
     waiver = option_literal!(options, :waiver, env)
+    phone_waiver = option_literal!(options, :phone_waiver, env)
     section = option_literal!(options, :section, env)
     state_classes = option_literal!(options, :state_classes, env)
     viewports = option_literal!(options, :viewports, env)
@@ -219,6 +241,7 @@ defmodule Fablebook.Story do
 
     validate_controls!(controls, env)
     validate_waiver!(waiver, env)
+    validate_phone_waiver!(phone_waiver, tier, env)
     validate_section!(section, env)
     validate_state_classes!(state_classes, env)
     validate_viewports!(viewports, env)
@@ -229,6 +252,7 @@ defmodule Fablebook.Story do
       tier: tier,
       controls: controls,
       waiver: waiver,
+      phone_waiver: phone_waiver,
       section: section,
       state_classes: state_classes,
       viewports: viewports,
@@ -364,6 +388,18 @@ defmodule Fablebook.Story do
 
   defp validate_waiver!(waiver, env),
     do: compile_error!(env, waiver, "waiver must be a Story-scoped map with a nonempty reason")
+
+  defp validate_phone_waiver!(nil, _tier, _env), do: :ok
+
+  defp validate_phone_waiver!(%{reason: reason} = waiver, :screen, env)
+       when map_size(waiver) == 1 and is_binary(reason),
+       do: validate_waiver_reason(reason, env)
+
+  defp validate_phone_waiver!(waiver, :screen, env),
+    do: compile_error!(env, waiver, "phone_waiver must be a map with exactly a nonempty reason")
+
+  defp validate_phone_waiver!(waiver, _tier, env),
+    do: compile_error!(env, waiver, "phone_waiver is allowed only on a :screen Story")
 
   defp validate_waiver_reason(reason, env) do
     if nonempty_string?(reason),
