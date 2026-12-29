@@ -5,17 +5,17 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 35
 current_phase_name: Design system as a brand book
 status: executing
-stopped_at: Completed 35-03-PLAN.md
-last_updated: "2026-12-29T13:08:08.684Z"
+stopped_at: Completed 35-04-PLAN.md
+last_updated: "2026-12-29T13:28:42.693Z"
 last_activity: 2026-12-29
 last_activity_desc: Phase 35 execution started
-state_head: 060abc553ebe9cba7169a08d971e5ea5fa226766
+state_head: ff5340be0bf42164e720c629facdfbfcb3ecbc68
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 27
-  completed_plans: 25
-  percent: 62
+  completed_plans: 26
+  percent: 64
 ---
 
 Total Phases: 5
@@ -32,7 +32,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 35 (Design system as a brand book) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: In progress
 Last activity: 2026-12-29 — Phase 35 execution started
 
@@ -76,6 +76,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 35 P01 | 13 min | 3 tasks | 7 files |
 | Phase 35 P02 | 25min | 3 tasks | 11 files |
 | Phase 35 P03 | 21min | 4 tasks | 11 files |
+| Phase 35 P04 | 18min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -152,6 +153,10 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 35]: Plate heights stay at the UI-SPEC values; the content they cut off is OPEN-QUESTIONS Q51 for the 35-05 review.
 - [Phase 35]: A color's role in the palette is its own description; inherited group or file descriptions are never printed as a role
 - [Phase 35]: Look book plate frames are 408px and 520px; Q51 resolved by precedence of INT-20261223-11, not by a new owner answer
+- [Phase 35]: Bar widths and corner radii are written as the canon's own values with units, so a rem value is not read as pixels.
+- [Phase 35]: Scale tokens are selected by path and declared type, so a token of another type under the same path is left out.
+- [Phase 35]: When the motion demo's two tokens are not both declared, the declared one joins the quiet line.
+- [Phase 35]: A contrast row states its minimum once, and its ratio and mark per scheme.
 
 ### Pending Todos
 
@@ -178,8 +183,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-29T13:08:08.259Z
-Stopped at: Completed 35-03-PLAN.md
+Last session: 2026-12-29T13:28:41.249Z
+Stopped at: Completed 35-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
