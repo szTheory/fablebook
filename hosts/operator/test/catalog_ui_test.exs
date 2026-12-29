@@ -797,7 +797,8 @@ defmodule OperatorHost.CatalogUITest do
       assert captures(html, ~r/<span class="foundations-motion-live">\s*([^<]+?)\s*<\/span>/) ==
                ["200 ms · cubic-bezier(0.2, 0.7, 0.3, 1) — appears and arrives"]
 
-      assert html =~ ~s(<span class="foundations-motion-still">Reduced motion: shown at rest.</span>)
+      assert html =~
+               ~s(<span class="foundations-motion-still">Reduced motion: shown at rest.</span>)
 
       assert captures(html, ~r/<p class="foundations-motion-others">\s*([^<]+?)\s*<\/p>/) ==
                ["Press 100 ms · Reveal 150 ms · Bar 250 ms · Exit cubic-bezier(0.4, 0, 1, 1)"]
@@ -928,6 +929,49 @@ defmodule OperatorHost.CatalogUITest do
       refute html =~ "The tokens and contrast pairs this Book renders with."
       refute html =~ ~s(id="foundations-personas")
       refute html =~ ~s(id="foundations-jobs")
+    end
+
+    test "each contrast row states its ratio and a text mark for both schemes" do
+      html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
+
+      assert html =~ "Every declared pair, with its stated ratio and result."
+      assert contrast_marks(html) == List.duplicate("Pass", 16)
+
+      assert length(
+               captures(html, ~r/<span class="foundations-contrast-ratio">\s*(\d+\.\d\d:1)\s*</)
+             ) == 16
+
+      assert captures(html, ~r/class="foundations-contrast-minimum">\s*Minimum ([\d.]+:1)/) ==
+               ~w(4.5:1 4.5:1 4.5:1 4.5:1 3:1 4.5:1 3:1 3:1)
+
+      samples = ~r/<svg class="foundations-contrast-sample" width="48" height="32"/
+      assert length(Regex.scan(samples, html)) == 16
+    end
+
+    test "a pair below its minimum or without a stated ratio keeps its row" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      contrast =
+        catalog.canon.contrast
+        |> put_in(["body", "light", :stated], 4.0)
+        |> update_in(["link", "dark"], &Map.delete(&1, :stated))
+
+      html = render_foundations(catalog, %{catalog.canon | contrast: contrast})
+
+      assert length(contrast_pairs(html)) == 8
+      assert contrast_marks(contrast_row(html, "Body")) == ["Below minimum", "Pass"]
+      assert contrast_row(html, "Body") =~ "4.00:1"
+      assert contrast_marks(contrast_row(html, "Link")) == ["Pass", "Not stated"]
+      assert length(Regex.scan(~r/class="foundations-contrast-ratio"/, html)) == 15
+    end
+
+    test "a pair the canon does not report drops only its row" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      contrast = Map.delete(catalog.canon.contrast, "hero")
+      html = render_foundations(catalog, %{catalog.canon | contrast: contrast})
+
+      assert contrast_pairs(html) ==
+               ["Body", "Descriptor", "Caption", "Application copy", "Link", "Focus", "Artwork"]
     end
 
     test "the look book frames five Scenarios in declaration order on plain Canvas paths" do
@@ -1352,9 +1396,16 @@ defmodule OperatorHost.CatalogUITest do
   end
 
   defp contrast_pairs(html) do
-    ~r/<h3 class="foundations-contrast-pair">([^<]+)<\/h3>/
-    |> Regex.scan(html, capture: :all_but_first)
-    |> List.flatten()
+    captures(html, ~r/<p class="foundations-contrast-pair">([^<]+)<\/p>/)
+  end
+
+  defp contrast_marks(html),
+    do: captures(html, ~r/<span class="foundations-contrast-mark">([^<]+)<\/span>/)
+
+  defp contrast_row(html, pair) do
+    [_before, row] = String.split(html, ~s(<p class="foundations-contrast-pair">#{pair}</p>))
+    [row, _after] = String.split(row, "</li>", parts: 2)
+    row
   end
 
   defp render_components(catalog, previews \\ %{}) do

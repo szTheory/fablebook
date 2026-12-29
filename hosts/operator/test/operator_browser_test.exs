@@ -188,6 +188,8 @@ defmodule OperatorHost.OperatorBrowserTest do
           personas: document.querySelectorAll('[data-kind="persona"]').length,
           jobs: document.querySelectorAll('[data-kind="job"]').length,
           contrastRows: document.querySelectorAll(".foundations-contrast-row").length,
+          contrastMarks: Array.from(document.querySelectorAll(".foundations-contrast-mark"))
+            .map(text),
           differenceRows: document.querySelectorAll(".foundations-difference-row").length,
           proposalNote: !!document.querySelector(".foundations-proposal-note"),
           personaStatus: status("canon-persona-dispatcher"),
@@ -213,6 +215,7 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["personas"] == 0
     assert data["jobs"] == 0
     assert data["contrastRows"] == 8
+    assert data["contrastMarks"] == List.duplicate("Pass", 16)
     assert data["differenceRows"] == 0
     assert data["proposalNote"] == false
     assert data["personaStatus"] == nil

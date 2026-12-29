@@ -243,32 +243,40 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :if={@contrast_rows == []} class="foundations-empty">
           No contrast pairs are declared in this canon.
         </p>
-        <div :if={@contrast_rows != []}>
-          <ul class="foundations-contrast-list">
-            <li :for={row <- @contrast_rows} class="foundations-contrast-row">
-              <div class="foundations-contrast-header">
-                <h3 class="foundations-contrast-pair">{humanize(row.pair)}</h3>
-                <p class="foundations-contrast-minimum">Minimum {row.minimum}</p>
+        <p :if={@contrast_rows != []} class="foundations-intro">
+          Every declared pair, with its stated ratio and result.
+        </p>
+        <ul :if={@contrast_rows != []} class="foundations-contrast-list">
+          <li :for={row <- @contrast_rows} class="foundations-contrast-row">
+            <p class="foundations-contrast-pair">{humanize(row.pair)}</p>
+            <div class="foundations-contrast-samples">
+              <div
+                :for={{scheme, sample} <- [{"Light", row.light}, {"Dark", row.dark}]}
+                class="foundations-contrast-sample-row"
+              >
+                <svg class="foundations-contrast-sample" width="48" height="32" aria-hidden="true">
+                  <rect width="100%" height="100%" fill={sample.ground} />
+                  <text
+                    x="50%"
+                    y="50%"
+                    text-anchor="middle"
+                    dominant-baseline="central"
+                    font-size="16"
+                    fill={sample.text}
+                  >
+                    Aa
+                  </text>
+                </svg>
+                <p class="foundations-contrast-values">
+                  <span class="foundations-contrast-scheme">{scheme}</span>
+                  <span :if={sample.stated} class="foundations-contrast-ratio">{sample.stated}</span>
+                  <span class="foundations-contrast-mark">{sample.mark}</span>
+                </p>
               </div>
-              <div class="foundations-contrast-samples">
-                <div
-                  :for={{scheme, sample} <- [{"Light", row.light}, {"Dark", row.dark}]}
-                  class="foundations-contrast-sample-row"
-                >
-                  <svg class="foundations-contrast-sample" aria-hidden="true">
-                    <rect width="100%" height="100%" rx="8" fill={sample.ground} />
-                    <text x="16" y="38" font-size="20" fill={sample.text}>Aa</text>
-                  </svg>
-                  <p class="foundations-contrast-values">
-                    <span class="foundations-contrast-scheme">{scheme}</span>
-                    <span>{sample.stated}</span>
-                  </p>
-                  <.status_badge :if={sample.status != "pass"} status={sample.status} />
-                </div>
-              </div>
-            </li>
-          </ul>
-        </div>
+            </div>
+            <p :if={row.minimum} class="foundations-contrast-minimum">Minimum {row.minimum}</p>
+          </li>
+        </ul>
       </section>
 
       <p :for={notice <- @provenance["notices"]} :if={:palette in @sections} class="foundations-notice">{notice}</p>
@@ -584,21 +592,17 @@ defmodule Fablebook.CatalogComponents.Foundations do
   end
 
   defp contrast_rows(canon) do
-    if map_size(canon.contrast) == 0 do
-      []
-    else
-      Enum.map(@contrast_order, fn pair ->
-        light = get_in(canon.contrast, [pair, "light"]) || %{}
-        dark = get_in(canon.contrast, [pair, "dark"]) || %{}
-        minimum = Map.get(light, :minimum)
+    for pair <- @contrast_order, schemes = canon.contrast[pair] do
+      light = Map.get(schemes, "light", %{})
+      dark = Map.get(schemes, "dark", %{})
+      minimum = light[:minimum] || dark[:minimum]
 
-        %{
-          pair: pair,
-          minimum: minimum_label(minimum),
-          light: contrast_sample(canon.tokens, pair, "light", light, minimum),
-          dark: contrast_sample(canon.tokens, pair, "dark", dark, minimum)
-        }
-      end)
+      %{
+        pair: pair,
+        minimum: minimum_label(minimum),
+        light: contrast_sample(canon.tokens, pair, "light", light, minimum),
+        dark: contrast_sample(canon.tokens, pair, "dark", dark, minimum)
+      }
     end
   end
 
@@ -609,27 +613,23 @@ defmodule Fablebook.CatalogComponents.Foundations do
       text: color_hex_at(tokens, "color.contrast-pairs.#{pair}.#{scheme}.text"),
       ground: color_hex_at(tokens, "color.contrast-pairs.#{pair}.#{scheme}.ground"),
       stated: stated_label(stated),
-      status: contrast_status(stated, minimum)
+      mark: contrast_mark(stated, minimum)
     }
   end
 
-  defp contrast_status(stated, minimum)
-       when is_number(stated) and is_number(minimum) and stated >= minimum,
-       do: "pass"
+  defp contrast_mark(stated, minimum) when is_number(stated) and is_number(minimum),
+    do: if(stated >= minimum, do: "Pass", else: "Below minimum")
 
-  defp contrast_status(stated, minimum) when is_number(stated) and is_number(minimum),
-    do: "below minimum"
-
-  defp contrast_status(_stated, _minimum), do: "not stated"
+  defp contrast_mark(_stated, _minimum), do: "Not stated"
 
   defp stated_label(value) when is_float(value),
     do: :erlang.float_to_binary(value, decimals: 2) <> ":1"
 
   defp stated_label(value) when is_integer(value), do: "#{value}.00:1"
-  defp stated_label(_value), do: ""
+  defp stated_label(_value), do: nil
 
   defp minimum_label(4.5), do: "4.5:1"
   defp minimum_label(3.0), do: "3:1"
   defp minimum_label(value) when is_number(value), do: "#{value}:1"
-  defp minimum_label(_value), do: ""
+  defp minimum_label(_value), do: nil
 end
