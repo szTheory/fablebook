@@ -9,13 +9,15 @@ defmodule Fablebook.Rules do
   @rule_declared_component_input "declared_component_input"
   @rule_citation_resolution "citation_resolution"
   @rule_visible_placeholder_copy "visible_placeholder_copy"
+  @rule_avoided_word "avoided_word"
   @rule_ids [
     @rule_required_situation,
     @rule_declared_component_input,
     @rule_citation_resolution,
-    @rule_visible_placeholder_copy
+    @rule_visible_placeholder_copy,
+    @rule_avoided_word
   ]
-  @known_options [:authoritative_records, :policy, :waivers]
+  @known_options [:authoritative_records, :avoided_words, :policy, :waivers]
   @max_markup_bytes 262_144
   @hidden_blocks ~r/<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>.*?<\/\1\s*>/isu
   @comments ~r/<!--.*?-->/s
@@ -64,6 +66,26 @@ defmodule Fablebook.Rules do
 
   def evaluate(_entry, _globals, _options),
     do: result([finding(@rule_declared_component_input, :gap, :invalid_input)], nil)
+
+  @doc false
+  def avoided_words(nil), do: []
+
+  def avoided_words(%{entries: entries}) do
+    entries
+    |> Enum.filter(&(&1.kind == "term"))
+    |> Enum.flat_map(&term_avoided_words/1)
+    |> Enum.group_by(fn {word, _term} -> normalize_copy(word) end)
+    |> Enum.map(fn {_normalized, declarations} ->
+      {words, terms} = Enum.unzip(declarations)
+
+      %{
+        word: Enum.min(words),
+        terms: terms |> Enum.map(& &1.id) |> Enum.uniq() |> Enum.sort(),
+        enforced?: Enum.any?(terms, &(&1.status != "proposal"))
+      }
+    end)
+    |> Enum.sort_by(& &1.word)
+  end
 
   @doc "Resolves compiled citation IDs only against caller-supplied local authoritative records."
   @spec resolve_citations(list(), map()) :: map()
@@ -137,10 +159,14 @@ defmodule Fablebook.Rules do
             )
 
           :pass ->
-            render_and_check(prepared, [
-              finding(@rule_required_situation, :pass),
-              input_finding | citation_result.findings
-            ])
+            render_and_check(
+              prepared,
+              [
+                finding(@rule_required_situation, :pass),
+                input_finding | citation_result.findings
+              ],
+              Map.get(options, :avoided_words, [])
+            )
         end
     end
   end
@@ -364,30 +390,12 @@ defmodule Fablebook.Rules do
   defp operator_subject?(%{subject: %{module: Render, function: :operator_content}}), do: true
   defp operator_subject?(_entry), do: false
 
-  defp render_and_check(prepared, findings) do
+  defp render_and_check(prepared, findings, avoided_words) do
     case Render.render_prepared(prepared) do
       {:ok, %Rendered{} = rendered} ->
         markup = rendered |> Safe.to_iodata() |> IO.iodata_to_binary()
-
-        case placeholder_status(markup) do
-          {:present, word} ->
-            finding =
-              @rule_visible_placeholder_copy
-              |> finding(:fail, :visible_placeholder)
-              |> Map.put(:detail, word)
-
-            result(findings ++ [finding], markup)
-
-          :absent ->
-            result(findings ++ [finding(@rule_visible_placeholder_copy, :pass)], markup)
-
-          :unknown ->
-            result(
-              findings ++
-                [finding(@rule_visible_placeholder_copy, :gap, :copy_evidence_too_large)],
-              markup
-            )
-        end
+        copy_findings = [placeholder_finding(markup) | word_findings(markup, avoided_words)]
+        result(findings ++ copy_findings, markup)
 
       {:error, %Error{} = error} ->
         result(
@@ -400,6 +408,77 @@ defmodule Fablebook.Rules do
   catch
     _kind, _reason ->
       result(findings ++ [finding(@rule_visible_placeholder_copy, :gap, :render_failed)], nil)
+  end
+
+  defp placeholder_finding(markup) do
+    case placeholder_status(markup) do
+      {:present, word} ->
+        @rule_visible_placeholder_copy
+        |> finding(:fail, :visible_placeholder)
+        |> Map.put(:detail, word)
+
+      :absent ->
+        finding(@rule_visible_placeholder_copy, :pass)
+
+      :unknown ->
+        finding(@rule_visible_placeholder_copy, :gap, :copy_evidence_too_large)
+    end
+  end
+
+  defp word_findings(_markup, []), do: []
+
+  defp word_findings(markup, avoided_words) do
+    text = normalize_copy(Regex.replace(@tag_token, markup, " "))
+
+    case Enum.flat_map(avoided_words, &word_finding(&1, count_word(text, &1.word))) do
+      [] -> [finding(@rule_avoided_word, :pass)]
+      findings -> findings
+    end
+  end
+
+  defp word_finding(_item, 0), do: []
+
+  defp word_finding(item, found) do
+    message =
+      "#{word_label(item)}: found #{found}, known 0. Use the term's wording, or record " <>
+        "an exemption in the waivers: option as a Waiver for avoided_word on this Story or Scenario"
+
+    [
+      @rule_avoided_word
+      |> finding(:fail, :avoided_word_gained)
+      |> Map.put(:message, message)
+    ]
+  end
+
+  defp word_label(%{word: word, terms: [term]}),
+    do: "Avoided word #{inspect(word)} (term #{term})"
+
+  defp word_label(%{word: word, terms: terms}),
+    do: "Avoided word #{inspect(word)} (terms #{Enum.join(terms, ", ")})"
+
+  defp term_avoided_words(term) do
+    excepted =
+      term.data |> Map.get("avoid_exceptions") |> List.wrap() |> Enum.map(&normalize_copy/1)
+
+    term.data
+    |> Map.get("avoid")
+    |> List.wrap()
+    |> Enum.reject(&(normalize_copy(&1) in excepted))
+    |> Enum.map(&{&1, term})
+  end
+
+  defp normalize_copy(copy) do
+    copy
+    |> :unicode.characters_to_nfc_binary()
+    |> String.downcase()
+    |> then(&Regex.replace(@unicode_spaces, &1, " "))
+  end
+
+  defp count_word(copy, word) do
+    pattern =
+      "(?<![\\p{L}\\p{N}])#{Regex.escape(normalize_copy(word))}(?![\\p{L}\\p{N}])"
+
+    pattern |> Regex.compile!("u") |> Regex.scan(copy) |> length()
   end
 
   defp placeholder_status(markup) when byte_size(markup) <= @max_markup_bytes do

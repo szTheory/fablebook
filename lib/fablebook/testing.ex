@@ -61,7 +61,7 @@ defmodule Fablebook.Testing do
          {:ok, scenario} <- Catalog.resolve(catalog, catalog.book.id, story_id, scenario_id) do
       scenario
       |> Map.put(:book_id, catalog.book.id)
-      |> check_scenario(options)
+      |> check_scenario(Map.put(options, :avoided_words, Rules.avoided_words(catalog.canon)))
     else
       _ ->
         unavailable_result(:scenario_not_found, %{
@@ -338,14 +338,8 @@ defmodule Fablebook.Testing do
     findings
     |> Enum.filter(&(&1.status in [:fail, :gap, :warning, :waived]))
     |> Enum.each(fn finding ->
-      reason =
-        case finding.waiver do
-          %{reason: waiver_reason} -> waiver_reason
-          _ -> inspect(finding.issue || finding.error || finding.status)
-        end
-
       IO.puts(
-        "Fablebook Scenario #{scope}: #{finding.rule_id} [#{finding.status}] #{reason}; applied Waivers: #{waiver_count}"
+        "Fablebook Scenario #{scope}: #{finding.rule_id} [#{finding.status}] #{finding_reason(finding)}; applied Waivers: #{waiver_count}"
       )
     end)
 
@@ -367,15 +361,12 @@ defmodule Fablebook.Testing do
     |> Enum.join("\n")
   end
 
-  defp format_finding(finding) do
-    reason =
-      case finding.waiver do
-        %{reason: waiver_reason} -> waiver_reason
-        _ -> inspect(finding.issue || finding.error || finding.status)
-      end
+  defp format_finding(finding),
+    do: "- #{finding.rule_id} [#{finding.status}] #{finding_reason(finding)}"
 
-    "- #{finding.rule_id} [#{finding.status}] #{reason}"
-  end
+  defp finding_reason(%{waiver: %{reason: reason}}), do: reason
+  defp finding_reason(%{message: message}), do: message
+  defp finding_reason(finding), do: inspect(finding.issue || finding.error || finding.status)
 
   defp describe_scenarios(catalog, source_root) do
     rows =
