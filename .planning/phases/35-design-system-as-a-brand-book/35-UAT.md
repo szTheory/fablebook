@@ -28,8 +28,8 @@ awaiting: owner re-review of the fix for INT-20261229-03
 | Port | 4060 |
 | Route | `/admin/dev/fablebook/book/operator?view=foundations` |
 | URL | http://127.0.0.1:4060/admin/dev/fablebook/book/operator?view=foundations |
-| Process id | 81451 |
-| Serving | c757f9e (the INT-20261229-03 fix); later commits on the branch change only this record |
+| Process id | 85270 |
+| Serving | the type examples in a left column with details on the right (INT-20261229-05) |
 
 Use this URL, not the preview on port 4055. That one was started before the phase, does not
 reload library code and was left as it is.

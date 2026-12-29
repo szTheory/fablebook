@@ -1664,7 +1664,10 @@ a.journey-persona:hover {
 }
 
 .foundations-type-row {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 32px;
 }
 
 .foundations-type-specimen {
@@ -1674,11 +1677,9 @@ a.journey-persona:hover {
 }
 
 .foundations-type-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  margin: 8px 0 0;
+  display: grid;
+  gap: 4px;
+  margin: 0;
   font-size: 13px;
   line-height: 1.4;
 }
@@ -2724,6 +2725,10 @@ html[data-fablebook-theme="dark"] .canvas-document {
 }
 
 @media (max-width: 767px) {
+  .foundations-type-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .ui-catalog {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
