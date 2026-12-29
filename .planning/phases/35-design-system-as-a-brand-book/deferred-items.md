@@ -4,7 +4,8 @@
   status: open
   **What:** `hosts/operator/test/catalog_ui_test.exs` and `hosts/operator/test/operator_browser_test.exs` had unformatted lines before plan 35-04. The root `mix format --check-formatted` does not cover them.
 - A look book plate with no tabbable control takes a Tab stop that cannot be seen
-  status: open
+  status: resolved
+  **Resolution:** The Canvas marks its own frame when the frame is the tab stop, and the chrome draws the focus ring from that mark (review 35 fix pass; `operator_browser_test.exs`, "a plate with no control shows a focus ring as its own tab stop").
   **What:** Four of the five operator plates hold no control in the tab order. Chromium still stops on each frame, shows no focus ring and does not scroll to it. No CSS selector on the parent page matches that state. The Canvas would have to draw the ring or the frame would have to leave the tab order.
 - The loading board draws a second square under each row's checkbox column in narrow frames
   status: open

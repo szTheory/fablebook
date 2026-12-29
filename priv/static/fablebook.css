@@ -2581,6 +2581,18 @@ a.journey-persona:hover {
   max-width: 1280px;
 }
 
+/* The Canvas hook sets this when the frame is the tab stop, which no selector here can see. */
+.ui-catalog iframe[data-fablebook-focus] {
+  outline: 2px solid var(--fb-ink);
+  outline-offset: 4px;
+  scroll-margin: 8px;
+}
+
+/* The Canvas shell clips, so this ring sits inside the frame. */
+.ui-catalog #book-canvas[data-fablebook-focus] {
+  outline-offset: -2px;
+}
+
 .canvas-document {
   position: fixed;
   inset: 0;

@@ -104,6 +104,26 @@
         this.byPointer = false;
       };
 
+      // With no control focused the frame itself is the tab stop, and no selector in the parent page
+      // matches a frame whose document has focus. The chrome draws its ring from this attribute.
+      this.markFrame = () => {
+        const frame = window.frameElement;
+        if (!frame) return;
+
+        // The body and the Canvas's own scroller both hold the screen; a control never does.
+        const active = document.activeElement;
+        const onFrame =
+          !this.byPointer && document.hasFocus() && (!active || active.contains(this.el));
+        frame.toggleAttribute("data-fablebook-focus", onFrame);
+        if (onFrame) frame.scrollIntoView({ block: "nearest" });
+      };
+      // The window takes focus before a control inside it does, so look once both have happened.
+      this.windowFocused = () => setTimeout(this.markFrame);
+      this.windowBlurred = () => {
+        this.byPointer = false;
+        window.frameElement?.removeAttribute("data-fablebook-focus");
+      };
+
       // The Canvas document is fixed, so the browser never scrolls the parent page to keyboard focus inside it.
       this.reveal = (event) => {
         const frame = window.frameElement;
@@ -116,13 +136,17 @@
       this.el.addEventListener("focusin", this.reveal);
       document.addEventListener("pointerdown", this.pointerUsed, true);
       document.addEventListener("keydown", this.keyboardUsed, true);
-      window.addEventListener("blur", this.keyboardUsed);
+      document.addEventListener("focusin", this.markFrame);
+      window.addEventListener("focus", this.windowFocused);
+      window.addEventListener("blur", this.windowBlurred);
       this.el.addEventListener("click", intercept, true);
       this.el.addEventListener("submit", intercept, true);
       window.addEventListener("message", statusRequest);
 
       this.paintGround();
       this.markJourneyAction();
+      // Focus can reach the frame before the socket connects.
+      this.markFrame();
       announceCanvasState("ready", this.el.dataset.screen);
     },
     updated() {
@@ -160,7 +184,10 @@
       this.el.removeEventListener("focusin", this.reveal);
       document.removeEventListener("pointerdown", this.pointerUsed, true);
       document.removeEventListener("keydown", this.keyboardUsed, true);
-      window.removeEventListener("blur", this.keyboardUsed);
+      document.removeEventListener("focusin", this.markFrame);
+      window.removeEventListener("focus", this.windowFocused);
+      window.removeEventListener("blur", this.windowBlurred);
+      window.frameElement?.removeAttribute("data-fablebook-focus");
       this.el.removeEventListener("click", this.intercept, true);
       this.el.removeEventListener("submit", this.intercept, true);
       window.removeEventListener("message", this.statusRequest);

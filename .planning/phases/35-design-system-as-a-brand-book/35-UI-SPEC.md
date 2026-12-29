@@ -520,7 +520,7 @@ exactly as today.
    scheme; the caption repeats the values as text.
 6. **Look-book frames.** Each frame has a `title` equal to its Scenario title and
    `loading="lazy"`. The caption carries the configuration and provenance; nothing is conveyed by
-   the frame alone.
+   the frame alone. A frame that is itself the tab stop shows the focus ring (note 12).
 7. **Motion.** The demo runs only when `prefers-reduced-motion` is not `reduce`; under reduce it
    shows the rest state and the reduced-motion caption. No other motion is added.
 8. **Contrast.** Pass marks are text, never color alone. The samples are decorative; the ratio
@@ -589,6 +589,11 @@ unrun is `not-run`, never `pass`.
     Logistify's sentence and sample words for any canon. A Book now declares `signal_note:` and
     `type_samples:`; without them no sentence prints and a specimen sets its own name. The operator
     Book declares the copy this contract states, so its page is unchanged.
+12. **A frame can be a tab stop of its own (WCAG 2.4.7).** Chromium stops on a plate with no
+    control, and no selector in the parent page matches a frame whose document has focus. The
+    Canvas marks its frame with `data-fablebook-focus`; the chrome draws the 2px Ink ring from it
+    and scrolls the frame into view. The page itself gains no binding, and a click draws no ring.
+    The Book view Canvas draws the ring inside the frame, where its shell does not clip it.
 
 ---
 

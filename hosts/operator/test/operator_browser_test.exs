@@ -371,6 +371,104 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
+  test "a plate with no control shows a focus ring as its own tab stop", %{conn: conn} do
+    conn = visit(conn, @foundations)
+    connect_plates(conn)
+    js(conn, "() => window.scrollTo(0, 0)")
+
+    press(conn, "#{inside_plate(1)} button >> nth=-1", "Tab")
+    assert_frame_ringed(conn, 2)
+
+    for index <- 3..5 do
+      press(conn, "#{inside_plate(index - 1)} body", "Tab")
+      assert_frame_ringed(conn, index)
+    end
+
+    # Each press starts in the plate that has focus, so it moves one stop back.
+    for index <- 4..2//-1 do
+      press(conn, "#{inside_plate(index + 1)} body", "Shift+Tab")
+      assert_frame_ringed(conn, index)
+    end
+
+    press(conn, "#{inside_plate(2)} body", "Shift+Tab")
+
+    wait_for_function(
+      conn,
+      """
+      () => document.activeElement === document.querySelector("#{plate_frame(1)}") &&
+        document.activeElement.contentDocument.activeElement.tagName === "BUTTON" &&
+        Array.from(document.querySelectorAll(".foundations-plate-frame"))
+          .every((frame) => getComputedStyle(frame).outlineStyle === "none")
+      """,
+      "a focus ring stayed on a frame after a control took focus"
+    )
+
+    assert_no_errors()
+  end
+
+  test "a click on a plate with no control draws no focus ring", %{conn: conn} do
+    conn = visit(conn, @foundations)
+    connect_plates(conn)
+
+    point =
+      js(conn, """
+      () => {
+        const frame = document.querySelector("#{plate_frame(2)}")
+        frame.scrollIntoView({block: "center"})
+        const box = frame.getBoundingClientRect()
+        return {x: box.left + box.width / 2, y: box.top + 40}
+      }
+      """)
+
+    click_at(conn, point["x"], point["y"])
+
+    wait_for_function(
+      conn,
+      """
+      () => document.activeElement === document.querySelector("#{plate_frame(2)}")
+      """,
+      "the click never focused the plate"
+    )
+
+    assert js(conn, """
+           () => new Promise((done) => setTimeout(() => done(
+             getComputedStyle(document.querySelector("#{plate_frame(2)}")).outlineStyle), 100))
+           """) == "none"
+
+    assert_no_errors()
+  end
+
+  test "the Book view Canvas draws its ring inside the shell that would clip it", %{conn: conn} do
+    conn = visit(conn, "#{@book_path}/screen/dispatch_board?scenario=board_empty")
+    wait_for_canvas(conn, ".phx-connected #canvas-screen")
+
+    js(conn, """
+    () => {
+      const frame = document.querySelector("#book-canvas")
+      Array.from(document.querySelectorAll("a[href], button:not([disabled]), input, select"))
+        .filter((el) => el.tabIndex >= 0 && el.getClientRects().length &&
+          el.compareDocumentPosition(frame) & Node.DOCUMENT_POSITION_FOLLOWING)
+        .at(-1).id ||= "before-canvas"
+    }
+    """)
+
+    press(conn, "#before-canvas", "Tab")
+
+    wait_for_function(
+      conn,
+      """
+      () => {
+        const style = getComputedStyle(document.querySelector("#book-canvas"))
+        return document.activeElement.id === "book-canvas" && style.outlineStyle === "solid" &&
+          style.outlineWidth === "2px" && style.outlineOffset === "-2px"
+      }
+      """,
+      "the Book view Canvas showed no focus ring"
+    )
+
+    assert_no_errors()
+  end
+
   @tag browser_context_opts: [viewport: %{width: 320, height: 480}]
   test "a plate loaded after Appearance turns dark takes it on load", %{conn: conn} do
     conn = visit(conn, @foundations)
@@ -903,6 +1001,30 @@ defmodule OperatorHost.OperatorBrowserTest do
       }
       """,
       "the focused control inside plate #{index} stayed off screen"
+    )
+  end
+
+  defp connect_plates(conn) do
+    for index <- 1..5 do
+      wait_for_frame(conn, plate_frame(index), ".phx-connected #canvas-screen")
+    end
+  end
+
+  defp assert_frame_ringed(conn, index) do
+    wait_for_function(
+      conn,
+      """
+      () => {
+        const frame = document.querySelector("#{plate_frame(index)}")
+        const ringed = Array.from(document.querySelectorAll(".foundations-plate-frame"))
+          .filter((other) => getComputedStyle(other).outlineStyle !== "none")
+        const box = frame.getBoundingClientRect()
+        return document.activeElement === frame && ringed.length === 1 && ringed[0] === frame &&
+          getComputedStyle(frame).outlineWidth === "2px" &&
+          box.top >= 6 && box.bottom <= window.innerHeight - 6
+      }
+      """,
+      "plate #{index} was a tab stop with no visible focus"
     )
   end
 
