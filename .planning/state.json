@@ -46,13 +46,13 @@
     {
       "number": "35",
       "name": "Design system as a brand book",
-      "status": "in_progress"
+      "status": "complete"
     }
   ],
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step (verify)",
-    "reason": "Phase 9 of 9 · 67% · ready to verify"
+    "reason": "Phase 5 of 9 · 67% · ready to verify"
   },
-  "updated_at": "2026-12-29T13:57:20.147Z"
+  "updated_at": "2026-12-29T17:45:30.364Z"
 }

@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 milestone: v0.19
 milestone_name: Logistify Showcase and Design Canon
-current_phase: 35
-current_phase_name: Design system as a brand book
+current_phase: 31
+current_phase_name: Recovery Journey and evidence
 status: verifying
-stopped_at: Completed 35-05-PLAN.md
-last_updated: "2026-12-29T13:57:23.906Z"
+stopped_at: Phase 35 complete, ready to verify Phase 31
+last_updated: "2026-12-29T17:45:30.351Z"
 last_activity: 2026-12-29
-last_activity_desc: Phase 35 execution started
-state_head: 4d51cfd34b2651d3133cbdf37d29e60e7c815773
+last_activity_desc: Phase 35 complete, transitioned to Phase 31
+state_head: 5e5941e6440f238fba395a145ae52ee6b9356e8d
 progress:
   total_phases: 9
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 27
   completed_plans: 27
   percent: 67
@@ -31,10 +31,10 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 
 ## Current Position
 
-Phase: 35 (Design system as a brand book) — EXECUTING
-Plan: 5 of 5
+Phase: 31 — Recovery Journey and evidence
+Plan: 5
 Status: Phase complete — ready for verification
-Last activity: 2026-12-29 — Phase 35 execution started
+Last activity: 2026-12-29 — Phase 35 complete, transitioned to Phase 31
 
 ## Performance Metrics
 
@@ -187,7 +187,7 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 ## Session Continuity
 
 Last session: 2026-12-29T13:57:23.306Z
-Stopped at: Completed 35-05-PLAN.md
+Stopped at: Phase 35 complete, ready to verify Phase 31
 Resume file: None
 
 ## Operator Next Steps

@@ -10,3 +10,9 @@
 - The loading board draws a second square under each row's checkbox column in narrow frames
   status: open
   **What:** In `hosts/operator/storybook/dispatch_board.ex` the seventh skeleton cell lacks the class that hides its column below a 900px board, so it wraps. Visible in the Loading board plate at 768px and below. Not changed in Phase 35, which keeps the operator board unchanged.
+
+## After owner acceptance (2026-12-29, from 35-VERIFICATION.md)
+
+- The 20rem specimen column clips a long 56px sample from another canon; the operator Book is unaffected.
+- Gamut leader lines cross labels, and a long color name is cut at 320px, for canons with equal or all-narrow shares; the comment in `palette.ex` overstates the guarantee.
+- No browser check pins the two-column type layout (INT-20261229-05).

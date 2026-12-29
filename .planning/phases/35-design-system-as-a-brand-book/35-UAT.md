@@ -8,8 +8,8 @@ updated: 2026-12-29T18:00:00Z
 
 # Phase 35 owner review and evidence record
 
-The automated checks below have results. The owner's visual review is **pending** and is
-recorded as `not-run`, never as `pass`.
+The automated checks below have results. The owner reviewed the view, asked for two changes,
+and accepted it on 2026-12-29 (INT-20261229-06).
 
 ## Current Test
 
@@ -18,7 +18,7 @@ name: The page reads as a brand book
 expected: |
   Palette proportions, type, scale, real screens in use, then contrast, with token values as
   quiet captions, in light and dark and at a phone width.
-awaiting: owner re-review of the fix for INT-20261229-03
+awaiting: nothing
 
 ## Review preview
 
@@ -135,7 +135,7 @@ result: pass
 accepted: "okay this screen is fine for now" (INT-20261229-06), after the fixes for INT-20261229-03 and INT-20261229-05
 reported: "it cleaned up some things but there's still a lot of visual noise see?  all those hex colors we dont have to repeat the % there we have it in the gamut i wanted that to the be the thing then it was elegantly annnotated.. to REDUCE visual noise" (INT-20261229-03)
 severity: major
-fix: b3c87a1, awaiting owner re-review. The legend is gone, the band is annotated directly, and repeated text across the page is said once. Re-reviewed and accepted 2026-12-29.
+fix: b3c87a1. The legend is gone, the band is annotated directly, and repeated text across the page is said once. Re-reviewed and accepted 2026-12-29.
 
 ### 14. Focus ring on a plate with no control
 expected: A plate with no control in the tab order shows the focus ring and is in view when Tab stops on it; a click draws no ring.
@@ -268,7 +268,6 @@ describe the earlier page.
 
 | Check | State | Reason |
 |-------|-------|--------|
-| Owner re-review of test 13 | not-run | Human judgment, pending after the INT-20261229-03 fix. |
 | `act` | not-run | Recorded no-retry stop, above. |
 | Floor lane (Elixir 1.18 / OTP 27) locally | not-run | Left to the hosted `floor` jobs on the final head. |
 
@@ -288,4 +287,4 @@ blocked: 0
   reason: "Owner: still a lot of visual noise; the gamut should be the palette, elegantly annotated (INT-20261229-03)"
   severity: major
   test: 13
-  fix: b3c87a1, awaiting owner re-review
+  fix: b3c87a1, accepted (INT-20261229-06)
