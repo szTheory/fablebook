@@ -2,6 +2,7 @@ defmodule Fablebook.Rules do
   @moduledoc false
 
   alias Fablebook.{ComponentInfo, Error, Render}
+  alias Fablebook.Bundle.Entities
   alias Phoenix.HTML.Safe
   alias Phoenix.LiveView.Rendered
 
@@ -30,6 +31,28 @@ defmodule Fablebook.Rules do
   @numeric_reference ~r/&#(?:([0-9]+)|[xX]([0-9a-fA-F]+));?/
   @space_references ~r/&(?:nbsp|NonBreakingSpace|Tab|NewLine|ZeroWidthSpace|ensp|emsp|emsp13|emsp14|numsp|puncsp|thinsp|ThinSpace|hairsp|VeryThinSpace|MediumSpace|ThickSpace|NegativeThinSpace|NegativeMediumSpace|NegativeThickSpace|NegativeVeryThinSpace);?/u
   @unicode_spaces ~r/[\s\p{Z}]+/u
+  @named_reference ~r/&(?:([A-Za-z])(acute|grave|circ|tilde|uml|ring|cedil)|[A-Za-z][A-Za-z0-9]*);/
+  @accent_marks %{
+    "acute" => "\u0301",
+    "grave" => "\u0300",
+    "circ" => "\u0302",
+    "tilde" => "\u0303",
+    "uml" => "\u0308",
+    "ring" => "\u030A",
+    "cedil" => "\u0327"
+  }
+  @copy_references %{
+    "&shy;" => "",
+    "&szlig;" => "ß",
+    "&oslash;" => "ø",
+    "&Oslash;" => "Ø",
+    "&aelig;" => "æ",
+    "&AElig;" => "Æ",
+    "&eth;" => "ð",
+    "&ETH;" => "Ð",
+    "&thorn;" => "þ",
+    "&THORN;" => "Þ"
+  }
   @scaffolding_copy [
     ~r/illustrative/i,
     ~r/not provided in source/i,
@@ -578,14 +601,23 @@ defmodule Fablebook.Rules do
     end)
   end
 
-  defp decode_copy(copy) do
-    copy
-    |> decode_character_references()
-    |> String.replace("&lt;", "<")
-    |> String.replace("&gt;", ">")
-    |> String.replace("&quot;", "\"")
-    |> String.replace("&amp;", "&")
+  defp decode_copy(copy),
+    do:
+      Regex.replace(
+        @named_reference,
+        decode_character_references(copy),
+        &decode_named_reference/3
+      )
+
+  defp decode_named_reference(reference, "", "") do
+    case Map.get(@copy_references, reference) || Entities.decode(reference) do
+      ^reference -> " "
+      decoded -> decoded
+    end
   end
+
+  defp decode_named_reference(_reference, letter, accent),
+    do: letter <> Map.fetch!(@accent_marks, accent)
 
   defp normalize_copy(copy) do
     copy

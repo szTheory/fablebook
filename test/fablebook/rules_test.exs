@@ -586,6 +586,32 @@ defmodule Fablebook.RulesTest do
       assert Rules.copy_count("<p>#{decomposed}</p>", "zurück") == 1
     end
 
+    test "matches no word inside a named character reference" do
+      for {markup, word} <- [
+            {"<button>&times;</button>", "times"},
+            {"<p>&copy; 2026</p>", "copy"},
+            {"<p>&lsaquo; Back</p>", "lsaquo"},
+            {~s(<p title="&hellip;">Wait</p>), "hellip"},
+            {"<p>&uml;</p>", "uml"}
+          ] do
+        assert Rules.copy_count(markup, word) == 0, markup
+      end
+    end
+
+    test "reads a named letter as the letter, so the word around it is matched" do
+      for {markup, word} <- [
+            {"<p>Zur&uuml;ck</p>", "zurück"},
+            {"<p>&Uuml;bergabe</p>", "übergabe"},
+            {"<p>Caf&eacute;</p>", "café"},
+            {~s(<input value="Fran&ccedil;ais">), "français"},
+            {"<p>Stra&szlig;e</p>", "straße"},
+            {"<p>S&oslash;n</p>", "søn"},
+            {"<p>Con&shy;signee</p>", "consignee"}
+          ] do
+        assert Rules.copy_count(markup, word) == 1, markup
+      end
+    end
+
     test "treats a canon word as text, never as a pattern" do
       assert Rules.copy_count("<p>a.b</p>", "a.b") == 1
       assert Rules.copy_count("<p>axb</p>", "a.b") == 0
