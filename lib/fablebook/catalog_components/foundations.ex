@@ -64,7 +64,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
     jobs: {"job", "job", "jobs"}
   }
   @review_labels %{
-    "confirmed" => "confirmed",
     "assumed" => "taken from the source",
     "proposal" => "proposed"
   }
@@ -132,14 +131,14 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :if={@specimens != []} class="foundations-font-line">{@font_line}</p>
         <ul :if={@specimens != []} class="foundations-type-list">
           <li :for={specimen <- @specimens} class="foundations-type-row">
-            <p class="foundations-type-meta">
-              <span class="foundations-type-name">{specimen.key}</span>
-              <span class="foundations-type-values">{specimen.values}</span>
-            </p>
-            <svg class="foundations-type-specimen" aria-hidden="true">
+            <svg
+              class="foundations-type-specimen"
+              height={specimen.height}
+              aria-hidden="true"
+            >
               <text
                 x="0"
-                y="48"
+                y={specimen.baseline}
                 font-family={specimen.family}
                 font-size={specimen.size}
                 font-weight={specimen.weight}
@@ -148,6 +147,10 @@ defmodule Fablebook.CatalogComponents.Foundations do
                 {specimen.sample}
               </text>
             </svg>
+            <p class="foundations-type-meta">
+              <span class="foundations-type-name">{specimen.key}</span>
+              <span class="foundations-type-values">{specimen.values}</span>
+            </p>
           </li>
         </ul>
 
@@ -357,7 +360,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   defp review_phrases(canon, kind, one, many) do
     canon.entries
-    |> Enum.filter(&(&1.kind == kind))
+    |> Enum.filter(&(&1.kind == kind and &1.status != "confirmed"))
     |> Enum.frequencies_by(& &1.status)
     |> Enum.sort_by(fn {status, count} -> {-count, status} end)
     |> Enum.map(fn {status, count} ->
@@ -419,6 +422,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
     size = dimension(value["fontSize"])
     weight = format_number(value["fontWeight"])
     tracking = tracking(value["letterSpacing"])
+    pixels = font_pixels(value["fontSize"])
 
     %{
       path: token.path,
@@ -428,9 +432,14 @@ defmodule Fablebook.CatalogComponents.Foundations do
       weight: weight,
       tracking: tracking,
       sample: Map.get(@specimen_samples, token.path, token.path),
-      values: "#{size} · #{weight_name(weight)}"
+      values: "#{size} · #{weight_name(weight)}",
+      height: round(pixels * 1.3),
+      baseline: Float.round(pixels * 0.92, 1)
     }
   end
+
+  defp font_pixels(%{"value" => pixels, "unit" => "px"}) when is_number(pixels), do: pixels
+  defp font_pixels(_value), do: 16
 
   defp typography_value(%{value: value}) when is_map(value), do: value
   defp typography_value(%{resolved: value}) when is_map(value), do: value

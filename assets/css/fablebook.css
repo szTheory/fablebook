@@ -1575,35 +1575,30 @@ a.journey-persona:hover {
 
 .foundations-type-list {
   display: grid;
-  margin: 0;
+  gap: 28px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .foundations-type-row {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding: 12px 0;
-  border-top: 1px solid var(--fb-line);
+  display: block;
+}
+
+.foundations-type-specimen {
+  display: block;
+  width: 100%;
+  fill: var(--fb-ink);
 }
 
 .foundations-type-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
-  margin: 0;
+  gap: 10px;
+  margin: 10px 0 0;
   font-size: 13px;
   line-height: 1.4;
-}
-
-.foundations-type-specimen {
-  display: block;
-  width: 100%;
-  height: 64px;
-  fill: var(--fb-ink);
 }
 
 .foundations-type-values {
@@ -1675,7 +1670,7 @@ a.journey-persona:hover {
 }
 
 .persona-tasks h3 {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   color: var(--fb-muted);
   font-size: 13px;
   font-weight: 600;
@@ -1733,10 +1728,6 @@ a.journey-persona:hover {
   margin-bottom: 12px;
 }
 
-.foundations-card[data-kind="job"] .foundations-card-title {
-  font-size: 20px;
-}
-
 .job-personas {
   display: flex;
   flex-wrap: wrap;
@@ -1768,15 +1759,17 @@ a.journey-persona:hover {
 
 .foundations-card-title {
   margin: 0;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .foundations-card-body {
+  max-width: 60ch;
   margin: 0 0 16px;
-  font-size: 16px;
+  color: var(--fb-muted);
+  font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -2595,12 +2588,6 @@ html[data-fablebook-theme="dark"] .canvas-document {
     overscroll-behavior: contain;
   }
 
-}
-
-@media (max-width: 1023px) {
-  .foundations-type-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
