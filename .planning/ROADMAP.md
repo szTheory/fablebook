@@ -57,7 +57,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 | 31. Recovery Journey and evidence | 5/5 | In Progress | - |
 | 32. Viewing toolbar: viewport presets, theme switch and stepping | 0/0 | Not started | - |
 | 33. Docs surface: domain language and jobs-to-be-done | 0/0 | Not started | - |
-| 34. Coverage ratchets: screen states and avoided words | 0/3 | Planned | - |
+| 34. Coverage ratchets: screen states and avoided words | 1/3 | In Progress | - |
 | 35. Design system as a brand book | 5/5 | Complete    | 2026-12-29 |
 
 <details>
@@ -269,12 +269,12 @@ Plans:
 **Goal:** Make the Storybook quality manual's two coverage ratchets executable: every Screen declares loading, failure, empty and a phone width or a reasoned waiver; and rendered copy cannot gain a glossary `avoid` word, with today's hits baselined so the list can only shrink.
 **Depends on**: Phase 31
 **Requirements**: INT-20261222-02
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
 
 **Wave 1**
-- [ ] 34-01-PLAN.md — Avoided-word ratchet: canon words to a failing generated test, with known findings and Waivers
+- [x] 34-01-PLAN.md — Avoided-word ratchet: canon words to a failing generated test, with known findings and Waivers
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 34-02-PLAN.md — Screen state ratchet and the `phone_waiver:` Story option
