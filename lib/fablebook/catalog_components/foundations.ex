@@ -349,7 +349,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
     size = dimension(value["fontSize"])
     weight = number(value["fontWeight"])
     tracking = tracking(value["letterSpacing"])
-    pixels = font_pixels(value["fontSize"])
+    {height, baseline} = specimen_box(value["fontSize"])
 
     %{
       path: token.path,
@@ -360,9 +360,18 @@ defmodule Fablebook.CatalogComponents.Foundations do
       tracking: tracking,
       sample: Map.get(@specimen_samples, token.path, token.path),
       values: "#{size} · #{weight_name(weight)}",
-      height: round(pixels * 1.3),
-      baseline: Float.round(pixels * 0.92, 1)
+      height: height,
+      baseline: baseline
     }
+  end
+
+  # A rem specimen is boxed in rem, so it still fits when the reader enlarges the root font.
+  defp specimen_box(%{"value" => rems, "unit" => "rem"}) when is_number(rems),
+    do: {"#{Float.round(rems * 1.3, 3)}rem", "#{Float.round(rems * 0.92, 3)}rem"}
+
+  defp specimen_box(size) do
+    pixels = font_pixels(size)
+    {round(pixels * 1.3), Float.round(pixels * 0.92, 1)}
   end
 
   defp font_pixels(%{"value" => pixels, "unit" => "px"}) when is_number(pixels), do: pixels
