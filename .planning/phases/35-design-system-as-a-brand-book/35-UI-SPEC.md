@@ -108,7 +108,8 @@ not used; do not introduce it.
 **Component-geometry exceptions (not spacing tokens):** gamut band height 56px; supporting
 color field height 96px; status chip radius 4px and `4px 8px` padding; corner chip 64px square;
 spacing bars 1:1 at 4 / 8 / 12 / 16px; look-book plate frame 1px hairline border and 4px radius;
-desktop plate frame height 360px; phone plate frame height 480px; 2px focus ring with 4px offset;
+desktop plate frame height 408px; phone plate frame height 520px (the approved 360px and 480px are
+superseded by INT-20261223-11, screens are not cut off; see Q51); 2px focus ring with 4px offset;
 44px interactive target minimum; 767px mobile breakpoint; 1280px page cap.
 
 ---
@@ -432,7 +433,7 @@ adding one would be an invented mockup. This is recorded, not silently dropped.
 |------|--------|----------|
 | List | `<ul class="foundations-lookbook">` | Single column, 24px gap, `align-items: start` |
 | Plate | `<li><figure class="foundations-plate">` | Full width, white surface, no shadow |
-| Frame | `<iframe class="foundations-plate-frame" loading="lazy" title="{Scenario title}" src="{canvas_src}">` | Full width, 1px hairline border, 4px radius; desktop plates 360px tall; phone plates 480px tall with the Canvas phone width centered |
+| Frame | `<iframe class="foundations-plate-frame" loading="lazy" title="{Scenario title}" src="{canvas_src}">` | Full width, 1px hairline border, 4px radius; desktop plates 408px tall; phone plates 520px tall with the Canvas phone width centered (~~360px / 480px~~ superseded by INT-20261223-11, Q51) |
 | Caption | `<figcaption class="foundations-plate-caption">` | 16px top margin |
 | Title | `<p class="foundations-plate-title">{configuration}</p>` | 14px / 600 / 1.4, ink |
 | Provenance | `<p class="foundations-plate-provenance">{Scenario title} · {Section} · {component}</p>` | 13px / 400 / 1.4, muted ink, `overflow-wrap: anywhere` |

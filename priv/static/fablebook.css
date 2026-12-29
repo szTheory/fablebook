@@ -1677,14 +1677,14 @@ a.journey-persona:hover {
 .foundations-plate-frame {
   display: block;
   width: 100%;
-  height: 360px;
+  height: 408px;
   border: 1px solid var(--fb-line);
   border-radius: 4px;
 }
 
 .foundations-plate-frame.is-phone {
   max-width: 390px;
-  height: 480px;
+  height: 520px;
   margin-inline: auto;
 }
 

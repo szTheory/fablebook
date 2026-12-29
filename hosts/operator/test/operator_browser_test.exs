@@ -242,6 +242,28 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
+  @tag browser_context_opts: [viewport: %{width: 1280, height: 720}]
+  test "no look book plate cuts its screen off at 1280 by 720", %{conn: conn} do
+    conn = visit(conn, @foundations)
+
+    for {root, index} <- @plate_roots do
+      wait_for_frame(conn, plate_frame(index), root)
+    end
+
+    wait_for_function(
+      conn,
+      """
+      () => Array.from(document.querySelectorAll(".foundations-plate-frame"))
+        .every((frame) => frame.contentDocument.readyState === "complete" &&
+          frame.contentDocument.fonts.status === "loaded")
+      """,
+      "a look book plate never finished loading"
+    )
+
+    assert clipped_plates(conn) == []
+    assert_no_errors()
+  end
+
   @tag browser_context_opts: [viewport: %{width: 320, height: 480}]
   test "a plate loaded after Appearance turns dark takes it on load", %{conn: conn} do
     conn = visit(conn, @foundations)
@@ -678,6 +700,19 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_has(conn, ".phx-connected [data-theme-value=dark]")
     js(conn, ~s|() => document.querySelector('[data-theme-value="dark"] svg').closest("button").click()|)
     assert_has(conn, ~s([data-theme-value="dark"][aria-pressed="true"]))
+  end
+
+  defp clipped_plates(conn) do
+    js(conn, """
+    () => Array.from(document.querySelectorAll(".foundations-plate-frame")).flatMap((frame) => {
+      const doc = frame.contentDocument
+      const clips = (el) => el === doc.documentElement ||
+        frame.contentWindow.getComputedStyle(el).overflowY !== "visible"
+      return [doc.documentElement, ...doc.querySelectorAll("*")]
+        .filter((el) => clips(el) && el.clientHeight > 1 && el.scrollHeight - el.clientHeight > 1)
+        .map((el) => `${frame.title}: ${el.className || el.tagName} hides ${el.scrollHeight - el.clientHeight}px`)
+    })
+    """)
   end
 
   defp plate_frame(index), do: ".foundations-lookbook > li:nth-child(#{index}) iframe"
