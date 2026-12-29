@@ -190,7 +190,13 @@ defmodule OperatorHost.OperatorBrowserTest do
       }
       """)
 
-    assert data["headings"] == ["Color", "Typography", "Spacing, corners and motion", "Contrast pairs"]
+    assert data["headings"] == [
+             "Color",
+             "Typography",
+             "Spacing, corners and motion",
+             "Look book",
+             "Contrast pairs"
+           ]
 
     assert data["swatches"] == 34
     assert data["specimens"] == 6
@@ -205,6 +211,12 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["jobStatus"] == nil
     assert data["provenance"] == nil
 
+    assert_no_errors()
+  end
+
+  test "the look book loads a real Scenario in its Canvas frame", %{conn: conn} do
+    conn = visit(conn, @foundations)
+    wait_for_frame(conn, ".foundations-plate-frame", ".lx-board")
     assert_no_errors()
   end
 

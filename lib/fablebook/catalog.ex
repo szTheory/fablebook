@@ -433,6 +433,7 @@ defmodule Fablebook.Catalog do
     stylesheet = Map.get(metadata, :catalog_stylesheet)
     illustrations = Map.get(metadata, :persona_illustrations, %{})
     tasks = Map.get(metadata, :persona_tasks, %{})
+    look_book = Map.get(metadata, :look_book, [])
     term_icons = Map.get(metadata, :term_icons, %{})
     term_personas = Map.get(metadata, :term_personas, %{})
     job_icons = Map.get(metadata, :job_icons, %{})
@@ -440,6 +441,7 @@ defmodule Fablebook.Catalog do
 
     with true <- valid_catalog_stylesheet?(stylesheet),
          true <- valid_persona_tasks?(tasks),
+         true <- valid_look_book?(look_book),
          true <- is_list(term_groups),
          true <-
            Enum.all?(term_groups, fn
@@ -472,6 +474,7 @@ defmodule Fablebook.Catalog do
          catalog_stylesheet: stylesheet,
          persona_illustrations: illustrations,
          persona_tasks: tasks,
+         look_book: look_book,
          term_icons: term_icons,
          term_personas: term_personas,
          job_icons: job_icons,
@@ -514,6 +517,19 @@ defmodule Fablebook.Catalog do
   end
 
   defp valid_persona_tasks?(_), do: false
+
+  defp valid_look_book?(plates) when is_list(plates) do
+    Enum.all?(plates, fn
+      {title, story, scenario, component}
+      when is_atom(component) and not is_nil(component) and not is_boolean(component) ->
+        Enum.all?([title, story, scenario], &(is_binary(&1) and &1 != ""))
+
+      _ ->
+        false
+    end)
+  end
+
+  defp valid_look_book?(_), do: false
 
   defp valid_catalog_stylesheet?(nil), do: true
 

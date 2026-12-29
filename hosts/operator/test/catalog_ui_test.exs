@@ -807,6 +807,7 @@ defmodule OperatorHost.CatalogUITest do
       order = [
         "foundations-tokens",
         "foundations-type",
+        "foundations-lookbook",
         "foundations-contrast"
       ]
 
@@ -827,6 +828,18 @@ defmodule OperatorHost.CatalogUITest do
       refute html =~ "The tokens and contrast pairs this Book renders with."
       refute html =~ ~s(id="foundations-personas")
       refute html =~ ~s(id="foundations-jobs")
+    end
+
+    test "a plate frames its Scenario on the plain Canvas path before and after connect" do
+      src = "#{@root}/canvas/operator/dispatch_board/dispatch_board"
+
+      html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
+      assert [{_, "The dispatch board", ^src}] = plate_frames(html)
+
+      {:ok, view, _html} = live(build_conn(), "#{@book_path}?view=foundations")
+      assert [{_, "The dispatch board", ^src}] = plate_frames(render(view))
+
+      assert get(build_conn(), src) |> html_response(200) =~ ~r/class="[^"]*\blx-board\b/
     end
 
     test "Foundations pages show their own content and keep the sidebar order" do
@@ -1129,8 +1142,15 @@ defmodule OperatorHost.CatalogUITest do
       catalog: catalog,
       canon: canon || catalog.canon,
       info: catalog.book,
-      scenario_path: fn entry -> "/scenario/#{entry.id}" end
+      scenario_path: fn entry -> "/scenario/#{entry.id}" end,
+      plate_src: fn entry -> "/canvas/#{entry.story_id}/#{entry.id}" end
     )
+  end
+
+  defp plate_frames(html) do
+    ~r/<iframe class="(foundations-plate-frame[^"]*)" loading="lazy" title="([^"]*)" src="([^"]*)"/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> Enum.map(&List.to_tuple/1)
   end
 
   defp without_kind(entries, kind), do: Enum.reject(entries, &(&1.kind == kind))

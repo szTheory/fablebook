@@ -1577,6 +1577,64 @@ a.journey-persona:hover {
   line-height: 1.5;
 }
 
+.foundations-intro {
+  max-width: 65ch;
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.foundations-lookbook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundations-plate {
+  margin: 0;
+  background: var(--fb-surface);
+}
+
+.foundations-plate-frame {
+  display: block;
+  width: 100%;
+  height: 360px;
+  border: 1px solid var(--fb-line);
+  border-radius: 4px;
+}
+
+.foundations-plate-frame.is-phone {
+  max-width: 390px;
+  height: 480px;
+  margin-inline: auto;
+}
+
+.foundations-plate-caption {
+  margin-top: 16px;
+}
+
+.foundations-plate-title,
+.foundations-plate-provenance {
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.foundations-plate-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.foundations-plate-provenance {
+  color: var(--fb-muted);
+  font-size: 13px;
+}
+
 .foundations-status {
   display: inline-block;
   padding: 4px 8px;

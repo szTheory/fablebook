@@ -3,6 +3,8 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   use Phoenix.Component
 
+  alias Fablebook.CatalogComponents.Foundations.LookBook
+
   @color_groups [
     {"color.light.", "Light"},
     {"color.dark.", "Dark"},
@@ -73,8 +75,9 @@ defmodule Fablebook.CatalogComponents.Foundations do
   attr :scenario_path, :any, required: true
   attr :persona_path, :any, default: nil
   attr :journey_path, :any, default: nil
+  attr :plate_src, :any, required: true
 
-  attr :sections, :list, default: [:tokens, :glossary, :personas, :jobs, :contrast]
+  attr :sections, :list, default: [:tokens, :lookbook, :glossary, :personas, :jobs, :contrast]
 
   def foundations(assigns) do
     canon = assigns.canon
@@ -170,6 +173,8 @@ defmodule Fablebook.CatalogComponents.Foundations do
           </div>
         </dl>
       </section>
+
+      <LookBook.look_book :if={:lookbook in @sections} catalog={@catalog} plate_src={@plate_src} />
 
       <section
         :if={:glossary in @sections}

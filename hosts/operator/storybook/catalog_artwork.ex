@@ -12,6 +12,9 @@ defmodule OperatorHost.CatalogArtwork do
         "camera" => "M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"
       },
       catalog_stylesheet: "/assets/logistify-catalog.css",
+      look_book: [
+        {"Status chips and rows", "dispatch_board", "dispatch_board", OperatorHost.Components.DispatchBoard}
+      ],
       persona_tasks: %{
         "persona-dispatcher" => [
           {"Review today’s shipments", "dispatch_board", "dispatch_board", board},
