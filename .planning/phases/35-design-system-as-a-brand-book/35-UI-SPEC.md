@@ -38,8 +38,10 @@ light/dark palette, 13 / 14 / 16 / 20 / 24 px at weights 400 / 600). The palette
 specimens, spacing bars, corner chips and status chips render **canon data as content** (SVG
 presentation attributes and the canon's own values). Each look-book plate is a **real Scenario
 inside the Canvas iframe**, rendered by the host's real screen components through the existing
-Canvas. Chrome elements never adopt canon colours as chrome roles; the Canvas never adopts chrome
-roles. The chrome CSS contains no Signal value.
+Canvas. Chrome elements never adopt canon colors as chrome roles; the Canvas never adopts chrome
+roles. The neutral Fablebook chrome (`assets/css/fablebook.css`) contains no Signal value; the
+Logistify Book chrome (`logistify-catalog.css`) carries Signal only as the inherited book-link dot,
+which is Book-chrome artwork, not a page role.
 
 **Source.** The canon is the pinned `logistify-brand` v1.0 at commit
 `6189eb2f013496644ece948f287d69a6695c1156` (`hosts/operator/design/`), already loaded by the
@@ -103,7 +105,7 @@ The approved chrome scale is inherited unchanged. Phase 35 adds no spacing token
 not used; do not introduce it.
 
 **Component-geometry exceptions (not spacing tokens):** gamut band height 56px; supporting
-colour field height 96px; status chip radius 4px and `4px 8px` padding; corner chip 64px square;
+color field height 96px; status chip radius 4px and `4px 8px` padding; corner chip 64px square;
 spacing bars 1:1 at 4 / 8 / 12 / 16px; look-book plate frame 1px hairline border and 4px radius;
 desktop plate frame height 360px; phone plate frame height 480px; 2px focus ring with 4px offset;
 44px interactive target minimum; 767px mobile breakpoint; 1280px page cap.
@@ -124,8 +126,9 @@ owner-approved exception, not a new five-size design.
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
 | Metadata | 13px | 400 | 1.4 | Token values, percentages, hexes, contrast ratios, plate provenance, role descriptions, status captions |
-| Body | 14px | 400 | 1.5 | Palette intro, supporting-colour roles, plate configuration titles (600), look-book intro |
-| Sub-label | 16px | 600 | 1.4 | `Supporting colours`, `Status`, `Spacing`, `Corners`, `Motion`, colour family names |
+| Metadata strong | 13px | 600 | 1.4 | Scheme labels, inside-band percentages, status chip words, contrast pass marks |
+| Body | 14px | 400 | 1.5 | Palette intro, supporting-color roles, plate configuration titles (600), look-book intro |
+| Sub-label | 16px | 600 | 1.4 | `Supporting colors`, `Status`, `Spacing`, `Corners`, `Motion`, color family names |
 | Section heading | 20px | 600 | 1.25 | `Palette`, `Typography`, `Spacing, corners and motion`, `Look book`, `Contrast` |
 | Page heading | 24px | 600 | 1.2 | `Design system` |
 
@@ -149,28 +152,34 @@ The page uses the Logistify catalog chrome, which overrides `--fb-*` in
 | Dominant (60%) | `#FFFFFF` light / `#171D25` dark | Main panel, section surfaces |
 | Secondary (30%) | `#F4F6F8` light / `#0E1217` dark | Page ground, sidebar, quiet surfaces |
 | Accent (10%) | `#1B222C` light / `#D5DBE3` dark | Primary text, current nav label |
-| Marker | `#2D4F7C` light / `#8FB4E8` dark | Active nav marker, visible focus outline |
-| Signal | `#F0501E` light / `#FF8054` dark | The book-link dot only. Artwork; never a status, never text. |
+| Marker | `#2D4F7C` light / `#8FB4E8` dark | Active nav marker only |
+| Signal | `#F0501E` light / `#FF8054` dark | The inherited book-link dot only (`--catalog-accent`). Book-chrome artwork; never a status, never page text. |
 | Hairline | `#C9D1DA` light / `#43505F` dark | Section separators, field borders, plate frames |
 | Muted ink | `#394655` light / `#B8C2CE` dark | Captions, token values, role descriptions |
 | Destructive | `#A22B25` light / `#FF8A80` dark | Declared for destructive actions only; Phase 35 uses none |
 
 **Accent reserved for exactly three things:** (1) the book-link dot (Signal); (2) the
-`[aria-current="page"]` marker and the visible focus outline (Marker); (3) primary text (Ink).
-The page adds no accent use. Nothing else uses a brand hue as a chrome surface.
+`[aria-current="page"]` marker (Marker); (3) primary text and the visible focus outline (Ink). The
+visible focus outline is Ink (the Book chrome sets `outline-color: var(--fb-ink)`; the neutral
+chrome uses `#17181c`). The canon's declared `focus` contrast pair is shown in the contrast strip,
+not used as the chrome focus color. The page adds no accent use. Nothing else uses a brand hue as
+a chrome surface.
 
 **Canon content exception.** The palette gamut, supporting fields and status chips display the
-canon's colours as content (SVG fills). They are not chrome roles. The look-book frames display
-the canon's colours inside the Canvas. The chrome CSS and the page markup contain no Signal value
-as a chrome colour; a check asserts zero Signal hex in the chrome stylesheet.
+canon's colors as content (SVG fills). They are not chrome roles. The look-book frames display
+the canon's colors inside the Canvas. The page markup contains no Signal value as a chrome
+color; a check asserts zero Signal hex in `assets/css/fablebook.css`. The Logistify Book chrome
+carries Signal only as the inherited book-link dot (`--catalog-accent`), which is Book-chrome
+artwork, not a page role.
 
 ### Chrome contrast
 
-The page adds no text pair below 4.5:1: Ink `#1B222C` on Card `#FFFFFF` is 15.9:1, Muted ink
-`#394655` on Card is 9.6:1, Muted ink on Paper `#F4F6F8` is 8.9:1. Hairline borders are
-decorative, not the only boundary of a control. In dark, Fog `#D5DBE3` on Panel `#171D25` is
-12.4:1, Muted `#B8C2CE` on Night `#0E1217` is 10.2:1. Every colour claim in the gamut is rendered
-as canon content with its own caption; the caption text is chrome text and stays readable in both
+The page adds no text pair below 4.5:1. The canon's stated `application-copy` pair is Ink
+`#1B222C` on Card `#FFFFFF` at 16.01:1 (light) and Fog `#D5DBE3` on Panel `#171D25` at 12.16:1
+(dark). The other chrome pairs are computed: Muted ink `#394655` on Card is 9.6:1, Muted ink on
+Paper `#F4F6F8` is 8.9:1, Muted `#B8C2CE` on Night `#0E1217` is 10.2:1. Hairline borders are
+decorative, not the only boundary of a control. Every color claim in the gamut is rendered as
+canon content with its own caption; the caption text is chrome text and stays readable in both
 Appearance themes.
 
 ---
@@ -184,9 +193,9 @@ call to action. Its only interactive elements are the look-book Canvas frames.
 |---------|------|
 | Page heading (h1) | `Design system` |
 | Palette heading | `Palette` |
-| Palette intro | `The colours this Book renders with. Each band shows how much of a screen a colour carries.` |
+| Palette intro | `The colors this Book renders with. Each band shows how much of a screen a color carries.` |
 | Gamut scheme labels | `Light` / `Dark` |
-| Supporting colours sub-label | `Supporting colours` |
+| Supporting colors sub-label | `Supporting colors` |
 | Status sub-label | `Status` |
 | Signal note | `Orange is artwork, never a status.` |
 | Typography heading | `Typography` |
@@ -202,7 +211,7 @@ call to action. Its only interactive elements are the look-book Canvas frames.
 | Contrast heading | `Contrast` |
 | Contrast intro | `Every declared pair, with its stated ratio and result.` |
 | Contrast pass mark | `Pass` / `Below minimum` / `Not stated` |
-| Palette empty | `No colour tokens are declared in this canon.` |
+| Palette empty | `No color tokens are declared in this canon.` |
 | Typography empty | `No type tokens are declared in this canon.` |
 | Scale empty | `No spacing, corners or motion roles are declared in this canon.` |
 | Look book empty | `No Scenarios are available for the look book.` |
@@ -231,17 +240,17 @@ call to action. Its only interactive elements are the look-book Canvas frames.
 ## UI Considerations
 
 Probe: the Design system surface has 10 elements across the palette, type, scale, look book and
-contrast sections. Resolution: **9 explicit, 0 backstop, 5 dismissed with reason, 0 unresolved.**
+contrast sections. Resolution: **10 explicit, 0 backstop, 4 dismissed with reason, 0 unresolved.**
 The page is server-rendered from compiled canon, so page-level loading and error states do not
 exist; the only asynchronous surfaces are the look-book Canvas frames, which keep the shipped
 Canvas behaviour.
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
-| populated | palette gamut + legend, supporting fields, status strip, type specimens, spacing bars, corner chips, contrast strip | ✅ explicit | The operator Book renders two gamut bands, 34 colour tokens, 6 type specimens, 4 spacing bars, 3 corner chips and 8 contrast rows. |
+| populated | palette gamut + legend, supporting fields, status strip, type specimens, spacing bars, corner chips, contrast strip | ✅ explicit | The operator Book renders two gamut bands, 34 color tokens, 6 type specimens, 4 spacing bars, 3 corner chips and 8 contrast rows. |
 | populated | look book | ✅ explicit | The operator Book renders 5 plates, each a real Scenario Canvas frame with a configuration title and a provenance caption. |
 | empty | palette, type, scale, look book, contrast | ✅ explicit | Each section renders its documented empty copy when the canon declares no data; the look book renders `No Scenarios are available for the look book.` when no plate resolves. |
-| partial | palette gamut | ✅ explicit | A core colour with no declared share takes the remainder to 100 when it is the only one; when two or more lack a share, the band renders equal segments and the legend omits the share. A scheme with no core colours is omitted. |
+| partial | palette gamut | ✅ explicit | A core color with no declared share takes the remainder to 100 when it is the only one; when two or more lack a share, the band renders equal segments and the legend omits the share. A scheme with no core colors is omitted. |
 | partial | look book | ✅ explicit | A plate whose Scenario is absent from the Book is omitted; the remaining plates render; if none resolve, the empty copy renders. |
 | partial | contrast strip | ✅ explicit | A pair with no stated ratio renders `Not stated`; a pair below its minimum renders `Below minimum`; neither hides the row. |
 | overflow | gamut band, legend, plate captions, contrast strip | ✅ explicit | The gamut band scales to 100% width; inside-band percentages are hidden below 480px and the legend carries every share; captions wrap with `overflow-wrap: anywhere`; the page has no horizontal scroll at 320px. |
@@ -273,8 +282,8 @@ The Design system view (`?view=foundations`) renders, in order:
    non-confirmed; it is empty for the token/contrast sections.
 3. `#foundations-palette` — `Palette`:
    - the palette intro;
-   - one `.foundations-gamut` per scheme with core colours (`Light`, `Dark`);
-   - `Supporting colours`: the secondary and signal fields;
+   - one `.foundations-gamut` per scheme with core colors (`Light`, `Dark`);
+   - `Supporting colors`: the secondary and signal fields;
    - `Status`: the status chip strip.
 4. `#foundations-type` — `Typography`: the font line and the specimen-first rows (unchanged
    structure).
@@ -294,29 +303,30 @@ their current keys (`[:personas]`, `[:glossary]`, `[:jobs]`) and render unchange
 
 ### Proportion derivation (verifiable)
 
-The share each core colour carries is **declared in canon**, in the token's `$description` as
+The share each core color carries is **declared in canon**, in the token's `$description` as
 `About N% of a light screen` / `About N% of a dark screen`. The token reader already preserves
 `description` on every token (`lib/fablebook/canon/tokens.ex`). The derivation is:
 
 1. Core families: light = `paper`, `card`, `ink`, `steel`, `hairline`; dark = `night`, `panel`,
    `fog`, `steel-light`, `night-line`.
-2. Parse the leading `About N%` from each core colour's `description`.
-3. If exactly one core colour in a scheme has no declared share, it takes the remainder to 100.
-4. If every core colour declares a share, use them; the sum must be 100.
-5. If two or more core colours lack a share, the band renders equal segments and the legend omits
+2. Parse the leading `About N%` from each core color's `description`.
+3. If exactly one core color in a scheme has no declared share, it takes the remainder to 100.
+4. If every core color declares a share, use them; the sum must be 100.
+5. If two or more core colors lack a share, the band renders equal segments and the legend omits
    the share (honest fallback, no invented number).
-6. The band and legend render only when the scheme has at least one core colour.
+6. The band and legend render only when the scheme has at least one core color.
 
 For the pinned Logistify canon the result is:
 
-| Scheme | Colours and shares | Sum |
+| Scheme | Colors and shares | Sum |
 |--------|--------------------|-----|
-| Light | Paper 58% (remainder), Card 24%, Ink 10%, Steel 4%, Hairline 4% | 100% |
+| Light | Paper 58%, Card 24%, Ink 10%, Steel 4%, Hairline 4% | 100% |
 | Dark | Night 60%, Panel 24%, Fog 8%, Steel light 4%, Night line 4% | 100% |
 
-**Recorded derivation:** the light `paper` token declares no percentage (its description is
-`The default background: pages, the driver app and the portal.`); its 58% is the remainder after
-Card, Ink, Steel and Hairline. The spec records this rather than inventing a declared value.
+**Recorded derivation:** every light and dark core color declares its share, and each scheme sums
+to 100: light Paper 58%, Card 24%, Ink 10%, Steel 4%, Hairline 4%; dark Night 60%, Panel 24%,
+Fog 8%, Steel light 4%, Night line 4%. The remainder rule above is a fallback for a Book whose
+canon omits a share, not a value used by the pinned canon.
 
 ### Gamut anatomy
 
@@ -324,15 +334,15 @@ Card, Ink, Steel and Hairline. The spec records this rather than inventing a dec
 |------|--------|----------|
 | Scheme block | `<div class="foundations-gamut" data-scheme="light">` | Full width, 8px bottom margin between blocks |
 | Scheme label | `<p class="foundations-gamut-label">Light</p>` | 13px / 600 / 1.4, muted ink |
-| Band | `<svg class="foundations-gamut-band" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">` with one `<rect>` per core colour | Width 100%, height 56px, 4px radius on the outer edges; `fill` = the canon hex |
+| Band | `<svg class="foundations-gamut-band" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">` with one `<rect>` per core color | Width 100%, height 56px, 4px radius on the outer edges; `fill` = the canon hex |
 | Inside percentage | `<text>` inside a segment when the segment is at least 12% wide | Light band uses Ink on Paper/Card; dark band uses Fog on Night/Panel; 13px / 600; hidden below 480px |
-| Legend | `<dl class="foundations-gamut-legend">` with one row per core colour | 5 rows per scheme; 8px row gap; each row: a 16px chip (SVG), the colour name (14px / 600), the share and hex (13px / 400 muted, tabular), the role (13px / 400 muted, max 65ch) |
-| Accessibility | band `aria-hidden="true"`; legend is the accessible content | Every colour name, share, hex and role is text in the legend |
+| Legend | `<dl class="foundations-gamut-legend">` with one row per core color | 5 rows per scheme; 8px row gap; each row: a 16px chip (SVG), the color name (14px / 600), the share and hex (13px / 400 muted, tabular), the role (13px / 400 muted, max 65ch) |
+| Accessibility | band `aria-hidden="true"`; legend is the accessible content | Every color name, share, hex and role is text in the legend |
 
 The band shows the gamut; the legend is the quiet caption. No inline styles: segment widths are
 SVG `width` attributes in the 0–100 viewBox.
 
-### Supporting colours
+### Supporting colors
 
 The secondary and signal families carry no declared screen share, so they are shown as fields,
 not proportional segments:
@@ -353,7 +363,7 @@ The status family (16 tokens) is shown as the real chip pairing, not 16 swatches
 | Caption | 13px / 400 muted: `{Status} · light · text {hex} on chip {hex}` and the dark line; values from canon |
 
 The strip shows 4 statuses × 2 schemes = 8 chips covering all 16 status tokens. The palette
-section therefore still renders all **34** colour tokens: 10 core (gamut) + 4 secondary + 4 signal
+section therefore still renders all **34** color tokens: 10 core (gamut) + 4 secondary + 4 signal
 + 16 status.
 
 ---
@@ -363,7 +373,7 @@ section therefore still renders all **34** colour tokens: 10 core (gamut) + 4 se
 The specimen-first rows shipped under INT-20261228-02 are inherited unchanged: each row leads with
 the specimen SVG at the canon's real family, size, weight and tracking, followed by the token key
 and its values as a quiet caption. The section heading becomes `Typography` (its own section
-rather than a sub-heading inside the colour section). Six specimens render: display, heading,
+rather than a sub-heading inside the color section). Six specimens render: display, heading,
 body, dense text, label, ids and codes. The specimen SVG scales to the container width; the
 caption wraps. No specimen is truncated or abbreviated.
 
@@ -375,14 +385,15 @@ Spacing, corners and motion are physical objects at their real values, not token
 
 | Part | Rendering |
 |------|-----------|
-| Spacing | One row per `dimension.space.*` token (4 / 8 / 12 / 16px): a bar drawn at its real pixel width (1:1) on a baseline rule, with the token name (`Space 1`) and value (`4px`) as a 13px / 400 muted caption. |
+| Spacing | The four scheme-mapped core tokens (`space-1`..`space-4` = 4 / 8 / 12 / 16px) drawn as bars at their real pixel width (1:1) on a baseline rule, with the token name (`Space 1`) and value (`4px`) as a 13px / 400 muted caption. The remaining seven declared `dimension.space` tokens (20, 24, 32, 40, 48, 64, 80px) are listed as a quiet 13px caption, not drawn 1:1. |
 | Corners | One chip per `dimension.radius.*` token (`console` 4px, `portal` 6px, `driver-app` 8px): a 64px square SVG rect with `rx` = the real radius, with the token name and value as a 13px caption. The scheme-mapped console corner is marked `console`. |
-| Motion | One CSS-only looping demo: a small block that appears using `motion.duration.move` (200ms) and `motion.easing.enter` (`cubic-bezier(0.2, 0.7, 0.3, 1)`), holds, and repeats on a 2000ms cycle; the move occupies the first 200ms. Caption: `200 ms · cubic-bezier(0.2, 0.7, 0.3, 1) — appears and arrives`, plus the other declared durations and easings as a quiet 13px line. |
+| Motion | One CSS-only looping demo: a small block that appears using `motion.duration.move` (200ms) and `motion.easing.enter` (`cubic-bezier(0.2, 0.7, 0.3, 1)`), holds, and repeats. The move uses the declared 200ms and easing; the hold and repeat interval are presentation only, not canon values. Caption: `200 ms · cubic-bezier(0.2, 0.7, 0.3, 1) — appears and arrives`, plus the other declared durations and easings as a quiet 13px line. |
 | Reduced motion | Under `prefers-reduced-motion: reduce`, the demo renders the arrived (rest) state statically and the caption reads `Reduced motion: shown at rest.` No animation runs. |
 
-The motion demo uses only declared canon values. No JavaScript and no hook are added; the loop is
-CSS keyframes in the chrome stylesheet. The demo is decorative content and is marked
-`aria-hidden="true"`; the caption carries the meaning.
+The motion demo's move uses only declared canon values; the pause between loops is a presentation
+interval, not a canon value. No JavaScript and no hook are added; the loop is CSS keyframes in the
+chrome stylesheet. The demo is decorative content and is marked `aria-hidden="true"`; the caption
+carries the meaning.
 
 ---
 
@@ -442,9 +453,9 @@ explicit pass marks. It is not dropped.
 | List | `<ul class="foundations-contrast-list">` with one row per declared pair (8 rows) |
 | Row | `<li class="foundations-contrast-row">` — 16px vertical padding, 1px hairline bottom border |
 | Pair name | 14px / 600 / 1.4, ink |
-| Sample | A 48×32 SVG `Aa` on the pair's ground with its text colour, for light and dark |
+| Sample | A 48×32 SVG `Aa` on the pair's ground with its text color, for light and dark |
 | Ratio | 13px / 400 muted, tabular, e.g. `15.90:1` |
-| Mark | 13px / 600: `Pass` / `Below minimum` / `Not stated`; the mark is always text, never colour alone |
+| Mark | 13px / 600: `Pass` / `Below minimum` / `Not stated`; the mark is always text, never color alone |
 | Minimum | 13px / 400 muted, e.g. `Minimum 4.5:1` |
 
 The row shows Light and Dark samples side by side on wide screens and stacked below 768px. The
@@ -456,7 +467,7 @@ strip is compact: one row per pair, no nested cards.
 
 | Section | Empty copy | Partial / error |
 |---------|-----------|-----------------|
-| Palette | `No colour tokens are declared in this canon.` | A scheme with no core colours is omitted; a core colour with no share uses the remainder/equal fallback; supporting families with no tokens are omitted; the status strip is omitted when no status tokens exist. |
+| Palette | `No color tokens are declared in this canon.` | A scheme with no core colors is omitted; a core color with no share uses the remainder/equal fallback; supporting families with no tokens are omitted; the status strip is omitted when no status tokens exist. |
 | Typography | `No type tokens are declared in this canon.` | A specimen with no value is omitted; the font line is omitted when no font tokens exist. |
 | Scale | `No spacing, corners or motion roles are declared in this canon.` | Each sub-group renders only when it has tokens; the motion demo renders only when its duration and easing exist. |
 | Look book | `No Scenarios are available for the look book.` | A plate whose Scenario is absent is omitted; the remaining plates render; if none resolve, the empty copy renders. A frame that fails keeps the shipped Canvas unavailable state. |
@@ -488,12 +499,11 @@ exactly as today.
 1. **Read-only.** No `phx-click`, `phx-change`, `phx-submit`, `phx-hook` or `JS.*` on the Design
    system page. No form. The only interactive surfaces are the look-book Canvas frames.
 2. **Links and focus.** The page adds no links. The catalog sidebar links keep the chrome's
-   `:focus-visible` ring (`2px solid` the Marker colour, `4px` offset) and the 44px minimum
-   target.
+   `:focus-visible` ring (`2px solid` Ink, `4px` offset) and the 44px minimum target.
 3. **Headings.** `h1` `Design system`; one `h2` per section (`Palette`, `Typography`,
    `Spacing, corners and motion`, `Look book`, `Contrast`); `h3` only for sub-groups
-   (`Supporting colours`, `Status`, `Spacing`, `Corners`, `Motion`). No heading level is skipped.
-4. **Gamut.** The band is `aria-hidden="true"`; the legend carries every colour name, share, hex
+   (`Supporting colors`, `Status`, `Spacing`, `Corners`, `Motion`). No heading level is skipped.
+4. **Gamut.** The band is `aria-hidden="true"`; the legend carries every color name, share, hex
    and role as text. The band's inside percentages are decorative and hidden from assistive
    technology.
 5. **Status chips.** Each chip SVG has `role="img"` and an `aria-label` naming the status word and
@@ -503,13 +513,15 @@ exactly as today.
    the frame alone.
 7. **Motion.** The demo runs only when `prefers-reduced-motion` is not `reduce`; under reduce it
    shows the rest state and the reduced-motion caption. No other motion is added.
-8. **Contrast.** Pass marks are text, never colour alone. The samples are decorative; the ratio
+8. **Contrast.** Pass marks are text, never color alone. The samples are decorative; the ratio
    and mark are text.
-9. **No inline styles.** No `style=` attribute and no `<style>` block; canon colours use SVG
+9. **No inline styles.** No `style=` attribute and no `<style>` block; canon colors use SVG
    presentation attributes, as today. The `test/contract/style_attr_test.exs` contract must pass
    unchanged.
-10. **Signal absent from chrome.** Zero Signal hex in the chrome stylesheet; the value appears
-    only as canon content (the signal field) and inside the Canvas frames.
+10. **Signal scope.** Zero Signal hex in `assets/css/fablebook.css`; the Logistify Book chrome
+    carries Signal only as the inherited book-link dot (`--catalog-accent`), which is Book-chrome
+    artwork, not a page role. Signal otherwise appears only as canon content (the signal field) and
+    inside the Canvas frames.
 11. **Existing behaviour.** The operator board's ten Scenarios, the driver app's ten Scenarios, the
     Journey page, the persona/job/domain-language views and the bundle goldens render unchanged.
 
@@ -520,14 +532,14 @@ exactly as today.
 | Check | Where | Claim |
 |-------|-------|-------|
 | `?view=foundations` renders the five sections in order: `Palette`, `Typography`, `Spacing, corners and motion`, `Look book`, `Contrast`, then the notice | operator host catalog test | Structural |
-| The palette renders two gamut bands with the declared shares (light 58/24/10/4/4, dark 60/24/8/4/4) and all 34 colour tokens across the gamut, supporting fields and status strip | root canon test + operator host catalog test | Structural |
-| The light `paper` share is the remainder to 100 and the canon test records it; a scheme whose core shares do not sum to 100 after the remainder rule falls back to equal segments | root canon test | Structural |
+| The palette renders two gamut bands with the declared shares (light 58/24/10/4/4, dark 60/24/8/4/4) and all 34 color tokens across the gamut, supporting fields and status strip | root canon test + operator host catalog test | Structural |
+| The light and dark core shares are declared and sum to 100 (light 58/24/10/4/4, dark 60/24/8/4/4); a scheme whose core shares do not sum to 100 falls back to equal segments | root canon test | Structural |
 | The type section keeps 6 specimen-first rows, with the specimen preceding its label in the DOM | operator host catalog test | Structural |
-| The scale section renders 4 spacing bars, 3 corner chips and 1 motion demo; under `prefers-reduced-motion: reduce` the demo is static and the caption reads `Reduced motion: shown at rest.` | operator host catalog test + browser test | Structural |
+| The scale section renders 4 spacing bars (the scheme's `space-1`..`space-4`) plus the remaining 7 declared space values as a caption, 3 corner chips and 1 motion demo; under `prefers-reduced-motion: reduce` the demo is static and the caption reads `Reduced motion: shown at rest.` | operator host catalog test + browser test | Structural |
 | The look book renders 5 plates, each a Canvas iframe of the named Scenario with a configuration title and a provenance caption; the operator Book resolves all five | operator host catalog test | Structural |
 | A Book without the plate Scenarios omits them and renders `No Scenarios are available for the look book.` | root/operator host test | Structural |
 | The contrast strip renders 8 rows with explicit `Pass` / `Below minimum` / `Not stated` marks | operator host catalog test | Structural |
-| No `style=`; no `phx-*` or hook on the page; zero Signal hex in the chrome stylesheet | source scan plus `test/contract/style_attr_test.exs` | Structural |
+| No `style=`; no `phx-*` or hook on the page; zero Signal hex in `assets/css/fablebook.css` (the Logistify Book chrome's `--catalog-accent` book-link dot is inherited Book-chrome artwork) | source scan plus `test/contract/style_attr_test.exs` | Structural |
 | No page overflow at 320px; the look-book frames load and report no console or page errors | operator `e2e` leg via `bin/verify_e2e` | Hosted exact-head CI receipt |
 | The operator board, driver app, Journey page, persona/job/domain-language views and bundle goldens render unchanged | existing host tests | Structural |
 | The hosted `e2e` duration is compared with the previous run | CI performance record | Measured evidence |
@@ -539,10 +551,10 @@ unrun is `not-run`, never `pass`.
 
 ## Known Derivations and Honest Notes
 
-1. **Light Paper 58%** is the remainder to 100; the token declares no share. The other light
-   shares are declared (Card 24, Ink 10, Steel 4, Hairline 4). Dark shares are all declared
-   (Night 60, Panel 24, Fog 8, Steel light 4, Night line 4).
-2. **Supporting colours carry no declared share.** Secondary, Signal and Status are shown as
+1. **Every core share is declared.** Light Paper 58, Card 24, Ink 10, Steel 4, Hairline 4; dark
+   Night 60, Panel 24, Fog 8, Steel light 4, Night line 4. The remainder rule is only a fallback
+   for a canon that omits a share.
+2. **Supporting colors carry no declared share.** Secondary, Signal and Status are shown as
    fields and a chip strip, not proportional segments. They are not given invented percentages.
 3. **No form-field plate.** The Book declares no form-field component; the look book uses the real
    Scenarios the Book ships and records the omission.
