@@ -4,18 +4,18 @@ milestone: v0.19
 milestone_name: Logistify Showcase and Design Canon
 current_phase: 35
 current_phase_name: Design system as a brand book
-status: verifying
-stopped_at: Phase 35 UI-SPEC approved
-last_updated: "2026-12-29T12:02:55.317Z"
-last_activity: 2026-12-28
-last_activity_desc: Phase 31 canon confirmed and the Book review status, persona heading and Journey prose cleaned up
-state_head: 6431fe46f470071b2f8c45923f12e8776dbe3d42
+status: executing
+stopped_at: Completed 35-01-PLAN.md
+last_updated: "2026-12-29T12:18:04.721Z"
+last_activity: 2026-12-29
+last_activity_desc: Phase 35 execution started
+state_head: a8c4ba8e27e90480ce33812917ecdb7dd5fa9b1b
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 27
-  completed_plans: 22
-  percent: 56
+  completed_plans: 23
+  percent: 58
 ---
 
 Total Phases: 5
@@ -27,14 +27,14 @@ Total Phases: 5
 See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and [REQUIREMENTS.md](REQUIREMENTS.md).
 
 **Core value:** Every real state of a Phoenix LiveView UI, from primitive to full screen, visible, verified and explainable to humans and LLMs, built to a quality bar that is never lowered.
-**Current focus:** Phase 31 — Recovery Journey and evidence
+**Current focus:** Phase 35 — Design system as a brand book
 
 ## Current Position
 
-Phase: 35 (Design system as a brand book) — READY TO EXECUTE
-Plan: 5 of 5
-Status: Implementation complete and merged; `/gsd-verify-work 31` records EVID-02
-Last activity: 2026-12-28 — Phase 31 canon confirmed, review status stated once per view, persona heading and Journey prose cleaned up
+Phase: 35 (Design system as a brand book) — EXECUTING
+Plan: 2 of 5
+Status: In progress
+Last activity: 2026-12-29 — Phase 35 execution started
 
 ## Performance Metrics
 
@@ -73,6 +73,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 31 P03 | 4min | 2 tasks | 9 files |
 | Phase 31 P04 | 17min | 2 tasks | 11 files |
 | Phase 31 P05 | 28min | 3 tasks | 2 files |
+| Phase 35 P01 | 13 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -143,6 +144,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 31]: The eleven Logistify product canon entries are confirmed on the owner's delegation (INT-20261228-01); the visual review of the eleven routes stays not-run because the owner's machine crashed before it finished.
 - [Phase 31]: A settled review status is stated once per Book view with its kind's own noun; a per-entry chip is reserved for proposal, the one status that means not settled.
 - [Phase 31]: The persona card heading reads Scenarios, and GLOSSARY's Journey entry allows a Journey to span two personas' apps, starting with the persona who triggers it.
+- [Phase 35]: 35-01: operator host lane run from a temporary worktree needs a copy of .cache/brand_sources; CI restores it with bin/fetch_brand_sources.
 
 ### Pending Todos
 
@@ -169,9 +171,9 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-29T10:19:24.238Z
-Stopped at: Phase 35 UI-SPEC approved
-Resume file: .planning/phases/35-design-system-as-a-brand-book/35-UI-SPEC.md
+Last session: 2026-12-29T12:18:04.312Z
+Stopped at: Completed 35-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
