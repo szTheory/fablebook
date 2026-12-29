@@ -41,6 +41,24 @@ defmodule Fablebook.CatalogLookBookTest do
     assert {:ok, %{book: %{look_book: []}}} = build(%{look_book: []})
   end
 
+  test "the other Design system options are carried, and a wrong shape is refused" do
+    assert {:ok, %{book: %{signal_note: nil, type_samples: %{}}}} = build(%{})
+
+    declared = %{signal_note: "Blue marks.", type_samples: %{"typography.body" => "Freight yard"}}
+    assert {:ok, %{book: book}} = build(declared)
+    assert Map.take(book, [:signal_note, :type_samples]) == declared
+
+    for wrong <- [
+          %{signal_note: ""},
+          %{signal_note: :blue},
+          %{type_samples: []},
+          %{type_samples: %{"typography.body" => 1}}
+        ] do
+      assert {:error, %Error{type: :invalid_attrs}} = build(wrong),
+             "#{inspect(wrong)} should be refused"
+    end
+  end
+
   test "any other shape is the closed invalid attrs error (mutant: skip the entry check)" do
     wrong = [
       nil,

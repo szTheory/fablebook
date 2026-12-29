@@ -20,15 +20,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
     "artwork"
   ]
 
-  @specimen_samples %{
-    "typography.display" => "Logistify",
-    "typography.heading" => "Dispatch board",
-    "typography.body" => "One consignment, one id.",
-    "typography.dense-text" => "LGX-0417-DE · Today",
-    "typography.label" => "STATUS",
-    "typography.ids-and-codes" => "LGX-0417-DE"
-  }
-
   @section_entries %{
     glossary: {"term", "term", "terms"},
     personas: {"persona", "persona", "personas"},
@@ -60,7 +51,8 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
     assigns =
       assigns
-      |> assign(:specimens, specimens(canon.tokens))
+      |> assign(:specimens, specimens(canon.tokens, Map.get(book, :type_samples, %{})))
+      |> assign(:signal_note, Map.get(book, :signal_note))
       |> assign(:font_line, font_line(canon.tokens))
       |> assign(:glossary, glossary_groups(canon, book, personas))
       |> assign(:persona_cards, personas)
@@ -77,7 +69,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
         class="foundations-section"
         aria-labelledby="foundations-palette"
       >
-        <Palette.palette canon={@canon} />
+        <Palette.palette canon={@canon} signal_note={@signal_note} />
       </section>
 
       <section
@@ -332,7 +324,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
     end)
   end
 
-  defp specimens(tokens) do
+  defp specimens(tokens, samples) do
     tokens
     |> Map.values()
     |> Enum.filter(&(&1.type == "typography"))
@@ -340,25 +332,26 @@ defmodule Fablebook.CatalogComponents.Foundations do
       order = ~w(display heading body dense-text label ids-and-codes)
       {Enum.find_index(order, &("typography." <> &1 == token.path)), token.path}
     end)
-    |> Enum.map(&specimen/1)
+    |> Enum.map(&specimen(&1, samples))
   end
 
-  defp specimen(token) do
+  defp specimen(token, samples) do
     value = typography_value(token)
     family = family_string(value["fontFamily"])
     size = dimension(value["fontSize"])
     weight = number(value["fontWeight"])
     tracking = tracking(value["letterSpacing"])
     {height, baseline} = specimen_box(value["fontSize"])
+    key = token.path |> String.replace_prefix("typography.", "") |> humanize()
 
     %{
       path: token.path,
-      key: token.path |> String.replace_prefix("typography.", "") |> humanize(),
+      key: key,
       family: family,
       size: size,
       weight: weight,
       tracking: tracking,
-      sample: Map.get(@specimen_samples, token.path, token.path),
+      sample: Map.get(samples, token.path, key),
       values: "#{size} · #{weight_name(weight)}",
       height: height,
       baseline: baseline

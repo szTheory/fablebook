@@ -29,13 +29,37 @@ defmodule Fablebook.CatalogComponents.Foundations.TypeTest do
     end
   end
 
+  test "a specimen sets the Book's sample, or its own name when the Book declares none",
+       %{canon: canon} do
+    html = type_section(canon)
+
+    assert specimen_texts(html) == [
+             "Display",
+             "Heading",
+             "Body",
+             "Dense text",
+             "Label",
+             "Ids and codes"
+           ]
+
+    refute html =~ "Logistify"
+
+    html = type_section(canon, %{type_samples: %{"typography.heading" => "Freight yard"}})
+    assert Enum.take(specimen_texts(html), 2) == ["Display", "Freight yard"]
+  end
+
+  defp specimen_texts(html) do
+    for [text] <- Regex.scan(~r/<text[^>]*>\s*([^<]*?)\s*<\/text>/, html, capture: :all_but_first),
+        do: text
+  end
+
   defp with_display_size(canon, size) do
     update_in(canon.tokens["typography.display"].value, &Map.put(&1, "fontSize", size))
   end
 
-  defp type_section(canon) do
+  defp type_section(canon, book \\ %{}) do
     render_component(&Foundations.foundations/1,
-      catalog: %{stories: [], book: %{}},
+      catalog: %{stories: [], book: book},
       canon: canon,
       sections: [:type],
       scenario_path: & &1,

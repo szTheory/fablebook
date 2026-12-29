@@ -122,6 +122,23 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
            }
   end
 
+  test "only the Book's own sentence is printed under the signal colors", %{canon: canon} do
+    refute render_component(&Palette.palette/1, canon: canon) =~ ~s(class="foundations-note")
+
+    html =
+      render_component(&Palette.palette/1, canon: canon, signal_note: "Blue marks the brand.")
+
+    assert html =~ ~s(<p class="foundations-note">Blue marks the brand.</p>)
+
+    unsignalled =
+      render_component(&Palette.palette/1,
+        canon: canon([token("color.light.paper")]),
+        signal_note: "Blue marks the brand."
+      )
+
+    refute unsignalled =~ "Blue marks the brand."
+  end
+
   test "a status chip widens for a word that 96px would cut", %{view: view} do
     assert Enum.map(view.statuses, & &1.width) == [96, 96, 96, 96]
 

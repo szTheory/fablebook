@@ -199,7 +199,7 @@ call to action. Its only interactive elements are the look-book Canvas frames.
 | Gamut scheme labels | `Light` / `Dark` |
 | Supporting colors sub-label | `Supporting colors` |
 | Status sub-label | `Status` |
-| Signal note | `Orange is artwork, never a status.` |
+| Signal note | `Orange is artwork, never a status.` (the operator Book's `signal_note:`, note 11) |
 | Typography heading | `Typography` |
 | Type font line | `Archivo for text; Red Hat Mono for codes.` |
 | Scale heading | `Spacing, corners and motion` |
@@ -585,6 +585,10 @@ unrun is `not-run`, never `pass`.
 10. **Chips and spacing columns grow with their data (review 35, WR-07).** A status chip is at
     least 96px and widens for a longer word; a spacing column is at least 72px and as wide as its
     bar. The pinned canon stays at both minimums.
+11. **Signal note and specimen words are Book copy (review 35, WR-08).** The library printed
+    Logistify's sentence and sample words for any canon. A Book now declares `signal_note:` and
+    `type_samples:`; without them no sentence prints and a specimen sets its own name. The operator
+    Book declares the copy this contract states, so its page is unchanged.
 
 ---
 

@@ -31,6 +31,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
   @status_order ["delivered", "delayed", "failed", "in-transit"]
 
   attr :canon, :map, required: true
+  attr :signal_note, :string, default: nil
 
   def palette(assigns) do
     view = view(assigns.canon)
@@ -115,7 +116,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
         <p :if={signal.role} class="foundations-color-role">{signal.role}</p>
       </li>
     </ul>
-    <p :if={@view.signals != []} class="foundations-note">Orange is artwork, never a status.</p>
+    <p :if={@view.signals != [] and @signal_note} class="foundations-note">{@signal_note}</p>
 
     <h3 :if={@view.statuses != []} class="foundations-subheading">Status</h3>
     <div :if={@view.statuses != []} class="foundations-status-strip">

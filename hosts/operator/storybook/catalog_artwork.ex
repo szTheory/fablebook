@@ -12,6 +12,15 @@ defmodule OperatorHost.CatalogArtwork do
         "camera" => "M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"
       },
       catalog_stylesheet: "/assets/logistify-catalog.css",
+      signal_note: "Orange is artwork, never a status.",
+      type_samples: %{
+        "typography.display" => "Logistify",
+        "typography.heading" => "Dispatch board",
+        "typography.body" => "One consignment, one id.",
+        "typography.dense-text" => "LGX-0417-DE · Today",
+        "typography.label" => "STATUS",
+        "typography.ids-and-codes" => "LGX-0417-DE"
+      },
       look_book: [
         {"Status chips and rows", "dispatch_board", "dispatch_board", OperatorHost.Components.DispatchBoard},
         {"Primary and secondary actions", "driver_app", "driver_hand_over", OperatorHost.Components.HandOver},

@@ -434,6 +434,8 @@ defmodule Fablebook.Catalog do
     illustrations = Map.get(metadata, :persona_illustrations, %{})
     tasks = Map.get(metadata, :persona_tasks, %{})
     look_book = Map.get(metadata, :look_book, [])
+    signal_note = Map.get(metadata, :signal_note)
+    type_samples = Map.get(metadata, :type_samples, %{})
     term_icons = Map.get(metadata, :term_icons, %{})
     term_personas = Map.get(metadata, :term_personas, %{})
     job_icons = Map.get(metadata, :job_icons, %{})
@@ -442,6 +444,8 @@ defmodule Fablebook.Catalog do
     with true <- valid_catalog_stylesheet?(stylesheet),
          true <- valid_persona_tasks?(tasks),
          true <- valid_look_book?(look_book),
+         true <- is_nil(signal_note) or (is_binary(signal_note) and signal_note != ""),
+         true <- valid_string_map?(type_samples),
          true <- is_list(term_groups),
          true <-
            Enum.all?(term_groups, fn
@@ -475,6 +479,8 @@ defmodule Fablebook.Catalog do
          persona_illustrations: illustrations,
          persona_tasks: tasks,
          look_book: look_book,
+         signal_note: signal_note,
+         type_samples: type_samples,
          term_icons: term_icons,
          term_personas: term_personas,
          job_icons: job_icons,
