@@ -953,7 +953,7 @@ defmodule OperatorHost.CatalogUITest do
 
       contrast =
         catalog.canon.contrast
-        |> put_in(["body", "light", :stated], 4.0)
+        |> update_in(["body", "light"], &%{&1 | stated: 4.0, ratio: 4.0})
         |> update_in(["link", "dark"], &Map.delete(&1, :stated))
 
       html = render_foundations(catalog, %{catalog.canon | contrast: contrast})

@@ -615,14 +615,15 @@ defmodule Fablebook.CatalogComponents.Foundations do
       text: color_hex_at(tokens, "color.contrast-pairs.#{pair}.#{scheme}.text"),
       ground: color_hex_at(tokens, "color.contrast-pairs.#{pair}.#{scheme}.ground"),
       stated: stated_label(stated),
-      mark: contrast_mark(stated, minimum)
+      mark: contrast_mark(stated && Map.get(entry, :ratio, stated), minimum)
     }
   end
 
-  defp contrast_mark(stated, minimum) when is_number(stated) and is_number(minimum),
-    do: if(stated >= minimum, do: "Pass", else: "Below minimum")
+  # The computed ratio decides, as in Fablebook.Canon.Contrast; the stated one is rounded.
+  defp contrast_mark(ratio, minimum) when is_number(ratio) and is_number(minimum),
+    do: if(ratio + 1.0e-9 >= minimum, do: "Pass", else: "Below minimum")
 
-  defp contrast_mark(_stated, _minimum), do: "Not stated"
+  defp contrast_mark(_ratio, _minimum), do: "Not stated"
 
   defp stated_label(value) when is_float(value),
     do: :erlang.float_to_binary(value, decimals: 2) <> ":1"
