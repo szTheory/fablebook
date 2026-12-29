@@ -1,6 +1,8 @@
 defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
   use ExUnit.Case, async: true
 
+  import Phoenix.LiveViewTest, only: [render_component: 2]
+
   alias Fablebook.Canon
   alias Fablebook.CatalogComponents.Foundations.Palette
 
@@ -104,6 +106,38 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
       )
 
     assert [%{word: "Failed", chips: [%{scheme: "light"}]}] = view.statuses
+
+    assert Enum.map(view.other, & &1.path) ==
+             ["color.status.delayed.text-light", "color.status.failed.chip-dark"]
+  end
+
+  test "a color no group names is shown under Supporting colors, never dropped" do
+    canon =
+      canon([
+        token("color.brand.primary", "The main brand color."),
+        token("color.signal.warning.light"),
+        token("color.status.done.background"),
+        token("color.contrast-pairs.body.light.text")
+      ])
+
+    assert Enum.map(Palette.view(canon).other, &{&1.name, &1.hex}) == [
+             {"Brand · primary", "#111111"},
+             {"Signal · warning · light", "#111111"},
+             {"Status · done · background", "#111111"}
+           ]
+
+    html = render_component(&Palette.palette/1, canon: canon)
+
+    assert html =~ "Supporting colors"
+    assert html =~ "The main brand color."
+
+    assert Regex.scan(~r/data-token="([^"]+)"/, html, capture: :all_but_first) == [
+             ["color.brand.primary"],
+             ["color.signal.warning.light"],
+             ["color.status.done.background"]
+           ]
+
+    refute html =~ "No color tokens are declared in this canon."
   end
 
   test "supporting colors are the secondary fields, then Signal and Display accent", %{view: view} do
@@ -128,6 +162,7 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
           Enum.flat_map(status.chips, &[&1.chip_path, &1.text_path])
         end)
 
+    assert view.other == []
     assert length(drawn) == 34
     assert length(Enum.uniq(drawn)) == 34
   end
@@ -167,7 +202,8 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
   test "a scheme with no core colors is omitted and no color tokens yield nothing" do
     assert [%{scheme: "dark"}] = Palette.view(canon([token("color.dark.night")])).gamuts
 
-    assert Palette.view(canon([])) == %{gamuts: [], secondary: [], signals: [], statuses: []}
+    assert Palette.view(canon([])) ==
+             %{gamuts: [], secondary: [], signals: [], statuses: [], other: []}
   end
 
   test "an inherited description is never printed as a role" do

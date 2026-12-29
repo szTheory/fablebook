@@ -38,6 +38,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
     assigns =
       assigns
       |> assign(:view, view)
+      |> assign(:fields, view.secondary ++ view.other)
       |> assign(:empty?, Enum.all?(Map.values(view), &(&1 == [])))
 
     ~H"""
@@ -85,11 +86,11 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
       </dl>
     </div>
 
-    <h3 :if={@view.secondary != [] or @view.signals != []} class="foundations-subheading">
+    <h3 :if={@fields != [] or @view.signals != []} class="foundations-subheading">
       Supporting colors
     </h3>
-    <ul :if={@view.secondary != []} class="foundations-fields">
-      <li :for={color <- @view.secondary} class="foundations-field">
+    <ul :if={@fields != []} class="foundations-fields">
+      <li :for={color <- @fields} class="foundations-field">
         <svg class="foundations-field-color" aria-hidden="true">
           <rect data-token={color.path} width="100%" height="100%" fill={color.hex} />
         </svg>
@@ -182,12 +183,36 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
         {Enum.find_index(@color_order, &(&1 == token.path)), token.path}
       end)
 
-    %{
+    named = %{
       gamuts: gamuts(canon, colors, ordered),
-      secondary: secondary(ordered),
+      secondary: fields(family(ordered, "color.secondary."), "color.secondary."),
       signals: signals(colors),
       statuses: statuses(colors)
     }
+
+    Map.put(named, :other, other(ordered, named))
+  end
+
+  # Contrast pairs have their own section; any other color no group draws is still shown.
+  defp other(ordered, named) do
+    drawn = drawn_paths(named)
+
+    ordered
+    |> Enum.reject(
+      &(MapSet.member?(drawn, &1.path) or String.starts_with?(&1.path, "color.contrast-pairs."))
+    )
+    |> fields("color.")
+  end
+
+  defp drawn_paths(%{gamuts: gamuts, secondary: secondary, signals: signals, statuses: statuses}) do
+    MapSet.new(
+      Enum.flat_map(gamuts, fn gamut -> Enum.map(gamut.segments, & &1.path) end) ++
+        Enum.map(secondary, & &1.path) ++
+        Enum.flat_map(signals, fn signal -> Enum.map(signal.halves, & &1.path) end) ++
+        Enum.flat_map(statuses, fn status ->
+          Enum.flat_map(status.chips, &[&1.chip_path, &1.text_path])
+        end)
+    )
   end
 
   defp gamuts(canon, colors, ordered) do
@@ -227,11 +252,11 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
     |> elem(0)
   end
 
-  defp secondary(ordered) do
-    for token <- family(ordered, "color.secondary.") do
+  defp fields(tokens, prefix) do
+    for token <- tokens do
       %{
         path: token.path,
-        name: name(token.path, "color.secondary."),
+        name: name(token.path, prefix),
         hex: color_hex(token),
         role: role(token)
       }
