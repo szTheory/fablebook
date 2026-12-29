@@ -180,7 +180,10 @@ defmodule OperatorHost.OperatorBrowserTest do
           colorTokens: new Set(Array.from(document.querySelectorAll("[data-token]"))
             .map((el) => el.dataset.token)).size,
           specimens: document.querySelectorAll(".foundations-type-specimen").length,
-          roleRows: document.querySelectorAll(".foundations-role-row").length,
+          barWidths: Array.from(document.querySelectorAll(".foundations-space-bar rect"))
+            .map((el) => el.getBoundingClientRect().width),
+          cornerRadii: Array.from(document.querySelectorAll(".foundations-corner rect"))
+            .map((el) => getComputedStyle(el).rx),
           glossaryRows: document.querySelectorAll(".foundations-glossary-row").length,
           personas: document.querySelectorAll('[data-kind="persona"]').length,
           jobs: document.querySelectorAll('[data-kind="job"]').length,
@@ -204,7 +207,8 @@ defmodule OperatorHost.OperatorBrowserTest do
 
     assert data["colorTokens"] == 34
     assert data["specimens"] == 6
-    assert data["roleRows"] == 7
+    assert data["barWidths"] == [4, 8, 12, 16]
+    assert data["cornerRadii"] == ["4px", "6px", "8px"]
     assert data["glossaryRows"] == 0
     assert data["personas"] == 0
     assert data["jobs"] == 0

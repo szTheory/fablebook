@@ -762,8 +762,7 @@ defmodule OperatorHost.CatalogUITest do
       assert length(tokens) == 34
       assert Enum.uniq(tokens) == tokens
 
-      assert captures(html, ~r/<h3 class="foundations-subheading">\s*([^<]+?)\s*<\/h3>/) ==
-               ["Supporting colors", "Status"]
+      assert subheadings(html) == ["Supporting colors", "Status", "Spacing", "Corners"]
 
       assert captures(html, ~r/<svg class="foundations-chip"[^>]*aria-label="([^"]+)"/) ==
                for(
@@ -778,9 +777,19 @@ defmodule OperatorHost.CatalogUITest do
       assert length(Regex.scan(~r/class="foundations-type-specimen"/, html)) == 6
       assert html =~ "Archivo for text; Red Hat Mono for codes."
 
-      for role <- ["Space 1", "Space 2", "Space 3", "Space 4", "Console corners", "Button press", "Entrance"] do
-        assert html =~ "<dt>#{role}</dt>"
-      end
+      assert item_texts(html, "foundations-space-bar") ==
+               ["Space 1 4px", "Space 2 8px", "Space 3 12px", "Space 4 16px"]
+
+      assert captures(html, ~r/<rect width="([^"]+)" height="24" fill="currentColor"/) ==
+               ~w(4px 8px 12px 16px)
+
+      assert captures(html, ~r/<p class="foundations-space-rest">\s*([^<]+?)\s*<\/p>/) ==
+               ["20px · 24px · 32px · 40px · 48px · 64px · 80px"]
+
+      assert item_texts(html, "foundations-corner") ==
+               ["Console 4px console", "Portal 6px", "Driver app 8px"]
+
+      assert captures(html, ~r/<rect width="64" height="64" rx="([^"]+)"/) == ~w(4px 6px 8px)
 
       refute html =~ "book-overview-collections"
       refute html =~ ~s(id="book-overview-journeys-heading")
@@ -806,6 +815,34 @@ defmodule OperatorHost.CatalogUITest do
       refute no_supporting =~ "foundations-fields"
       refute no_supporting =~ "Orange is artwork, never a status."
       assert no_supporting =~ "foundations-status-strip"
+    end
+
+    test "a scale group renders only when the canon declares its tokens" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      without = fn prefix ->
+        tokens =
+          Map.reject(catalog.canon.tokens, fn {path, _} -> String.starts_with?(path, prefix) end)
+
+        render_foundations(catalog, %{
+          catalog.canon
+          | tokens: tokens,
+            scheme: %{catalog.canon.scheme | schemes: %{"light" => %{}, "dark" => %{}}}
+        })
+      end
+
+      no_corners = without.("dimension.radius.")
+      assert "Spacing" in subheadings(no_corners)
+      refute "Corners" in subheadings(no_corners)
+      assert item_texts(no_corners, "foundations-space-bar") == []
+
+      assert no_corners =~
+               "4px · 8px · 12px · 16px · 20px · 24px · 32px · 40px · 48px · 64px · 80px"
+
+      no_spacing = without.("dimension.space.")
+      refute "Spacing" in subheadings(no_spacing)
+      assert "Corners" in subheadings(no_spacing)
+      refute no_spacing =~ "foundations-scale-role"
     end
 
     test "the sidebar link appears only with a canon and marks the current view" do
@@ -866,7 +903,8 @@ defmodule OperatorHost.CatalogUITest do
       end
 
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
-      assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
+      assert length(item_texts(html, "foundations-space-bar")) == 4
+      assert length(item_texts(html, "foundations-corner")) == 3
 
       refute html =~ "Where this Book deliberately differs from the pinned source."
       assert html =~ "4.5:1"
@@ -1060,7 +1098,6 @@ defmodule OperatorHost.CatalogUITest do
       assert length(Regex.scan(~r/data-kind="persona"/, html)) == 2
       assert length(Regex.scan(~r/data-kind="job"/, html)) == 2
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
-      assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7
     end
 
     test "rows render in a deterministic order" do
@@ -1138,7 +1175,7 @@ defmodule OperatorHost.CatalogUITest do
         | tokens:
             Map.new(
               Enum.reject(canon.tokens, fn {_path, token} ->
-                token.type in ["color", "typography"]
+                token.type in ["color", "typography", "dimension", "duration", "cubicBezier"]
               end)
             ),
           scheme: %{canon.scheme | schemes: %{"light" => %{}, "dark" => %{}}}
@@ -1148,7 +1185,8 @@ defmodule OperatorHost.CatalogUITest do
       assert tokens_empty =~ "No color tokens are declared in this canon."
       refute tokens_empty =~ "foundations-gamut"
       assert tokens_empty =~ "No type tokens are declared in this canon."
-      assert tokens_empty =~ "No spacing, radius or motion roles are declared in this canon."
+      assert tokens_empty =~ "No spacing, corners or motion roles are declared in this canon."
+      assert subheadings(tokens_empty) == []
     end
 
     test "a persona whose job entry is missing renders no job group for it" do
@@ -1271,6 +1309,15 @@ defmodule OperatorHost.CatalogUITest do
 
   defp captures(html, pattern) do
     pattern |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
+  end
+
+  defp subheadings(html),
+    do: captures(html, ~r/<h3 class="foundations-subheading">\s*([^<]+?)\s*<\/h3>/)
+
+  defp item_texts(html, class) do
+    for [item] <- Regex.scan(~r/<li class="#{class}">(.*?)<\/li>/s, html, capture: :all_but_first) do
+      item |> String.replace(~r/<[^>]+>/, " ") |> String.split() |> Enum.join(" ")
+    end
   end
 
   defp without_kind(entries, kind), do: Enum.reject(entries, &(&1.kind == kind))

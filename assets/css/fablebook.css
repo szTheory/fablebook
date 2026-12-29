@@ -1904,40 +1904,61 @@ a.journey-persona:hover {
   font-size: 13px;
 }
 
-.foundations-role-list {
-  display: grid;
-  gap: 0;
+.foundations-space-bars,
+.foundations-corners {
+  display: flex;
+  flex-wrap: wrap;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.foundations-role-row {
-  display: grid;
-  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
-  gap: 4px 24px;
-  align-items: baseline;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--fb-line);
+.foundations-space-bars {
+  row-gap: 16px;
 }
 
-.foundations-role-row dt {
-  font-size: 14px;
-  font-weight: 600;
+.foundations-space-bar {
+  min-width: 72px;
 }
 
-.foundations-role-row dd {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+.foundations-corners {
+  gap: 16px 24px;
+}
+
+.foundations-corner {
+  min-width: 72px;
+}
+
+.foundations-space-bar svg,
+.foundations-corner svg {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--fb-muted);
+}
+
+.foundations-space-bar line {
+  stroke: var(--fb-line);
+}
+
+.foundations-space-bar p,
+.foundations-corner p,
+.foundations-space-rest {
   margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.foundations-role-row dd span {
   color: var(--fb-muted);
   font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.foundations-space-rest {
+  margin-top: 16px;
+}
+
+.foundations-scale-role {
+  padding: 0 4px;
+  border: 1px solid var(--fb-line);
+  border-radius: 4px;
 }
 
 .foundations-glossary-list {

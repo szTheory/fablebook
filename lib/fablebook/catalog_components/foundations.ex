@@ -7,16 +7,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   alias Fablebook.CatalogComponents.Foundations.LookBook
   alias Fablebook.CatalogComponents.Foundations.Palette
-
-  @role_order [
-    {"space-1", "space"},
-    {"space-2", "space"},
-    {"space-3", "space"},
-    {"space-4", "space"},
-    {"console", "radius"},
-    {"press", "motion"},
-    {"enter", "motion"}
-  ]
+  alias Fablebook.CatalogComponents.Foundations.Scale
 
   @contrast_order [
     "body",
@@ -71,7 +62,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
       assigns
       |> assign(:specimens, specimens(canon.tokens))
       |> assign(:font_line, font_line(canon.tokens))
-      |> assign(:role_rows, role_rows(canon.scheme))
       |> assign(:glossary, glossary_groups(canon, book, personas))
       |> assign(:persona_cards, personas)
       |> assign(:job_cards, jobs)
@@ -132,20 +122,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
         aria-labelledby="foundations-scale"
       >
         <h2 id="foundations-scale">Spacing, corners and motion</h2>
-        <p :if={@role_rows == []} class="foundations-empty">
-          No spacing, radius or motion roles are declared in this canon.
-        </p>
-        <dl :if={@role_rows != []} class="foundations-role-list">
-          <div :for={row <- @role_rows} class="foundations-role-row">
-            <dt>{row.label}</dt>
-            <dd>
-              <svg :if={row.size} viewBox="0 0 32 24" width="32" height="24" aria-hidden="true">
-                <rect x="0" y="0" width={row.size} height="24" rx={row.radius} fill="currentColor" />
-              </svg>
-              <span>{row.value}</span>
-            </dd>
-          </div>
-        </dl>
+        <Scale.scale canon={@canon} />
       </section>
 
       <LookBook.look_book :if={:lookbook in @sections} catalog={@catalog} plate_src={@plate_src} />
@@ -414,35 +391,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
       {:ok, token} -> token.value |> family_string() |> String.split(",") |> hd() |> String.trim()
       :error -> ""
     end
-  end
-
-  defp role_rows(%{schemes: schemes}) do
-    light = Map.get(schemes, "light", %{})
-
-    Enum.flat_map(@role_order, fn {role, group} ->
-      case get_in(light, [group, role]) do
-        %{value: value} -> [role_row(role, group, value)]
-        _ -> []
-      end
-    end)
-  end
-
-  defp role_rows(_scheme), do: []
-
-  defp role_row(role, "space", value) do
-    %{label: humanize(role), value: dimension(value), size: value["value"], radius: 0}
-  end
-
-  defp role_row(_role, "radius", value) do
-    %{label: "Console corners", value: dimension(value), size: 24, radius: value["value"]}
-  end
-
-  defp role_row("press", "motion", value) do
-    %{label: "Button press", value: dimension(value), size: nil, radius: nil}
-  end
-
-  defp role_row("enter", "motion", _value) do
-    %{label: "Entrance", value: "Slows to a stop", size: nil, radius: nil}
   end
 
   defp glossary_groups(canon, book, personas) do
