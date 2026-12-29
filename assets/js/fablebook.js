@@ -74,8 +74,16 @@
         }
       };
 
+      // The Canvas document is fixed, so the browser never scrolls the parent page to keyboard focus inside it.
+      this.reveal = (event) => {
+        if (event.target.matches(":focus-visible")) {
+          window.frameElement?.scrollIntoView({ block: "nearest" });
+        }
+      };
+
       this.intercept = intercept;
       this.statusRequest = statusRequest;
+      this.el.addEventListener("focusin", this.reveal);
       this.el.addEventListener("click", intercept, true);
       this.el.addEventListener("submit", intercept, true);
       window.addEventListener("message", statusRequest);
@@ -116,6 +124,7 @@
       }
     },
     destroyed() {
+      this.el.removeEventListener("focusin", this.reveal);
       this.el.removeEventListener("click", this.intercept, true);
       this.el.removeEventListener("submit", this.intercept, true);
       window.removeEventListener("message", this.statusRequest);

@@ -281,22 +281,40 @@ defmodule OperatorHost.OperatorBrowserTest do
   @tag browser_context_opts: [viewport: %{width: 1280, height: 720}]
   test "no look book plate cuts its screen off at 1280 by 720", %{conn: conn} do
     conn = visit(conn, @foundations)
+    load_plates(conn)
 
-    for {root, index} <- @plate_roots do
-      wait_for_frame(conn, plate_frame(index), root)
-    end
+    assert clipped_plates(conn) == []
+    assert_no_errors()
+  end
+
+  test "keyboard focus inside a look book plate scrolls it into view", %{conn: conn} do
+    conn = visit(conn, @foundations)
+    wait_for_frame(conn, plate_frame(1), ".phx-connected #canvas-screen")
+    js(conn, "() => window.scrollTo(0, 0)")
+
+    assert js(conn, """
+           () => document.querySelector("#{plate_frame(1)}").getBoundingClientRect().top >
+             window.innerHeight
+           """),
+           "the first plate must start below the viewport for this proof"
+
+    press(conn, ~s([data-theme-value="dark"]), "Tab")
 
     wait_for_function(
       conn,
       """
-      () => Array.from(document.querySelectorAll(".foundations-plate-frame"))
-        .every((frame) => frame.contentDocument.readyState === "complete" &&
-          frame.contentDocument.fonts.status === "loaded")
+      () => {
+        const frame = document.activeElement
+        if (frame.tagName !== "IFRAME") return false
+        const control = frame.contentDocument.activeElement
+        if (control.tagName !== "BUTTON") return false
+        const top = frame.getBoundingClientRect().top + control.getBoundingClientRect().top
+        return top >= 0 && top < window.innerHeight
+      }
       """,
-      "a look book plate never finished loading"
+      "the focused control inside the first plate stayed off screen"
     )
 
-    assert clipped_plates(conn) == []
     assert_no_errors()
   end
 
@@ -350,7 +368,10 @@ defmodule OperatorHost.OperatorBrowserTest do
   @tag browser_context_opts: [viewport: %{width: 1280, height: 720}]
   test "Foundations has no page overflow at 1280 by 720", %{conn: conn} do
     conn = visit(conn, @foundations)
-    assert_has(conn, "h1", text: "Design system")
+    assert_has(conn, ".phx-connected .foundations")
+    load_plates(conn)
+
+    assert bindings_and_inline_styles(conn) == []
 
     assert js(
              conn,
@@ -366,6 +387,7 @@ defmodule OperatorHost.OperatorBrowserTest do
   test "Foundations has no page overflow at 320 by 800", %{conn: conn} do
     conn = visit(conn, @foundations)
     assert_has(conn, "h1", text: "Design system")
+    load_plates(conn)
 
     assert js(
              conn,
@@ -388,6 +410,7 @@ defmodule OperatorHost.OperatorBrowserTest do
   } do
     conn = visit(conn, @foundations)
     assert_has(conn, "h1", text: "Design system")
+    load_plates(conn)
 
     assert js(
              conn,
@@ -767,6 +790,31 @@ defmodule OperatorHost.OperatorBrowserTest do
         .filter((el) => clips(el) && el.clientHeight > 1 && el.scrollHeight - el.clientHeight > 1)
         .map((el) => `${frame.title}: ${el.className || el.tagName} hides ${el.scrollHeight - el.clientHeight}px`)
     })
+    """)
+  end
+
+  defp load_plates(conn) do
+    for {root, index} <- @plate_roots do
+      wait_for_frame(conn, plate_frame(index), root)
+    end
+
+    wait_for_function(
+      conn,
+      """
+      () => Array.from(document.querySelectorAll(".foundations-plate-frame"))
+        .every((frame) => frame.contentDocument.readyState === "complete" &&
+          frame.contentDocument.fonts.status === "loaded")
+      """,
+      "a look book plate never finished loading"
+    )
+  end
+
+  defp bindings_and_inline_styles(conn) do
+    js(conn, """
+    () => Array.from(document.querySelectorAll(".foundations, .foundations *")).flatMap((el) =>
+      el.getAttributeNames()
+        .filter((name) => name === "style" || name.startsWith("phx-"))
+        .map((name) => `${el.tagName}[${name}]`))
     """)
   end
 
