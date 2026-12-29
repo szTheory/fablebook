@@ -1918,7 +1918,7 @@ a.journey-persona:hover {
 }
 
 .foundations-space-bar {
-  min-width: 72px;
+  flex: 0 0 72px;
 }
 
 .foundations-corners {

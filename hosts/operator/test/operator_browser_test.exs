@@ -374,6 +374,11 @@ defmodule OperatorHost.OperatorBrowserTest do
 
     assert gamut(conn) == %{"bands" => 2, "fullWidth" => true, "labels" => 0, "shares" => 10}
 
+    assert js(conn, """
+           () => new Set(Array.from(document.querySelectorAll(".foundations-space-bar"))
+             .map((el) => el.getBoundingClientRect().top)).size
+           """) == 1
+
     assert_no_errors()
   end
 
