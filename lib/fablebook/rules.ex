@@ -1,8 +1,8 @@
 defmodule Fablebook.Rules do
   @moduledoc false
 
-  alias Fablebook.{ComponentInfo, Error, Render}
   alias Fablebook.Bundle.Entities
+  alias Fablebook.{ComponentInfo, Error, Render}
   alias Phoenix.HTML.Safe
   alias Phoenix.LiveView.Rendered
 
