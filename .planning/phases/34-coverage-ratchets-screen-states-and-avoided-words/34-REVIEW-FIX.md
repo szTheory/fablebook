@@ -93,11 +93,13 @@ Work was done in the main checkout on `phase-34-coverage-ratchets`, one commit p
 
 ## Verification
 
-All local checks ran in the main checkout on `43ea0d75`, with other projects holding the load average between 85 and 185.
+All local checks ran in the main checkout, with other projects holding the load average between 85 and 185.
+
+The first `bin/pre_push`, on `43ea0d75`, exited 0, but Credo had skipped 16 files it could not parse in time, including `rules.ex`. The pre-push hook then refused the push on an alias order in that file, fixed in aa873d3e. A full `mix credo --strict` on aa873d3e checked all 176 files with no issues. The test results below are from `43ea0d75`; aa873d3e only reorders two aliases.
 
 | Command | Result |
 |---------|--------|
-| `bin/pre_push` | pass: format, compile, Credo strict, xref cycles, canon 19 of 19, 81 tests in the changed files |
+| `bin/pre_push` | pass apart from the partial Credo run above: format, compile, xref cycles, canon 19 of 19, 81 tests in the changed files |
 | `mix test` on `testing_test`, `entities_test`, `style_attr_test`, `docs_drift_test`, `banned_calls_test` and `test/planning` | 235 passed |
 | `mix test test/bundle_test.exs --only ratchet` in `hosts/operator` | 29 passed |
 | `mix test test/bundle_test.exs --exclude ratchet` in `hosts/operator` | 17 passed |
