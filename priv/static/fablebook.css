@@ -916,48 +916,6 @@ html[data-fablebook-theme="dark"]
   color: var(--fb-muted);
 }
 
-.journey-step-links {
-  display: grid;
-  gap: 4px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.journey-step-link {
-  display: flex;
-  min-height: 28px;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: 6px;
-  color: var(--fb-muted);
-  font-size: 13px;
-  line-height: 1.4;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.journey-step-link:hover {
-  background: var(--fb-surface);
-  color: var(--fb-ink);
-}
-
-.journey-step-link[aria-current="location"] {
-  position: relative;
-  background: var(--fb-surface);
-  color: var(--fb-ink);
-  font-weight: 600;
-}
-
-.journey-step-link[aria-current="location"]::before {
-  position: absolute;
-  inset: 4px auto 4px -4px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--fb-ink);
-  content: "";
-}
-
 .journey-step-list {
   display: grid;
   gap: 24px;

@@ -129,11 +129,6 @@
           if (link.hash === hash) link.setAttribute("aria-current", "step");
           else link.removeAttribute("aria-current");
         }
-        for (const link of this.el.querySelectorAll(".journey-step-link")) {
-          const current = sameDocument(link) && link.hash === hash;
-          if (current) link.setAttribute("aria-current", "location");
-          else link.removeAttribute("aria-current");
-        }
       };
       this.jumpToStep = () => {
         this.selectStep();

@@ -602,19 +602,6 @@ defmodule Fablebook.BookLive do
                     {journey.title}
                     <CatalogComponents.device_icons stories={journey_stories(journey, @catalog)} />
                   </.link>
-                  <ul :if={journey.steps != []} class="journey-step-links">
-                    <li :for={step <- journey.steps}>
-                      <a
-                        class="journey-step-link"
-                        href={
-                          journey_detail_path(@book_info, journey) <>
-                            "#journey-step-#{step.number}"
-                        }
-                      >
-                        {step.title}
-                      </a>
-                    </li>
-                  </ul>
                 </li>
               </ul>
             </li>
