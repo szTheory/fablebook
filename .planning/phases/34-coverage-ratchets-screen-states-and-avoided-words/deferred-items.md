@@ -5,3 +5,8 @@
   **What:** `ScenarioEmptyControlsComponent` declares no attrs, so `declared_component_input` reports `declaration_metadata_missing` and rendering is not reached, which leaves `avoided_word` unchecked for that Scenario. Pre-existing since Phase 28; the host's generated cases are `register: false`, so nothing has run it.
   **Owner:** 34-03 Task 2. As planned it registers all 24 Scenario cases and requires an `avoided_word` `:pass` from each, which this Scenario cannot give yet.
   **Measured:** 2026-12-29 at 73ef9755, all 24 operator Scenarios through `check_scenario` with the four persona and job records 34-03 names: 23 pass, 1 gap.
+
+- `Fablebook.Story` accepts some non-literal option values as literal tuples
+  status: open
+  **What:** `literal_ast/1` treats any three-element AST node (a call, variable or module attribute) as a literal tuple, so for example `controls: %{label: String.upcase("x")}` compiles and keeps the unevaluated syntax as data. Nothing is evaluated. `phone_waiver:` still rejects these, because its reason must be a string. Pre-existing for the other options; out of scope for 34-02.
+  **Measured:** 2026-12-29 at b41cf0ad with a throwaway `mix run` script.
