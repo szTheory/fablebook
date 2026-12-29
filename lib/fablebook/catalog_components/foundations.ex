@@ -3,6 +3,8 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
   use Phoenix.Component
 
+  import Fablebook.CatalogComponents.Foundations.Format
+
   alias Fablebook.CatalogComponents.Foundations.LookBook
 
   @color_groups [
@@ -399,17 +401,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
     |> humanize()
   end
 
-  defp color_hex(%{value: %{hex: hex}}), do: hex
-  defp color_hex(%{resolved: %{hex: hex}}), do: hex
-  defp color_hex(_token), do: "#000000"
-
-  defp color_hex_at(tokens, path) do
-    case Map.fetch(tokens, path) do
-      {:ok, token} -> color_hex(token)
-      :error -> "#000000"
-    end
-  end
-
   defp specimens(tokens) do
     tokens
     |> Map.values()
@@ -425,7 +416,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
     value = typography_value(token)
     family = family_string(value["fontFamily"])
     size = dimension(value["fontSize"])
-    weight = format_number(value["fontWeight"])
+    weight = number(value["fontWeight"])
     tracking = tracking(value["letterSpacing"])
     pixels = font_pixels(value["fontSize"])
 
@@ -454,9 +445,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
   defp family_string(family) when is_list(family), do: Enum.join(family, ", ")
   defp family_string(_family), do: ""
 
-  defp dimension(%{"value" => value, "unit" => unit}), do: "#{format_number(value)}#{unit}"
-  defp dimension(_value), do: ""
-
   defp weight_name("400"), do: "Regular"
   defp weight_name("600"), do: "Semibold"
   defp weight_name("700"), do: "Bold"
@@ -465,10 +453,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
   defp tracking(%{"value" => 0}), do: "0"
   defp tracking(nil), do: "0"
   defp tracking(value), do: dimension(value)
-
-  defp format_number(value) when is_integer(value), do: Integer.to_string(value)
-  defp format_number(value) when is_float(value), do: Float.to_string(value)
-  defp format_number(value), do: to_string(value)
 
   defp font_line(tokens) do
     case {font_family(tokens, "font.sans"), font_family(tokens, "font.mono")} do
@@ -599,8 +583,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
     </article>
     """
   end
-
-  defp humanize(id), do: id |> String.replace("-", " ") |> String.capitalize()
 
   defp paragraphs(body) do
     body
