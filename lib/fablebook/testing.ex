@@ -134,10 +134,10 @@ defmodule Fablebook.Testing do
   not soften the test.
 
   A Book with a `canon:` also gets the `avoided_word` rule. Rendered copy, with
-  `aria-label`, `title`, `placeholder`, `alt` and `value`, must not contain a word
-  that a canon term lists under `avoid`, unless the same term lists it under
-  `avoid_exceptions`. A regular plural counts. A new hit of a word that only
-  Proposal terms list is a warning.
+  `aria-label`, `title`, `placeholder`, `alt` and the `value` that an input or a
+  `datalist` suggestion shows, must not contain a word that a canon term lists
+  under `avoid`, unless the same term lists it under `avoid_exceptions`. A regular
+  plural counts. A new hit of a word that only Proposal terms list is a warning.
 
   Options are literal data:
 

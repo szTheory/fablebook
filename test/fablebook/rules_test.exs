@@ -546,6 +546,33 @@ defmodule Fablebook.RulesTest do
       assert Rules.copy_count(~s(<p>value="order"</p>), "order") == 1
     end
 
+    test "counts value only where the element shows it" do
+      for markup <- [
+            ~s(<select><option value="order">Shipper</option></select>),
+            ~s(<select><option value="order_asc">Newest</option></select>),
+            ~s(<button value="order">Assign</button>),
+            ~s(<input type="checkbox" value="order">),
+            ~s(<input value="order" type='radio'>),
+            ~s(<input type=password value="order">),
+            ~s(<input type="range" value="order">),
+            ~s(<li value="order">First</li>),
+            ~s(<input-chip value="order"></input-chip>)
+          ] do
+        assert Rules.copy_count(markup, "order") == 0, markup
+      end
+
+      for markup <- [
+            ~s(<input type="text" value="Order">),
+            ~s(<input type="submit" value="Order">),
+            ~s(<input data-type="radio" value="Order">),
+            ~s(<datalist id="kinds"><option value="Order"></option></datalist>),
+            ~s(<button title="Order" value="assign">Go</button>),
+            ~s(<input type="radio" aria-label="Order" value="assign">)
+          ] do
+        assert Rules.copy_count(markup, "order") == 1, markup
+      end
+    end
+
     test "ignores hidden inputs, script, style and comments but not hidden text" do
       for markup <- [
             ~s(<input type="hidden" name="_csrf_token" value="order">),

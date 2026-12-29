@@ -65,7 +65,11 @@ defmodule Fablebook.Rules do
     ~r/\bdummy\b/i
   ]
   @copy_attributes ~r/\b(?:aria-label|title|alt|placeholder|value)\s*=\s*(?:"([^"]*)"|'([^']*)')/iu
-  @readable_attributes ~r/(?<![\w:-])(?:aria-label|title|alt|placeholder|value)\s*=\s*(?:"([^"]*)"|'([^']*)')/iu
+  @readable_attributes ~r/(?<![\w:-])(?:aria-label|title|alt|placeholder)\s*=\s*(?:"([^"]*)"|'([^']*)')/iu
+  @value_attribute ~r/(?<![\w:-])value\s*=\s*(?:"([^"]*)"|'([^']*)')/iu
+  @value_showing_input ~r/^<input(?=[\s\/>])(?!(?:[^>"']|"[^"]*"|'[^']*')*?\stype\s*=\s*["']?(?:checkbox|radio|password|color|range|file|image)(?![\w-]))/iu
+  @datalists ~r/<datalist(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>.*?<\/datalist\s*>/isu
+  @option_tag ~r/^<option(?=[\s\/>])/iu
   @hidden_inputs ~r/<input\b(?=(?:[^>"']|"[^"]*"|'[^']*')*?\stype\s*=\s*["']?hidden\b)(?:[^>"']|"[^"]*"|'[^']*')*>/iu
 
   @doc "Evaluates the bounded Scenario rules against compiled declarations and explicit local evidence."
@@ -584,15 +588,34 @@ defmodule Fablebook.Rules do
       |> drop_unread()
       |> then(&Regex.replace(@hidden_inputs, &1, " "))
 
+    tags = tags(cleaned)
+
     attributes =
-      for [tag] <- Regex.scan(@tag_token, cleaned),
-          values <- Regex.scan(@readable_attributes, tag, capture: :all_but_first),
-          do: Enum.find(values, "", &(&1 != ""))
+      attribute_values(tags, @readable_attributes) ++
+        attribute_values(value_showing_tags(cleaned, tags), @value_attribute)
 
     Enum.map(
       [Regex.replace(@tag_token, cleaned, " ") | attributes],
       &(&1 |> decode_copy() |> normalize_copy())
     )
+  end
+
+  defp tags(markup), do: @tag_token |> Regex.scan(markup) |> List.flatten()
+
+  defp value_showing_tags(markup, tags) do
+    suggestions =
+      for [datalist] <- Regex.scan(@datalists, markup),
+          tag <- tags(datalist),
+          tag =~ @option_tag,
+          do: tag
+
+    Enum.filter(tags, &(&1 =~ @value_showing_input)) ++ suggestions
+  end
+
+  defp attribute_values(tags, attribute) do
+    for tag <- tags,
+        values <- Regex.scan(attribute, tag, capture: :all_but_first),
+        do: Enum.find(values, "", &(&1 != ""))
   end
 
   defp drop_unread(markup) do
