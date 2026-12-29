@@ -1,0 +1,194 @@
+---
+status: partial
+phase: 35-design-system-as-a-brand-book
+source: [35-01-SUMMARY.md, 35-02-SUMMARY.md, 35-03-SUMMARY.md, 35-04-SUMMARY.md, 35-05-SUMMARY.md]
+started: 2026-12-29T13:31:01Z
+updated: 2026-12-29T13:46:00Z
+---
+
+# Phase 35 owner review and evidence record
+
+The automated checks below have results. The owner's visual review is **pending** and is
+recorded as `not-run`, never as `pass`.
+
+## Current Test
+
+number: 13
+name: The page reads as a brand book
+expected: |
+  Palette proportions, type, scale, real screens in use, then contrast, with token values as
+  quiet captions, in light and dark and at a phone width.
+awaiting: owner review
+
+## Review preview
+
+| Field | Value |
+|-------|-------|
+| Checkout | `~/projects/fablebook`, served from `hosts/operator` |
+| Port | 4060 |
+| Route | `/admin/dev/fablebook/book/operator?view=foundations` |
+| URL | http://127.0.0.1:4060/admin/dev/fablebook/book/operator?view=foundations |
+| Process id | 33002 |
+| Serving | commit `9b735ed` |
+
+Use this URL, not the preview on port 4055. That one was started before the phase, does not
+reload library code and was left as it is.
+
+## Tests
+
+Commands used below:
+
+- **host:** `cd hosts/operator && MIX_ENV=test mix test test/operator_host_test.exs test/catalog_ui_test.exs --warnings-as-errors` (64 passed)
+- **root:** `mix test test/fablebook/foundations_palette_test.exs test/fablebook/foundations_scale_test.exs test/fablebook/catalog_look_book_test.exs test/contract/style_attr_test.exs --warnings-as-errors` (24 passed)
+- **browser:** `bin/verify_e2e` (vanilla 11 passed, operator 23 passed)
+
+### 1. Section order
+expected: `Palette`, `Typography`, `Spacing, corners and motion`, `Look book`, `Contrast`, then the notice.
+command: host
+commit: 9b735ed
+source: automated
+result: pass
+
+### 2. Gamut bands and color tokens
+expected: Two bands with shares light 58/24/10/4/4 and dark 60/24/8/4/4, and all 34 color tokens across the gamut, supporting fields and status strip.
+command: root, host
+commit: 9b735ed
+source: automated
+result: pass
+
+### 3. Declared shares
+expected: Core shares sum to 100, and a scheme that does not after the remainder rule falls back to equal segments.
+command: root
+commit: 9b735ed
+source: automated
+result: pass
+
+### 4. Type specimens
+expected: Six rows, each specimen before its label in the DOM.
+command: host
+commit: 9b735ed
+source: automated
+result: pass
+
+### 5. Scale and motion
+expected: Four spacing bars, seven more values as a caption, three corner chips, one motion demo that rests under reduced motion with the caption saying so.
+command: host, browser
+commit: 9b735ed
+source: automated
+result: pass
+
+### 6. Look book plates
+expected: Five plates, each a Canvas of the named Scenario with a title and provenance, all resolved by the operator Book.
+command: host, browser
+commit: 9b735ed
+source: automated
+result: pass
+
+### 7. Look book without plates
+expected: A Book without the plate Scenarios omits them and shows `No Scenarios are available for the look book.`
+command: host
+commit: 9b735ed
+source: automated
+result: pass
+
+### 8. Contrast strip
+expected: Eight rows with `Pass`, `Below minimum` or `Not stated` marks.
+command: host
+commit: 9b735ed
+source: automated
+result: pass
+
+### 9. No inline styles, bindings or Signal color
+expected: No `style=`, no `phx-*` or hook on the page, no Signal hex in the chrome stylesheet.
+command: root (`style_attr_test`), browser (rendered attributes at 1280px), and `grep -c -i -E '#f0501e|#ff8054' assets/css/fablebook.css priv/static/fablebook.css` (0 and 0)
+commit: 9b735ed
+source: automated
+result: pass
+
+### 10. Three widths with all frames loaded
+expected: No horizontal page scroll at 320, 768 and 1280px with all five frames loaded and no console or page error.
+command: browser
+commit: 9b735ed
+source: automated
+result: pass
+
+### 11. Other views unchanged
+expected: The operator board, driver app, Journey page, persona, job and domain-language views and bundle goldens render as before. Persona task headings have an 8px bottom margin.
+command: `bin/verify_operator_host`
+commit: not yet run on the commit under test
+source: automated
+result: [pending]
+
+### 12. Keyboard focus inside a plate
+expected: Tabbing to a control inside a plate below the fold scrolls the page to it.
+command: browser (added in plan 35-05; it failed before the fix)
+commit: 9b735ed
+source: automated
+result: pass
+
+### 13. The page reads as a brand book
+class: judgment
+expected: Open the review preview URL above and read the Design system view in light and dark, top to bottom, including a phone width. It reads as a brand book: palette proportions, type, scale, real screens in use, then contrast, with token values as quiet captions.
+why_human: Visual and product judgment. Structure, counts, shares, overflow, frame loading, Appearance, reduced motion and errors are proved by the automated lanes, which cannot decide whether the design is good.
+source: human
+result: [pending]
+
+## Adversarial pass
+
+Screenshots were taken at 320, 768 and 1280px, each in light and dark, 900px tall. They stay
+outside the repository and no visual baseline was accepted.
+
+| Question | Answer |
+|----------|--------|
+| Does the first view show palette content? | Yes at all three widths. |
+| Is the legend two columns at 1280 and one below? | Yes. |
+| Are band percentages legible in both schemes and hidden on narrow screens? | Yes. Legible at 768 and 1280, hidden at 320. |
+| Do the band's 4px corners clip? | Yes. No `clipPath` was needed. |
+| Do the white and night segments stay visible? | Yes, held by the hairline border and their neighbours. |
+| Is the keyboard order sane? | Sidebar, Appearance, then the plates in page order, and back again with Shift+Tab. A control inside a plate did not scroll into view; fixed in `9b735ed`. Four plates still take a Tab stop that cannot be seen (note 2). |
+| Does long provenance wrap? | Yes, up to two lines at 320 and 768, never cut. |
+| Do plate frames scroll internally with nothing lost? | Yes. Nothing scrolls at 768 or 1280. At 320 the dispatch board scrolls 68px and the loading board 23px, with the last button reachable, and both phone plates hide 4px of empty edge. |
+| Is any element wider than the page? | No, at any width or scheme. |
+| Is it clear which Book and view are open, and do the terms match the glossary? | Yes. The sidebar marks Design system, the heading matches it, and the page HTML has no `variant`, `variation`, `sandbox` or `workbench`. |
+| Are empty states covered? | Yes, by tests 7 and the scale section's empty case. There is no error state on this page beyond the Canvas's own. |
+
+## Notes for the owner
+
+1. **Narrow plates.** At 320px the dispatch board's column headers overlap and shipment ids are
+   cut short, because the board is below its Tablet and Laptop sizes. Q51 (plate heights 408px
+   and 520px) was settled by precedence of INT-20261223-11, not by your answer; change it here if
+   you see it differently.
+2. **Keyboard.** A plate with no control in the tab order (hand-over, empty board, loading board,
+   What happened?) still takes a Tab stop with no focus ring. See `deferred-items.md`.
+3. **Loading board.** Below a 900px board each skeleton row draws a second square under the
+   checkbox column. It is a missing class in the host's Scenario, left unchanged. See
+   `deferred-items.md`.
+4. **Token captions (Q50).** Open. The build follows its recommended answer: plate captions give
+   provenance only, and token names and values stay in the palette, type and scale sections.
+
+## Accepted limits
+
+- No form-field plate: the operator Book has no Scenario for one.
+- Plates follow Appearance (D-01).
+- The motion demo's duration and easing are fixed in CSS to the operator canon.
+- Persona task headings have an 8px bottom margin, up from 6px (INT-20261228-03).
+
+## Not-run ledger
+
+| Check | State | Reason |
+|-------|-------|--------|
+| Owner visual review (test 13) | not-run | Human judgment, pending. |
+| `act` | not-run | See Task 3 record; not yet decided at this commit. |
+| Floor lane (Elixir 1.18 / OTP 27) locally | not-run | Left to the hosted `floor` jobs. |
+| Hosted exact-head CI and `e2e` duration comparison | not-run | Recorded in the PR #196 body after the final push, so no receipt-only commit restarts CI. |
+
+## Summary
+
+total: 13
+passed: 11
+issues: 0
+pending: 2
+skipped: 0
+blocked: 0
+
+## Gaps
