@@ -4,18 +4,18 @@ milestone: v0.19
 milestone_name: Logistify Showcase and Design Canon
 current_phase: 34
 current_phase_name: "Coverage ratchets: screen states and avoided words"
-status: executing
-stopped_at: Completed 34-02-PLAN.md
-last_updated: "2026-12-29T19:29:08.611Z"
+status: verifying
+stopped_at: Completed 34-03-PLAN.md
+last_updated: "2026-12-29T21:54:35.450Z"
 last_activity: 2026-12-29
 last_activity_desc: Phase 34 execution started
-state_head: 57d42c1ad6e1a0a063f9fe1d7cf6ab00417372d9
+state_head: a5a06390ef35d5bceaa077b6a258176808598503
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 30
-  completed_plans: 29
-  percent: 74
+  completed_plans: 30
+  percent: 78
 ---
 
 Total Phases: 5
@@ -33,7 +33,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 
 Phase: 34 (Coverage ratchets: screen states and avoided words) — EXECUTING
 Plan: 3 of 3
-Status: In progress
+Status: Phase complete — ready for verification
 Last activity: 2026-12-29 — Phase 34 execution started
 
 ## Performance Metrics
@@ -80,6 +80,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 35 P05 | 26min | 3 tasks | 5 files |
 | Phase 34 P01 | 36min | 3 tasks | 4 files |
 | Phase 34 P02 | 17min | 2 tasks | 7 files |
+| Phase 34 P03 | 135min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -166,6 +167,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 34]: A word only Proposal terms list warns; a blank or non-text avoid item and oversize markup are gaps, never a pass.
 - [Phase 34]: phone_waiver is accepted only on a :screen Story (34-02)
 - [Phase 34]: Every Screen Story gets the generated state test, including one with no Scenarios, and policy: :draft does not soften it (34-02)
+- [Phase 34]: verify_operator_host excludes the ratchet tag from its first run and then runs only that tag, so an unregistered module fails CI without running the cases twice
+- [Phase 34]: The empty controls fixture declares one attr so its Scenario renders and is scanned; the library rule is unchanged
+- [Phase 34]: The operator host passes no known_findings: no Scenario has a hit
 
 ### Pending Todos
 
@@ -192,8 +196,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-29T19:29:07.507Z
-Stopped at: Completed 34-02-PLAN.md
+Last session: 2026-12-29T21:54:34.273Z
+Stopped at: Completed 34-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
