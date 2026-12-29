@@ -66,8 +66,6 @@ defp compilers(_), do: [:phoenix_live_view] ++ Mix.compilers()
 
 The map may also carry `look_book:`, an optional list of `{title, story_id, scenario_id, component_module}` entries. The Design system page shows each entry's Scenario in the Canvas, captioned with the title and the component module, and leaves out an entry that names a Scenario the Book lacks. The option is pre-release like the rest of the Book map.
 
-Two more optional keys give the Design system page the words that only your canon can supply: `signal_note:`, one sentence printed under the `color.signal` fields, and `type_samples:`, a map from a typography token path such as `typography.body` to the text its specimen sets. Without them the page prints no sentence and each specimen sets its own name.
-
 `hosts/vanilla/storybook/book.ex` is the whole Book.
 
 ```elixir
