@@ -887,7 +887,10 @@ defmodule OperatorHost.CatalogUITest do
       [glossary, _] = String.split(after_glossary, ~s(id="foundations-personas"), parts: 2)
 
       assert length(Regex.scan(~r/foundations-provenance/, html)) == 1
-      assert html =~ "12 terms taken from the source · 2 terms confirmed · 2 personas confirmed · 2 jobs confirmed"
+
+      assert html =~
+               ~s(<p class="foundations-note foundations-provenance">12 terms taken from the source</p>)
+
       refute glossary =~ "foundations-status"
       refute card_slice(html, "canon-persona-dispatcher") =~ "foundations-status"
       refute card_slice(html, "canon-job-driver") =~ "foundations-status"
@@ -980,7 +983,8 @@ defmodule OperatorHost.CatalogUITest do
 
       html = render_foundations(catalog, proposed)
       assert length(Regex.scan(~r/data-status="proposal"/, html)) == 1
-      assert html =~ "12 terms taken from the source · 1 term confirmed · 1 term proposed · 2 personas confirmed · 2 jobs confirmed"
+      assert html =~
+               ~s(<p class="foundations-note foundations-provenance">12 terms taken from the source · 1 term proposed</p>)
     end
 
     test "each section renders its documented empty sentence when its kind is absent" do

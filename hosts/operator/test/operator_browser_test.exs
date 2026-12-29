@@ -353,7 +353,7 @@ defmodule OperatorHost.OperatorBrowserTest do
 
   test "the sidebar tracks the selected Journey step through fragment navigation", %{conn: conn} do
     conn = visit(conn, @journey_detail <> "#journey-step-1")
-    current = ~s(.journey-step-link[aria-current="location"])
+    current = ~s(.journey-step-index a[aria-current="step"])
     assert_has(conn, current <> ~s([href$="#journey-step-1"]))
 
     js(
@@ -364,7 +364,7 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_has(conn, current <> ~s([href$="#journey-step-2"]))
     assert_step_in_view(conn, 2)
 
-    assert js(conn, "() => document.querySelectorAll('.journey-step-link[aria-current]').length") ==
+    assert js(conn, "() => document.querySelectorAll('.journey-step-index a[aria-current]').length") ==
              1
 
     js(conn, "() => history.back()")
