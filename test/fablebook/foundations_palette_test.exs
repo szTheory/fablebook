@@ -106,6 +106,23 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
     assert [%{segments: [%{share: 100, label_x: nil}]}] = Palette.view(wide_ink).gamuts
   end
 
+  test "a wide segment that ink cannot be read on takes no label in the band" do
+    tokens =
+      for {name, hex, percent} <- [
+            {"paper", "#FFFFFF", 60},
+            {"deep", "#2D4F7C", 30},
+            {"ink", "#111111", 10}
+          ] do
+        {path, token} = token("color.light.#{name}", "About #{percent}% of a light screen.")
+        {path, %{token | value: %{hex: hex}}}
+      end
+
+    assert [%{segments: segments}] = Palette.view(canon(tokens, ink: "color.light.ink")).gamuts
+
+    assert Enum.map(segments, &{&1.name, &1.label_x}) ==
+             [{"Paper", 30.0}, {"Ink", nil}, {"Deep", nil}]
+  end
+
   test "statuses come out in canon order with a light and a dark chip", %{view: view} do
     assert Enum.map(view.statuses, & &1.word) == ["Delivered", "Delayed", "Failed", "In transit"]
 

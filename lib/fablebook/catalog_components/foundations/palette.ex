@@ -5,6 +5,8 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
 
   import Fablebook.CatalogComponents.Foundations.Format
 
+  alias Fablebook.Canon.Contrast
+
   @share ~r/About (\d+(?:\.\d+)?)% of a (?:light|dark) screen/
   @share_sentence ~r/\s*About \d+(?:\.\d+)?% of a (?:light|dark) screen\.?/
   @label_width 12
@@ -223,7 +225,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
       ink_path = ink_path(canon, scheme)
       ink = ink_path && color_hex_at(colors, ink_path)
 
-      {kind, segments} = segments(core, prefix, ink_path)
+      {kind, segments} = segments(core, prefix, ink)
 
       %{
         scheme: scheme,
@@ -235,7 +237,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
     end
   end
 
-  defp segments(tokens, prefix, ink_path) do
+  defp segments(tokens, prefix, ink) do
     {kind, widths} = tokens |> Enum.map(&share/1) |> widths()
 
     {segments, _end} =
@@ -243,7 +245,9 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
       |> Enum.zip(widths)
       |> Enum.map_reduce(0, fn {token, width}, x ->
         share = if kind == :declared, do: width
-        labelled? = share && width >= @label_width && ink_path && token.path != ink_path
+        # The label is drawn in ink, so only a segment that ink reads on takes one.
+        labelled? =
+          share && width >= @label_width && ink && Contrast.ratio(ink, color_hex(token)) >= 4.5
 
         segment = %{
           path: token.path,
