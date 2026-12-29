@@ -18,6 +18,28 @@
 
   const destination = (url) => url.pathname + url.search;
 
+  // Room for a focus ring above and below a control.
+  const ringRoom = 8;
+
+  // Scrolls the parent page until a control inside a Canvas frame is on screen.
+  const revealInParent = (frame, control) => {
+    const page = window.parent;
+    const outside = () => {
+      const box = control.getBoundingClientRect();
+      const top = frame.getBoundingClientRect().top + frame.clientTop + box.top;
+      return { above: top - ringRoom, below: top + box.height + ringRoom - page.innerHeight };
+    };
+
+    let { above, below } = outside();
+    if (above >= 0 && below <= 0) return;
+
+    frame.scrollIntoView({ block: "nearest" });
+    // A frame taller than the page can still leave the control outside it.
+    ({ above, below } = outside());
+    if (above < 0) page.scrollBy(0, above);
+    else if (below > 0) page.scrollBy(0, Math.min(above, below));
+  };
+
   const FablebookCanvas = {
     mounted() {
       const intercept = (event) => {
@@ -74,16 +96,27 @@
         }
       };
 
+      // A text field matches :focus-visible on a click too, and a click must not move the page.
+      this.pointerUsed = () => {
+        this.byPointer = true;
+      };
+      this.keyboardUsed = () => {
+        this.byPointer = false;
+      };
+
       // The Canvas document is fixed, so the browser never scrolls the parent page to keyboard focus inside it.
       this.reveal = (event) => {
-        if (event.target.matches(":focus-visible")) {
-          window.frameElement?.scrollIntoView({ block: "nearest" });
-        }
+        const frame = window.frameElement;
+        if (!frame || this.byPointer || !event.target.matches(":focus-visible")) return;
+        revealInParent(frame, event.target);
       };
 
       this.intercept = intercept;
       this.statusRequest = statusRequest;
       this.el.addEventListener("focusin", this.reveal);
+      document.addEventListener("pointerdown", this.pointerUsed, true);
+      document.addEventListener("keydown", this.keyboardUsed, true);
+      window.addEventListener("blur", this.keyboardUsed);
       this.el.addEventListener("click", intercept, true);
       this.el.addEventListener("submit", intercept, true);
       window.addEventListener("message", statusRequest);
@@ -125,6 +158,9 @@
     },
     destroyed() {
       this.el.removeEventListener("focusin", this.reveal);
+      document.removeEventListener("pointerdown", this.pointerUsed, true);
+      document.removeEventListener("keydown", this.keyboardUsed, true);
+      window.removeEventListener("blur", this.keyboardUsed);
       this.el.removeEventListener("click", this.intercept, true);
       this.el.removeEventListener("submit", this.intercept, true);
       window.removeEventListener("message", this.statusRequest);

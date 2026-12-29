@@ -318,6 +318,59 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
+  @tag browser_context_opts: [viewport: %{width: 844, height: 320}]
+  test "keyboard focus reaches a control low in a plate taller than the viewport", %{conn: conn} do
+    conn = visit(conn, @foundations)
+    wait_for_frame(conn, plate_frame(1), ".phx-connected #canvas-screen")
+    add_low_control(conn, "button")
+    js(conn, "() => window.scrollTo(0, 0)")
+
+    press(conn, "#{inside_plate(1)} button >> nth=-2", "Tab")
+    assert_focused_control_visible(conn, 1)
+
+    press(conn, "#{inside_plate(1)} #low-control", "Shift+Tab")
+    assert_focused_control_visible(conn, 1)
+    assert_no_errors()
+  end
+
+  test "a click in a partly visible plate does not move the page", %{conn: conn} do
+    conn = visit(conn, @foundations)
+    wait_for_frame(conn, plate_frame(1), ".phx-connected #canvas-screen")
+    add_low_control(conn, "input")
+
+    point =
+      js(conn, """
+      () => {
+        const frame = document.querySelector("#{plate_frame(1)}")
+        const control = frame.contentDocument.getElementById("low-control")
+        const box = control.getBoundingClientRect()
+        const top = () => frame.getBoundingClientRect().top + frame.clientTop + box.top
+        window.scrollBy(0, top() - window.innerHeight + 12)
+        return {
+          x: frame.getBoundingClientRect().left + frame.clientLeft + box.left + 8,
+          y: window.innerHeight - 6,
+          scrollY: window.scrollY
+        }
+      }
+      """)
+
+    click_at(conn, point["x"], point["y"])
+
+    wait_for_function(
+      conn,
+      """
+      () => document.querySelector("#{plate_frame(1)}")
+        .contentDocument.activeElement.id === "low-control"
+      """,
+      "the click never focused the low control"
+    )
+
+    assert js(conn, "() => new Promise((done) => setTimeout(() => done(window.scrollY), 100))") ==
+             point["scrollY"]
+
+    assert_no_errors()
+  end
+
   @tag browser_context_opts: [viewport: %{width: 320, height: 480}]
   test "a plate loaded after Appearance turns dark takes it on load", %{conn: conn} do
     conn = visit(conn, @foundations)
@@ -819,6 +872,45 @@ defmodule OperatorHost.OperatorBrowserTest do
   end
 
   defp plate_frame(index), do: ".foundations-lookbook > li:nth-child(#{index}) iframe"
+
+  defp inside_plate(index), do: "#{plate_frame(index)} >> internal:control=enter-frame >>"
+
+  # The operator plates keep their controls near the top, so these proofs add a low one.
+  defp add_low_control(conn, tag) do
+    js(conn, """
+    () => {
+      const doc = document.querySelector("#{plate_frame(1)}").contentDocument
+      const control = doc.createElement("#{tag}")
+      control.id = "low-control"
+      control.textContent = "#{tag}" === "button" ? "Low control" : ""
+      Object.assign(control.style, {position: "fixed", left: "8px", bottom: "8px", height: "32px"})
+      doc.getElementById("canvas-screen").append(control)
+    }
+    """)
+  end
+
+  defp assert_focused_control_visible(conn, index) do
+    wait_for_function(
+      conn,
+      """
+      () => {
+        const frame = document.querySelector("#{plate_frame(index)}")
+        const control = frame.contentDocument.activeElement
+        if (document.activeElement !== frame || control.tagName !== "BUTTON") return false
+        const box = control.getBoundingClientRect()
+        const top = frame.getBoundingClientRect().top + frame.clientTop + box.top
+        return top >= 0 && top + box.height <= window.innerHeight
+      }
+      """,
+      "the focused control inside plate #{index} stayed off screen"
+    )
+  end
+
+  defp click_at(conn, x, y) do
+    {:ok, _} = PlaywrightEx.Page.mouse_move(conn.page_id, x: x, y: y, timeout: 5_000)
+    {:ok, _} = PlaywrightEx.Page.mouse_down(conn.page_id, timeout: 5_000)
+    {:ok, _} = PlaywrightEx.Page.mouse_up(conn.page_id, timeout: 5_000)
+  end
 
   defp plate_themes(conn) do
     js(conn, """
