@@ -1761,6 +1761,7 @@ defmodule Fablebook.Catalog do
     %{
       missing: sort_states((required -- covered) -- waived),
       stale: waived |> Enum.filter(&(&1 in covered)) |> sort_states(),
+      waived: sort_states(waived -- covered),
       phone?: :phone in (Map.get(story, :viewports) || Fablebook.Story.viewports()),
       phone_waived?: is_map(Map.get(story, :phone_waiver))
     }

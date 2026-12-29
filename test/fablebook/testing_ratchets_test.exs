@@ -98,6 +98,7 @@ defmodule Fablebook.TestingRatchetsTest.ScreenBook do
         Fablebook.TestingRatchetsTest.ScreenBook.Waived,
         Fablebook.TestingRatchetsTest.ScreenBook.Bare,
         Fablebook.TestingRatchetsTest.ScreenBook.Outgrown,
+        Fablebook.TestingRatchetsTest.ScreenBook.Partial,
         Fablebook.TestingRatchetsTest.ScreenBook.Panel
       ]
     }
@@ -152,6 +153,20 @@ defmodule Fablebook.TestingRatchetsTest.ScreenBook.Outgrown do
 
   @scenario title: "Empty", desc: "No shipment is waiting.", state: :empty
   def empty, do: %{attrs: %{text: "No shipment is waiting at the dock."}}
+end
+
+defmodule Fablebook.TestingRatchetsTest.ScreenBook.Partial do
+  @moduledoc false
+
+  alias Fablebook.TestingRatchetsTest.Subject
+
+  use Fablebook.Story,
+    subject: &Subject.render/1,
+    tier: :screen,
+    waiver: %{reason: "A read-only board.", states: [:loading]}
+
+  @scenario title: "Happy", desc: "The board shows the day's shipment.", state: :happy
+  def happy, do: %{attrs: %{text: "Shipment LGX-0417 is waiting at the dock."}}
 end
 
 defmodule Fablebook.TestingRatchetsTest.ScreenBook.Panel do
@@ -348,6 +363,13 @@ defmodule Fablebook.TestingRatchetsTest do
       refute message =~ "Missing"
     end
 
+    test "the suggested Waiver keeps the states the Story already waives" do
+      %{message: message} = assert_raise ExUnit.AssertionError, fn -> run_screen("partial") end
+
+      assert message =~ "Missing states: empty, error."
+      assert message =~ ~s(states: [:loading, :empty, :error]})
+    end
+
     test "only Screen Stories get a Screen test, sourced from the Story declaration" do
       screens = screen_tests()
 
@@ -355,6 +377,7 @@ defmodule Fablebook.TestingRatchetsTest do
                {"screen_fixture", "bare"},
                {"screen_fixture", "gapped"},
                {"screen_fixture", "outgrown"},
+               {"screen_fixture", "partial"},
                {"screen_fixture", "waived"}
              ]
 

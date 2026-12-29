@@ -354,24 +354,27 @@ defmodule Fablebook.Testing do
     end
   end
 
-  defp screen_problems(%{missing: missing, stale: stale, phone?: phone?, phone_waived?: waived?}) do
+  defp screen_problems(%{missing: missing, stale: stale, phone?: phone?} = report) do
+    %{waived: waived, phone_waived?: phone_waived?} = report
+
     [
       if(missing != [],
         do:
           "- Missing states: #{Enum.join(missing, ", ")}. Add a Scenario with state: for each, " <>
-            "or waive it on the Story with waiver: %{reason: \"...\", states: #{inspect(missing)}}"
+            "or waive it on the Story with waiver: %{reason: \"...\", " <>
+            "states: #{inspect(waived ++ missing)}}"
       ),
       if(stale != [],
         do:
           "- Stale Waiver: a Scenario now covers #{Enum.join(stale, ", ")}. Remove it from the " <>
             "Story's waiver: states, and remove waiver: when none are left"
       ),
-      if(not phone? and not waived?,
+      if(not phone? and not phone_waived?,
         do:
           "- Missing phone width. Add :phone to viewports:, or waive it on the Story with " <>
             "phone_waiver: %{reason: \"...\"}"
       ),
-      if(phone? and waived?,
+      if(phone? and phone_waived?,
         do: "- Stale phone_waiver: the Story supports phone width. Remove phone_waiver:"
       )
     ]
