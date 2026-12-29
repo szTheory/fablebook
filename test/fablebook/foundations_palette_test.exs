@@ -29,6 +29,33 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
     assert Palette.widths([58, nil, 10, 4, 4]) == {:declared, [58, 24, 10, 4, 4]}
   end
 
+  test "widths/1 adds decimal shares without float noise" do
+    assert Palette.share(%{description: "About 4.5% of a light screen."}) == 4.5
+    assert Palette.widths([33.3, 33.3, 33.4]) == {:declared, [33.3, 33.3, 33.4]}
+    assert Palette.widths([33.3, 33.3, nil]) == {:declared, [33.3, 33.3, 33.4]}
+    assert Palette.widths([58.5, 40.5, nil]) == {:declared, [58.5, 40.5, 1]}
+    assert Palette.widths([33.3, 33.3, 33.3]) == {:equal, List.duplicate(100 / 3, 3)}
+  end
+
+  test "shares that miss 100 keep every declared sentence and claim no proportion" do
+    canon =
+      canon([
+        token("color.light.paper", "Pages. About 70% of a light screen."),
+        token("color.light.card", "Cards. About 29% of a light screen.")
+      ])
+
+    assert [%{proportional?: false, segments: segments}] = Palette.view(canon).gamuts
+
+    assert Enum.map(segments, &{&1.share, &1.role}) == [
+             {nil, "Pages. About 70% of a light screen."},
+             {nil, "Cards. About 29% of a light screen."}
+           ]
+
+    html = render_component(&Palette.palette/1, canon: canon)
+    assert html =~ "The colors this Book renders with."
+    refute html =~ "Each band shows how much of a screen a color carries."
+  end
+
   test "widths/1 draws equal segments when a share cannot be known" do
     assert Palette.widths([58, nil, nil, 4, 4]) == {:equal, List.duplicate(20.0, 5)}
     assert Palette.widths([50, 24, 10, 4]) == {:equal, List.duplicate(25.0, 4)}
@@ -60,6 +87,7 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
     [paper | _] = light.segments
 
     assert paper.role == "The default background: pages, the driver app and the portal."
+    assert light.proportional?
     assert paper.path == "color.light.paper"
     assert paper.hex == "#F4F6F8"
   end
@@ -178,6 +206,18 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
 
     assert [%{segments: segments}] = view.gamuts
     assert Enum.map(segments, &{&1.width, &1.share}) == [{70, 70}, {30, 30}]
+  end
+
+  test "a decimal share is printed and dropped from the role like a whole one" do
+    canon =
+      canon([
+        token("color.light.paper", "Pages. About 95.5% of a light screen."),
+        token("color.light.card", "Cards. About 4.5% of a light screen.")
+      ])
+
+    assert [%{proportional?: true, segments: segments}] = Palette.view(canon).gamuts
+
+    assert Enum.map(segments, &{&1.share, &1.role}) == [{95.5, "Pages."}, {4.5, "Cards."}]
   end
 
   test "two undeclared shares draw equal segments and print no share" do

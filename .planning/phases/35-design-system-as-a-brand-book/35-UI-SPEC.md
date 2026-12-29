@@ -577,6 +577,9 @@ unrun is `not-run`, never `pass`.
 7. **The motion demo plays only timing it can draw (review 35, WR-01).** The keyframes hold 200ms
    and `cubic-bezier(0.2, 0.7, 0.3, 1)`. A canon that declares another duration or curve gets the
    block at rest and a caption with its values only, with no `appears and arrives`.
+8. **Equal segments claim nothing (review 35, WR-03).** When any scheme falls back to equal
+   segments, the palette intro drops `Each band shows how much of a screen a color carries.` and
+   each legend role keeps its whole `$description`, so a declared share is never lost.
 
 ---
 

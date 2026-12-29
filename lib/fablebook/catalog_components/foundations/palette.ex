@@ -5,8 +5,8 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
 
   import Fablebook.CatalogComponents.Foundations.Format
 
-  @share ~r/About (\d+)% of a (?:light|dark) screen/
-  @share_sentence ~r/\s*About \d+% of a (?:light|dark) screen\.?/
+  @share ~r/About (\d+(?:\.\d+)?)% of a (?:light|dark) screen/
+  @share_sentence ~r/\s*About \d+(?:\.\d+)?% of a (?:light|dark) screen\.?/
   @label_width 12
 
   @color_order [
@@ -39,14 +39,13 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
       assigns
       |> assign(:view, view)
       |> assign(:fields, view.secondary ++ view.other)
+      |> assign(:intro, intro(view.gamuts))
       |> assign(:empty?, Enum.all?(Map.values(view), &(&1 == [])))
 
     ~H"""
     <h2 id="foundations-palette">Palette</h2>
     <p :if={@empty?} class="foundations-empty">No color tokens are declared in this canon.</p>
-    <p :if={@view.gamuts != []} class="foundations-intro">
-      The colors this Book renders with. Each band shows how much of a screen a color carries.
-    </p>
+    <p :if={@view.gamuts != []} class="foundations-intro">{@intro}</p>
     <div :for={gamut <- @view.gamuts} class="foundations-gamut" data-scheme={gamut.scheme}>
       <p class="foundations-gamut-label">{gamut.label}</p>
       <svg class="foundations-gamut-band" width="100%" height="56" aria-hidden="true">
@@ -152,7 +151,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
 
   def share(%{description: text}) when is_binary(text) do
     case Regex.run(@share, text) do
-      [_, digits] -> String.to_integer(digits)
+      [_, digits] -> to_number(digits)
       nil -> nil
     end
   end
@@ -161,7 +160,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
 
   def widths(shares) do
     missing = Enum.count(shares, &is_nil/1)
-    rest = 100 - Enum.sum(Enum.reject(shares, &is_nil/1))
+    rest = tidy(100 - Enum.sum(Enum.reject(shares, &is_nil/1)))
 
     cond do
       missing == 0 and rest == 0 -> {:declared, shares}
@@ -223,33 +222,43 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
       ink_path = ink_path(canon, scheme)
       ink = ink_path && color_hex_at(colors, ink_path)
 
-      %{scheme: scheme, label: label, ink: ink, segments: segments(core, prefix, ink_path)}
+      {kind, segments} = segments(core, prefix, ink_path)
+
+      %{
+        scheme: scheme,
+        label: label,
+        ink: ink,
+        proportional?: kind == :declared,
+        segments: segments
+      }
     end
   end
 
   defp segments(tokens, prefix, ink_path) do
     {kind, widths} = tokens |> Enum.map(&share/1) |> widths()
 
-    tokens
-    |> Enum.zip(widths)
-    |> Enum.map_reduce(0, fn {token, width}, x ->
-      share = if kind == :declared, do: width
-      labelled? = share && width >= @label_width && ink_path && token.path != ink_path
+    {segments, _end} =
+      tokens
+      |> Enum.zip(widths)
+      |> Enum.map_reduce(0, fn {token, width}, x ->
+        share = if kind == :declared, do: width
+        labelled? = share && width >= @label_width && ink_path && token.path != ink_path
 
-      segment = %{
-        path: token.path,
-        name: name(token.path, prefix),
-        hex: color_hex(token),
-        role: role(token),
-        share: share,
-        x: x,
-        width: width,
-        label_x: if(labelled?, do: x + width / 2)
-      }
+        segment = %{
+          path: token.path,
+          name: name(token.path, prefix),
+          hex: color_hex(token),
+          role: role(token, kind),
+          share: share,
+          x: x,
+          width: width,
+          label_x: if(labelled?, do: x + width / 2)
+        }
 
-      {segment, x + width}
-    end)
-    |> elem(0)
+        {segment, x + width}
+      end)
+
+    {kind, segments}
   end
 
   defp fields(tokens, prefix) do
@@ -258,7 +267,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
         path: token.path,
         name: name(token.path, prefix),
         hex: color_hex(token),
-        role: role(token)
+        role: role(token, :field)
       }
     end
   end
@@ -286,7 +295,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
           }
         end
 
-      %{name: name, role: role(first), halves: halves}
+      %{name: name, role: role(first, :field), halves: halves}
     end
   end
 
@@ -339,14 +348,41 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
 
   defp own_description(token), do: token
 
-  defp role(%{description: text}) when is_binary(text) do
-    case text |> String.replace(@share_sentence, "") |> String.trim() do
+  # Only a segment that prints its share drops the sentence that declared it.
+  defp role(%{description: text}, :declared) when is_binary(text),
+    do: text |> String.replace(@share_sentence, "") |> present()
+
+  defp role(%{description: text}, _kind) when is_binary(text), do: present(text)
+  defp role(_token, _kind), do: nil
+
+  defp present(text) do
+    case String.trim(text) do
       "" -> nil
-      role -> role
+      trimmed -> trimmed
     end
   end
 
-  defp role(_token), do: nil
+  defp intro(gamuts) do
+    if Enum.all?(gamuts, & &1.proportional?),
+      do:
+        "The colors this Book renders with. Each band shows how much of a screen a color carries.",
+      else: "The colors this Book renders with."
+  end
+
+  defp to_number(digits) do
+    case Integer.parse(digits) do
+      {integer, ""} -> integer
+      _decimal -> String.to_float(digits)
+    end
+  end
+
+  # Decimal shares add up with float noise, which is neither a gap nor a digit to print.
+  defp tidy(value) when is_float(value) do
+    rounded = Float.round(value, 6)
+    if rounded == trunc(rounded), do: trunc(rounded), else: rounded
+  end
+
+  defp tidy(value), do: value
 
   defp name(path, prefix) do
     path
