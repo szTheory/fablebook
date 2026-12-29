@@ -27,6 +27,23 @@ defmodule Fablebook.CatalogComponents.Foundations.ScaleTest do
              [{"Console", "4px", "console"}, {"Portal", "6px", nil}, {"Driver app", "8px", nil}]
   end
 
+  test "a spacing column is as wide as its bar when the bar passes 72px", %{canon: canon} do
+    assert Enum.map(Scale.view(canon).bars, & &1.width) == ["72", "72", "72", "72"]
+
+    for {value, width} <- [
+          {%{"value" => 96, "unit" => "px"}, "96"},
+          {%{"value" => 6, "unit" => "rem"}, "6rem"},
+          {%{"value" => 1, "unit" => "rem"}, "4.5rem"}
+        ] do
+      canon = put_in(canon.scheme.schemes["light"]["space"]["space-4"].value, value)
+
+      assert List.last(Scale.view(canon).bars).width == width
+
+      assert render_component(&Scale.scale/1, canon: canon) =~
+               ~s(<svg width="#{width}" height="25")
+    end
+  end
+
   test "the demo takes the move duration and the enter easing; the rest are listed",
        %{view: view} do
     assert view.demo == %{

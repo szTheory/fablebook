@@ -122,6 +122,22 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
            }
   end
 
+  test "a status chip widens for a word that 96px would cut", %{view: view} do
+    assert Enum.map(view.statuses, & &1.width) == [96, 96, 96, 96]
+
+    canon =
+      canon([
+        token("color.status.awaiting-collection.chip-light"),
+        token("color.status.awaiting-collection.text-light")
+      ])
+
+    html = render_component(&Palette.palette/1, canon: canon)
+
+    assert html =~ ~r/<svg class="foundations-chip" width="168"/
+    assert html =~ ~r/<rect[^>]*width="168" height="24"/
+    assert html =~ ~r/<text[^>]*x="84"/
+  end
+
   test "a status chip without both of its tokens is omitted" do
     view =
       Palette.view(

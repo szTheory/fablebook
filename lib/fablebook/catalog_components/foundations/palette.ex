@@ -123,15 +123,15 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
         <div :for={chip <- status.chips}>
           <svg
             class="foundations-chip"
-            width="96"
+            width={status.width}
             height="24"
             role="img"
             aria-label={"#{status.word}, #{chip.scheme}"}
           >
-            <rect data-token={chip.chip_path} width="96" height="24" rx="4" fill={chip.chip} />
+            <rect data-token={chip.chip_path} width={status.width} height="24" rx="4" fill={chip.chip} />
             <text
               data-token={chip.text_path}
-              x="48"
+              x={div(status.width, 2)}
               y="12"
               text-anchor="middle"
               dominant-baseline="central"
@@ -310,11 +310,18 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
     |> Enum.sort_by(fn status -> {Enum.find_index(@status_order, &(&1 == status)), status} end)
     |> Enum.flat_map(fn status ->
       case chips(colors, "color.status.#{status}.") do
-        [] -> []
-        chips -> [%{word: humanize(status), chips: chips}]
+        [] ->
+          []
+
+        chips ->
+          word = humanize(status)
+          [%{word: word, width: chip_width(word), chips: chips}]
       end
     end)
   end
+
+  # SVG cannot size to its text, so the chip allows 8px a character and 8px of padding a side.
+  defp chip_width(word), do: max(96, String.length(word) * 8 + 16)
 
   defp chips(colors, prefix) do
     for {scheme, _label} <- @schemes,

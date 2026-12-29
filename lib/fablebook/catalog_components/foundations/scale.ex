@@ -31,7 +31,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
     <h3 :if={@spacing?} class="foundations-subheading">Spacing</h3>
     <ul :if={@view.bars != []} class="foundations-space-bars">
       <li :for={bar <- @view.bars} class="foundations-space-bar">
-        <svg width="100%" height="25" aria-hidden="true">
+        <svg width={bar.width} height="25" aria-hidden="true">
           <rect width={bar.value} height="24" fill="currentColor" />
           <line x1="0" x2="100%" y1="24.5" y2="24.5" />
         </svg>
@@ -92,9 +92,13 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
   defp bars(roles) do
     for role <- @space_roles,
         %{path: path, value: value} <- [get_in(roles, ["space", role])] do
-      %{path: path, name: humanize(role), value: dimension(value)}
+      %{path: path, name: humanize(role), value: dimension(value), width: column_width(value)}
     end
   end
+
+  # A column is at least 72px and never narrower than its bar, which is drawn 1:1.
+  defp column_width(%{"value" => value, "unit" => "rem"}), do: "#{number(max(value, 4.5))}rem"
+  defp column_width(%{"value" => value}), do: number(max(value, 72))
 
   defp rest(tokens, bars) do
     used = MapSet.new(bars, & &1.path)

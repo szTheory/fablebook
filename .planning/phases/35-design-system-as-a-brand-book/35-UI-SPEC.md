@@ -582,6 +582,9 @@ unrun is `not-run`, never `pass`.
    each legend role keeps its whole `$description`, so a declared share is never lost.
 9. **The demo ends (review 35, WR-06).** It plays twice, 4s, and rests. Motion that starts by
    itself and lasts more than 5 seconds needs a pause control (WCAG 2.2.2), and the page adds none.
+10. **Chips and spacing columns grow with their data (review 35, WR-07).** A status chip is at
+    least 96px and widens for a longer word; a spacing column is at least 72px and as wide as its
+    bar. The pinned canon stays at both minimums.
 
 ---
 

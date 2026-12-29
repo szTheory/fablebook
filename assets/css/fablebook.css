@@ -1918,7 +1918,8 @@ a.journey-persona:hover {
 }
 
 .foundations-space-bar {
-  flex: 0 0 72px;
+  flex: 0 0 auto;
+  max-width: 100%;
 }
 
 .foundations-corners {
@@ -1934,6 +1935,10 @@ a.journey-persona:hover {
   display: block;
   margin-bottom: 8px;
   color: var(--fb-muted);
+}
+
+.foundations-space-bar svg {
+  max-width: 100%;
 }
 
 .foundations-space-bar line {
