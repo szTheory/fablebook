@@ -1,10 +1,11 @@
 ---
 phase: "35"
 slug: "design-system-as-a-brand-book"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-12-29"
+reviewed_at: "2026-12-29"
 ---
 
 # Phase 35 — UI Design Contract
@@ -230,7 +231,7 @@ call to action. Its only interactive elements are the look-book Canvas frames.
 3. The Signal note stays exactly `Orange is artwork, never a status.`
 4. The type font line stays exactly `Archivo for text; Red Hat Mono for codes.`
 5. Sentence case for headings, labels and captions. Canon values keep the canon's own casing.
-6. Percentages render as `58%`; ratios render as `15.90:1` / `4.5:1` / `3:1`, matching the canon's
+6. Percentages render as `58%`; ratios render as `16.01:1` / `4.5:1` / `3:1`, matching the canon's
    stated form.
 7. The Design system chrome is Fablebook product copy, not Logistify screen copy; it is outside
    the Logistify glossary/retired-wording scan scope.
@@ -239,11 +240,16 @@ call to action. Its only interactive elements are the look-book Canvas frames.
 
 ## UI Considerations
 
-Probe: the Design system surface has 10 elements across the palette, type, scale, look book and
-contrast sections. Resolution: **10 explicit, 0 backstop, 4 dismissed with reason, 0 unresolved.**
-The page is server-rendered from compiled canon, so page-level loading and error states do not
-exist; the only asynchronous surfaces are the look-book Canvas frames, which keep the shipped
-Canvas behaviour.
+Probe: the Design system surface has 12 elements across the palette, type, scale, look book and
+contrast sections. The prose classifier left six visual specimens unclassified — the palette gamut,
+the status strip, the spacing bars, the corner chips, the motion demo and the brand notice — because
+they read as display, not as forms, lists or navigation. Their element kinds were authored
+explicitly (`list-collection` / `static-content`, plus `media` on the look book), and the probe then
+raised **72 considerations across all 12 elements with 0 unclassified**.
+Resolution: **58 explicit, 0 backstop, 14 dismissed with reason, 0 unresolved.** The dismissed rows
+are loading and error on the seven sections that have no independent data load; the look-book Canvas
+frames keep the shipped Canvas behaviour and are resolved explicitly below. The page is
+server-rendered from compiled canon, so page-level loading and error states do not exist.
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
@@ -255,13 +261,13 @@ Canvas behaviour.
 | partial | contrast strip | ✅ explicit | A pair with no stated ratio renders `Not stated`; a pair below its minimum renders `Below minimum`; neither hides the row. |
 | overflow | gamut band, legend, plate captions, contrast strip | ✅ explicit | The gamut band scales to 100% width; inside-band percentages are hidden below 480px and the legend carries every share; captions wrap with `overflow-wrap: anywhere`; the page has no horizontal scroll at 320px. |
 | zero-one-many | gamut schemes, look-book plates, status chips | ✅ explicit | The palette renders 0, 1 or 2 scheme bands; the look book renders any plate count; the status strip renders one chip per status per scheme. |
-| long-text | token names, role descriptions, plate titles, provenance lines, pair names | ✅ explicit | Names, roles and captions wrap with `overflow-wrap: anywhere`; role descriptions cap at 65ch; no truncation. |
+| long-text | page heading, token names, role descriptions, plate titles, provenance lines, pair names, provenance notices | ✅ explicit | Names, roles, captions and notices wrap with `overflow-wrap: anywhere`; role descriptions cap at 65ch; no truncation. |
 | loading, error | page, sections, legends, strips | ⛔ dismissed | The page is server-rendered from compiled canon; no async load, skeleton, spinner or retry exists. |
 | loading, error | look-book Canvas frames | ✅ explicit | Each frame keeps the shipped Canvas loading and unavailable behaviour; the parent adds no skeleton and no spinner. |
 | loading, error | motion demo | ⛔ dismissed | The demo is CSS-only and starts from canon data; it has no independent data load or failure path. |
 | empty, loading, error | contrast pass mark | ⛔ dismissed | The mark is static server-rendered text derived from the canon; no independent load or failure path. |
 | empty, loading, error | plate caption | ⛔ dismissed | The caption is static server-rendered text; a missing Scenario omits the whole plate (covered above). |
-| unclassified | — | — | No element is unclassified; every element maps to the taxonomy. |
+| unclassified | — | — | No element is unclassified after the authored kinds; every one of the 12 elements maps to the taxonomy. |
 
 ---
 
@@ -454,7 +460,7 @@ explicit pass marks. It is not dropped.
 | Row | `<li class="foundations-contrast-row">` — 16px vertical padding, 1px hairline bottom border |
 | Pair name | 14px / 600 / 1.4, ink |
 | Sample | A 48×32 SVG `Aa` on the pair's ground with its text color, for light and dark |
-| Ratio | 13px / 400 muted, tabular, e.g. `15.90:1` |
+| Ratio | 13px / 400 muted, tabular, e.g. `16.01:1` |
 | Mark | 13px / 600: `Pass` / `Below minimum` / `Not stated`; the mark is always text, never color alone |
 | Minimum | 13px / 400 muted, e.g. `Minimum 4.5:1` |
 
@@ -533,7 +539,7 @@ exactly as today.
 |-------|-------|-------|
 | `?view=foundations` renders the five sections in order: `Palette`, `Typography`, `Spacing, corners and motion`, `Look book`, `Contrast`, then the notice | operator host catalog test | Structural |
 | The palette renders two gamut bands with the declared shares (light 58/24/10/4/4, dark 60/24/8/4/4) and all 34 color tokens across the gamut, supporting fields and status strip | root canon test + operator host catalog test | Structural |
-| The light and dark core shares are declared and sum to 100 (light 58/24/10/4/4, dark 60/24/8/4/4); a scheme whose core shares do not sum to 100 falls back to equal segments | root canon test | Structural |
+| The light and dark core shares are declared and sum to 100 (light 58/24/10/4/4, dark 60/24/8/4/4); a scheme whose core shares still do not sum to 100 after the remainder rule falls back to equal segments | root canon test | Structural |
 | The type section keeps 6 specimen-first rows, with the specimen preceding its label in the DOM | operator host catalog test | Structural |
 | The scale section renders 4 spacing bars (the scheme's `space-1`..`space-4`) plus the remaining 7 declared space values as a caption, 3 corner chips and 1 motion demo; under `prefers-reduced-motion: reduce` the demo is static and the caption reads `Reduced motion: shown at rest.` | operator host catalog test + browser test | Structural |
 | The look book renders 5 plates, each a Canvas iframe of the named Scenario with a configuration title and a provenance caption; the operator Book resolves all five | operator host catalog test | Structural |
@@ -569,12 +575,12 @@ unrun is `not-run`, never `pass`.
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-12-29 (gsd-ui-checker; four FLAGs raised and resolved before approval)

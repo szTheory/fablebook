@@ -46,6 +46,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 - [ ] **Phase 32: Viewing toolbar: viewport presets, theme switch and stepping**
 - [ ] **Phase 33: Docs surface: domain language and jobs-to-be-done**
 - [ ] **Phase 34: Coverage ratchets: screen states and avoided words**
+- [ ] **Phase 35: Design system as a brand book**
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -57,6 +58,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 | 32. Viewing toolbar: viewport presets, theme switch and stepping | 0/0 | Not started | - |
 | 33. Docs surface: domain language and jobs-to-be-done | 0/0 | Not started | - |
 | 34. Coverage ratchets: screen states and avoided words | 0/0 | Not started | - |
+| 35. Design system as a brand book | 0/0 | Not started | - |
 
 <details>
 <summary>✅ v0.18 Chrome Asset Delivery (Phases 25 and 26) — SHIPPED 2026-12-20</summary>
@@ -267,3 +269,13 @@ Plans:
 
 Plans:
 - [ ] TBD (run /gsd-plan-phase 34 to break down)
+
+### Phase 35: Design system as a brand book
+
+**Goal:** Present the Design system view as a brand book a person reads, not a token dump a programmer looks up: the palette as a gamut with the proportion each colour carries, type specimens leading their labels, spacing, corners and motion as physical scales, and a look book of common UI configurations built from the Book's real components, with token names and values as quiet captions.
+**Depends on**: Phase 31
+**Requirements**: INT-20261228-05
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 35 to break down)
