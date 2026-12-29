@@ -36,7 +36,7 @@ defmodule Fablebook.CatalogComponents.Foundations.LookBook do
     ~H"""
     <section class="foundations-section" aria-labelledby="foundations-lookbook">
       <h2 id="foundations-lookbook">Look book</h2>
-      <p class="foundations-intro">
+      <p :if={@plates != []} class="foundations-intro">
         The system in use. Each plate is a real Scenario from this Book.
       </p>
       <p :if={@plates == []} class="foundations-empty">

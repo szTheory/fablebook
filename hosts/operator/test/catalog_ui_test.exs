@@ -1039,6 +1039,7 @@ defmodule OperatorHost.CatalogUITest do
         html = render_foundations(%{catalog | book: book})
 
         assert html =~ "No Scenarios are available for the look book."
+        refute html =~ "Each plate is a real Scenario"
         assert plate_frames(html) == []
         refute html =~ ~s(class="foundations-lookbook")
       end

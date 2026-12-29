@@ -480,7 +480,7 @@ strip is compact: one row per pair, no nested cards.
 | Palette | `No color tokens are declared in this canon.` | A scheme with no core colors is omitted; a core color with no share uses the remainder/equal fallback; supporting families with no tokens are omitted; the status strip is omitted when no status tokens exist. |
 | Typography | `No type tokens are declared in this canon.` | A specimen with no value is omitted; the font line is omitted when no font tokens exist. |
 | Scale | `No spacing, corners or motion roles are declared in this canon.` | Each sub-group renders only when it has tokens; the motion demo renders only when its duration and easing exist. |
-| Look book | `No Scenarios are available for the look book.` | A plate whose Scenario is absent is omitted; the remaining plates render; if none resolve, the empty copy renders. A frame that fails keeps the shipped Canvas unavailable state. |
+| Look book | `No Scenarios are available for the look book.` | A plate whose Scenario is absent is omitted; the remaining plates render; if none resolve, the empty copy renders without the section intro. A frame that fails keeps the shipped Canvas unavailable state. |
 | Contrast | `No contrast pairs are declared in this canon.` | A pair with no stated ratio renders `Not stated`; a pair below its minimum renders `Below minimum`; the row is never hidden. |
 
 The page itself has no loading or error state: it is server-rendered from compiled canon. A canon
