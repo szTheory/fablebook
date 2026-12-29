@@ -3,7 +3,7 @@ status: partial
 phase: 35-design-system-as-a-brand-book
 source: [35-01-SUMMARY.md, 35-02-SUMMARY.md, 35-03-SUMMARY.md, 35-04-SUMMARY.md, 35-05-SUMMARY.md]
 started: 2026-12-29T13:31:01Z
-updated: 2026-12-29T13:46:00Z
+updated: 2026-12-29T13:56:30Z
 ---
 
 # Phase 35 owner review and evidence record
@@ -29,7 +29,7 @@ awaiting: owner review
 | Route | `/admin/dev/fablebook/book/operator?view=foundations` |
 | URL | http://127.0.0.1:4060/admin/dev/fablebook/book/operator?view=foundations |
 | Process id | 33002 |
-| Serving | commit `9b735ed` |
+| Serving | the code of commit `9b735ed`, unchanged since |
 
 Use this URL, not the preview on port 4055. That one was started before the phase, does not
 reload library code and was left as it is.
@@ -38,91 +38,91 @@ reload library code and was left as it is.
 
 Commands used below:
 
-- **host:** `cd hosts/operator && MIX_ENV=test mix test test/operator_host_test.exs test/catalog_ui_test.exs --warnings-as-errors` (64 passed)
-- **root:** `mix test test/fablebook/foundations_palette_test.exs test/fablebook/foundations_scale_test.exs test/fablebook/catalog_look_book_test.exs test/contract/style_attr_test.exs --warnings-as-errors` (24 passed)
+- **host:** `cd hosts/operator && MIX_ENV=test mix test test/operator_host_test.exs test/catalog_ui_test.exs --warnings-as-errors` (64 passed; rerun inside `bin/verify_operator_host`)
+- **root:** `mix test test/fablebook/foundations_palette_test.exs test/fablebook/foundations_scale_test.exs test/fablebook/catalog_look_book_test.exs test/contract/style_attr_test.exs --warnings-as-errors` (24 passed; rerun inside `mix ci`)
 - **browser:** `bin/verify_e2e` (vanilla 11 passed, operator 23 passed)
 
 ### 1. Section order
 expected: `Palette`, `Typography`, `Spacing, corners and motion`, `Look book`, `Contrast`, then the notice.
 command: host
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
 ### 2. Gamut bands and color tokens
 expected: Two bands with shares light 58/24/10/4/4 and dark 60/24/8/4/4, and all 34 color tokens across the gamut, supporting fields and status strip.
 command: root, host
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
 ### 3. Declared shares
 expected: Core shares sum to 100, and a scheme that does not after the remainder rule falls back to equal segments.
 command: root
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
 ### 4. Type specimens
 expected: Six rows, each specimen before its label in the DOM.
 command: host
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
 ### 5. Scale and motion
 expected: Four spacing bars, seven more values as a caption, three corner chips, one motion demo that rests under reduced motion with the caption saying so.
 command: host, browser
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
 ### 6. Look book plates
 expected: Five plates, each a Canvas of the named Scenario with a title and provenance, all resolved by the operator Book.
 command: host, browser
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
 ### 7. Look book without plates
 expected: A Book without the plate Scenarios omits them and shows `No Scenarios are available for the look book.`
 command: host
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
 ### 8. Contrast strip
 expected: Eight rows with `Pass`, `Below minimum` or `Not stated` marks.
 command: host
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
 ### 9. No inline styles, bindings or Signal color
 expected: No `style=`, no `phx-*` or hook on the page, no Signal hex in the chrome stylesheet.
 command: root (`style_attr_test`), browser (rendered attributes at 1280px), and `grep -c -i -E '#f0501e|#ff8054' assets/css/fablebook.css priv/static/fablebook.css` (0 and 0)
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
 ### 10. Three widths with all frames loaded
 expected: No horizontal page scroll at 320, 768 and 1280px with all five frames loaded and no console or page error.
 command: browser
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
 ### 11. Other views unchanged
 expected: The operator board, driver app, Journey page, persona, job and domain-language views and bundle goldens render as before. Persona task headings have an 8px bottom margin.
-command: `bin/verify_operator_host`
-commit: not yet run on the commit under test
+command: `bin/verify_operator_host` (69 and 150 passed, then production verification)
+commit: 0ffe4ff
 source: automated
-result: [pending]
+result: pass
 
 ### 12. Keyboard focus inside a plate
 expected: Tabbing to a control inside a plate below the fold scrolls the page to it.
 command: browser (added in plan 35-05; it failed before the fix)
-commit: 9b735ed
+commit: 0ffe4ff
 source: automated
 result: pass
 
@@ -173,21 +173,58 @@ outside the repository and no visual baseline was accepted.
 - The motion demo's duration and easing are fixed in CSS to the operator canon.
 - Persona task headings have an 8px bottom margin, up from 6px (INT-20261228-03).
 
+## Full local gates
+
+Run in this order on commit `0ffe4ff`, natively on macOS with Elixir 1.20.4 and OTP 29.
+
+| Command | Result |
+|---------|--------|
+| `bin/pre_push` | pass |
+| `mix ci` | pass: 1521 passed (34 properties, 1487 tests), 10 excluded |
+| `bin/verify_operator_host`, from the temporary worktree `fablebook-35-reload` with a copy of `.cache/brand_sources`; worktree removed | pass: 69 and 150 passed, production verification passed |
+| `bin/verify_vanilla_host` | pass: 55 passed, 11 excluded |
+| `bin/verify_e2e` | pass: vanilla 11, operator 23 |
+| `mix dialyzer` | pass: 0 errors |
+| `bin/verify_root_dependency_boundary` | pass |
+| `mix hex.audit` | pass: no retired or advisory packages |
+| `git diff --name-only origin/main...HEAD -- test/contract test/planning` | empty; no contract or planning test in the branch (ADR 0021) |
+
+No workflow file changed: three workflows, `ci.yml` 240 lines.
+
+## `act` decision
+
+`act` 0.2.99 is installed and was **not run**. The recorded no-retry stop stands: the local `act`
+limitation deferred in `STATE.md`, and the ARM64/amd64 `setup-beam` stop in
+`CI-PERFORMANCE.md` (INT-20261120-13). Its cause has not changed. Native lane commands were
+used instead.
+
+`ci.yml` jobs not reproduced locally as hosted:
+
+| Job | What differs or is missing |
+|-----|----------------------------|
+| `lint` | Steps covered by `bin/pre_push` and `mix ci`, on macOS. |
+| `core` (1 to 4) | `mix ci` ran unpartitioned; `bin/verify_ci_hosts` dispatch and its brand source self-tests not run as such. |
+| `floor` (1 to 4) | Not run. No Elixir input changed since `62f9433`, whose hosted `floor` jobs passed. |
+| `dialyzer` | Ran without the hosted PLT key and `--format github`. |
+| `security` | `mix hex.audit` only; `bin/verify_hex_audit` reinstalls Hex and was not run. |
+| `e2e` | Native macOS browser, not the Playwright container. |
+| `nightly`, `ci-health` | Schedule and dispatch only; skipped on pull requests. |
+
 ## Not-run ledger
 
 | Check | State | Reason |
 |-------|-------|--------|
 | Owner visual review (test 13) | not-run | Human judgment, pending. |
-| `act` | not-run | See Task 3 record; not yet decided at this commit. |
-| Floor lane (Elixir 1.18 / OTP 27) locally | not-run | Left to the hosted `floor` jobs. |
+| `act` | not-run | Recorded no-retry stop, above. |
+| Floor lane (Elixir 1.18 / OTP 27) locally | not-run | Left to the hosted `floor` jobs on the final head. |
 | Hosted exact-head CI and `e2e` duration comparison | not-run | Recorded in the PR #196 body after the final push, so no receipt-only commit restarts CI. |
 
 ## Summary
 
 total: 13
-passed: 11
+passed: 12
 issues: 0
-pending: 2
+pending: 1
 skipped: 0
 blocked: 0
 
