@@ -248,6 +248,24 @@ defmodule Fablebook.TestingRatchetsTest do
       assert message =~ ~s("dock" is in known_findings: but no canon term avoids it)
     end
 
+    test "check_scenario applies an entry only to the Story and Scenario it names" do
+      own = Testing.check_scenario({Book, "notice", "dirty"}, %{known_findings: [@entry]})
+
+      assert [%{status: :warning, issue: :known_finding}] = word_findings(own)
+
+      for elsewhere <- [%{@entry | scenario: "clean"}, %{@entry | story: "gone"}] do
+        result = Testing.check_scenario({Book, "notice", "dirty"}, %{known_findings: [elsewhere]})
+
+        assert [%{status: :fail, issue: :avoided_word_gained}] = word_findings(result),
+               inspect(elsewhere)
+      end
+
+      foreign = %{@entry | word: "dock"}
+      result = Testing.check_scenario({Book, "notice", "clean"}, %{known_findings: [foreign]})
+
+      assert [%{status: :pass}] = word_findings(result)
+    end
+
     test "a well-formed list compiles beside Waivers for other rules and Scenarios" do
       waivers = [
         %{rule_id: "avoided_word", scope: {:scenario, "notice", "twice"}, reason: "Quote."},

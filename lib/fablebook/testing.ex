@@ -39,14 +39,18 @@ defmodule Fablebook.Testing do
 
   def scenario_cases(_book_module, _options), do: {:error, invalid_case_options()}
 
-  @doc "Evaluates one compiled Scenario through the shared Phase 11 rule boundary."
+  @doc """
+  Evaluates one compiled Scenario through the shared Phase 11 rule boundary.
+
+  A known finding that names another `:story` or `:scenario` is ignored.
+  """
   @spec check_scenario(map() | {module(), String.t(), String.t()}, map()) :: map()
   def check_scenario(entry_or_selection, options \\ %{})
 
   def check_scenario(entry, options)
       when is_map(entry) and not is_struct(entry) and is_map(options) and not is_struct(options) do
     globals = Map.get(options, :globals, %{})
-    rule_options = Map.delete(options, :globals)
+    rule_options = options |> Map.delete(:globals) |> own_known_findings(entry)
     result = Rules.evaluate(entry, globals, rule_options)
     Map.put(result, :identity, scenario_identity(entry))
   rescue
@@ -298,6 +302,15 @@ defmodule Fablebook.Testing do
 
   def __scenario_session__(_selection),
     do: {:error, unavailable_scenario(nil, nil)}
+
+  defp own_known_findings(options, entry) do
+    Map.replace_lazy(options, :known_findings, fn entries ->
+      Enum.filter(entries, fn known ->
+        Map.get(known, :story, entry[:story_id]) == entry[:story_id] and
+          Map.get(known, :scenario, entry[:id]) == entry[:id]
+      end)
+    end)
+  end
 
   defp screen_cases(book_module, options) do
     source_root = Keyword.get(options, :source_root, File.cwd!())
