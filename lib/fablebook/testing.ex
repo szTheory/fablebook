@@ -121,7 +121,13 @@ defmodule Fablebook.Testing do
     do: {:error, invalid_manifest_assertion_options()}
 
   @doc """
-  Registers one ExUnit test for every compiled Scenario in a Book.
+  Registers one ExUnit test for every compiled Scenario in a Book, and one for
+  every Screen Story.
+
+  A Screen Story's test fails when the Story lacks a required state class or phone
+  width and records no Waiver, or records a Waiver it no longer needs. See
+  `Fablebook.Story`. These Waivers are declared on the Story, and `:policy` does
+  not soften the test.
 
   A Book with a `canon:` also gets the `avoided_word` rule. Rendered copy, with
   `aria-label`, `title`, `placeholder`, `alt` and `value`, must not contain a word
@@ -298,16 +304,17 @@ defmodule Fablebook.Testing do
     with {:ok, catalog} <- Catalog.build(book_module) do
       catalog.stories
       |> Enum.filter(&(&1.tier == :screen))
-      |> Enum.reduce_while({:ok, []}, fn story, {:ok, screens} ->
-        case Catalog.relative_source(story, source_root) do
-          {:ok, source} ->
-            screen = %{book_id: catalog.book.id, story_id: story.id, source: source}
-            {:cont, {:ok, [screen | screens]}}
+      |> Enum.reduce_while({:ok, []}, &describe_screen(&1, &2, catalog.book.id, source_root))
+    end
+  end
 
-          {:error, %Error{} = error} ->
-            {:halt, {:error, error}}
-        end
-      end)
+  defp describe_screen(story, {:ok, screens}, book_id, source_root) do
+    case Catalog.relative_source(story, source_root) do
+      {:ok, source} ->
+        {:cont, {:ok, [%{book_id: book_id, story_id: story.id, source: source} | screens]}}
+
+      {:error, %Error{} = error} ->
+        {:halt, {:error, error}}
     end
   end
 

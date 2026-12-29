@@ -129,6 +129,58 @@ defmodule Fablebook.CatalogCoverageTest do
     assert length(Enum.uniq(coverages)) == 1
   end
 
+  describe "screen_report/1" do
+    test "a Screen supports phone width by listing :phone or by declaring no viewports" do
+      assert %{phone?: true, phone_waived?: false} = report([])
+      assert %{phone?: true} = report(viewports: [:phone, :laptop])
+      assert %{phone?: false, phone_waived?: false} = report(viewports: [:laptop, :fill])
+
+      assert %{phone?: true, phone_waived?: true} = report(phone_waiver: %{reason: "Desk."})
+    end
+
+    test "a waived class that a Scenario now carries is stale" do
+      report =
+        report(
+          waiver: %{reason: "Read only.", states: [:error, :empty]},
+          scenarios: [scenario("show", state: :empty)]
+        )
+
+      assert report.stale == [:empty]
+      assert report.missing == [:loading]
+    end
+
+    test "a declared class with neither a Scenario nor a Waiver is missing" do
+      report =
+        report(state_classes: [:long, :happy], scenarios: [scenario("show", state: :happy)])
+
+      assert report.missing == [:empty, :loading, :error, :long]
+      assert report.stale == []
+    end
+
+    test "a list state covers each class, and failed does not stand in for error" do
+      report =
+        report(
+          scenarios: [
+            scenario("quiet", state: [:loading, :empty]),
+            scenario("broken", state: :failed)
+          ]
+        )
+
+      assert report.missing == [:error]
+    end
+  end
+
+  defp report(options) do
+    "screen"
+    |> story(options)
+    |> Map.merge(%{
+      tier: :screen,
+      viewports: options[:viewports],
+      phone_waiver: options[:phone_waiver]
+    })
+    |> Catalog.screen_report()
+  end
+
   defp canon_struct(entries) do
     %Canon{
       entries: entries,

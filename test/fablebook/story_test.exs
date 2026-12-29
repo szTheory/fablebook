@@ -613,6 +613,46 @@ defmodule Fablebook.StoryTest do
     end)
   end
 
+  test "an ill-formed or misplaced phone_waiver reports its declaration", %{dir: dir} do
+    shape = "phone_waiver must be a map with exactly a nonempty reason"
+    blank = "write a nonempty waiver reason"
+    misplaced = "phone_waiver is allowed only on a :screen Story"
+
+    cases = [
+      {"phone_string", :screen, ~s("why"), shape},
+      {"phone_empty_map", :screen, "%{}", shape},
+      {"phone_extra_key", :screen, ~s(%{reason: "ok", states: [:long]}), shape},
+      {"phone_number_reason", :screen, "%{reason: 42}", shape},
+      {"phone_blank_reason", :screen, ~s(%{reason: "  "}), blank},
+      {"phone_computed", :screen, ~s|%{reason: String.upcase("why")}|, shape},
+      {"phone_variable", :screen, "reason", shape},
+      {"phone_primitive", :primitive, ~s(%{reason: "ok"}), misplaced},
+      {"phone_pattern", :pattern, ~s(%{reason: "ok"}), misplaced},
+      {"phone_area", :area, ~s(%{reason: "ok"}), misplaced}
+    ]
+
+    Enum.each(cases, fn {name, tier, waiver, correction} ->
+      module_name = "Fablebook.StoryTest.InvalidPhone#{System.unique_integer([:positive])}"
+
+      source = """
+      defmodule #{module_name} do
+        use Fablebook.Story, subject: &Fablebook.StoryTest.Subject.render/1, tier: #{inspect(tier)}, phone_waiver: #{waiver}
+        @scenario desc: "Invalid phone Waiver."
+        def show, do: %{attrs: %{}}
+      end
+      """
+
+      path = Path.join(dir, "#{name}.ex")
+      File.write!(path, source)
+
+      error = assert_raise CompileError, fn -> Code.compile_file(path) end
+
+      assert error.file == path
+      assert error.line == 2
+      assert error.description =~ correction
+    end)
+  end
+
   test "the public state-class set appends the new classes in canonical order" do
     assert Fablebook.Story.state_classes() == [
              :happy,

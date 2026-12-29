@@ -97,6 +97,7 @@ defmodule Fablebook.TestingRatchetsTest.ScreenBook do
         Fablebook.TestingRatchetsTest.ScreenBook.Gapped,
         Fablebook.TestingRatchetsTest.ScreenBook.Waived,
         Fablebook.TestingRatchetsTest.ScreenBook.Bare,
+        Fablebook.TestingRatchetsTest.ScreenBook.Outgrown,
         Fablebook.TestingRatchetsTest.ScreenBook.Panel
       ]
     }
@@ -136,6 +137,21 @@ defmodule Fablebook.TestingRatchetsTest.ScreenBook.Bare do
   alias Fablebook.TestingRatchetsTest.Subject
 
   use Fablebook.Story, subject: &Subject.render/1, tier: :screen
+end
+
+defmodule Fablebook.TestingRatchetsTest.ScreenBook.Outgrown do
+  @moduledoc false
+
+  alias Fablebook.TestingRatchetsTest.Subject
+
+  use Fablebook.Story,
+    subject: &Subject.render/1,
+    tier: :screen,
+    waiver: %{reason: "A read-only board.", states: [:loading, :error, :empty]},
+    phone_waiver: %{reason: "A desktop surface."}
+
+  @scenario title: "Empty", desc: "No shipment is waiting.", state: :empty
+  def empty, do: %{attrs: %{text: "No shipment is waiting at the dock."}}
 end
 
 defmodule Fablebook.TestingRatchetsTest.ScreenBook.Panel do
@@ -305,12 +321,22 @@ defmodule Fablebook.TestingRatchetsTest do
       refute message =~ "phone"
     end
 
+    test "a Waiver for something the Screen now covers fails" do
+      %{message: message} =
+        assert_raise ExUnit.AssertionError, fn -> run_screen("outgrown") end
+
+      assert message =~ "Stale Waiver: a Scenario now covers empty."
+      assert message =~ "Stale phone_waiver: the Story supports phone width."
+      refute message =~ "Missing"
+    end
+
     test "only Screen Stories get a Screen test, sourced from the Story declaration" do
       screens = screen_tests()
 
       assert screens |> Enum.map(&{&1.tags.book_id, &1.tags.story_id}) |> Enum.sort() == [
                {"screen_fixture", "bare"},
                {"screen_fixture", "gapped"},
+               {"screen_fixture", "outgrown"},
                {"screen_fixture", "waived"}
              ]
 
