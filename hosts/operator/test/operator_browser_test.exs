@@ -500,6 +500,36 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
+  test "arrow keys step through the Story's Scenarios", %{conn: conn} do
+    conn = visit(conn, "#{@book_path}/screen/driver_app?scenario=driver_next_stop")
+    assert_has(conn, ".phx-connected button[data-scenario-step=previous][disabled]")
+
+    assert js(conn, """
+           () => document.body.dispatchEvent(new KeyboardEvent("keydown",
+             { key: "ArrowRight", shiftKey: true, bubbles: true, cancelable: true }))
+           """),
+           "the stepping handler claimed a Shift+ArrowRight"
+
+    press(conn, "body", "ArrowRight")
+
+    wait_for_function(
+      conn,
+      ~s|() => location.search.includes("scenario=driver_completed")|,
+      "ArrowRight did not move to the second Scenario"
+    )
+
+    assert_has(conn, "a[data-scenario-step=previous]")
+    press(conn, "body", "ArrowLeft")
+
+    wait_for_function(
+      conn,
+      ~s|() => location.search.includes("scenario=driver_next_stop")|,
+      "ArrowLeft did not return to the first Scenario"
+    )
+
+    assert_no_errors()
+  end
+
   @tag browser_context_opts: [viewport: %{width: 390, height: 844}]
   test "driver state descriptions stay inside the scrolling strip", %{conn: conn} do
     conn = visit(conn, "#{@book_path}/screen/driver_app?scenario=driver_next_stop")
