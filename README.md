@@ -64,6 +64,8 @@ defp compilers(_), do: [:phoenix_live_view] ++ Mix.compilers()
 
 3. Declare a Book. A module whose `__fablebook_book__/0` returns this map is the only Book contract today. There is no Book macro, and the contract is pre-release and may change.
 
+The map may also carry `look_book:`, an optional list of `{title, story_id, scenario_id, component_module}` entries. The Design system page shows each entry's Scenario in the Canvas, captioned with the title and the component module, and leaves out an entry that names a Scenario the Book lacks. The option is pre-release like the rest of the Book map.
+
 `hosts/vanilla/storybook/book.ex` is the whole Book.
 
 ```elixir
