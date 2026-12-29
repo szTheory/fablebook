@@ -754,9 +754,14 @@ defmodule OperatorHost.CatalogUITest do
       assert captures(html, ~r/class="foundations-gamut" data-scheme="([^"]+)"/) ==
                ["light", "dark"]
 
-      shares = ~w(58 24 10 4 4 60 24 8 4 4)
-      assert captures(html, ~r/<dd class="foundations-share">(\d+)% · /) == shares
-      assert captures(html, ~r/<text[^>]*>\s*(\d+)%\s*<\/text>/) == ~w(58 24 60 24)
+      assert captures(html, ~r/<li>[^<,]+, (\d+)%, #[0-9A-F]{6}<\/li>/) ==
+               ~w(58 24 10 4 4 60 24 8 4 4)
+
+      assert captures(html, ~r/class="foundations-gamut-share"[^>]*>\s*(\d+)%\s*<\/text>/) ==
+               ~w(58 24 60 24)
+
+      refute html =~ "foundations-gamut-legend"
+      refute html =~ "About 58% of a light screen"
 
       tokens = captures(html, ~r/data-token="([^"]+)"/)
       assert length(tokens) == 34
@@ -766,13 +771,13 @@ defmodule OperatorHost.CatalogUITest do
 
       assert captures(html, ~r/<svg class="foundations-chip"[^>]*aria-label="([^"]+)"/) ==
                for(
-                 status <- ["Delivered", "Delayed", "Failed", "In transit"],
                  scheme <- ["light", "dark"],
+                 status <- ["Delivered", "Delayed", "Failed", "In transit"],
                  do: "#{status}, #{scheme}"
                )
 
-      assert html =~ "Delivered · light · text #1A6F49 on chip #DCEFE5"
-      assert html =~ "Light #F0501E · Dark #FF6A3D"
+      assert html =~ "#F0501E light · #FF6A3D dark"
+      assert html =~ "<dt>color.status.delivered.text-light</dt>"
       assert html =~ "Orange is artwork, never a status."
       assert length(Regex.scan(~r/class="foundations-type-specimen"/, html)) == 6
       assert html =~ "Archivo for text; Red Hat Mono for codes."
@@ -787,7 +792,7 @@ defmodule OperatorHost.CatalogUITest do
                ["20px · 24px · 32px · 40px · 48px · 64px · 80px"]
 
       assert item_texts(html, "foundations-corner") ==
-               ["Console 4px console", "Portal 6px", "Driver app 8px"]
+               ["Console 4px", "Portal 6px", "Driver app 8px"]
 
       assert captures(html, ~r/<rect width="64" height="64" rx="([^"]+)"/) == ~w(4px 6px 8px)
 
@@ -824,7 +829,7 @@ defmodule OperatorHost.CatalogUITest do
 
       no_supporting = without.(["color.secondary.", "color.signal."])
       refute no_supporting =~ "Supporting colors"
-      refute no_supporting =~ "foundations-fields"
+      refute no_supporting =~ "foundations-supporting"
       refute no_supporting =~ "Orange is artwork, never a status."
       assert no_supporting =~ "foundations-status-strip"
     end
@@ -934,14 +939,14 @@ defmodule OperatorHost.CatalogUITest do
     test "each contrast row states its ratio and a text mark for both schemes" do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
-      assert html =~ "Every declared pair, with its stated ratio and result."
+      assert html =~ "Every declared pair passes its minimum contrast."
       assert contrast_marks(html) == List.duplicate("Pass", 16)
 
       assert length(
                captures(html, ~r/<span class="foundations-contrast-ratio">\s*(\d+\.\d\d:1)\s*</)
              ) == 16
 
-      assert captures(html, ~r/class="foundations-contrast-minimum">\s*Minimum ([\d.]+:1)/) ==
+      assert captures(html, ~r/class="foundations-minimum-word">Minimum<\/span>\s*([\d.]+:1)/) ==
                ~w(4.5:1 4.5:1 4.5:1 4.5:1 3:1 4.5:1 3:1 3:1)
 
       samples = ~r/<svg class="foundations-contrast-sample" width="48" height="32"/

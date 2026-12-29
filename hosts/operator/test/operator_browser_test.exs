@@ -298,7 +298,7 @@ defmodule OperatorHost.OperatorBrowserTest do
            """),
            "the first plate must start below the viewport for this proof"
 
-    press(conn, ~s([data-theme-value="dark"]), "Tab")
+    press(conn, ".foundations-tokens summary", "Tab")
 
     wait_for_function(
       conn,
@@ -529,7 +529,8 @@ defmodule OperatorHost.OperatorBrowserTest do
              "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"
            ) == true
 
-    assert gamut(conn) == %{"bands" => 2, "fullWidth" => true, "labels" => 4, "shares" => 10}
+    assert gamut(conn) == %{"bands" => 2, "fullWidth" => true, "names" => 10}
+    assert gamut_faults(conn) == []
 
     assert_no_errors()
   end
@@ -545,7 +546,8 @@ defmodule OperatorHost.OperatorBrowserTest do
              "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"
            ) == true
 
-    assert gamut(conn) == %{"bands" => 2, "fullWidth" => true, "labels" => 0, "shares" => 10}
+    assert gamut(conn) == %{"bands" => 2, "fullWidth" => true, "names" => 10}
+    assert gamut_faults(conn) == []
 
     assert js(conn, """
            () => new Set(Array.from(document.querySelectorAll(".foundations-space-bar"))
@@ -562,6 +564,7 @@ defmodule OperatorHost.OperatorBrowserTest do
     conn = visit(conn, @foundations)
     assert_has(conn, "h1", text: "Design system")
     load_plates(conn)
+    assert gamut_faults(conn) == []
 
     assert js(
              conn,
@@ -896,12 +899,44 @@ defmodule OperatorHost.OperatorBrowserTest do
         bands: bands.length,
         fullWidth: bands.every((band) => Math.abs(
           band.getBoundingClientRect().width - band.parentElement.getBoundingClientRect().width) < 1),
-        labels: bands.flatMap((band) => Array.from(band.querySelectorAll("text")))
-          .filter((text) => getComputedStyle(text).display !== "none").length,
-        shares: Array.from(document.querySelectorAll(".foundations-legend-row .foundations-share"))
-          .filter((el) => /^\\d+% /.test(el.textContent.trim())).length
+        names: Array.from(document.querySelectorAll(".foundations-gamut .foundations-gamut-name"))
+          .filter((name) => name.getBoundingClientRect().width > 0).length
       }
     }
+    """)
+  end
+
+  # Every annotation stays in its Scheme block, an inside one in its own segment, and none
+  # touches another or a leader line that is not its own.
+  defp gamut_faults(conn) do
+    js(conn, """
+    () => Array.from(document.querySelectorAll(".foundations-gamut")).flatMap((gamut) => {
+      const box = (el) => el.getBoundingClientRect()
+      const meet = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 &&
+        a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5
+      const within = (a, b) => a.left >= b.left - 0.5 && a.right <= b.right + 0.5
+      const texts = Array.from(gamut.querySelectorAll("svg text"))
+      const segments = Array.from(gamut.querySelectorAll("rect[data-token]"))
+      const leaders = Array.from(gamut.querySelectorAll(".foundations-callout path"))
+
+      return texts.flatMap((text, index) => {
+        const name = `${gamut.dataset.scheme}: ${text.textContent.trim().replace(/\\s+/g, " ")}`
+        const faults = []
+        if (!within(box(text), box(gamut))) faults.push(`${name} leaves the block`)
+        if (texts.slice(index + 1).some((other) => meet(box(text), box(other))))
+          faults.push(`${name} overlaps another annotation`)
+        if (leaders.some((path) => path.parentElement !== text.parentElement &&
+            meet(box(text), box(path))))
+          faults.push(`${name} crosses a leader line`)
+        const inside = text.closest(".foundations-gamut-inside")
+        if (inside) {
+          const left = box(text).left - 8
+          const segment = segments.find((rect) => Math.abs(box(rect).left - left) < 2)
+          if (!segment || !within(box(text), box(segment))) faults.push(`${name} leaves its segment`)
+        }
+        return faults
+      })
+    })
     """)
   end
 

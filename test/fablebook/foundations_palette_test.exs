@@ -52,7 +52,6 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
            ]
 
     html = render_component(&Palette.palette/1, canon: canon)
-    assert html =~ "The colors this Book renders with."
     refute html =~ "Each band shows how much of a screen a color carries."
   end
 
@@ -82,7 +81,7 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
     assert Enum.sum_by(dark.segments, & &1.width) == 100
   end
 
-  test "a legend role is the description without its share sentence", %{view: view} do
+  test "a role is the description without its share sentence", %{view: view} do
     [light, _dark] = view.gamuts
     [paper | _] = light.segments
 
@@ -92,26 +91,30 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
     assert paper.hex == "#F4F6F8"
   end
 
-  test "only a wide declared segment that is not the ink gets an inside label", %{view: view} do
+  test "a wide segment holds its own name and the narrow ones are called out", %{view: view} do
     [light, dark] = view.gamuts
 
     assert light.ink == "#1B222C"
     assert dark.ink == "#D5DBE3"
-    assert Enum.map(light.segments, & &1.label_x) == [29.0, 70.0, nil, nil, nil]
-    assert Enum.map(dark.segments, & &1.label_x) == [30.0, 72.0, nil, nil, nil]
+    assert Enum.map(light.segments, & &1.inside?) == [true, true, false, false, false]
+    assert Enum.map(dark.segments, & &1.inside?) == [true, true, false, false, false]
+    assert Enum.map(light.segments, & &1.row) == [nil, nil, 1, 2, 3]
+    assert Enum.map(light.segments, & &1.center) == [29, 70, 87, 94, 98]
+    assert {light.rows, dark.rows} == {3, 3}
 
     wide_ink =
       canon([token("color.light.ink", "About 100% of a light screen.")], ink: "color.light.ink")
 
-    assert [%{segments: [%{share: 100, label_x: nil}]}] = Palette.view(wide_ink).gamuts
+    assert [%{segments: [%{share: 100, inside?: false, row: 1}]}] =
+             Palette.view(wide_ink).gamuts
   end
 
-  test "a wide segment that ink cannot be read on takes no label in the band" do
+  test "a wide segment that ink cannot be read on is called out, widest first" do
     tokens =
       for {name, hex, percent} <- [
             {"paper", "#FFFFFF", 60},
-            {"deep", "#2D4F7C", 30},
-            {"ink", "#111111", 10}
+            {"ink", "#111111", 10},
+            {"deep", "#2D4F7C", 30}
           ] do
         {path, token} = token("color.light.#{name}", "About #{percent}% of a light screen.")
         {path, %{token | value: %{hex: hex}}}
@@ -119,8 +122,31 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
 
     assert [%{segments: segments}] = Palette.view(canon(tokens, ink: "color.light.ink")).gamuts
 
-    assert Enum.map(segments, &{&1.name, &1.label_x}) ==
-             [{"Paper", 30.0}, {"Ink", nil}, {"Deep", nil}]
+    assert Enum.map(segments, &{&1.name, &1.inside?, &1.row}) ==
+             [{"Paper", true, nil}, {"Deep", false, 1}, {"Ink", false, 2}]
+  end
+
+  test "callouts before the middle stair down towards the left" do
+    tokens = for name <- ~w(a b c d e), do: token("color.light.#{name}")
+
+    assert [%{segments: segments}] = Palette.view(canon(tokens)).gamuts
+
+    assert Enum.map(segments, &{&1.anchor, &1.row}) ==
+             [{"start", 2}, {"start", 1}, {"end", 3}, {"end", 4}, {"end", 5}]
+  end
+
+  test "the band says each color once and keeps roles and token names disclosed", %{canon: canon} do
+    html = render_component(&Palette.palette/1, canon: canon)
+
+    assert length(Regex.scan(~r/(?:>|, )\s*58%/, html)) == 2
+    refute html =~ "<dl class=\"foundations-gamut-legend\">"
+    assert html =~ "<li>Paper, 58%, #F4F6F8</li>"
+    refute html =~ "About 58% of a light screen"
+
+    [_band, values] = String.split(html, "<details", parts: 2)
+    assert values =~ "color.light.paper"
+    assert values =~ "The default background: pages, the driver app and the portal."
+    assert length(Regex.scan(~r/<dt>/, values)) == 34
   end
 
   test "statuses come out in canon order with a light and a dark chip", %{view: view} do
@@ -285,7 +311,6 @@ defmodule Fablebook.CatalogComponents.Foundations.PaletteTest do
 
     assert [%{segments: segments}] = view.gamuts
     assert Enum.map(segments, & &1.share) == [nil, nil, nil]
-    assert Enum.map(segments, & &1.label_x) == [nil, nil, nil]
     assert Enum.uniq(Enum.map(segments, & &1.width)) == [100 / 3]
   end
 

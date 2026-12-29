@@ -235,8 +235,11 @@ defmodule Fablebook.CatalogComponents.Foundations do
         <p :if={@contrast_rows == []} class="foundations-empty">
           No contrast pairs are declared in this canon.
         </p>
-        <p :if={@contrast_rows != []} class="foundations-intro">
-          Every declared pair, with its stated ratio and result.
+        <p :if={@contrast_rows != []} class="foundations-intro">{contrast_intro(@contrast_rows)}</p>
+        <p :if={@contrast_rows != []} class="foundations-contrast-head" aria-hidden="true">
+          <span>Light</span>
+          <span>Dark</span>
+          <span class="foundations-contrast-head-minimum">Minimum</span>
         </p>
         <ul :if={@contrast_rows != []} class="foundations-contrast-list">
           <li :for={row <- @contrast_rows} class="foundations-contrast-row">
@@ -259,14 +262,16 @@ defmodule Fablebook.CatalogComponents.Foundations do
                     Aa
                   </text>
                 </svg>
-                <p class="foundations-contrast-values">
+                <p class="foundations-contrast-values" data-mark={sample.mark}>
                   <span class="foundations-contrast-scheme">{scheme}</span>
                   <span :if={sample.stated} class="foundations-contrast-ratio">{sample.stated}</span>
                   <span class="foundations-contrast-mark">{sample.mark}</span>
                 </p>
               </div>
             </div>
-            <p :if={row.minimum} class="foundations-contrast-minimum">Minimum {row.minimum}</p>
+            <p :if={row.minimum} class="foundations-contrast-minimum">
+              <span class="foundations-minimum-word">Minimum</span> {row.minimum}
+            </p>
           </li>
         </ul>
       </section>
@@ -606,6 +611,13 @@ defmodule Fablebook.CatalogComponents.Foundations do
         dark: contrast_sample(canon.tokens, pair, "dark", dark, minimum)
       }
     end
+  end
+
+  # One sentence says what every row passing would otherwise repeat.
+  defp contrast_intro(rows) do
+    if Enum.all?(rows, &(&1.light.mark == "Pass" and &1.dark.mark == "Pass")),
+      do: "Every declared pair passes its minimum contrast.",
+      else: "Every declared pair, with its stated ratio and result."
   end
 
   defp contrast_sample(tokens, pair, scheme, entry, minimum) do

@@ -35,7 +35,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
           <rect width={bar.value} height="24" fill="currentColor" />
           <line x1="0" x2="100%" y1="24.5" y2="24.5" />
         </svg>
-        <p>{bar.name}</p>
+        <p class="visually-hidden">{bar.name}</p>
         <p>{bar.value}</p>
       </li>
     </ul>
@@ -50,7 +50,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
         <p>{corner.name}</p>
         <p>
           {corner.value}
-          <span :if={corner.role} class="foundations-scale-role">{corner.role}</span>
+          <span :if={mark?(corner)} class="foundations-scale-role">{corner.role}</span>
         </p>
       </li>
     </ul>
@@ -74,6 +74,10 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
     </p>
     """
   end
+
+  # A role that only repeats the token's name says nothing more.
+  defp mark?(%{role: nil}), do: false
+  defp mark?(%{role: role, name: name}), do: humanize(role) != name
 
   def view(%{tokens: tokens} = canon) do
     roles = light_roles(canon)

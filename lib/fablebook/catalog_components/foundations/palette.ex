@@ -9,7 +9,10 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
 
   @share ~r/About (\d+(?:\.\d+)?)% of a (?:light|dark) screen/
   @share_sentence ~r/\s*About \d+(?:\.\d+)?% of a (?:light|dark) screen\.?/
-  @label_width 12
+  # A segment this wide holds its own name; a narrower one is called out below the band.
+  @inside_width 24
+  @band_height 160
+  @row_height 24
 
   @color_order [
     "color.light.paper",
@@ -42,88 +45,66 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
       assigns
       |> assign(:view, view)
       |> assign(:fields, view.secondary ++ view.other)
-      |> assign(:intro, intro(view.gamuts))
+      |> assign(:schemes, @schemes)
+      |> assign(:band_height, @band_height)
+      |> assign(:values, token_values(assigns.canon, view))
       |> assign(:empty?, Enum.all?(Map.values(view), &(&1 == [])))
 
     ~H"""
     <h2 id="foundations-palette">Palette</h2>
     <p :if={@empty?} class="foundations-empty">No color tokens are declared in this canon.</p>
-    <p :if={@view.gamuts != []} class="foundations-intro">{@intro}</p>
-    <div :for={gamut <- @view.gamuts} class="foundations-gamut" data-scheme={gamut.scheme}>
-      <p class="foundations-gamut-label">{gamut.label}</p>
-      <svg class="foundations-gamut-band" width="100%" height="56" aria-hidden="true">
-        <svg width="100%" height="100%" viewBox="0 0 100 12" preserveAspectRatio="none">
-          <rect
-            :for={segment <- gamut.segments}
-            data-token={segment.path}
-            x={segment.x}
-            width={segment.width}
-            height="12"
-            fill={segment.hex}
-          />
-        </svg>
-        <text
-          :for={segment <- gamut.segments}
-          :if={segment.label_x}
-          x={"#{segment.label_x}%"}
-          y="50%"
-          text-anchor="middle"
-          dominant-baseline="central"
-          fill={gamut.ink}
-        >
-          {segment.share}%
-        </text>
-      </svg>
-      <dl class="foundations-gamut-legend">
-        <div :for={segment <- gamut.segments} class="foundations-legend-row">
-          <dt>
-            <svg class="foundations-legend-chip" width="16" height="16" aria-hidden="true">
-              <rect width="100%" height="100%" fill={segment.hex} />
-            </svg>
-            {segment.name}
-          </dt>
-          <dd class="foundations-share">{values(segment)}</dd>
-          <dd :if={segment.role} class="foundations-color-role">{segment.role}</dd>
-        </div>
-      </dl>
-    </div>
+    <p
+      :if={@view.gamuts != [] and Enum.all?(@view.gamuts, & &1.proportional?)}
+      class="foundations-intro"
+    >
+      Each band shows how much of a screen a color carries.
+    </p>
+    <.gamut :for={gamut <- @view.gamuts} gamut={gamut} height={@band_height} />
 
     <h3 :if={@fields != [] or @view.signals != []} class="foundations-subheading">
       Supporting colors
     </h3>
-    <ul :if={@fields != []} class="foundations-fields">
-      <li :for={color <- @fields} class="foundations-field">
-        <svg class="foundations-field-color" aria-hidden="true">
-          <rect data-token={color.path} width="100%" height="100%" fill={color.hex} />
+    <ul :if={@fields != []} class="foundations-supporting">
+      <li :for={color <- @fields}>
+        <svg class="foundations-dot" width="32" height="32" aria-hidden="true">
+          <circle data-token={color.path} cx="16" cy="16" r="15.5" fill={color.hex} />
         </svg>
         <p class="foundations-field-name">{color.name}</p>
         <p class="foundations-share">{color.hex}</p>
-        <p :if={color.role} class="foundations-color-role">{color.role}</p>
       </li>
     </ul>
-    <ul :if={@view.signals != []} class="foundations-fields">
-      <li :for={signal <- @view.signals} class="foundations-field">
-        <svg class="foundations-field-color" aria-hidden="true">
-          <rect
-            :for={half <- signal.halves}
+    <ul :if={@view.signals != []} class="foundations-supporting">
+      <li :for={signal <- @view.signals}>
+        <svg
+          class="foundations-dot"
+          width={8 + 24 * length(signal.halves)}
+          height="32"
+          aria-hidden="true"
+        >
+          <circle
+            :for={{half, index} <- Enum.with_index(signal.halves)}
             data-token={half.path}
-            x={"#{half.x}%"}
-            width={"#{half.width}%"}
-            height="100%"
+            cx={16 + 24 * index}
+            cy="16"
+            r="15.5"
             fill={half.hex}
           />
         </svg>
         <p class="foundations-field-name">{signal.name}</p>
         <p class="foundations-share">{scheme_values(signal.halves)}</p>
-        <p :if={signal.role} class="foundations-color-role">{signal.role}</p>
       </li>
     </ul>
     <p :if={@view.signals != [] and @signal_note} class="foundations-note">{@signal_note}</p>
 
     <h3 :if={@view.statuses != []} class="foundations-subheading">Status</h3>
     <div :if={@view.statuses != []} class="foundations-status-strip">
-      <div :for={status <- @view.statuses} class="foundations-status-row">
-        <div :for={chip <- status.chips}>
+      <div
+        :for={{scheme, label} <- @schemes}
+        :if={Enum.any?(@view.statuses, &chip(&1, scheme))}
+        class="foundations-status-row"
+      >
+        <p class="foundations-gamut-label" aria-hidden="true">{label}</p>
+        <%= for status <- @view.statuses, chip = chip(status, scheme) do %>
           <svg
             class="foundations-chip"
             width={status.width}
@@ -143,14 +124,119 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
               {status.word}
             </text>
           </svg>
-          <p class="foundations-share">
-            {status.word} · {chip.scheme} · text {chip.text} on chip {chip.chip}
-          </p>
-        </div>
+        <% end %>
       </div>
+    </div>
+
+    <details :if={@values != []} class="foundations-tokens">
+      <summary>Color token values</summary>
+      <dl>
+        <div :for={token <- @values}>
+          <dt>{token.path}</dt>
+          <dd class="foundations-token-hex">{token.hex}</dd>
+          <dd :if={token.role}>{token.role}</dd>
+        </div>
+      </dl>
+    </details>
+    """
+  end
+
+  attr :gamut, :map, required: true
+  attr :height, :integer, required: true
+
+  # The band is the picture; the list beside it says the same to a screen reader.
+  defp gamut(assigns) do
+    ~H"""
+    <div class="foundations-gamut" data-scheme={@gamut.scheme}>
+      <p class="foundations-gamut-label">{@gamut.label}</p>
+      <svg class="foundations-gamut-band" width="100%" height={@height} aria-hidden="true">
+        <svg width="100%" height="100%" viewBox="0 0 100 12" preserveAspectRatio="none">
+          <rect
+            :for={segment <- @gamut.segments}
+            data-token={segment.path}
+            x={segment.x}
+            width={segment.width}
+            height="12"
+            fill={segment.hex}
+          />
+        </svg>
+        <svg
+          :for={segment <- @gamut.segments}
+          :if={segment.inside?}
+          class="foundations-gamut-inside"
+          x={"#{segment.x}%"}
+          overflow="visible"
+          fill={@gamut.ink}
+        >
+          <text class="foundations-gamut-name" x="8" y="24">{segment.name}</text>
+          <text class="foundations-gamut-hex" x="8" y="44">{segment.hex}</text>
+          <text :if={segment.share} class="foundations-gamut-share" x="8" y={@height - 12}>
+            {segment.share}%
+          </text>
+        </svg>
+      </svg>
+      <svg
+        :if={@gamut.rows > 0}
+        class="foundations-gamut-callouts"
+        width="100%"
+        height={row_y(@gamut.rows) + 12}
+        aria-hidden="true"
+      >
+        <svg
+          :for={segment <- @gamut.segments}
+          :if={segment.row}
+          class="foundations-callout"
+          x={"#{segment.center}%"}
+          overflow="visible"
+        >
+          <path d={leader(segment)} />
+          <text
+            x={if segment.anchor == "end", do: -12, else: 12}
+            y={row_y(segment.row)}
+            text-anchor={segment.anchor}
+            dominant-baseline="central"
+          >
+            <tspan class="foundations-gamut-name">{segment.name}</tspan>
+            <tspan :if={segment.share} dx="6">{segment.share}%</tspan>
+            <tspan class="foundations-gamut-hex" dx="6">{segment.hex}</tspan>
+          </text>
+        </svg>
+      </svg>
+      <ul class="visually-hidden">
+        <li :for={segment <- @gamut.segments}>{spoken(segment)}</li>
+      </ul>
     </div>
     """
   end
+
+  defp row_y(row), do: @row_height * row - 8
+
+  defp leader(%{row: row, anchor: anchor}),
+    do: "M0 0V#{row_y(row)}h#{if anchor == "end", do: -8, else: 8}"
+
+  defp spoken(%{name: name, share: nil, hex: hex}), do: "#{name}, #{hex}"
+  defp spoken(%{name: name, share: share, hex: hex}), do: "#{name}, #{share}%, #{hex}"
+
+  defp chip(status, scheme), do: Enum.find(status.chips, &(&1.scheme == scheme))
+
+  # Every color token by name, for the reader who wants the value and not the picture.
+  defp token_values(%{tokens: tokens}, view) do
+    declared =
+      for gamut <- view.gamuts,
+          gamut.proportional?,
+          segment <- gamut.segments,
+          into: MapSet.new() do
+        segment.path
+      end
+
+    for {path, %{type: "color"} = token} <- Enum.sort_by(tokens, &order/1),
+        not String.starts_with?(path, "color.contrast-pairs.") do
+      kind = if MapSet.member?(declared, path), do: :declared, else: :field
+      %{path: path, hex: color_hex(token), role: role(own_description(token), kind)}
+    end
+  end
+
+  defp order({path, _token}), do: {Enum.find_index(@color_order, &(&1 == path)), path}
 
   def share(%{description: text}) when is_binary(text) do
     case Regex.run(@share, text) do
@@ -181,9 +267,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
     ordered =
       colors
       |> Map.values()
-      |> Enum.sort_by(fn token ->
-        {Enum.find_index(@color_order, &(&1 == token.path)), token.path}
-      end)
+      |> Enum.sort_by(&order({&1.path, &1}))
 
     named = %{
       gamuts: gamuts(canon, colors, ordered),
@@ -232,38 +316,64 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
         label: label,
         ink: ink,
         proportional?: kind == :declared,
-        segments: segments
+        segments: segments,
+        rows: Enum.count(segments, & &1.row)
       }
     end
   end
 
+  # Widest first, so the narrow colors gather at one end where their callouts can stair down.
   defp segments(tokens, prefix, ink) do
     {kind, widths} = tokens |> Enum.map(&share/1) |> widths()
 
     {segments, _end} =
       tokens
       |> Enum.zip(widths)
+      |> Enum.sort_by(fn {_token, width} -> width end, :desc)
       |> Enum.map_reduce(0, fn {token, width}, x ->
-        share = if kind == :declared, do: width
-        # The label is drawn in ink, so only a segment that ink reads on takes one.
-        labelled? =
-          share && width >= @label_width && ink && Contrast.ratio(ink, color_hex(token)) >= 4.5
+        name = name(token.path, prefix)
 
         segment = %{
           path: token.path,
-          name: name(token.path, prefix),
+          name: name,
           hex: color_hex(token),
           role: role(token, kind),
-          share: share,
+          share: if(kind == :declared, do: width),
           x: x,
           width: width,
-          label_x: if(labelled?, do: x + width / 2)
+          center: tidy(x + width / 2),
+          inside?: inside?(name, width, ink, color_hex(token))
         }
 
-        {segment, x + width}
+        {segment, tidy(x + width)}
       end)
 
-    {kind, segments}
+    {kind, call_out(segments)}
+  end
+
+  # A name needs about three points of width a character on a phone, and ink that reads on it.
+  defp inside?(name, width, ink, hex),
+    do:
+      width >= @inside_width and String.length(name) * 3 <= width and is_binary(ink) and
+        Contrast.ratio(ink, hex) >= 4.5
+
+  # Each callout takes its own row. Past the middle a label reads leftwards and each row is
+  # deeper than the one to its left, so no leader crosses a label. Before it, the mirror.
+  defp call_out(segments) do
+    {leading, trailing} =
+      segments |> Enum.reject(& &1.inside?) |> Enum.split_with(&(&1.center < 50))
+
+    rows =
+      (Enum.reverse(leading) ++ trailing)
+      |> Enum.with_index(1)
+      |> Map.new(fn {segment, row} -> {segment.path, row} end)
+
+    Enum.map(segments, fn segment ->
+      Map.merge(segment, %{
+        row: rows[segment.path],
+        anchor: if(segment.center < 50, do: "start", else: "end")
+      })
+    end)
   end
 
   defp fields(tokens, prefix) do
@@ -342,10 +452,8 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
     end
   end
 
-  defp values(%{share: nil, hex: hex}), do: hex
-  defp values(%{share: share, hex: hex}), do: "#{share}% · #{hex}"
-
-  defp scheme_values(halves), do: Enum.map_join(halves, " · ", &"#{&1.scheme} #{&1.hex}")
+  defp scheme_values(halves),
+    do: Enum.map_join(halves, " · ", &"#{&1.hex} #{String.downcase(&1.scheme)}")
 
   defp family(tokens, prefix), do: Enum.filter(tokens, &String.starts_with?(&1.path, prefix))
 
@@ -372,13 +480,6 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
       "" -> nil
       trimmed -> trimmed
     end
-  end
-
-  defp intro(gamuts) do
-    if Enum.all?(gamuts, & &1.proportional?),
-      do:
-        "The colors this Book renders with. Each band shows how much of a screen a color carries.",
-      else: "The colors this Book renders with."
   end
 
   defp to_number(digits) do
