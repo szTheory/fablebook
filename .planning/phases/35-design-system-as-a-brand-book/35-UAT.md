@@ -3,7 +3,7 @@ status: partial
 phase: 35-design-system-as-a-brand-book
 source: [35-01-SUMMARY.md, 35-02-SUMMARY.md, 35-03-SUMMARY.md, 35-04-SUMMARY.md, 35-05-SUMMARY.md]
 started: 2026-12-29T13:31:01Z
-updated: 2026-12-29T15:30:00Z
+updated: 2026-12-29T15:04:34Z
 ---
 
 # Phase 35 owner review and evidence record
@@ -28,8 +28,8 @@ awaiting: owner review
 | Port | 4060 |
 | Route | `/admin/dev/fablebook/book/operator?view=foundations` |
 | URL | http://127.0.0.1:4060/admin/dev/fablebook/book/operator?view=foundations |
-| Process id | 33002 |
-| Serving | the code of commit `9b735ed`. It does not show the review fixes (`35-REVIEW-FIX.md`); restart it before test 13. |
+| Process id | 98365 |
+| Serving | the branch head after the review fixes (8892536) |
 
 Use this URL, not the preview on port 4055. That one was started before the phase, does not
 reload library code and was left as it is.
@@ -172,6 +172,12 @@ outside the repository and no visual baseline was accepted.
    `deferred-items.md`.
 4. **Token captions (Q50).** Open. The build follows its recommended answer: plate captions give
    provenance only, and token names and values stay in the palette, type and scale sections.
+5. **New names to confirm.** The review fixes added two pre-release Book options, `signal_note:` and
+   `type_samples:` (`54811e0`), and two glossary terms, **Look book** and **Plate** (`2d23077`).
+   Only `look_book:` was put to you before. See `35-REVIEW-FIX.md`, WR-08 and IN-04.
+6. **Supporting colors.** The secondary and signal colors are still equal-size fields in a grid,
+   because the canon declares no screen share for them. Your direction asked for a gamut rather than
+   swatch squares, so say if these should change.
 
 ## Accepted limits
 
@@ -230,6 +236,13 @@ Run on commit `fc983ef`, natively on macOS with Elixir 1.20.4 and OTP 29.
 | `bin/verify_vanilla_host` | pass: 55 passed, 11 excluded |
 | `mix dialyzer` | pass: 0 errors |
 
+## Hosted CI
+
+[Run 52546115815](https://github.com/szTheory/fablebook/actions/runs/52546115815) on head `8892536`,
+seen at verification: success, with `ci-gate` and every required job green; `nightly` and
+`ci-health` skipped. `e2e` took 206 s (operator 28 tests) and the run 333 s. The longest job was
+`floor (2)` at 325 s, so `e2e` is not on the critical path. A later commit needs its own green run.
+
 ## Not-run ledger
 
 | Check | State | Reason |
@@ -237,7 +250,6 @@ Run on commit `fc983ef`, natively on macOS with Elixir 1.20.4 and OTP 29.
 | Owner visual review (test 13) | not-run | Human judgment, pending. |
 | `act` | not-run | Recorded no-retry stop, above. |
 | Floor lane (Elixir 1.18 / OTP 27) locally | not-run | Left to the hosted `floor` jobs on the final head. |
-| Hosted exact-head CI and `e2e` duration comparison | not-run | Recorded in the PR #196 body after the final push, so no receipt-only commit restarts CI. |
 
 ## Summary
 
