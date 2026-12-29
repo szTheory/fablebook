@@ -58,7 +58,7 @@ Inherited stops are unchanged. No gate is lowered, no runtime dependency is adde
 | 32. Viewing toolbar: viewport presets, theme switch and stepping | 0/0 | Not started | - |
 | 33. Docs surface: domain language and jobs-to-be-done | 0/0 | Not started | - |
 | 34. Coverage ratchets: screen states and avoided words | 0/0 | Not started | - |
-| 35. Design system as a brand book | 2/5 | In Progress | - |
+| 35. Design system as a brand book | 3/5 | In Progress | - |
 
 <details>
 <summary>✅ v0.18 Chrome Asset Delivery (Phases 25 and 26) — SHIPPED 2026-12-20</summary>
@@ -279,7 +279,7 @@ Plans:
 **Goal:** Present the Design system view as a brand book a person reads, not a token dump a programmer looks up: the palette as a gamut with the proportion each colour carries, type specimens leading their labels, spacing, corners and motion as physical scales, and a look book of common UI configurations built from the Book's real components, with token names and values as quiet captions.
 **Depends on**: Phase 31
 **Requirements**: INT-20261228-05
-**Plans:** 2/5 plans executed
+**Plans:** 3/5 plans executed
 
 Plans:
 
@@ -290,7 +290,7 @@ Plans:
 - [x] 35-02-PLAN.md — Look book tracer then all five plates: the `look_book:` Book option and real Scenario Canvas frames
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 35-03-PLAN.md — Palette gamut with canon shares, supporting fields, status strip, and the section order
+- [x] 35-03-PLAN.md — Palette gamut with canon shares, supporting fields, status strip, and the section order
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 35-04-PLAN.md — Spacing bars, corner chips, motion demo with reduced motion, compact contrast strip
