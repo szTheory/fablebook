@@ -624,7 +624,7 @@
       "name": "Coverage ratchets: screen states and avoided words",
       "status": "future-pending",
       "depends_on": [
-        "logistify-showcase:33"
+        "logistify-showcase:31"
       ]
     },
     {
