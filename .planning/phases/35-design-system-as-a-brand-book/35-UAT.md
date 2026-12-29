@@ -3,7 +3,7 @@ status: partial
 phase: 35-design-system-as-a-brand-book
 source: [35-01-SUMMARY.md, 35-02-SUMMARY.md, 35-03-SUMMARY.md, 35-04-SUMMARY.md, 35-05-SUMMARY.md]
 started: 2026-12-29T13:31:01Z
-updated: 2026-12-29T15:04:34Z
+updated: 2026-12-29T18:00:00Z
 ---
 
 # Phase 35 owner review and evidence record
@@ -18,7 +18,7 @@ name: The page reads as a brand book
 expected: |
   Palette proportions, type, scale, real screens in use, then contrast, with token values as
   quiet captions, in light and dark and at a phone width.
-awaiting: owner review
+awaiting: owner re-review of the fix for INT-20261229-03
 
 ## Review preview
 
@@ -28,8 +28,8 @@ awaiting: owner review
 | Port | 4060 |
 | Route | `/admin/dev/fablebook/book/operator?view=foundations` |
 | URL | http://127.0.0.1:4060/admin/dev/fablebook/book/operator?view=foundations |
-| Process id | 98365 |
-| Serving | the branch head after the review fixes (8892536) |
+| Process id | 81451 |
+| Serving | c757f9e (the INT-20261229-03 fix); later commits on the branch change only this record |
 
 Use this URL, not the preview on port 4055. That one was started before the phase, does not
 reload library code and was left as it is.
@@ -131,7 +131,10 @@ class: judgment
 expected: Open the review preview URL above and read the Design system view in light and dark, top to bottom, including a phone width. It reads as a brand book: palette proportions, type, scale, real screens in use, then contrast, with token values as quiet captions.
 why_human: Visual and product judgment. Structure, counts, shares, overflow, frame loading, Appearance, reduced motion and errors are proved by the automated lanes, which cannot decide whether the design is good.
 source: human
-result: [pending]
+result: issue
+reported: "it cleaned up some things but there's still a lot of visual noise see?  all those hex colors we dont have to repeat the % there we have it in the gamut i wanted that to the be the thing then it was elegantly annnotated.. to REDUCE visual noise" (INT-20261229-03)
+severity: major
+fix: b3c87a1, awaiting owner re-review. The legend is gone, the band is annotated directly, and repeated text across the page is said once. Re-review is not-run.
 
 ### 14. Focus ring on a plate with no control
 expected: A plate with no control in the tab order shows the focus ring and is in view when Tab stops on it; a click draws no ring.
@@ -172,12 +175,12 @@ outside the repository and no visual baseline was accepted.
    `deferred-items.md`.
 4. **Token captions (Q50).** Open. The build follows its recommended answer: plate captions give
    provenance only, and token names and values stay in the palette, type and scale sections.
-5. **New names to confirm.** The review fixes added two pre-release Book options, `signal_note:` and
-   `type_samples:` (`54811e0`), and two glossary terms, **Look book** and **Plate** (`2d23077`).
-   Only `look_book:` was put to you before. See `35-REVIEW-FIX.md`, WR-08 and IN-04.
-6. **Supporting colors.** The secondary and signal colors are still equal-size fields in a grid,
-   because the canon declares no screen share for them. Your direction asked for a gamut rather than
-   swatch squares, so say if these should change.
+5. **New names.** `signal_note:` and `type_samples:` stay working and are now undocumented
+   (INT-20261229-04). The glossary terms **Look book** and **Plate** are unchanged.
+6. **Supporting colors.** Now dots with a name and hex in two flowing lines, not equal fields
+   (INT-20261229-03). No share is claimed for them.
+7. **Token values.** Token names, status hexes and role sentences sit in a closed
+   `Color token values` disclosure under the Palette. It is one new tab stop before the look book.
 
 ## Accepted limits
 
@@ -243,11 +246,28 @@ seen at verification: success, with `ci-gate` and every required job green; `nig
 `ci-health` skipped. `e2e` took 206 s (operator 28 tests) and the run 333 s. The longest job was
 `floor (2)` at 325 s, so `e2e` is not on the critical path. A later commit needs its own green run.
 
+## INT-20261229-03 fix gates
+
+Run natively on macOS with Elixir 1.20.4 and OTP 29.
+
+| Command | Result |
+|---------|--------|
+| `bin/pre_push` | pass |
+| `mix test --warnings-as-errors` | pass: 1530 passed (34 properties, 1496 tests), 16 excluded |
+| `bin/verify_e2e` | pass: vanilla 11, operator 28, including annotation overlap, segment and overflow checks at 1280, 768 and 320px |
+| `bin/verify_operator_host`, from the temporary worktree `fablebook-35-reload` at c757f9e with a copy of `.cache/brand_sources`; worktree removed | pass: 69 and 150 passed, production verification passed |
+
+The overlap check was also run once against a deliberately broken page and reported faults at all
+three widths. `mix ci`, `mix dialyzer`, `bin/verify_vanilla_host`, the floor lane and `act` were
+not run for this fix. Screenshots at 1280, 768 and 320px in light and dark stay outside the
+repository; no visual baseline was accepted. The legend and hex rows of the adversarial pass above
+describe the earlier page.
+
 ## Not-run ledger
 
 | Check | State | Reason |
 |-------|-------|--------|
-| Owner visual review (test 13) | not-run | Human judgment, pending. |
+| Owner re-review of test 13 | not-run | Human judgment, pending after the INT-20261229-03 fix. |
 | `act` | not-run | Recorded no-retry stop, above. |
 | Floor lane (Elixir 1.18 / OTP 27) locally | not-run | Left to the hosted `floor` jobs on the final head. |
 
@@ -255,9 +275,16 @@ seen at verification: success, with `ci-gate` and every required job green; `nig
 
 total: 14
 passed: 13
-issues: 0
-pending: 1
+issues: 1
+pending: 0
 skipped: 0
 blocked: 0
 
 ## Gaps
+
+- truth: "The page reads as a brand book"
+  status: failed
+  reason: "Owner: still a lot of visual noise; the gamut should be the palette, elegantly annotated (INT-20261229-03)"
+  severity: major
+  test: 13
+  fix: b3c87a1, awaiting owner re-review
