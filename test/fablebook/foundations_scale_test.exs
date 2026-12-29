@@ -1,6 +1,8 @@
 defmodule Fablebook.CatalogComponents.Foundations.ScaleTest do
   use ExUnit.Case, async: true
 
+  import Phoenix.LiveViewTest, only: [render_component: 2]
+
   alias Fablebook.Canon
   alias Fablebook.CatalogComponents.Foundations.Scale
 
@@ -27,7 +29,11 @@ defmodule Fablebook.CatalogComponents.Foundations.ScaleTest do
 
   test "the demo takes the move duration and the enter easing; the rest are listed",
        %{view: view} do
-    assert view.demo == %{duration: "200 ms", easing: "cubic-bezier(0.2, 0.7, 0.3, 1)"}
+    assert view.demo == %{
+             duration: "200 ms",
+             easing: "cubic-bezier(0.2, 0.7, 0.3, 1)",
+             plays?: true
+           }
 
     assert view.others == [
              "Press 100 ms",
@@ -48,6 +54,26 @@ defmodule Fablebook.CatalogComponents.Foundations.ScaleTest do
       assert view.demo == nil
       assert kept in view.others
     end
+  end
+
+  test "a canon whose timing the stylesheet cannot draw rests and claims no motion",
+       %{canon: canon} do
+    for {path, value, caption} <- [
+          {"motion.duration.move", %{"value" => 600, "unit" => "ms"},
+           "600 ms · cubic-bezier(0.2, 0.7, 0.3, 1)"},
+          {"motion.easing.enter", [0, 0, 1, 1], "200 ms · cubic-bezier(0, 0, 1, 1)"}
+        ] do
+      other = update_in(canon.tokens[path], &%{&1 | value: value, resolved: nil})
+      html = render_component(&Scale.scale/1, canon: other)
+
+      assert html =~ caption
+      assert html =~ ~s(class="foundations-motion-block")
+      refute html =~ "data-playing"
+      refute html =~ "appears and arrives"
+      refute html =~ "shown at rest"
+    end
+
+    assert render_component(&Scale.scale/1, canon: canon) =~ "data-playing"
   end
 
   test "the stylesheet moves for the canon's duration with the canon's easing",

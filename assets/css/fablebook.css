@@ -1991,7 +1991,7 @@ a.journey-persona:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ui-catalog .foundations-motion-block {
+  .ui-catalog .foundations-motion-block[data-playing] {
     animation: foundations-appear 2000ms infinite;
   }
 }

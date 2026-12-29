@@ -8,6 +8,9 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
   @space_roles ["space-1", "space-2", "space-3", "space-4"]
   @demo_duration "motion.duration.move"
   @demo_easing "motion.easing.enter"
+  # What the stylesheet's keyframes can draw. A canon with other timing is shown at rest.
+  @drawn_milliseconds 200
+  @drawn_easing [0.2, 0.7, 0.3, 1]
 
   attr :canon, :map, required: true
 
@@ -54,13 +57,17 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
 
     <h3 :if={@view.demo || @view.others != []} class="foundations-subheading">Motion</h3>
     <div :if={@view.demo} class="foundations-motion" aria-hidden="true">
-      <div class="foundations-motion-block"></div>
+      <div class="foundations-motion-block" data-playing={@view.demo.plays?}></div>
     </div>
     <p :if={@view.demo} class="foundations-motion-caption">
-      <span class="foundations-motion-live">
-        {@view.demo.duration} · {@view.demo.easing} — appears and arrives
-      </span>
-      <span class="foundations-motion-still">Reduced motion: shown at rest.</span>
+      <%= if @view.demo.plays? do %>
+        <span class="foundations-motion-live">
+          {@view.demo.duration} · {@view.demo.easing} — appears and arrives
+        </span>
+        <span class="foundations-motion-still">Reduced motion: shown at rest.</span>
+      <% else %>
+        {@view.demo.duration} · {@view.demo.easing}
+      <% end %>
     </p>
     <p :if={@view.others != []} class="foundations-motion-others">
       {Enum.join(@view.others, " · ")}
@@ -118,7 +125,14 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
          @demo_duration => %{type: "duration"} = duration,
          @demo_easing => %{type: "cubicBezier"} = easing
        }) do
-    %{duration: duration_label(resolved(duration)), easing: easing_label(resolved(easing))}
+    duration = resolved(duration)
+    easing = resolved(easing)
+
+    %{
+      duration: duration_label(duration),
+      easing: easing_label(easing),
+      plays?: milliseconds(duration) == @drawn_milliseconds and easing == @drawn_easing
+    }
   end
 
   defp demo(_tokens), do: nil

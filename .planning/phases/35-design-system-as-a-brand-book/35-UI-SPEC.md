@@ -574,6 +574,9 @@ unrun is `not-run`, never `pass`.
    The look-book frames are Canvas content. The two systems do not mix.
 6. **The status strip shows the real chip pairing**, which is the canon's status semantics, not a
    second status vocabulary. The status words are the canon's.
+7. **The motion demo plays only timing it can draw (review 35, WR-01).** The keyframes hold 200ms
+   and `cubic-bezier(0.2, 0.7, 0.3, 1)`. A canon that declares another duration or curve gets the
+   block at rest and a caption with its values only, with no `appears and arrives`.
 
 ---
 
