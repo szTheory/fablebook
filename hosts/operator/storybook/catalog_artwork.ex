@@ -13,7 +13,11 @@ defmodule OperatorHost.CatalogArtwork do
       },
       catalog_stylesheet: "/assets/logistify-catalog.css",
       look_book: [
-        {"Status chips and rows", "dispatch_board", "dispatch_board", OperatorHost.Components.DispatchBoard}
+        {"Status chips and rows", "dispatch_board", "dispatch_board", OperatorHost.Components.DispatchBoard},
+        {"Primary and secondary actions", "driver_app", "driver_hand_over", OperatorHost.Components.HandOver},
+        {"Empty state", "dispatch_board", "board_empty", OperatorHost.Components.DispatchBoard},
+        {"Loading", "dispatch_board", "board_loading", OperatorHost.Components.DispatchBoard},
+        {"Reason choices", "driver_app", "driver_failed_stop", OperatorHost.Components.FailedReason}
       ],
       persona_tasks: %{
         "persona-dispatcher" => [

@@ -830,16 +830,74 @@ defmodule OperatorHost.CatalogUITest do
       refute html =~ ~s(id="foundations-jobs")
     end
 
-    test "a plate frames its Scenario on the plain Canvas path before and after connect" do
-      src = "#{@root}/canvas/operator/dispatch_board/dispatch_board"
+    test "the look book frames five Scenarios in declaration order on plain Canvas paths" do
+      canvas = "#{@root}/canvas/operator"
+      phone = "foundations-plate-frame is-phone"
+      fill = "foundations-plate-frame"
+
+      frames = [
+        {fill, "The dispatch board", "#{canvas}/dispatch_board/dispatch_board"},
+        {phone, "The hand-over", "#{canvas}/driver_app/driver_hand_over"},
+        {fill, "Empty board", "#{canvas}/dispatch_board/board_empty"},
+        {fill, "Loading board", "#{canvas}/dispatch_board/board_loading"},
+        {phone, "What happened?", "#{canvas}/driver_app/driver_failed_stop"}
+      ]
 
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
-      assert [{_, "The dispatch board", ^src}] = plate_frames(html)
+      assert plate_frames(html) == frames
+
+      assert plate_captions(html) == [
+               {"Status chips and rows",
+                "The dispatch board · Dispatcher console · OperatorHost.Components.DispatchBoard"},
+               {"Primary and secondary actions",
+                "The hand-over · Driver app · OperatorHost.Components.HandOver"},
+               {"Empty state",
+                "Empty board · Dispatcher console · OperatorHost.Components.DispatchBoard"},
+               {"Loading",
+                "Loading board · Dispatcher console · OperatorHost.Components.DispatchBoard"},
+               {"Reason choices",
+                "What happened? · Driver app · OperatorHost.Components.FailedReason"}
+             ]
 
       {:ok, view, _html} = live(build_conn(), "#{@book_path}?view=foundations")
-      assert [{_, "The dispatch board", ^src}] = plate_frames(render(view))
+      assert plate_frames(render(view)) == frames
 
-      assert get(build_conn(), src) |> html_response(200) =~ ~r/class="[^"]*\blx-board\b/
+      for {_, _, src} <- frames do
+        assert get(build_conn(), src) |> html_response(200) =~ ~s(id="canvas-screen")
+      end
+    end
+
+    test "a plate whose Scenario is absent is omitted and the rest render" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      plates = [
+        {"Gone", "dispatch_board", "board_gone", OperatorHost.Components.DispatchBoard},
+        {"Empty state", "dispatch_board", "board_empty", OperatorHost.Components.DispatchBoard},
+        {"Wrong Story", "driver_app", "board_empty", OperatorHost.Components.DispatchBoard}
+      ]
+
+      html = render_foundations(put_in(catalog.book.look_book, plates))
+
+      assert [{_, "Empty board", "/canvas/dispatch_board/board_empty"}] = plate_frames(html)
+      assert [{"Empty state", _}] = plate_captions(html)
+      refute html =~ "No Scenarios are available for the look book."
+    end
+
+    test "a look book with no resolvable plate shows the empty sentence and no frame" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+      gone = {"Gone", "dispatch_board", "board_gone", OperatorHost.Components.DispatchBoard}
+
+      for book <- [
+            %{catalog.book | look_book: [gone]},
+            %{catalog.book | look_book: []},
+            Map.delete(catalog.book, :look_book)
+          ] do
+        html = render_foundations(%{catalog | book: book})
+
+        assert html =~ "No Scenarios are available for the look book."
+        assert plate_frames(html) == []
+        refute html =~ ~s(class="foundations-lookbook")
+      end
     end
 
     test "Foundations pages show their own content and keep the sidebar order" do
@@ -1149,6 +1207,12 @@ defmodule OperatorHost.CatalogUITest do
 
   defp plate_frames(html) do
     ~r/<iframe class="(foundations-plate-frame[^"]*)" loading="lazy" title="([^"]*)" src="([^"]*)"/
+    |> Regex.scan(html, capture: :all_but_first)
+    |> Enum.map(fn [class, title, src] -> {String.trim(class), title, src} end)
+  end
+
+  defp plate_captions(html) do
+    ~r/<p class="foundations-plate-title">([^<]*)<\/p>\s*<p class="foundations-plate-provenance">([^<]*)<\/p>/
     |> Regex.scan(html, capture: :all_but_first)
     |> Enum.map(&List.to_tuple/1)
   end

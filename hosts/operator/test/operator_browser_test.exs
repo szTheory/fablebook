@@ -21,6 +21,11 @@ defmodule OperatorHost.OperatorBrowserTest do
 
   @css_hash Fablebook.Assets.current_hash(:css)
 
+  @plate_roots Enum.with_index(
+                 ~w(.lx-board .lx-driver-screen .lx-board .lx-board .lx-driver-screen),
+                 1
+               )
+
   setup do
     Agent.update(OperatorHost.E2e.Errors, fn _ -> [] end)
     :ok
@@ -133,9 +138,7 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert light["canvas"] == "light"
     assert light["board"] == "rgb(244, 246, 248)"
 
-    assert_has(conn, ".phx-connected [data-theme-value=dark]")
-    js(conn, ~s|() => document.querySelector('[data-theme-value="dark"] svg').closest("button").click()|)
-    assert_has(conn, ~s([data-theme-value="dark"][aria-pressed="true"]))
+    choose_dark(conn)
 
     wait_for_function(
       conn,
@@ -214,9 +217,58 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
-  test "the look book loads a real Scenario in its Canvas frame", %{conn: conn} do
+  test "the look book loads five real Scenarios and repaints them with Appearance", %{conn: conn} do
     conn = visit(conn, @foundations)
-    wait_for_frame(conn, ".foundations-plate-frame", ".lx-board")
+
+    for {root, index} <- @plate_roots do
+      wait_for_frame(conn, plate_frame(index), root)
+    end
+
+    assert plate_themes(conn) == List.duplicate("light", 5)
+
+    choose_dark(conn)
+
+    wait_for_function(
+      conn,
+      """
+      () => Array.from(document.querySelectorAll(".foundations-plate-frame"))
+        .every((frame) => frame.contentDocument.documentElement.dataset.fablebookTheme === "dark")
+      """,
+      "a look book plate never took the dark theme"
+    )
+
+    assert plate_themes(conn) == List.duplicate("dark", 5)
+    assert_no_errors()
+  end
+
+  @tag browser_context_opts: [viewport: %{width: 320, height: 480}]
+  test "a plate loaded after Appearance turns dark takes it on load", %{conn: conn} do
+    conn = visit(conn, @foundations)
+    assert_has(conn, "h1", text: "Design system")
+
+    assert js(conn, """
+           () => Array.from(document.querySelectorAll(".foundations-plate-frame")).slice(-2)
+             .every((frame) => !frame.contentDocument.querySelector(".lx-board, .lx-driver-screen"))
+           """),
+           "the last two plates loaded before they were near the viewport"
+
+    assert_has(conn, "#catalog-navigation-toggle")
+    js(conn, ~s|() => document.getElementById("catalog-navigation-toggle").click()|)
+    choose_dark(conn)
+
+    for {root, index} <- @plate_roots do
+      wait_for_frame(conn, plate_frame(index), root)
+
+      wait_for_function(
+        conn,
+        """
+        () => document.querySelector("#{plate_frame(index)}")
+          .contentDocument.documentElement.dataset.fablebookTheme === "dark"
+        """,
+        "plate #{index} did not take the dark theme on load"
+      )
+    end
+
     assert_no_errors()
   end
 
@@ -599,6 +651,21 @@ defmodule OperatorHost.OperatorBrowserTest do
   end
 
   defp wait_for_canvas(conn, selector), do: wait_for_frame(conn, "iframe#book-canvas", selector)
+
+  defp choose_dark(conn) do
+    assert_has(conn, ".phx-connected [data-theme-value=dark]")
+    js(conn, ~s|() => document.querySelector('[data-theme-value="dark"] svg').closest("button").click()|)
+    assert_has(conn, ~s([data-theme-value="dark"][aria-pressed="true"]))
+  end
+
+  defp plate_frame(index), do: ".foundations-lookbook > li:nth-child(#{index}) iframe"
+
+  defp plate_themes(conn) do
+    js(conn, """
+    () => Array.from(document.querySelectorAll(".foundations-plate-frame"))
+      .map((frame) => frame.contentDocument.documentElement.dataset.fablebookTheme)
+    """)
+  end
 
   defp assert_step_in_view(conn, index) do
     wait_for_function(
