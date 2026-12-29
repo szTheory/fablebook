@@ -394,7 +394,7 @@ Spacing, corners and motion are physical objects at their real values, not token
 |------|-----------|
 | Spacing | The four scheme-mapped core tokens (`space-1`..`space-4` = 4 / 8 / 12 / 16px) drawn as bars at their real pixel width (1:1) on a baseline rule, with the token name (`Space 1`) and value (`4px`) as a 13px / 400 muted caption. The remaining seven declared `dimension.space` tokens (20, 24, 32, 40, 48, 64, 80px) are listed as a quiet 13px caption, not drawn 1:1. |
 | Corners | One chip per `dimension.radius.*` token (`console` 4px, `portal` 6px, `driver-app` 8px): a 64px square SVG rect with `rx` = the real radius, with the token name and value as a 13px caption. The scheme-mapped console corner is marked `console`. |
-| Motion | One CSS-only looping demo: a small block that appears using `motion.duration.move` (200ms) and `motion.easing.enter` (`cubic-bezier(0.2, 0.7, 0.3, 1)`), holds, and repeats. The move uses the declared 200ms and easing; the hold and repeat interval are presentation only, not canon values. Caption: `200 ms · cubic-bezier(0.2, 0.7, 0.3, 1) — appears and arrives`, plus the other declared durations and easings as a quiet 13px line. |
+| Motion | One CSS-only looping demo: a small block that appears using `motion.duration.move` (200ms) and `motion.easing.enter` (`cubic-bezier(0.2, 0.7, 0.3, 1)`), holds, and repeats once (note 9). The move uses the declared 200ms and easing; the hold and repeat interval are presentation only, not canon values. Caption: `200 ms · cubic-bezier(0.2, 0.7, 0.3, 1) — appears and arrives`, plus the other declared durations and easings as a quiet 13px line. |
 | Reduced motion | Under `prefers-reduced-motion: reduce`, the demo renders the arrived (rest) state statically and the caption reads `Reduced motion: shown at rest.` No animation runs. |
 
 The motion demo's move uses only declared canon values; the pause between loops is a presentation
@@ -580,6 +580,8 @@ unrun is `not-run`, never `pass`.
 8. **Equal segments claim nothing (review 35, WR-03).** When any scheme falls back to equal
    segments, the palette intro drops `Each band shows how much of a screen a color carries.` and
    each legend role keeps its whole `$description`, so a declared share is never lost.
+9. **The demo ends (review 35, WR-06).** It plays twice, 4s, and rests. Motion that starts by
+   itself and lasts more than 5 seconds needs a pause control (WCAG 2.2.2), and the page adds none.
 
 ---
 

@@ -1992,11 +1992,12 @@ a.journey-persona:hover {
 
 @media (prefers-reduced-motion: no-preference) {
   .ui-catalog .foundations-motion-block[data-playing] {
-    animation: foundations-appear 2000ms infinite;
+    animation: foundations-appear 2000ms 2;
   }
 }
 
-/* The move ends at 10% of the 2000ms loop; the hold after it is presentation only. */
+/* The move ends at 10% of the 2000ms loop; the hold after it is presentation only.
+   Two loops stay under the 5 seconds past which motion needs a pause control. */
 @keyframes foundations-appear {
   0% {
     opacity: 0;

@@ -81,8 +81,9 @@ defmodule Fablebook.CatalogComponents.Foundations.ScaleTest do
     [_, allowed] =
       Regex.run(~r/@media \(prefers-reduced-motion: no-preference\) \{(.*?)\n\}/s, css)
 
-    [_, loop] = Regex.run(~r/animation: foundations-appear (\d+)ms infinite;/, allowed)
+    [_, loop, loops] = Regex.run(~r/animation: foundations-appear (\d+)ms (\d+);/, allowed)
     assert length(Regex.scan(~r/animation: foundations-appear/, css)) == 1
+    assert String.to_integer(loop) * String.to_integer(loops) < 5000, "it needs a pause control"
 
     [_, keyframes] = Regex.run(~r/@keyframes foundations-appear \{(.*?)\n\}/s, css)
     [_, easing] = Regex.run(~r/^\s*0% \{[^}]*animation-timing-function: ([^;]+);/m, keyframes)
