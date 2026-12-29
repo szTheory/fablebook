@@ -5,17 +5,17 @@ milestone_name: Logistify Showcase and Design Canon
 current_phase: 35
 current_phase_name: Design system as a brand book
 status: executing
-stopped_at: Completed 35-01-PLAN.md
-last_updated: "2026-12-29T12:18:04.721Z"
+stopped_at: Completed 35-02-PLAN.md
+last_updated: "2026-12-29T12:45:37.535Z"
 last_activity: 2026-12-29
 last_activity_desc: Phase 35 execution started
-state_head: a8c4ba8e27e90480ce33812917ecdb7dd5fa9b1b
+state_head: 00850958c92f806f73d57775126295c33d13042d
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 27
-  completed_plans: 23
-  percent: 58
+  completed_plans: 24
+  percent: 60
 ---
 
 Total Phases: 5
@@ -32,7 +32,7 @@ See [PROJECT.md](PROJECT.md) (updated 2026-12-20), [ROADMAP.md](ROADMAP.md), and
 ## Current Position
 
 Phase: 35 (Design system as a brand book) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: In progress
 Last activity: 2026-12-29 — Phase 35 execution started
 
@@ -74,6 +74,7 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 | Phase 31 P04 | 17min | 2 tasks | 11 files |
 | Phase 31 P05 | 28min | 3 tasks | 2 files |
 | Phase 35 P01 | 13 min | 3 tasks | 7 files |
+| Phase 35 P02 | 25min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -145,6 +146,9 @@ Phase 25 delivered 5/5 plans across 4 waves in three PRs (#177 test-only, #178 i
 - [Phase 31]: A settled review status is stated once per Book view with its kind's own noun; a per-entry chip is reserved for proposal, the one status that means not settled.
 - [Phase 31]: The persona card heading reads Scenarios, and GLOSSARY's Journey entry allows a Journey to span two personas' apps, starting with the persona who triggers it.
 - [Phase 35]: 35-01: operator host lane run from a temporary worktree needs a copy of .cache/brand_sources; CI restores it with bin/fetch_brand_sources.
+- [Phase 35]: Look book plate frames use the plain Canvas path with no fbt token, so a late-scrolled frame cannot hold an expired URL.
+- [Phase 35]: A plate is phone-framed when its Story supports only the phone viewport; the look_book entry stays four fields.
+- [Phase 35]: Plate heights stay at the UI-SPEC values; the content they cut off is OPEN-QUESTIONS Q51 for the 35-05 review.
 
 ### Pending Todos
 
@@ -171,8 +175,8 @@ Items acknowledged at earlier closes and carried forward; full records are in th
 
 ## Session Continuity
 
-Last session: 2026-12-29T12:18:04.312Z
-Stopped at: Completed 35-01-PLAN.md
+Last session: 2026-12-29T12:45:37.172Z
+Stopped at: Completed 35-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
