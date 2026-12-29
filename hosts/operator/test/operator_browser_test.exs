@@ -177,7 +177,8 @@ defmodule OperatorHost.OperatorBrowserTest do
           .find((row) => text(row.querySelector(".foundations-glossary-word")) === "Shipment")
         return {
           headings: headings,
-          swatches: document.querySelectorAll(".foundations-swatch").length,
+          colorTokens: new Set(Array.from(document.querySelectorAll("[data-token]"))
+            .map((el) => el.dataset.token)).size,
           specimens: document.querySelectorAll(".foundations-type-specimen").length,
           roleRows: document.querySelectorAll(".foundations-role-row").length,
           glossaryRows: document.querySelectorAll(".foundations-glossary-row").length,
@@ -194,14 +195,14 @@ defmodule OperatorHost.OperatorBrowserTest do
       """)
 
     assert data["headings"] == [
-             "Color",
+             "Palette",
              "Typography",
              "Spacing, corners and motion",
              "Look book",
              "Contrast pairs"
            ]
 
-    assert data["swatches"] == 34
+    assert data["colorTokens"] == 34
     assert data["specimens"] == 6
     assert data["roleRows"] == 7
     assert data["glossaryRows"] == 0
@@ -298,6 +299,8 @@ defmodule OperatorHost.OperatorBrowserTest do
              "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"
            ) == true
 
+    assert gamut(conn) == %{"bands" => 2, "fullWidth" => true, "labels" => 4, "shares" => 10}
+
     assert_no_errors()
   end
 
@@ -310,6 +313,8 @@ defmodule OperatorHost.OperatorBrowserTest do
              conn,
              "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"
            ) == true
+
+    assert gamut(conn) == %{"bands" => 2, "fullWidth" => true, "labels" => 0, "shares" => 10}
 
     assert_no_errors()
   end
@@ -644,6 +649,23 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert data["documentOverflow"] == true
 
     assert_no_errors()
+  end
+
+  defp gamut(conn) do
+    js(conn, """
+    () => {
+      const bands = Array.from(document.querySelectorAll(".foundations-gamut-band"))
+      return {
+        bands: bands.length,
+        fullWidth: bands.every((band) => Math.abs(
+          band.getBoundingClientRect().width - band.parentElement.getBoundingClientRect().width) < 1),
+        labels: bands.flatMap((band) => Array.from(band.querySelectorAll("text")))
+          .filter((text) => getComputedStyle(text).display !== "none").length,
+        shares: Array.from(document.querySelectorAll(".foundations-legend-row .foundations-share"))
+          .filter((el) => /^\\d+% /.test(el.textContent.trim())).length
+      }
+    }
+    """)
   end
 
   defp assert_no_errors do

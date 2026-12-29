@@ -1,6 +1,8 @@
 defmodule Fablebook.CatalogComponents.Foundations.Palette do
   @moduledoc false
 
+  use Phoenix.Component
+
   import Fablebook.CatalogComponents.Foundations.Format
 
   @share ~r/About (\d+)% of a (?:light|dark) screen/
@@ -27,6 +29,125 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
   @schemes [{"light", "Light"}, {"dark", "Dark"}]
   @signals [{"signal", "Signal"}, {"signal-deep", "Display accent"}]
   @status_order ["delivered", "delayed", "failed", "in-transit"]
+
+  attr :canon, :map, required: true
+
+  def palette(assigns) do
+    view = view(assigns.canon)
+
+    assigns =
+      assigns
+      |> assign(:view, view)
+      |> assign(:empty?, Enum.all?(Map.values(view), &(&1 == [])))
+
+    ~H"""
+    <h2 id="foundations-palette">Palette</h2>
+    <p :if={@empty?} class="foundations-empty">No color tokens are declared in this canon.</p>
+    <p :if={@view.gamuts != []} class="foundations-intro">
+      The colors this Book renders with. Each band shows how much of a screen a color carries.
+    </p>
+    <div :for={gamut <- @view.gamuts} class="foundations-gamut" data-scheme={gamut.scheme}>
+      <p class="foundations-gamut-label">{gamut.label}</p>
+      <svg class="foundations-gamut-band" width="100%" height="56" aria-hidden="true">
+        <svg width="100%" height="100%" viewBox="0 0 100 12" preserveAspectRatio="none">
+          <rect
+            :for={segment <- gamut.segments}
+            data-token={segment.path}
+            x={segment.x}
+            width={segment.width}
+            height="12"
+            fill={segment.hex}
+          />
+        </svg>
+        <text
+          :for={segment <- gamut.segments}
+          :if={segment.label_x}
+          x={"#{segment.label_x}%"}
+          y="50%"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill={gamut.ink}
+        >
+          {segment.share}%
+        </text>
+      </svg>
+      <dl class="foundations-gamut-legend">
+        <div :for={segment <- gamut.segments} class="foundations-legend-row">
+          <dt>
+            <svg class="foundations-legend-chip" width="16" height="16" aria-hidden="true">
+              <rect width="100%" height="100%" fill={segment.hex} />
+            </svg>
+            {segment.name}
+          </dt>
+          <dd class="foundations-share">{values(segment)}</dd>
+          <dd :if={segment.role} class="foundations-color-role">{segment.role}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <h3 :if={@view.secondary != [] or @view.signals != []} class="foundations-subheading">
+      Supporting colors
+    </h3>
+    <ul :if={@view.secondary != []} class="foundations-fields">
+      <li :for={color <- @view.secondary} class="foundations-field">
+        <svg class="foundations-field-color" aria-hidden="true">
+          <rect data-token={color.path} width="100%" height="100%" fill={color.hex} />
+        </svg>
+        <p class="foundations-field-name">{color.name}</p>
+        <p class="foundations-share">{color.hex}</p>
+        <p :if={color.role} class="foundations-color-role">{color.role}</p>
+      </li>
+    </ul>
+    <ul :if={@view.signals != []} class="foundations-fields">
+      <li :for={signal <- @view.signals} class="foundations-field">
+        <svg class="foundations-field-color" aria-hidden="true">
+          <rect
+            :for={half <- signal.halves}
+            data-token={half.path}
+            x={"#{half.x}%"}
+            width={"#{half.width}%"}
+            height="100%"
+            fill={half.hex}
+          />
+        </svg>
+        <p class="foundations-field-name">{signal.name}</p>
+        <p class="foundations-share">{scheme_values(signal.halves)}</p>
+        <p :if={signal.role} class="foundations-color-role">{signal.role}</p>
+      </li>
+    </ul>
+    <p :if={@view.signals != []} class="foundations-note">Orange is artwork, never a status.</p>
+
+    <h3 :if={@view.statuses != []} class="foundations-subheading">Status</h3>
+    <div :if={@view.statuses != []} class="foundations-status-strip">
+      <div :for={status <- @view.statuses} class="foundations-status-row">
+        <div :for={chip <- status.chips}>
+          <svg
+            class="foundations-chip"
+            width="96"
+            height="24"
+            role="img"
+            aria-label={"#{status.word}, #{chip.scheme}"}
+          >
+            <rect data-token={chip.chip_path} width="96" height="24" rx="4" fill={chip.chip} />
+            <text
+              data-token={chip.text_path}
+              x="48"
+              y="12"
+              text-anchor="middle"
+              dominant-baseline="central"
+              fill={chip.text}
+            >
+              {status.word}
+            </text>
+          </svg>
+          <p class="foundations-share">
+            {status.word} · {chip.scheme} · text {chip.text} on chip {chip.chip}
+          </p>
+        </div>
+      </div>
+    </div>
+    """
+  end
 
   def share(%{description: text}) when is_binary(text) do
     case Regex.run(@share, text) do
@@ -174,6 +295,11 @@ defmodule Fablebook.CatalogComponents.Foundations.Palette do
       }
     end
   end
+
+  defp values(%{share: nil, hex: hex}), do: hex
+  defp values(%{share: share, hex: hex}), do: "#{share}% · #{hex}"
+
+  defp scheme_values(halves), do: Enum.map_join(halves, " · ", &"#{&1.scheme} #{&1.hex}")
 
   defp family(tokens, prefix), do: Enum.filter(tokens, &String.starts_with?(&1.path, prefix))
 

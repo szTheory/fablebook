@@ -6,31 +6,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
   import Fablebook.CatalogComponents.Foundations.Format
 
   alias Fablebook.CatalogComponents.Foundations.LookBook
-
-  @color_groups [
-    {"color.light.", "Light"},
-    {"color.dark.", "Dark"},
-    {"color.secondary.", "Secondary"},
-    {"color.signal.", "Signal"},
-    {"color.status.", "Status"}
-  ]
-
-  @color_order [
-    "color.light.paper",
-    "color.light.card",
-    "color.light.ink",
-    "color.light.steel",
-    "color.light.hairline",
-    "color.dark.night",
-    "color.dark.panel",
-    "color.dark.fog",
-    "color.dark.steel-light",
-    "color.dark.night-line",
-    "color.secondary.slate",
-    "color.secondary.mist",
-    "color.secondary.control-edge",
-    "color.secondary.control-edge-night"
-  ]
+  alias Fablebook.CatalogComponents.Foundations.Palette
 
   @role_order [
     {"space-1", "space"},
@@ -92,7 +68,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
 
     assigns =
       assigns
-      |> assign(:color_groups, color_groups(canon.tokens))
       |> assign(:specimens, specimens(canon.tokens))
       |> assign(:font_line, font_line(canon.tokens))
       |> assign(:role_rows, role_rows(canon.scheme))
@@ -109,25 +84,9 @@ defmodule Fablebook.CatalogComponents.Foundations do
       <section
         :if={:tokens in @sections}
         class="foundations-section"
-        aria-labelledby="foundations-tokens"
+        aria-labelledby="foundations-palette"
       >
-        <h2 id="foundations-tokens">Color</h2>
-        <p :if={@color_groups == []} class="foundations-empty">
-          No color tokens are declared in this canon.
-        </p>
-        <div :for={{label, tokens, prefix} <- @color_groups} class="foundations-color-group">
-          <h3 class="foundations-group-label">{label}</h3>
-          <ul class="foundations-swatch-grid">
-            <li :for={token <- tokens} class="foundations-swatch">
-              <svg class="foundations-swatch-color" aria-hidden="true">
-                <rect width="100%" height="100%" rx="8" fill={color_hex(token)} />
-              </svg>
-              <span class="foundations-color-name">{color_name(token.path, prefix)}</span>
-              <code class="foundations-token-value">{color_hex(token)}</code>
-            </li>
-          </ul>
-          <p :if={label == "Signal"} class="foundations-note">Orange is artwork, never a status.</p>
-        </div>
+        <Palette.palette canon={@canon} />
 
         <h2 id="foundations-type" class="foundations-subheading">Typography</h2>
         <p :if={@specimens == []} class="foundations-empty">
@@ -373,32 +332,6 @@ defmodule Fablebook.CatalogComponents.Foundations do
     |> Enum.map(fn {status, count} ->
       "#{count} #{if count == 1, do: one, else: many} #{Map.get(@review_labels, status, status)}"
     end)
-  end
-
-  defp color_tokens(tokens) do
-    tokens
-    |> Map.values()
-    |> Enum.filter(&(&1.type == "color"))
-    |> Enum.reject(&String.starts_with?(&1.path, "color.contrast-pairs."))
-    |> Enum.sort_by(fn token ->
-      {Enum.find_index(@color_order, &(&1 == token.path)), token.path}
-    end)
-  end
-
-  defp color_groups(tokens) do
-    colors = color_tokens(tokens)
-
-    Enum.flat_map(@color_groups, fn {prefix, label} ->
-      entries = Enum.filter(colors, &String.starts_with?(&1.path, prefix))
-      if entries == [], do: [], else: [{label, entries, prefix}]
-    end)
-  end
-
-  defp color_name(path, prefix) do
-    path
-    |> String.replace_prefix(prefix, "")
-    |> String.replace(".", " · ")
-    |> humanize()
   end
 
   defp specimens(tokens) do

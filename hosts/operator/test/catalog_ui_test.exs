@@ -744,19 +744,37 @@ defmodule OperatorHost.CatalogUITest do
   end
 
   describe "Foundations view" do
-    test "the route renders the Tokens section from the catalog canon" do
+    test "the route renders the palette from the catalog canon" do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
       assert html =~ ~s(<h1>Design system</h1>)
       assert html =~ "Logistify — Design system"
       refute html =~ "The tokens and contrast pairs this Book renders with."
 
-      for label <- ["Light", "Dark", "Secondary", "Signal", "Status"] do
-        assert html =~ ~s(<h3 class="foundations-group-label">#{label}</h3>)
-      end
+      assert captures(html, ~r/class="foundations-gamut" data-scheme="([^"]+)"/) ==
+               ["light", "dark"]
 
+      shares = ~w(58 24 10 4 4 60 24 8 4 4)
+      assert captures(html, ~r/<dd class="foundations-share">(\d+)% · /) == shares
+      assert captures(html, ~r/<text[^>]*>\s*(\d+)%\s*<\/text>/) == ~w(58 24 60 24)
+
+      tokens = captures(html, ~r/data-token="([^"]+)"/)
+      assert length(tokens) == 34
+      assert Enum.uniq(tokens) == tokens
+
+      assert captures(html, ~r/<h3 class="foundations-subheading">\s*([^<]+?)\s*<\/h3>/) ==
+               ["Supporting colors", "Status"]
+
+      assert captures(html, ~r/<svg class="foundations-chip"[^>]*aria-label="([^"]+)"/) ==
+               for(
+                 status <- ["Delivered", "Delayed", "Failed", "In transit"],
+                 scheme <- ["light", "dark"],
+                 do: "#{status}, #{scheme}"
+               )
+
+      assert html =~ "Delivered · light · text #1A6F49 on chip #DCEFE5"
+      assert html =~ "Light #F0501E · Dark #FF6A3D"
       assert html =~ "Orange is artwork, never a status."
-      assert length(Regex.scan(~r/class="foundations-swatch"/, html)) == 34
       assert length(Regex.scan(~r/class="foundations-type-specimen"/, html)) == 6
       assert html =~ "Archivo for text; Red Hat Mono for codes."
 
@@ -766,6 +784,28 @@ defmodule OperatorHost.CatalogUITest do
 
       refute html =~ "book-overview-collections"
       refute html =~ ~s(id="book-overview-journeys-heading")
+    end
+
+    test "an absent color family is omitted" do
+      assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
+
+      without = fn prefixes ->
+        tokens =
+          Map.reject(catalog.canon.tokens, fn {path, _} -> String.starts_with?(path, prefixes) end)
+
+        render_foundations(catalog, %{catalog.canon | tokens: tokens})
+      end
+
+      no_status = without.(["color.status."])
+      refute no_status =~ "foundations-status-strip"
+      refute no_status =~ ~r/<h3 class="foundations-subheading">\s*Status/
+      assert no_status =~ "Supporting colors"
+
+      no_supporting = without.(["color.secondary.", "color.signal."])
+      refute no_supporting =~ "Supporting colors"
+      refute no_supporting =~ "foundations-fields"
+      refute no_supporting =~ "Orange is artwork, never a status."
+      assert no_supporting =~ "foundations-status-strip"
     end
 
     test "the sidebar link appears only with a canon and marks the current view" do
@@ -785,7 +825,7 @@ defmodule OperatorHost.CatalogUITest do
 
       refute html =~ ~r/\bstyle\s*=/
       refute html =~ ~r/\sphx-/
-      assert html =~ "foundations-swatch"
+      assert html =~ "foundations-gamut-band"
     end
 
     test "the chrome stylesheets carry no Signal hex" do
@@ -805,7 +845,7 @@ defmodule OperatorHost.CatalogUITest do
       html = get(build_conn(), "#{@book_path}?view=foundations") |> html_response(200)
 
       order = [
-        "foundations-tokens",
+        "foundations-palette",
         "foundations-type",
         "foundations-lookbook",
         "foundations-contrast"
@@ -917,7 +957,7 @@ defmodule OperatorHost.CatalogUITest do
       end
       assert language =~ "Delivery outcomes"
       assert language =~ "Its dispatchers use the Dispatcher console"
-      refute language =~ ~s(id="foundations-tokens")
+      refute language =~ ~s(id="foundations-palette")
       refute language =~ ~s(id="foundations-personas")
 
       for view <- ["people", "personas"] do
@@ -1041,7 +1081,7 @@ defmodule OperatorHost.CatalogUITest do
     test "only a proposed entry carries a status chip" do
       assert {:ok, catalog} = Catalog.build(OperatorHost.Book)
 
-      refute render_foundations(catalog) =~ "foundations-status"
+      refute render_foundations(catalog) =~ ~s(class="foundations-status")
 
       proposed = %{
         catalog.canon
@@ -1095,6 +1135,7 @@ defmodule OperatorHost.CatalogUITest do
 
       tokens_empty = render_foundations(catalog, tokenless)
       assert tokens_empty =~ "No color tokens are declared in this canon."
+      refute tokens_empty =~ "foundations-gamut"
       assert tokens_empty =~ "No type tokens are declared in this canon."
       assert tokens_empty =~ "No spacing, radius or motion roles are declared in this canon."
     end
@@ -1215,6 +1256,10 @@ defmodule OperatorHost.CatalogUITest do
     ~r/<p class="foundations-plate-title">([^<]*)<\/p>\s*<p class="foundations-plate-provenance">([^<]*)<\/p>/
     |> Regex.scan(html, capture: :all_but_first)
     |> Enum.map(&List.to_tuple/1)
+  end
+
+  defp captures(html, pattern) do
+    pattern |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
   end
 
   defp without_kind(entries, kind), do: Enum.reject(entries, &(&1.kind == kind))
