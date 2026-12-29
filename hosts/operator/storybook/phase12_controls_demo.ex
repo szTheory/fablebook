@@ -37,6 +37,10 @@ defmodule OperatorHost.Book.ScenarioControls do
         type: :preset,
         presets: %{compact: %{gap: 4}, spacious: %{gap: 8}}
       }
+    },
+    waiver: %{
+      reason: "A controls fixture, not product content.",
+      states: [:loading, :error, :empty]
     }
 
   @scenario title: "Controls demonstration",
@@ -69,7 +73,11 @@ end
 defmodule OperatorHost.Book.ScenarioEmptyControls do
   use Fablebook.Story,
     subject: &OperatorHost.Book.ScenarioEmptyControlsComponent.render/1,
-    tier: :screen
+    tier: :screen,
+    waiver: %{
+      reason: "A controls fixture, not product content.",
+      states: [:loading, :error, :empty]
+    }
 
   @scenario title: "No editable attrs",
             desc: "This Scenario has no declared controls.",
