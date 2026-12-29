@@ -1,5 +1,5 @@
 ---
-status: partial
+status: complete
 phase: 35-design-system-as-a-brand-book
 source: [35-01-SUMMARY.md, 35-02-SUMMARY.md, 35-03-SUMMARY.md, 35-04-SUMMARY.md, 35-05-SUMMARY.md]
 started: 2026-12-29T13:31:01Z
@@ -131,10 +131,11 @@ class: judgment
 expected: Open the review preview URL above and read the Design system view in light and dark, top to bottom, including a phone width. It reads as a brand book: palette proportions, type, scale, real screens in use, then contrast, with token values as quiet captions.
 why_human: Visual and product judgment. Structure, counts, shares, overflow, frame loading, Appearance, reduced motion and errors are proved by the automated lanes, which cannot decide whether the design is good.
 source: human
-result: issue
+result: pass
+accepted: "okay this screen is fine for now" (INT-20261229-06), after the fixes for INT-20261229-03 and INT-20261229-05
 reported: "it cleaned up some things but there's still a lot of visual noise see?  all those hex colors we dont have to repeat the % there we have it in the gamut i wanted that to the be the thing then it was elegantly annnotated.. to REDUCE visual noise" (INT-20261229-03)
 severity: major
-fix: b3c87a1, awaiting owner re-review. The legend is gone, the band is annotated directly, and repeated text across the page is said once. Re-review is not-run.
+fix: b3c87a1, awaiting owner re-review. The legend is gone, the band is annotated directly, and repeated text across the page is said once. Re-reviewed and accepted 2026-12-29.
 
 ### 14. Focus ring on a plate with no control
 expected: A plate with no control in the tab order shows the focus ring and is in view when Tab stops on it; a click draws no ring.
@@ -274,8 +275,8 @@ describe the earlier page.
 ## Summary
 
 total: 14
-passed: 13
-issues: 1
+passed: 14
+issues: 0
 pending: 0
 skipped: 0
 blocked: 0
@@ -283,7 +284,7 @@ blocked: 0
 ## Gaps
 
 - truth: "The page reads as a brand book"
-  status: failed
+  status: resolved
   reason: "Owner: still a lot of visual noise; the gamut should be the palette, elegantly annotated (INT-20261229-03)"
   severity: major
   test: 13
