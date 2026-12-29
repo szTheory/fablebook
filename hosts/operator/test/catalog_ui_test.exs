@@ -847,12 +847,23 @@ defmodule OperatorHost.CatalogUITest do
       order = [
         "foundations-palette",
         "foundations-type",
+        "foundations-scale",
         "foundations-lookbook",
         "foundations-contrast"
       ]
 
-      positions = Enum.map(order, &index(html, ~s(id="#{&1}")))
+      positions =
+        Enum.map(order, &index(html, ~s(id="#{&1}"))) ++
+          [index(html, ~s(class="foundations-notice"))]
+
       assert positions == Enum.sort(positions)
+
+      rows = captures(html, ~r/<li class="foundations-type-row">(.*?)<\/li>/s)
+      assert length(rows) == 6
+
+      for row <- rows do
+        assert index(row, "foundations-type-specimen") < index(row, "foundations-type-name")
+      end
 
       assert length(Regex.scan(~r/class="foundations-contrast-row"/, html)) == 8
       assert length(Regex.scan(~r/class="foundations-role-row"/, html)) == 7

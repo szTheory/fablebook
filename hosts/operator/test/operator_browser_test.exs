@@ -199,7 +199,7 @@ defmodule OperatorHost.OperatorBrowserTest do
              "Typography",
              "Spacing, corners and motion",
              "Look book",
-             "Contrast pairs"
+             "Contrast"
            ]
 
     assert data["colorTokens"] == 34

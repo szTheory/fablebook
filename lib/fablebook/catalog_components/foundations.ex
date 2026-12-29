@@ -55,7 +55,8 @@ defmodule Fablebook.CatalogComponents.Foundations do
   attr :journey_path, :any, default: nil
   attr :plate_src, :any, required: true
 
-  attr :sections, :list, default: [:tokens, :lookbook, :glossary, :personas, :jobs, :contrast]
+  attr :sections, :list,
+    default: [:palette, :type, :scale, :lookbook, :contrast, :glossary, :personas, :jobs]
 
   def foundations(assigns) do
     canon = assigns.canon
@@ -82,17 +83,23 @@ defmodule Fablebook.CatalogComponents.Foundations do
     <div class="foundations">
       <p :if={@review_line} class="foundations-note foundations-provenance">{@review_line}</p>
       <section
-        :if={:tokens in @sections}
+        :if={:palette in @sections}
         class="foundations-section"
         aria-labelledby="foundations-palette"
       >
         <Palette.palette canon={@canon} />
+      </section>
 
-        <h2 id="foundations-type" class="foundations-subheading">Typography</h2>
+      <section
+        :if={:type in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-type"
+      >
+        <h2 id="foundations-type">Typography</h2>
         <p :if={@specimens == []} class="foundations-empty">
           No type tokens are declared in this canon.
         </p>
-        <p :if={@specimens != []} class="foundations-font-line">{@font_line}</p>
+        <p :if={@font_line != ""} class="foundations-font-line">{@font_line}</p>
         <ul :if={@specimens != []} class="foundations-type-list">
           <li :for={specimen <- @specimens} class="foundations-type-row">
             <svg
@@ -117,8 +124,14 @@ defmodule Fablebook.CatalogComponents.Foundations do
             </p>
           </li>
         </ul>
+      </section>
 
-        <h2 class="foundations-subheading">Spacing, corners and motion</h2>
+      <section
+        :if={:scale in @sections}
+        class="foundations-section"
+        aria-labelledby="foundations-scale"
+      >
+        <h2 id="foundations-scale">Spacing, corners and motion</h2>
         <p :if={@role_rows == []} class="foundations-empty">
           No spacing, radius or motion roles are declared in this canon.
         </p>
@@ -249,7 +262,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
         class="foundations-section"
         aria-labelledby="foundations-contrast"
       >
-        <h2 id="foundations-contrast">Contrast pairs</h2>
+        <h2 id="foundations-contrast">Contrast</h2>
         <p :if={@contrast_rows == []} class="foundations-empty">
           No contrast pairs are declared in this canon.
         </p>
@@ -281,7 +294,7 @@ defmodule Fablebook.CatalogComponents.Foundations do
         </div>
       </section>
 
-      <p :for={notice <- @provenance["notices"]} :if={:tokens in @sections} class="foundations-notice">{notice}</p>
+      <p :for={notice <- @provenance["notices"]} :if={:palette in @sections} class="foundations-notice">{notice}</p>
     </div>
     """
   end

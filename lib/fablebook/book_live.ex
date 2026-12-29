@@ -1708,7 +1708,7 @@ defmodule Fablebook.BookLive do
 
   defp foundations_path(info), do: "#{book_path(info)}?view=foundations"
 
-  defp foundation_sections("foundations"), do: [:tokens, :lookbook, :contrast]
+  defp foundation_sections("foundations"), do: [:palette, :type, :scale, :lookbook, :contrast]
   defp foundation_sections("language"), do: [:glossary]
   defp foundation_sections("personas"), do: [:personas]
   defp foundation_sections("jobs"), do: [:jobs]
