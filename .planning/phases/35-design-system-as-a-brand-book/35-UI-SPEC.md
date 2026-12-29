@@ -188,6 +188,11 @@ Appearance themes.
 
 ## Copywriting Contract
 
+> **Partly superseded by INT-20261229-03** (say each fact once). The palette intro is now
+> `Each band shows how much of a screen a color carries.` alone, and is absent when a scheme falls
+> back to equal segments. The contrast intro is `Every declared pair passes its minimum contrast.`
+> when every mark is `Pass`. The disclosure is labelled `Color token values`.
+
 The Design system page is **read-only**. It has no form, no destructive action and no primary
 call to action. Its only interactive elements are the look-book Canvas frames.
 
@@ -307,6 +312,24 @@ their current keys (`[:personas]`, `[:glossary]`, `[:jobs]`) and render unchange
 ---
 
 ## Palette Gamut Contract
+
+> **Legend, captions and supporting-field anatomy superseded by INT-20261229-03.** The owner:
+> "all those hex colors we dont have to repeat the % there we have it in the gamut i wanted that to
+> the be the thing then it was elegantly annnotated.. to REDUCE visual noise". The share derivation
+> below still holds. The current anatomy is the next table; the Gamut anatomy, Supporting colors and
+> Status strip subsections after the derivation are kept as history.
+
+| Part | Current rendering |
+|------|-------------------|
+| Order | Segments run widest first; the pinned canon's order is unchanged. |
+| Band | 160px SVG. A segment at least 24% wide, with a name that fits and ink that reads on it, holds its name, hex and share. |
+| Callouts | Every other color has one line, `name share hex`, under the band on its own row with a leader line. Past the middle, labels read leftwards and each row is deeper than the one to its left; before the middle, the mirror. No legend list. |
+| Screen readers | The SVG is `aria-hidden`; a visually hidden list says each `name, share, hex`. |
+| Token names, values, roles | A native `details` disclosure, `Color token values`, closed by default, lists every color token with its hex and role. It is a tab stop before the look book. No role sentence shows otherwise. |
+| Supporting colors | Dots with name and hex in two flowing lines (secondary, then Signal and Display accent), not equal fields. |
+| Status | A `Light` line and a `Dark` line of the four chips; no hex captions. |
+| Scale | Spacing bars show their value (the token name is visually hidden); a corner drops a role mark that repeats its name; the motion demo has no box. |
+| Contrast | One `Light`, `Dark`, `Minimum` column heading; `Pass` and the per-row scheme words are visually hidden. A failing or unstated mark still shows. |
 
 ### Proportion derivation (verifiable)
 
