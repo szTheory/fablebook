@@ -6,6 +6,8 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
   import Fablebook.CatalogComponents.Foundations.Format
 
   @space_roles ["space-1", "space-2", "space-3", "space-4"]
+  @demo_duration "motion.duration.move"
+  @demo_easing "motion.easing.enter"
 
   attr :canon, :map, required: true
 
@@ -16,7 +18,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
       assigns
       |> assign(:view, view)
       |> assign(:spacing?, view.bars != [] or view.rest != [])
-      |> assign(:empty?, Enum.all?(Map.values(view), &(&1 == [])))
+      |> assign(:empty?, Enum.all?(Map.values(view), &(&1 in [nil, []])))
 
     ~H"""
     <p :if={@empty?} class="foundations-empty">
@@ -49,14 +51,35 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
         </p>
       </li>
     </ul>
+
+    <h3 :if={@view.demo || @view.others != []} class="foundations-subheading">Motion</h3>
+    <div :if={@view.demo} class="foundations-motion" aria-hidden="true">
+      <div class="foundations-motion-block"></div>
+    </div>
+    <p :if={@view.demo} class="foundations-motion-caption">
+      <span class="foundations-motion-live">
+        {@view.demo.duration} · {@view.demo.easing} — appears and arrives
+      </span>
+      <span class="foundations-motion-still">Reduced motion: shown at rest.</span>
+    </p>
+    <p :if={@view.others != []} class="foundations-motion-others">
+      {Enum.join(@view.others, " · ")}
+    </p>
     """
   end
 
   def view(%{tokens: tokens} = canon) do
     roles = light_roles(canon)
     bars = bars(roles)
+    demo = demo(tokens)
 
-    %{bars: bars, rest: rest(tokens, bars), corners: corners(tokens, roles)}
+    %{
+      bars: bars,
+      rest: rest(tokens, bars),
+      corners: corners(tokens, roles),
+      demo: demo,
+      others: others(tokens, demo)
+    }
   end
 
   defp bars(roles) do
@@ -70,7 +93,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
     used = MapSet.new(bars, & &1.path)
 
     tokens
-    |> family("dimension.space.")
+    |> family("dimension.space.", "dimension")
     |> Enum.reject(&(&1.path in used))
     |> Enum.sort_by(&step_order/1)
     |> Enum.map(&dimension(resolved(&1)))
@@ -80,7 +103,7 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
     marks = Map.new(Map.get(roles, "radius", %{}), fn {role, %{path: path}} -> {path, role} end)
 
     tokens
-    |> family("dimension.radius.")
+    |> family("dimension.radius.", "dimension")
     |> Enum.sort_by(&{resolved(&1)["value"], &1.path})
     |> Enum.map(fn token ->
       %{
@@ -91,11 +114,48 @@ defmodule Fablebook.CatalogComponents.Foundations.Scale do
     end)
   end
 
+  defp demo(%{
+         @demo_duration => %{type: "duration"} = duration,
+         @demo_easing => %{type: "cubicBezier"} = easing
+       }) do
+    %{duration: duration_label(resolved(duration)), easing: easing_label(resolved(easing))}
+  end
+
+  defp demo(_tokens), do: nil
+
+  # Only the duration and easing groups are listed; artwork motion sits outside them.
+  defp others(tokens, demo) do
+    shown = if demo, do: [@demo_duration, @demo_easing], else: []
+
+    durations =
+      tokens
+      |> family("motion.duration.", "duration")
+      |> Enum.sort_by(&{milliseconds(resolved(&1)), &1.path})
+      |> Enum.map(&{&1.path, duration_label(resolved(&1))})
+
+    easings =
+      tokens
+      |> family("motion.easing.", "cubicBezier")
+      |> Enum.sort_by(& &1.path)
+      |> Enum.map(&{&1.path, easing_label(resolved(&1))})
+
+    for {path, value} <- durations ++ easings, path not in shown do
+      "#{path |> last_segment() |> humanize()} #{value}"
+    end
+  end
+
+  defp duration_label(%{"value" => value, "unit" => unit}), do: "#{number(value)} #{unit}"
+
+  defp easing_label(points), do: "cubic-bezier(#{Enum.map_join(points, ", ", &number/1)})"
+
+  defp milliseconds(%{"value" => value, "unit" => "s"}), do: value * 1000
+  defp milliseconds(%{"value" => value}), do: value
+
   defp light_roles(%{scheme: %{schemes: schemes}}), do: Map.get(schemes, "light", %{})
   defp light_roles(_canon), do: %{}
 
-  defp family(tokens, prefix) do
-    for {path, token} <- tokens, String.starts_with?(path, prefix), do: token
+  defp family(tokens, prefix, type) do
+    for {path, %{type: ^type} = token} <- tokens, String.starts_with?(path, prefix), do: token
   end
 
   # A numbered step sorts as a number; numbers sort before named steps.

@@ -762,7 +762,7 @@ defmodule OperatorHost.CatalogUITest do
       assert length(tokens) == 34
       assert Enum.uniq(tokens) == tokens
 
-      assert subheadings(html) == ["Supporting colors", "Status", "Spacing", "Corners"]
+      assert subheadings(html) == ["Supporting colors", "Status", "Spacing", "Corners", "Motion"]
 
       assert captures(html, ~r/<svg class="foundations-chip"[^>]*aria-label="([^"]+)"/) ==
                for(
@@ -790,6 +790,17 @@ defmodule OperatorHost.CatalogUITest do
                ["Console 4px console", "Portal 6px", "Driver app 8px"]
 
       assert captures(html, ~r/<rect width="64" height="64" rx="([^"]+)"/) == ~w(4px 6px 8px)
+
+      assert length(Regex.scan(~r/class="foundations-motion-block"/, html)) == 1
+      assert html =~ ~s(<div class="foundations-motion" aria-hidden="true">)
+
+      assert captures(html, ~r/<span class="foundations-motion-live">\s*([^<]+?)\s*<\/span>/) ==
+               ["200 ms · cubic-bezier(0.2, 0.7, 0.3, 1) — appears and arrives"]
+
+      assert html =~ ~s(<span class="foundations-motion-still">Reduced motion: shown at rest.</span>)
+
+      assert captures(html, ~r/<p class="foundations-motion-others">\s*([^<]+?)\s*<\/p>/) ==
+               ["Press 100 ms · Reveal 150 ms · Bar 250 ms · Exit cubic-bezier(0.4, 0, 1, 1)"]
 
       refute html =~ "book-overview-collections"
       refute html =~ ~s(id="book-overview-journeys-heading")

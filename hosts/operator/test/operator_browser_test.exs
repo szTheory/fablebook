@@ -222,6 +222,35 @@ defmodule OperatorHost.OperatorBrowserTest do
     assert_no_errors()
   end
 
+  test "the motion demo plays when motion is allowed", %{conn: conn} do
+    conn = visit(conn, @foundations)
+    assert_has(conn, "h1", text: "Design system")
+
+    assert motion(conn) == %{
+             "reduced" => false,
+             "animation" => "foundations-appear",
+             "live" => true,
+             "still" => false
+           }
+
+    assert_no_errors()
+  end
+
+  @tag browser_context_opts: [reduced_motion: "reduce"]
+  test "the motion demo rests under reduced motion", %{conn: conn} do
+    conn = visit(conn, @foundations)
+    assert_has(conn, "h1", text: "Design system")
+
+    assert motion(conn) == %{
+             "reduced" => true,
+             "animation" => "none",
+             "live" => false,
+             "still" => true
+           }
+
+    assert_no_errors()
+  end
+
   test "the look book loads five real Scenarios and repaints them with Appearance", %{conn: conn} do
     conn = visit(conn, @foundations)
 
@@ -689,6 +718,20 @@ defmodule OperatorHost.OperatorBrowserTest do
           .filter((text) => getComputedStyle(text).display !== "none").length,
         shares: Array.from(document.querySelectorAll(".foundations-legend-row .foundations-share"))
           .filter((el) => /^\\d+% /.test(el.textContent.trim())).length
+      }
+    }
+    """)
+  end
+
+  defp motion(conn) do
+    js(conn, """
+    () => {
+      const style = (selector) => getComputedStyle(document.querySelector(selector))
+      return {
+        reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        animation: style(".foundations-motion-block").animationName,
+        live: style(".foundations-motion-live").display !== "none",
+        still: style(".foundations-motion-still").display !== "none"
       }
     }
     """)

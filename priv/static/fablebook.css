@@ -1961,6 +1961,56 @@ a.journey-persona:hover {
   border-radius: 4px;
 }
 
+.foundations-motion {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid var(--fb-line);
+  border-radius: 4px;
+}
+
+.foundations-motion-block {
+  width: 96px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--fb-muted);
+}
+
+.foundations-motion-caption,
+.foundations-motion-others {
+  margin: 8px 0 0;
+  color: var(--fb-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.foundations-motion-still {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-catalog .foundations-motion-block {
+    animation: foundations-appear 2000ms infinite;
+  }
+}
+
+/* The move ends at 10% of the 2000ms loop; the hold after it is presentation only. */
+@keyframes foundations-appear {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  10%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .foundations-glossary-list {
   display: grid;
   margin: 0;
@@ -2711,5 +2761,13 @@ html[data-fablebook-theme="dark"] .canvas-document {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  .ui-catalog .foundations-motion-live {
+    display: none;
+  }
+
+  .ui-catalog .foundations-motion-still {
+    display: inline;
   }
 }
